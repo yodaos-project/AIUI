@@ -1,64 +1,46 @@
 # 页面定义
 
-AIUI 页面由**页面配置**、**页面逻辑**、**页面结构**和**页面样式**组成。推荐使用 `.ink` 单文件形式：`<script def>` 声明页面配置，`<script setup>` 导出页面逻辑，`<page>` 描述界面结构，`<style>` 定义页面样式。
-
-需要特别区分：`<script def>` 中是 JSON，不是可执行 JavaScript；生命周期、事件处理函数和初始状态应写在 `<script setup>` 的 `export default` 对象中。
+用一个 `.ink` 文件定义 AIUI 页面。`<script def>` 存放 JSON 配置，`<script setup>` 定义数据和处理函数，`<page>` 描述界面结构，`<style>` 定义样式。
 
 ## 完整页面示例
+
+在项目的 `app.json` 中确认 `pages` 包含 `pages/index/index`，然后将下面的代码保存到 `pages/index/index.ink`。
 
 ```html
 <script type="application/json" def>
 {
-  "navigationBarTitleText": "天气",
-  "description": "根据城市展示天气信息。",
-  "schema": {
-    "data": {
-      "type": "object",
-      "properties": {
-        "city": {
-          "type": "string",
-          "description": "要查询的城市名称。"
-        }
-      },
-      "required": ["city"]
-    }
-  },
-  "usingComponents": {
-    "weather-card": "components/weather-card"
-  },
-  "disableScroll": true
+  "navigationBarTitleText": "状态"
 }
 </script>
 
 <script setup>
 export default {
-  data: {
-    city: '',
-    status: '等待查询'
-  },
-  onLoad(query) {
-    this.setData({
-      city: query.city || '',
-      status: query.city ? '查询完成' : '请选择城市'
-    });
-  },
-  handleComplete() {
-    this.finish();
+  data: { status: '等待中' },
+  markReady() {
+    this.setData({ status: '已就绪' });
   }
-}
+};
 </script>
 
 <page>
-  <weather-card city="{{city}}" status="{{status}}" />
-  <button bindtap="handleComplete">完成</button>
+  <view class="panel">
+    <text>{{ status }}</text>
+    <button bindtap="markReady">标为就绪</button>
+  </view>
 </page>
 
 <style>
-page {
+.panel {
   padding: 16px;
 }
 </style>
 ```
+
+```bash
+aix preview .
+```
+
+在项目根目录使用 AIX CLI 启动预览，打开终端打印的地址。页面应显示“等待中”。点击**标为就绪**后，确认文字变为“已就绪”。按 `Ctrl+C` 停止预览。
 
 同一个页面也可以拆成同名的 `.json`、`.js`、`.wxml` 和 `.wxss` 四个文件。此时 `.json` 等价于 `<script def>`，`.js` 等价于 `<script setup>` 中的默认导出。不要为同一路由混用两种结构。
 
@@ -70,9 +52,9 @@ page {
 
 | 字段 | 类型 | 必填 | 用途 |
 | :--- | :--- | :--- | :--- |
-| `navigationBarTitleText` | string | 否 | 设置页面标题；是否显示由宿主的导航栏呈现方式决定 |
+| `navigationBarTitleText` | string | 否 | 设置页面显示导航栏时使用的标题 |
 | `description` | string | 对话式页面建议填写 | 向模型说明页面能完成什么任务以及何时使用该页面；应描述可观察的能力，而不是泛化标题 |
-| `schema` | Object | 否 | 描述宿主或模型打开页面时可以提供的数据契约；页面输入写在 `schema.data` 中 |
+| `schema` | Object | 否 | 描述打开页面时可传入的参数，定义在 `schema.data` 中 |
 | `usingComponents` | Object | 否 | 注册当前页面使用的自定义组件；键是模板标签名，值是组件路径或包导出名 |
 | `disableScroll` | boolean | 否 | 是否关闭页面根节点的默认滚动；默认值为 `false` |
 
@@ -93,7 +75,7 @@ page {
 | `properties.<name>.items` | Object | 当字段为 `array` 时描述数组元素 |
 | `properties.<name>.default` | any | 描述建议的默认值；页面逻辑仍应自行处理字段缺失的情况 |
 
-`schema.data` 描述的是**打开页面时的输入**，不等同于页面逻辑对象里的 `data`。前者供模型和宿主构造调用参数，后者是页面首次渲染使用的本地状态。传入参数可在 `onLoad(query)` 中读取，再通过 `setData()` 写入页面状态。
+用 `schema.data` 描述打开页面时可传入的参数，用页面逻辑对象的 `data` 设置界面的初始状态。在 `onLoad(query)` 中读取传入参数，再通过 `setData()` 更新界面需要的值。
 
 ```json
 {
@@ -128,7 +110,7 @@ page {
 
 页面配置解析器还接受小程序风格的窗口、背景、渲染器和宿主扩展字段，例如 `navigationBarBackgroundColor`、`navigationBarTextStyle`、`navigationStyle`、`homeButton`、`backgroundColor`、`backgroundColorContent`、`backgroundTextStyle`、`backgroundColorTop`、`backgroundColorBottom`、`enablePullDownRefresh`、`onReachBottomDistance`、`pageOrientation`、`viewport`、`style`、`initialRenderingCache`、`singlePage`、`restartStrategy`、`handleWebviewPreload`、`visualEffectInBackground`、`enablePassiveEvent`、`renderer`、`rendererOptions` 和 `componentFramework`。
 
-这些字段主要用于兼容不同宿主或保留未来能力，并不代表所有宿主都实现了对应视觉或交互效果。除非目标宿主明确提供相应契约，否则优先使用上面的常用字段，并通过 `<style>` 控制页面内容样式。
+解析器为兼容性接受这些字段。页面配置优先使用上方已有行为说明的常用字段，内容样式写在 `<style>` 中。
 
 ## `<script setup>` 页面逻辑
 
@@ -139,11 +121,11 @@ page {
 | `data` | Object | 否 | 页面的初始渲染状态；内容必须可 JSON 序列化 |
 | `onLoad` | function | 否 | 页面加载时调用一次，并接收路由或工具调用参数 |
 | `onShow` | function | 否 | 页面显示或重新进入前台时调用 |
-| `onReady` | function | 否 | 页面首次渲染完成后调用一次 |
+| `onReady` | function | 否 | 包含初始视图的首帧呈现后调用一次 |
 | `onHide` | function | 否 | 页面隐藏或切入后台时调用 |
 | `onUnload` | function | 否 | 页面卸载时调用，适合释放计时器、监听器和其他资源 |
 | `onKeyDown` | function | 否 | 按键按下时调用，通过 `event.code` 读取按键编码 |
-| `onKeyUp` | function | 否 | 按键抬起时调用；可用 `event.preventDefault()` 拦截部分宿主默认行为 |
+| `onKeyUp` | function | 否 | 按键抬起时调用；可用 `event.preventDefault()` 拦截支持拦截的默认按键动作 |
 | `onVoiceWakeup` | function | 否 | 收到语音或触控唤醒事件时调用，通过 `event.keyword` 区分来源 |
 | 自定义方法 | function | 否 | 响应模板事件或复用页面逻辑，可通过 `this` 访问页面实例 |
 | 自定义字段 | any | 否 | 保存不参与模板渲染的页面成员；需要驱动界面更新的数据应放入 `data` |
@@ -173,11 +155,11 @@ this.setData({
 
 ### `this.finish()`
 
-通知宿主当前页面任务已经完成。对于 Cut（快切）智能体，这通常会交回焦点并退出当前展示；对于 Scene（场景）智能体，通常表示结束当前交互流程。它不是普通的页面返回 API，应只在业务任务确实完成时调用。
+用户完成当前任务时，调用 `this.finish()`。Cut（快切）智能体通常会退出当前展示并交回焦点，Scene（场景）智能体通常会结束当前交互流程。普通页面返回使用导航 API。
 
 ## 生命周期与事件
 
-首次打开页面时依次触发 `onLoad` → `onShow` → `onReady`。页面被覆盖时触发 `onHide`，重新显示时再次触发 `onShow`，销毁时触发 `onUnload`。
+新页面呈现首帧时，回调顺序为 `onLoad` → `onShow` → `onReady`。页面被覆盖时触发 `onHide`，重新显示时再次触发 `onShow`，销毁时触发 `onUnload`。
 
 按键和唤醒事件的默认行为、事件字段及拦截方式，请参阅 [事件](/AIUI/framework/open-agent-format-page-events)。完整生命周期说明请参阅 [生命周期](/AIUI/framework/open-agent-format-page-lifecycle)。
 

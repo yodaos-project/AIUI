@@ -1,6 +1,6 @@
 # Lifecycle
 
-The lifecycle of an AIUI page follows a fixed calling order. When a page is opened for the first time, `onLoad` → `onShow` → `onReady` are triggered in sequence. When navigating to another page, the current page triggers `onHide`, and when switching back it triggers `onShow`. When the page is destroyed, `onUnload` is triggered.
+Use lifecycle callbacks to initialize a Page, handle visibility changes, and release resources when it closes. A Page that reaches its first frame calls `onLoad` → `onShow` → `onReady`. Returning to the same Page calls `onShow` again.
 
 ## Lifecycle Callback Table
 
@@ -22,7 +22,7 @@ Sequence: creation `onLoad` → display `onShow` → first-frame presentation `o
 
 ### onLoad(Object query)
 
-Triggered when the page loads. A page is only called once, and you can get the parameters in the current page path through the parameter of `onLoad`.
+Runs once per Page instance. Read the parameters supplied when opening the page from `query`.
 
 ### onShow()
 
@@ -38,7 +38,7 @@ Triggered when the page is hidden or moved to the background.
 
 ### onUnload()
 
-Triggered when the page is unloaded, for example when navigating to another page and destroying the current page.
+Runs when the Page instance is destroyed. Clear timers and release resources that belong to the Page in this callback.
 
 ## Recommended Reading
 

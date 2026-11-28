@@ -1,48 +1,39 @@
 # WXSS 介绍
 
-WXSS (WeiXin Style Sheets) 是一套样式语言，用于描述 AIUI 智能体的组件样式。
-
-AIUI 沿用了微信小程序的 WXSS 规范，它与标准的 CSS (层叠样式表) 具有极高的相似度和兼容性。大部分基于 [MDN CSS 参考](https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference) 中的属性和用法，你都可以在 WXSS 中直接使用。
+用 WXSS 为 AIUI 界面添加样式，使用 AIUI 支持的 CSS 属性和选择器。单文件页面的样式写在 `.ink` 的 `<style>` 中，多文件页面的样式写在同名的 `.wxss` 文件中。
 
 ## WXSS 特性
 
-为了更适合开发智能体界面与移动端应用，WXSS 在 CSS 的基础上进行了少量扩充：
+长度需要随视口宽度变化时，用 `rpx`。需要多个页面共用样式时，用 `@import` 引入样式表。
 
 ### 1. 尺寸单位 `rpx`
-`rpx` (responsive pixel) 是 WXSS 特有的响应式长度单位。它可以根据屏幕宽度进行自适应，规定屏幕宽为 `480rpx`。
 
-**代码示例：**
+AIUI 中，`750rpx` 等于视口宽度，`375rpx` 等于视口宽度的一半。将下方的类应用到 `view`，预览页面检查宽度。
+
 ```css
-/* 在所有设备上，该视图将占据屏幕宽度的一半 */
 .half-width-box {
-  width: 240rpx;
+  width: 375rpx;
   height: 100rpx;
-  background-color: #40FF5E;
+  background-color: #40ff5e;
 }
 ```
 
 ### 2. 样式导入 `@import`
-使用 `@import` 语句可以方便地导入外联样式表，实现样式的模块化和复用。
 
-**代码示例：**
+以注册为 `pages/index/index` 的多文件页面为例，在 `pages/index/` 保留对应的 `index.json` 和 `index.wxml`。在 `index.wxss` 旁新建 `common.wxss`，在其中定义公共样式。
+
 ```css
-/** common.wxss **/
 .text-danger {
   color: #ff4d4f;
 }
+```
 
-/** index.wxss **/
+在 `index.wxss` 顶部导入公共样式表。导入路径相对于当前样式文件。给文本组件添加 `class="text-danger"`，预览时确认文字显示为红色。
+
+```css
 @import "./common.wxss";
-
-.title {
-  font-size: 32rpx;
-}
 ```
 
 ## 编写建议
 
-1. **优先使用类选择器**：为了性能和可维护性，建议尽量使用 `.class` 选择器。
-2. **避免过度嵌套**：过深的 CSS 选择器嵌套会增加渲染负担。
-3. **善用 Flex 布局**：AIUI 的视图引擎对 Flexbox 提供了完美的底层支持，是构建响应式界面的首选。
-
-通过掌握标准的 CSS 知识，并了解这几项特性，你就能轻松编写出漂亮且适配良好的智能体 UI 界面。
+用类选择器标记组件样式，方便在页面中找到对应规则。用 Flexbox 在页面或 Widget 的可用空间内排列元素，并在需要支持的尺寸和显示模式下预览。

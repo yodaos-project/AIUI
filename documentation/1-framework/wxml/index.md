@@ -1,8 +1,6 @@
 # WXML 参考
 
-WXML (WeiXin Markup Language) 是框架设计的一套标签语言，结合基础组件、事件系统，可以构建出页面的结构。
-
-AIUI 沿用了微信小程序的 WXML 规范。在这一章节中，你可以了解到 WXML 的详细参考：
+用 WXML 组织 AIUI 组件，将 `data` 中的数据绑定到界面，并把交互连接到页面方法。AIUI 支持微信小程序 WXML 的一个子集。AIUI 示例用 `ink:if` 按条件显示内容，用 `ink:for` 为数组中的每一项渲染内容。
 
 - [介绍](./intro.md)：了解 WXML 的基本能力。
 - [数据绑定](./data-binding.md)：学习如何将数据绑定到视图上。

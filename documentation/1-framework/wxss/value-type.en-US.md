@@ -8,15 +8,15 @@ The following are common data types in WXSS and their code examples:
 
 In addition to standard web length units, WXSS also provides a responsive length unit:
 
-- **`rpx` (responsive pixel)**: Adapts automatically based on screen width. The screen width is defined as `480rpx`.
-- **`px`**: Pixels, a fixed length.
+- **`rpx` (responsive pixel)**: Scales with the viewport width. The full viewport width is `750rpx`.
+- **`px`**: Page layout pixels. AIUI scales these values when the viewport uses a different design width.
 - **`vh` / `vw`**: A percentage of the viewport height or width.
 
 ```css
 .box {
-  width: 240rpx; /* 屏幕宽度的一半 */
-  height: 50vh;  /* 视口高度的一半 */
-  margin-top: 10px; /* 固定像素 */
+  width: 375rpx; /* Half the viewport width */
+  height: 50vh;  /* Half the viewport height */
+  margin-top: 10px; /* Page layout pixels */
 }
 ```
 

@@ -1,10 +1,6 @@
 # WXSS Reference
 
-WXSS (WeiXin Style Sheets) is a style language used to describe component styles for AIUI agents.
-
-WXSS uses CSS-style syntax and supports a subset of properties, functions, and animations for AIUI interfaces. Use this chapter for the supported scope.
-
-In this section, you can learn the detailed WXSS reference:
+Use WXSS to style pages and components. In an `.ink` file, write CSS-style rules inside `<style>`. For a multi-file page, put them in the matching `.wxss` file. AIUI supports a subset of CSS properties, functions, selectors, and animations.
 
 - [Introduction](./intro.en-US.md): Learn the basic concepts of WXSS, the `rpx` size unit, and style imports.
 - [Selectors](./selector.en-US.md): See the selector types supported by WXSS.

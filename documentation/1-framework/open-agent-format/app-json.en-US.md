@@ -1,8 +1,6 @@
 # app.json
 
-`app.json` is the application configuration file at the root of an AIUI project. It tells AIUI which pages the project contains and, when needed, which Widgets, background tasks, and permissions it declares.
-
-Think of `app.json` as declaring **entry points and settings**. The actual interfaces and behavior are written in page, Widget, and other project files.
+Use `app.json` at the project root to register pages and choose the default page. Use the same file to declare permissions, Widgets, and Agent Workers as your project needs them.
 
 ## Start with One Page
 
@@ -21,6 +19,15 @@ Here's a basic configuration:
 - `window` sets application-level window defaults. Here `navigationBarTitleText` supplies a title; how it appears depends on the interface presentation.
 
 After declaring the path, create the corresponding page file. A page can also use multiple files at the same path; see [Page Overview](/AIUI/framework/open-agent-format-page).
+
+With the AIX CLI installed, run the following from the project root. Fix any missing-page diagnostic before opening the preview.
+
+```bash
+aix check .
+aix preview .
+```
+
+Open the URL printed in the terminal. The page registered at `pages/index/index` should open. Press `Ctrl+C` to stop the preview.
 
 ### How Is the Default Page Chosen?
 
