@@ -1,8 +1,6 @@
 # app.json
 
-`app.json` 是 AIUI 项目根目录中的应用配置文件。它告诉 AIUI 项目有哪些页面，以及在需要时有哪些 Widget、后台任务和权限声明。
-
-如果把项目想成一个智能体应用，`app.json` 负责声明**有哪些入口和配置**；具体界面和处理逻辑则写在页面、Widget 等文件中。
+在项目根目录的 `app.json` 中注册页面并选择默认页。项目需要权限、Widget 或 Agent Worker 时，也在这个文件中声明。
 
 ## 从一个页面开始
 
@@ -21,6 +19,15 @@
 - `window` 设置应用级窗口默认值。这里的 `navigationBarTitleText` 是标题；实际显示效果取决于界面的呈现方式。
 
 声明路径后，还需要创建对应页面文件。页面也可以使用同一路径下的多文件结构，具体见[页面概览](/AIUI/framework/open-agent-format-page)。
+
+安装 AIX CLI 后，在项目根目录运行以下命令。如果检查提示页面文件缺失，先修正路径或补齐文件，再预览。
+
+```bash
+aix check .
+aix preview .
+```
+
+打开终端打印的地址，确认注册在 `pages/index/index` 的页面能打开。按 `Ctrl+C` 停止预览。
 
 ### 如何选择默认页面？
 

@@ -66,7 +66,7 @@ For example, a weather page can show “Loading” during a request, then show t
 
 WXSS sets colors, text, spacing, and layout using syntax similar to CSS. You can use class selectors, `class` and `style`, and `@import` to include a stylesheet.
 
-WXSS supports the responsive `rpx` unit: it adapts to screen width, which is defined as `480rpx`. Verify the result in the actual container and on the target device. See the [WXSS Introduction](/AIUI/framework/wxss-intro) for more.
+WXSS supports the responsive `rpx` unit: it scales with the viewport width, which equals `750rpx`. Verify the result in the actual container and on the target device. See the [WXSS Introduction](/AIUI/framework/wxss-intro) for more.
 
 ## Should I Use a Page or a Widget?
 

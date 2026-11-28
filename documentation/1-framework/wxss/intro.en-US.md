@@ -1,48 +1,39 @@
 # WXSS Introduction
 
-WXSS (WeiXin Style Sheets) is a style language used to describe component styles for AIUI agents.
-
-AIUI follows the WXSS specification from WeChat Mini Programs. It is highly similar and compatible with standard CSS (Cascading Style Sheets). Most properties and usage described in the [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference) can be used directly in WXSS.
+Use WXSS to style an AIUI interface with the CSS properties and selectors that AIUI supports. Put page styles in the `<style>` block of an `.ink` file or in the matching `.wxss` file of a multi-file page.
 
 ## WXSS Features
 
-To better suit agent interfaces and mobile application development, WXSS adds a small number of extensions on top of CSS:
+Use `rpx` when a length should scale with the viewport width. Use `@import` to share a stylesheet across pages.
 
 ### 1. Size Unit `rpx`
-`rpx` (responsive pixel) is a WXSS-specific responsive length unit. It adapts based on the screen width, and the screen width is defined as `480rpx`.
 
-**Code example:**
+AIUI uses `750rpx` for the full viewport width. A `375rpx` box spans half of that width. Apply the class to a `view` and preview the page to check its width.
+
 ```css
-/* 在所有设备上，该视图将占据屏幕宽度的一半 */
 .half-width-box {
-  width: 240rpx;
+  width: 375rpx;
   height: 100rpx;
-  background-color: #40FF5E;
+  background-color: #40ff5e;
 }
 ```
 
 ### 2. Style Import `@import`
-The `@import` statement lets you conveniently import external stylesheets for modularity and reuse.
 
-**Code example:**
+For a multi-file page registered as `pages/index/index`, keep its matching `index.json` and `index.wxml` in `pages/index/`. Create `common.wxss` next to `index.wxss` and define the shared class in it.
+
 ```css
-/** common.wxss **/
 .text-danger {
   color: #ff4d4f;
 }
+```
 
-/** index.wxss **/
+At the top of `index.wxss`, import the shared stylesheet. The path is relative to the file that imports it. Add `class="text-danger"` to a text component and check that it appears red in the preview.
+
+```css
 @import "./common.wxss";
-
-.title {
-  font-size: 32rpx;
-}
 ```
 
 ## Writing Recommendations
 
-1. **Prefer class selectors**: For performance and maintainability, it is recommended to use `.class` selectors whenever possible.
-2. **Avoid excessive nesting**: Deeply nested CSS selectors increase rendering overhead.
-3. **Make good use of Flex layout**: AIUI's view engine provides strong underlying support for Flexbox, making it the preferred choice for building responsive interfaces.
-
-By mastering standard CSS knowledge and understanding these features, you can easily build polished and adaptive AIUI interfaces.
+Use class selectors to make it easy to see which styles apply to a component. Use Flexbox to arrange elements within the space the page or Widget has available. Preview at the sizes and in the display modes you support.

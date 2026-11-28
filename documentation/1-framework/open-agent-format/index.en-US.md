@@ -1,8 +1,6 @@
 # AIX Format
 
-An agent can contain more than instructions: it may also include pages, images, and other resources. During development, you need a clear way to organize them; when sharing or installing the agent, you need a way to deliver them together to a compatible runtime.
-
-**AIX (AI eXecutable) is a portable package format for AI agents.** It extends Open Agent Format so agent resources and interactive interfaces can be packaged, inspected, and distributed together.
+AIX (AI eXecutable) packages an AIUI agent’s pages, configuration, and resources in one `.aix` file. Edit the source project while you build the agent, then package it when you need to preview, install, or distribute a build.
 
 ## Start with Open Agent Format
 
@@ -54,6 +52,17 @@ A typical path is:
 4. **Package**: Generate an `.aix` file, then inspect, install, or distribute it with compatible tools.
 
 A readable `.aix` file does not guarantee that its services or device capabilities are available everywhere. Check the runtime, permissions, and required services for the intended use; follow the specification when verifying package integrity or trust. **A valid format does not imply a trusted signature.**
+
+For a project named `my-agent`, use Node.js 20 or later and run the following commands from the project’s parent directory.
+
+```bash
+npm install -g @yodaos-pkg/aix-cli
+aix check ./my-agent
+aix pack ./my-agent -o my-agent.aix
+aix list ./my-agent.aix
+```
+
+Check that the archive contains `app.json`, the registered page files, and a generated `VERSION`. If `aix check` reports an error, fix the source file it names before packaging.
 
 ## Continue Reading
 

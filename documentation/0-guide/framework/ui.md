@@ -66,7 +66,7 @@ export default {
 
 WXSS 用于设置颜色、文字、间距和布局，写法与 CSS 类似。你可以使用类选择器、`class` 和 `style`，也可以用 `@import` 引入样式文件。
 
-WXSS 支持响应式单位 `rpx`：它根据屏幕宽度适配，屏幕宽度定义为 `480rpx`。请结合实际容器和设备验证显示效果。更多用法见 [WXSS 介绍](/AIUI/framework/wxss-intro)。
+WXSS 支持响应式单位 `rpx`：它随视口宽度缩放，`750rpx` 等于视口宽度。请结合实际容器和设备验证显示效果。更多用法见 [WXSS 介绍](/AIUI/framework/wxss-intro)。
 
 ## Page 和 Widget 怎么选择？
 

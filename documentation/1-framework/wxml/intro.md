@@ -1,21 +1,17 @@
 # 介绍
 
-WXML（WeiXin Markup Language）是框架设计的一套标签语言，结合基础组件、事件系统，可以构建出页面的结构。
-
-AIUI 支持与微信小程序相似的 WXML 子集。下面的例子展示常用的页面结构和数据用法：
+用 WXML 显示页面 `data` 中的值。在 `.ink` 页面中，将下方的标签放进 `<page>`，将 JavaScript 放进 `<script setup>`。如果使用多文件页面，将标签写入 `.wxml` 文件，把默认导出写入同名的 `.js` 文件。每次选一个示例运行。
 
 ## 数据绑定
 
 ```html
-<!--wxml-->
 <view> {{message}} </view>
 ```
 
 ```javascript
-// page.js
 export default {
   data: {
-    message: 'Hello MINA!'
+    message: 'Hello, AIUI!'
   }
 }
 ```
@@ -23,17 +19,15 @@ export default {
 ## 条件渲染
 
 ```html
-<!--wxml-->
-<view ink:if="{{view == 'WEBVIEW'}}"> WEBVIEW </view>
-<view ink:elif="{{view == 'APP'}}"> APP </view>
-<view ink:else> MINA </view>
+<view ink:if="{{status == 'loading'}}">正在加载…</view>
+<view ink:elif="{{status == 'error'}}">加载失败</view>
+<view ink:else>已就绪</view>
 ```
 
 ```javascript
-// page.js
 export default {
   data: {
-    view: 'MINA'
+    status: 'ready'
   }
 }
 ```
@@ -41,12 +35,10 @@ export default {
 ## 列表渲染
 
 ```html
-<!--wxml-->
 <view ink:for="{{array}}"> {{item}} </view>
 ```
 
 ```javascript
-// page.js
 export default {
   data: {
     array: [1, 2, 3, 4, 5]

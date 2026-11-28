@@ -1,8 +1,6 @@
 # WXML Reference
 
-WXML (WeiXin Markup Language) is a tag language designed by the framework. Combined with base components and the event system, it can be used to build the structure of a page.
-
-AIUI follows the WXML specification of WeChat Mini Programs. In this chapter, you can learn the detailed WXML reference:
+Use WXML to build a page from AIUI components, bind values from `data`, and connect interactions to page methods. AIUI supports a subset of WeChat Mini Program WXML. In AIUI examples, `ink:if` shows a block when a condition is true and `ink:for` renders an item for each value in an array.
 
 - [Introduction](./intro.en-US.md): Learn the basic capabilities of WXML.
 - [Data Binding](./data-binding.en-US.md): Learn how to bind data to the view.

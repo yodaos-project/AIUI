@@ -1,10 +1,6 @@
 # WXSS 参考
 
-WXSS (WeiXin Style Sheets) 是一套样式语言，用于描述 AIUI 智能体的组件样式。
-
-WXSS 采用 CSS 风格的语法，并支持适合 AIUI 界面的属性、函数和动画子集。请以本章节列出的支持范围为准。
-
-在这一章节中，你可以了解到 WXSS 的详细参考：
+用 WXSS 设置页面和组件的样式。在 `.ink` 文件中，将 CSS 风格的规则写入 `<style>`。多文件页面则使用同名的 `.wxss` 文件。AIUI 支持 CSS 的部分属性、函数、选择器和动画。
 
 - [介绍](./intro.md)：了解 WXSS 的基本概念、rpx 尺寸单位以及样式导入。
 - [选择器](./selector.md)：查看 WXSS 支持的选择器类型。
