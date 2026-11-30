@@ -51,7 +51,7 @@ Declare Page routes in order; the first is the default Page:
 
 A Page supports either of these equivalent source structures:
 
-- **Multi-file Page**: four files with the same base path and the extensions `.json`, `.wxml`, `.wxss`, and `.js`.
+- **Multi-file Page**: four files with the same base path and the extensions `.json`, `.wxml`, `.wxss`, and `.js` or `.ts` for logic.
 - **Single-file Page**: one `.ink` file containing the same configuration, template, style, and logic concerns.
 
 Do not mix the two forms for the same route.
@@ -140,7 +140,7 @@ export default {
 };
 ```
 
-The four filenames must share the same basename. The corresponding `app.json` route remains extensionless: `"pages/weather/index"`.
+The four filenames must share the same basename. TypeScript pages use `index.ts` in place of `index.js`. The corresponding `app.json` route remains extensionless: `"pages/weather/index"`.
 
 ## Single-file `.ink`
 
@@ -168,7 +168,7 @@ export default {
 
 - `<script def>` contains JSON configuration, not executable JavaScript.
 - `<script setup>` contains one default-exported logic object.
-- `<page>` or `<widget>` is the sole interface root.
+- Use `<page>` for a Page, `<widget>` for a Widget, or `<template>` for a custom component. Set `"component": true` in a custom component's definition and use `<slot>` in its template to accept projected content.
 - `<style>` contains page-local WXSS/CSS.
 
 ## Data Binding and the Current Tree
@@ -343,17 +343,33 @@ Workers provide timers, Promise, `console`, `performance`, `fetch`, `WebSocket`,
 - Declare custom components in `usingComponents`; use absolute project paths for shared components.
 - Reference a concrete component file: `/components/card/index` can resolve `index.ink`, but `/components/card` does not automatically search for that directory entry. Missing entry, script, or configuration files fail loading.
 - Component `lifetimes.ready()` runs once after a frame containing that component is presented. Dynamically mounted components wait for their own frame; updates, moves, and redisplay do not repeat ready. A component removed before presentation receives no late ready callback.
-- Project-local ES module resolution is consistent across agent, Page, and Agent Worker entry points.
-- Keep packaged images, fonts, audio, and data under project paths such as `/assets/icon.png`.
+- Resolve relative ES module imports from the importing file. Extensionless imports try `.js`, then `.ts`.
+- In Pages and Widgets, relative asset URLs resolve from the entry file's directory. Use package-root paths such as `/assets/icon.png` for shared assets, especially in reusable components. A leading slash refers to the package root.
+- Image, video, Lottie, and `AudioPlayer` sources support HTTP and HTTPS in addition to packaged paths. Prefer these forms for portability. Lottie JSON resolves referenced images relative to the animation file or URL.
+- Image, audio, and WebAssembly asset modules default-export a `Blob` and expose `mimeType` and `path` as named exports. For supported formats, `with { type: 'image' }` yields `ImageData` and `with { type: 'sound' }` yields `Sound`.
+- For bundled fonts, follow the [WXSS font registration guide](./wxss.md#bundled-fonts).
 - Prefer source paths and the project packaging workflow; do not assume direct access to arbitrary device files.
 
 ## TypeScript and WebAssembly
 
-Use project-supported `.ts` entry points where declared. Keep public values crossing JavaScript boundaries serializable. For WebAssembly, load packaged modules through the supported module/resource workflow rather than browser-only filesystem assumptions.
+The runtime strips supported TypeScript syntax and executes the remaining JavaScript. It supports interfaces, type aliases, annotations, generics, `as`, `satisfies`, and standalone `import type`. Run type checking separately. TSX, class `implements`, `enum`, and `namespace` / `module` declarations are unsupported, including type-only namespaces. Use a plain object with `as const` and a union type for enum-like values.
+
+Use separate declarations for types and values from the same module. Inline type specifiers such as `import { type Mode, value } from './mode'` are rejected.
+
+```typescript
+import type { Mode } from './mode';
+import { value } from './mode';
+```
+
+An unsupported declaration in a statically imported dependency prevents the Page script from running. For `Failed to execute page`, look for `Unsupported TypeScript feature` with the module path and source position.
+
+Import a packaged `.wasm` asset as a `Blob` and pass `await wasmBlob.arrayBuffer()` to `WebAssembly.instantiate()`. To reuse a compiled `WebAssembly.Module`, call `instantiate(module)`. `validate()` and `compile()` accept bytes.
 
 ## Accelerating TypeScript
 
-For repeated numeric loops or supported Canvas 2D operations, a `.ts` module or `<script setup lang="ts">` source can use `import { offload } from 'ink:compiler'`, then mark a named function expression as `offload(function name(...) { ... })` or use `@offload` on a public class method. Pass dependencies as arguments; do not capture outer values, use `this`, or call custom helpers in the marked body. Default `auto` falls back to JavaScript when the call cannot accelerate; `{ mode: 'require' }` reports unsupported bodies or throws `OffloadUnsupportedError` for unsupported calls. Measure representative workloads; short operations may not improve. Source must remain TypeScript until processed by the runtime. The normal execution limits still apply.
+For repeated numeric loops or supported Canvas 2D operations, keep the source as a `.ts` module or `<script setup lang="ts">` until the runtime processes it. Import `offload` from `'ink:compiler'`. Pass a direct `function` expression to `offload(function (...) { ... })`, with an optional name. Existing function references and arrow functions cause a compilation error. Alternatively, make `@offload` the only decorator on a public instance or static method with a non-computed name.
+
+Calls remain synchronous. Pass dependencies as arguments and avoid `this`, captured values, and custom helper calls in the marked body. Numeric loops can use `Float32Array` or `Float64Array`, including in Agent Workers. Default `auto` falls back to JavaScript. In `require` mode, an unsupported body fails compilation and a call that cannot accelerate throws `OffloadUnsupportedError`. Select it with `@offload({ mode: 'require' })` or the second argument to `offload()`. Measure representative workloads and keep each synchronous call within the runtime's execution limit.
 
 ## Single-File Source Region Updates
 

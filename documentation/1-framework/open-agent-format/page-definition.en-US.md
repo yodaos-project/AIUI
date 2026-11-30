@@ -42,7 +42,7 @@ aix preview .
 
 Preview the page from the project root with the AIX CLI. Open the URL printed in the terminal. The page shows **Waiting**. Select **Mark ready** and check that it shows **Ready**. Press `Ctrl+C` to stop the preview.
 
-The same Page can be split into matching `.json`, `.js`, `.wxml`, and `.wxss` files. In that form, `.json` is equivalent to `<script def>`, and `.js` is equivalent to the default export in `<script setup>`. Do not mix both forms for the same route.
+The same Page can be split into matching `.json`, `.wxml`, `.wxss`, and `.js` or `.ts` files. In that form, `.json` is equivalent to `<script def>`, and the script default-exports the Page logic. For `.ts`, use the [supported TypeScript syntax](./module.en-US.md#using-typescript). Do not mix both forms for the same route.
 
 ## `<script def>` Page Configuration
 

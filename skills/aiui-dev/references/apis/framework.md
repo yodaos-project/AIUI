@@ -10,6 +10,8 @@ Use [Navigator](./navigator.md) for `navigator` properties and methods, and
 For instance-specific members, use [Widget](./widget.md) or
 [Agent Worker](./agent-worker.md).
 
+Use [Agent Sessions](./agent-session.md) for `getApp().getAgent()` and `getApp().environment`.
+
 ## Page Data
 
 ### `this.data`

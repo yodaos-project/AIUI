@@ -21,7 +21,8 @@ may depend on host support and declared agent permissions.
 | `geolocation` | `Geolocation` | Location entry point; see [Geolocation API](./geo/geolocation.md). |
 | `mediaDevices` | `MediaDevices` | Camera and microphone capture entry point; see [media APIs](./media.md). |
 | `mediaLibrary` | `MediaLibrary` | List, read, and create image or audio assets; see [media APIs](./media.md#media-library). |
-| `storage` | `StorageManager` | Persistent file storage entry point. |
+| `storage` | `StorageManager` | Persistent file storage entry point; see [OPFS](./opfs.md). |
+| `permissions` | `Permissions` | Read session permission state and observe changes. |
 
 ## Network Information
 
@@ -55,6 +56,12 @@ may report `bluetooth`.
 
 When building multi-language UIs from `navigator.languages`, treat every entry as an IETF BCP 47 language tag (e.g. `zh-CN`, `zh-TW`, `zh-HK`). Walk the preference list in order; for each tag, match by progressively truncating trailing subtags (RFC 4647 Lookup: `zh-Hant-TW` → `zh-Hant` → `zh`), map Chinese variants via script/region subtags (`zh-Hans*`, `zh-SG` → Simplified; `zh-Hant*`, `zh-TW`, `zh-HK`, `zh-MO` → Traditional), and fall back to a default locale when nothing matches. Reference implementation: [`samples/navigator-info`](https://github.com/yodaos-project/AIUI/tree/main/samples/navigator-info).
 
+## Permission State
+
+`await navigator.permissions.query({ name })` returns a live `PermissionStatus`. Use `geolocation`, `camera`, or `microphone` for capabilities declared as `GEOLOCATION`, `CAMERA`, and `RECORD_AUDIO` in `app.json.permissions`. The query itself does not prompt. Unsupported names, invalid descriptors, and camera `panTiltZoom: true` reject with `TypeError`.
+
+Read `status.name` and `status.state` (`granted`, `denied`, or `prompt`). Listen for `change` with `addEventListener()` or `onchange`, and remove listeners during cleanup. For `prompt`, continue with the relevant sensitive operation at the appropriate user action. The operation can still fail after `granted`. Permission state is scoped to the current application session. There is no generic `navigator.permissions.request()`.
+
 ## Device Methods
 
 ### `navigator.getDeviceSerialNumber()`
@@ -64,9 +71,16 @@ otherwise returns an empty string. Treat the value as sensitive device data.
 
 ### `navigator.getBattery()`
 
-Returns `Promise<BatteryManager>`.
-The Promise rejects when the host has no battery capability. See
-[device APIs](./device.md) for battery methods and events.
+Returns `Promise<BatteryManager>` and reuses the manager on the same `navigator`. Handle rejection on devices without battery status.
+
+| Property | Meaning | Change event |
+| --- | --- | --- |
+| `charging` | Boolean indicating charging or full. | `chargingchange` |
+| `chargingTime` | Seconds until full, or `Infinity` when unavailable. | `chargingtimechange` |
+| `dischargingTime` | Seconds until empty, or `Infinity` when unavailable. | `dischargingtimechange` |
+| `level` | Fraction from `0` to `1`. | `levelchange` |
+
+Events fire only when the value changes. Read the property from the manager inside the listener and remove listeners when finished.
 
 ### `navigator.requestDeviceToken(options?)`
 

@@ -64,4 +64,8 @@ navigator.geolocation.clearWatch(watchId);
 
 For addresses from supplied coordinates, use the standalone `Geocoder` below. For a position watch, `reverseGeocode: { enabled: true, level, acceptLanguages }` requests an address with updates. `position.address` can be null even when coordinates succeed; inspect `reverseGeocodeStatus` (`not-requested`, `success`, `not-found`, `unavailable`, `timeout`, `error`, `rate-limited`). Address lookup can add up to 3 seconds; watches rate-limit lookups. `level` is `country`, `region`, `city`, `district`, or `street` (default `city`).
 
-For supplied WGS-84 coordinates use `new Geocoder({ level, acceptLanguages, timeout }).getFromLocation(latitude, longitude)`. It returns `Promise<GeocodeAddress | null>`, does not require device location permission, and rejects with `UNAVAILABLE`, `TIMEOUT`, or `PROVIDER_ERROR` in `error.code`. Address fields can be null. Address service availability varies.
+For supplied WGS-84 coordinates use `new Geocoder({ level, acceptLanguages, timeout }).getFromLocation(latitude, longitude)`. The constructor options are optional. `level` defaults to `city`, `acceptLanguages` is an ordered list of BCP 47 tags, and `timeout` defaults to 3000 ms (0–2147483647). An omitted or empty language list uses the service's default.
+
+This lookup needs no device location permission. Pass finite latitude and longitude in decimal degrees, in the ranges −90 to 90 and −180 to 180 respectively. Invalid types throw `TypeError` synchronously and out-of-range coordinates throw `RangeError`. The Promise rejects with `UNAVAILABLE`, `TIMEOUT`, or `PROVIDER_ERROR` in `error.code`.
+
+A successful lookup resolves to `GeocodeAddress` or `null` if there is no match. Address fields are nullable strings: `formattedAddress`, `country`, `countryCode`, `region`, `city`, `district`, `street`, `streetNumber`, and `postalCode`.

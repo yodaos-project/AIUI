@@ -181,6 +181,10 @@ The following WXSS features are also confirmed:
 After `@import`, combine classes with `class="container flex-center"` in WXML;
 `composes` is unsupported.
 
+## Bundled Fonts
+
+Put the font in the package and register it in `app.json`, for example `"fonts": [{ "family": "Demo Font", "src": "assets/fonts/DemoFont-Regular.woff2" }]`. Match the path and its capitalization from the project root. Use `font-family: 'Demo Font', sans-serif` in WXSS. WOFF2 support starts with AIUI 0.21, including `@font-face`. Use TTF when targeting AIUI 0.20. Reopen the full project after changing font registration and verify the packaged font and glyph coverage on the target.
+
 ## Calculated and Random Values
 
 `calc()` accepts exactly two operands with `+` or `-` and spaces around the
