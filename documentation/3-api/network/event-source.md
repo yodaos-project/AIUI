@@ -11,7 +11,7 @@
 **Web**
 
 ```javascript api-style=web
-const eventSource = new EventSource('/api/agent/stream');
+const eventSource = new EventSource('https://api.example.com/agent/stream');
 
 eventSource.onmessage = (event) => {
   console.log('收到增量内容:', event.data);
@@ -27,7 +27,7 @@ eventSource.onerror = () => {
 
 ```javascript api-style=wx
 const eventSource = wx.createEventSource({
-  url: '/api/agent/stream',
+  url: 'https://api.example.com/agent/stream',
 });
 
 eventSource.onMessage(({ data }) => {
@@ -74,7 +74,7 @@ eventSource.onError((error) => {
 
 ### `new EventSource(url)`
 
-创建使用 GET 请求连接到 `url` 的 Web 标准 SSE 客户端。`url` 是必填的服务地址。
+通过 GET 请求打开 SSE 连接。请传入完整的 HTTP 或 HTTPS URL。相对地址和其他协议会抛出 `SyntaxError`。
 
 ### `EventSource` 事件与方法
 

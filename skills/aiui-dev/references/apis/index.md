@@ -2,7 +2,7 @@
 
 Use this page to choose a domain reference. The domain files contain the actual signatures, parameters, return values, events, errors, permissions, lifecycle requirements, and examples.
 
-Never infer full browser or WeChat compatibility from a familiar API name. If a symbol or overload is absent, verify it against the current Ink types and implementation before generating code.
+Verify undocumented symbols and overloads against the Ink types and implementation for the project's target release. A familiar API name can expose a smaller contract in AIUI.
 
 ## Domain Routing
 
@@ -11,11 +11,15 @@ Never infer full browser or WeChat compatibility from a familiar API name. If a 
 | App, Page, Widget, Agent Worker, Page data | [framework APIs](./framework.md) and [framework concepts](../framework.md) |
 | Widget instance, `setData`, size, attachment lifecycle | [Widget API](./widget.md) |
 | Agent Worker instance, `onOpen`, `waitUntil`, global scope | [Agent Worker API](./agent-worker.md) |
-| `navigator` identity, language, network status, device capabilities | [Navigator](./navigator.md) |
+| `navigator` identity, language, network status | [Navigator](./navigator.md) |
+| `navigator.permissions.query()`, permission changes | [Permission State](./navigator.md#permission-state) |
+| `navigator.getBattery()`, charging and battery level | [Battery](./navigator.md#navigatorgetbattery) |
 | `window` viewport, Widget routing, closing, Base64 | [Window](./window.md) |
-| `fetch`, `Headers`, `Response`, Streams, `WebSocket`, `File`, `FormData`, URL, encoding, Crypto, Performance | [Web APIs](./web.md) |
+| `fetch`, `Request`, `Headers`, `Response`, Streams, `WebSocket`, `EventSource`, `File`, `FormData`, URL, encoding, Crypto, Performance | [Web APIs](./web.md) |
+| Persistent files, `navigator.storage`, OPFS | [OPFS](./opfs.md) |
 | `AudioPlayer`, text tracks, `Sound`, Web Audio, microphone/camera streams, `navigator.mediaLibrary`, recording sources (`captureSource`, `microphoneMode`), video | [media APIs](./media.md) |
 | Language model, image input, speech synthesis, `SpeechRecognition`, `SpeechRecognitionSession` | [AI and speech APIs](./ai.md) |
+| Current Agent session, conversation, context, remote tools and resources | [Agent Sessions](./agent-session.md) |
 | BLE client, accelerometer, orientation, gyroscope | [device APIs](./device.md) |
 | `navigator.maps`, system navigation and rerouting | [System navigation](./geo/maps.md) |
 | `navigator.geolocation`, `Geocoder`, coordinates, addresses | [Geolocation API](./geo/geolocation.md) |
@@ -29,6 +33,7 @@ Never infer full browser or WeChat compatibility from a familiar API name. If a 
 | --- | --- |
 | Navigator capabilities | `navigator.*` |
 | Device location | `navigator.geolocation` |
+| Agent session | `getApp().getAgent()` in Page scripts or `this.getAgent()` in App methods |
 | Window and Widget routing | `window.*` |
 | Language model | global `LanguageModel` or `import { LanguageModel } from 'language-model'` |
 | Speech | globals or named imports from `'speech'` |

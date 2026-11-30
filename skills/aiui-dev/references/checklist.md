@@ -6,7 +6,7 @@ Use this checklist after generating or modifying an AIUI agent and before declar
 
 - [ ] `AGENTS.md`, `app.json`, and every referenced source or asset file exist.
 - [ ] `app.json` is valid JSON and uses current field names, including `agentWorkers` rather than `workers`.
-- [ ] Every Page route declared in `pages` resolves to exactly one source structure: either one `.ink` file or same-basename `.json`, `.wxml`, `.wxss`, and `.js` files.
+- [ ] Every Page route declared in `pages` resolves to exactly one source structure: either one `.ink` file or same-basename `.json`, `.wxml`, `.wxss`, and `.js` or `.ts` logic.
 - [ ] Every Widget entry resolves to its `.ink` file, and its `family` matches `<script def>`.
 - [ ] Every Agent Worker `script` is a project-relative `.js` or `.ts` file without a URL, absolute path, `..`, or backslashes.
 - [ ] Custom component paths in `usingComponents` resolve to concrete files; directory entries explicitly include `index`.
@@ -16,9 +16,10 @@ Use this checklist after generating or modifying an AIUI agent and before declar
 ## 2. Registration and Source Checks
 
 - [ ] App, Page, Widget, Component, and Agent Worker logic uses `export default { ... }`; no `App()`, `Page()`, or `Widget()` registration call remains.
-- [ ] Every `.ink` file has valid block structure and exactly one interface root: `<page>` or `<widget>`, never both.
+- [ ] Every `.ink` file uses the interface block for its entry type: `<page>` for a Page, `<widget>` for a Widget, or `<template>` for a custom component.
 - [ ] `<script def>` contains valid JSON and `<script setup>` contains valid JavaScript or TypeScript.
-- [ ] Every multi-file Page has valid `.json`, `.wxml`, `.wxss`, and `.js` files; its `.js` file uses `export default { ... }`, and its `.wxml` file does not add an `.ink`-only `<page>` wrapper.
+- [ ] Each multi-file Page script default-exports the Page logic object, and its `.wxml` file has no `.ink`-only `<page>` wrapper.
+- [ ] TypeScript entry points and statically imported dependencies use the [AIUI TypeScript subset](./framework.md#typescript-and-webassembly).
 - [ ] Template bindings reference fields that exist in `data`, computed state, or the documented render input.
 - [ ] Event handler names in the template exist on the default-exported logic object.
 - [ ] Calls to `setData()` use valid keys or dot paths and do not mutate rendered state without notifying the renderer.
@@ -61,7 +62,7 @@ Use this checklist after generating or modifying an AIUI agent and before declar
 
 ## 6. API and Data Checks
 
-- [ ] Every runtime API is documented in the matching `references/apis/` domain file or was verified against current Ink types and implementation.
+- [ ] Every runtime API is documented in the matching `references/apis/` domain file or was verified against the Ink types and implementation for the project's target release.
 - [ ] Arguments, optional fields, defaults, return values, events, and errors match the verified contract.
 - [ ] Browser or WeChat overloads not implemented by AIUI are not generated.
 - [ ] External and render-time data is checked before use; missing optional data has a safe fallback.

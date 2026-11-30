@@ -9,7 +9,7 @@ Register an extensionless path in `app.json` under `pages`, such as `pages/index
 | Form | Files for `pages/index/index` |
 | --- | --- |
 | Single file | `index.ink` contains configuration, logic, markup, and styles. |
-| Separate files | `index.json` supplies configuration, `index.js` exports page logic, `index.wxml` defines markup, and `index.wxss` styles it. |
+| Separate files | `index.json` supplies configuration, `index.js` or `index.ts` default-exports Page logic, `index.wxml` defines markup, and `index.wxss` styles it. |
 
 Both forms use the same page state, lifecycle callbacks, and event handlers. Keep one form per path so it is clear which file to edit. The [complete Page example](./page-definition.en-US.md) shows how to create and preview a single-file page.
 

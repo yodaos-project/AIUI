@@ -5,16 +5,17 @@ This file documents browser-style networking, Streams, text encoding, Web Crypto
 - Common scope, entry points, and authoring rules live in [apis.md](./index.md).
 - Treat this file as the implementation-aligned reference for streamed HTTPS consumption and incremental text decoding.
 
-## `fetch(url, options?)`
+## `fetch(input, options?)`
 
 ### Return behavior
 
-- `fetch(url, options?)` returns a `Promise<Response>`.
+- `fetch(input, options?)` returns a `Promise<Response>`. Input can be a URL string, `URL`, or `Request`. For a `Request` input, supplied options override the existing settings.
 
 ### Behavior notes
 
 - Prefer `fetch` when you want promise-based request flow or streamed body consumption through `response.body`.
 - If you only care about the final buffered result, `response.text()`, `response.json()`, and `response.arrayBuffer()` remain valid choices.
+- Use `options.signal` with an `AbortController` to cancel pending work and `options.timeout` to set a per-request timeout in milliseconds.
 
 ## `Headers`
 
@@ -206,6 +207,10 @@ socket.addEventListener('close', (event) => {
 ```
 
 Close the socket when its owning Page, Widget, or task no longer needs it.
+
+## `EventSource`
+
+Use `new EventSource(url)` for a one-way server-sent event stream over GET. Pass an absolute HTTP or HTTPS URL. Relative URLs and other schemes throw `SyntaxError`. Read `event.data` in `onmessage` and handle connection state through `onopen`, `onerror`, and `readyState` (`0` connecting, `1` open, `2` closed). Call `close()` during cleanup. For custom request methods, headers, or payloads, use [`wx.createEventSource()`](./wx.md#networking-factory-methods).
 
 ## `File` and `FormData`
 

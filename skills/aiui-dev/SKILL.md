@@ -28,7 +28,7 @@ Do not load every reference for a narrow task. For example, an Agent Worker norm
 
 - Register App, Page, Widget, Component, and Agent Worker logic with `export default { ... }`; do not use `App()`, `Page()`, `Widget()`, or similar registration functions.
 - Use either a multi-file Page or a single `.ink` Page for one route, never both.
-- A `.ink` Page uses `<script def>`, `<script setup>`, `<page>`, and `<style>`. A Widget replaces `<page>` with `<widget>`.
+- In `.ink` files, put configuration in `<script def>`, logic in `<script setup>`, and styles in `<style>`. Use `<page>` for Page markup, `<widget>` for Widget markup, and `<template>` for custom component markup.
 - Declare every Page, Widget, Agent Worker, and custom component in the appropriate configuration before using it.
 - Declare required capabilities in `app.json.permissions`; handle device authorization failures separately.
 - Treat Widget `family` as a size category. Use relative layout and never hardcode the root to the current Glasses pixel size.
@@ -53,7 +53,7 @@ Before styling, determine the intended surface:
 
 1. Open [references/apis/index.md](./references/apis/index.md) and select the domain.
 2. Confirm the exact constructor or method, parameters, return type, events, errors, permissions, and lifecycle in that domain reference.
-3. If the API is absent or the requested overload is not documented, inspect current Ink types or implementation rather than guessing.
+3. If the API is absent or the requested overload is undocumented, verify it against the Ink release targeted by the project. For compatibility questions, check the release branch or tag for the intended version.
 4. Keep capability checks and cleanup close to the code that acquires the resource.
 
 ## Completion Checks

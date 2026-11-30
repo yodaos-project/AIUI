@@ -9,7 +9,7 @@ Page 定义用户在 AIUI 智能体中看到的界面以及如何操作。先在
 | 形式 | `pages/index/index` 对应文件 |
 | --- | --- |
 | 单文件 | `index.ink` 包含页面配置、逻辑、结构和样式。 |
-| 多文件 | `index.json` 存放配置，`index.js` 导出页面逻辑，`index.wxml` 定义结构，`index.wxss` 定义样式。 |
+| 多文件 | `index.json` 存放配置，`index.js` 或 `index.ts` 默认导出页面逻辑，`index.wxml` 定义结构，`index.wxss` 定义样式。 |
 
 两种形式使用相同的页面数据、生命周期回调和事件处理方式。同一路径保留一种形式，方便确认应该修改哪个文件。[完整页面示例](./page-definition.md)演示如何创建和预览单文件页面。
 

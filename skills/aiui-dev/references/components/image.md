@@ -53,6 +53,7 @@ For example, keep a fixed width and calculate the height automatically:
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
 | `src` | String | `""` | Local image path or network image URL. |
+| `tint-color` | String | No explicit tint | CSS color replacing RGB with source alpha as a mask. |
 | `mode` | String | `scaleToFill` | Resizing mode: `scaleToFill`, `aspectFit`, `aspectFill`, `widthFix`, or `heightFix`. |
 
 `scaleToFill` stretches the image to fill its container, so the image ratio may change. Use `aspectFit` or `aspectFill` when preserving the original ratio matters.
@@ -62,3 +63,25 @@ For example, keep a fixed width and calculate the height automatically:
 Slot/template content uses the current resolved attributes. Updating bound
 `src` or display settings through `setData()` updates the projected image
 without recreating the custom component.
+
+## Tint Images and Preserve Animation
+
+Use `tint-color` to replace RGB while retaining source transparency:
+
+```xml
+<image src="/assets/plane.svg" tint-color="#adadad" mode="aspectFit" />
+```
+
+This affects SVG and raster images, including multicolor images, without preserving their original shading. Output alpha is `source alpha × tint alpha`. Changing or clearing a tint uses original pixels, so repeated updates do not multiply alpha again.
+
+A valid `--image-svg-tint` CSS color overrides explicit tint on SVG images. Raster images ignore that token. Set the token to `none` to disable forced SVG tint; remove explicit tint as well to restore original colors.
+
+```css
+.original-vector {
+  --image-svg-tint: none;
+}
+```
+
+GIFs decode sequentially with bounded pixel buffers. Recomposing a view preserves playback position and loop count, and finite-loop animations retain their final frame.
+
+For A2UI image props, see [A2UI](./a2ui.md#tint-and-fit-generated-images).

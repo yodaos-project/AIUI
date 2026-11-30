@@ -42,7 +42,7 @@ aix preview .
 
 在项目根目录使用 AIX CLI 启动预览，打开终端打印的地址。页面应显示“等待中”。点击**标为就绪**后，确认文字变为“已就绪”。按 `Ctrl+C` 停止预览。
 
-同一个页面也可以拆成同名的 `.json`、`.js`、`.wxml` 和 `.wxss` 四个文件。此时 `.json` 等价于 `<script def>`，`.js` 等价于 `<script setup>` 中的默认导出。不要为同一路由混用两种结构。
+同一个页面也可以拆成同名的 `.json`、`.wxml`、`.wxss` 和一个 `.js` 或 `.ts` 文件。此时 `.json` 等价于 `<script def>`，脚本以默认导出提供 Page 逻辑。编写 `.ts` 时，请使用[受支持的 TypeScript 语法](./module.md#使用-typescript)。不要为同一路由混用两种结构。
 
 ## `<script def>` 页面配置
 

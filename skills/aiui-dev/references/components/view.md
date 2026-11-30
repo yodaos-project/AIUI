@@ -19,4 +19,4 @@ The `view` component is the basic building block of the user interface. It is si
 
 ## Aliases
 
-`row`, `column`, `swiper`, `swiper-item`, `fragment`, and `slot` currently reuse the `view` component implementation. They accept the same child content and CSS layout capabilities. The tag names themselves do not add carousel behavior, automatic row/column styling, or another layout mode.
+`row`, `column`, `swiper`, `swiper-item`, and `fragment` currently reuse the `view` component implementation. They accept the same child content and CSS layout capabilities. The tag names themselves do not add carousel behavior, automatic row/column styling, or another layout mode. Use `<slot>` inside a custom component's `<template>` as a content placeholder.

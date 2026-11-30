@@ -11,7 +11,7 @@ If you already have a server interface that needs to continuously output a text 
 **Web**
 
 ```javascript api-style=web
-const eventSource = new EventSource('/api/agent/stream');
+const eventSource = new EventSource('https://api.example.com/agent/stream');
 
 eventSource.onmessage = (event) => {
   console.log('Received incremental content:', event.data);
@@ -27,7 +27,7 @@ eventSource.onerror = () => {
 
 ```javascript api-style=wx
 const eventSource = wx.createEventSource({
-  url: '/api/agent/stream',
+  url: 'https://api.example.com/agent/stream',
 });
 
 eventSource.onMessage(({ data }) => {
@@ -74,7 +74,7 @@ If you only need one request and one response, use [HTTPS](/AIUI/api/network-htt
 
 ### `new EventSource(url)`
 
-Creates a Web-standard SSE client that connects to the required `url` with a GET request.
+Opens an SSE connection with GET. Pass an absolute HTTP or HTTPS URL. Relative URLs and other schemes throw `SyntaxError`.
 
 ### `EventSource` Events and Methods
 
