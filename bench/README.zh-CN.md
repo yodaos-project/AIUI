@@ -56,6 +56,17 @@ npm run --silent bench -- infer 002-create-counter \
 
 `--provider openai` 默认使用 `gpt-6.2-sol`。直接指定 `gpt-*` 或 `o` 系列模型 ID 时，CLI 也会自动选择 OpenAI。要运行其他支持 Responses 函数调用的 OpenAI 模型，通过 `--provider openai --model` 指定准确的 API 模型 ID。两个参数都省略时，默认使用 DeepSeek 的 `deepseek-flash`。OpenAI 使用 Responses API，关闭响应存储，沿用模型默认推理强度，每轮输出上限为 16,384 token。
 
+使用兼容 OpenAI Chat Completions 的网关时，将 `AIUI_BENCHMARK_API_BASE_URL` 设为 API 基础地址（例如 `https://gateway.example.com/v1`），通过执行环境注入 `AIUI_BENCHMARK_API_KEY`，或在运行 `infer` 时通过 `--api-key-file` 传入密钥。评测程序会在基础地址后拼接 `/chat/completions`。显式选择网关，并传入网关配置的准确模型 ID。
+
+```sh
+npm run --silent bench -- infer 002-create-counter \
+  --workspace /tmp/aiui-counter-gateway \
+  --provider gateway --model your-model-id \
+  --output bench/results/counter.gateway.infer.json
+```
+
+所选模型须支持 Chat Completions 函数调用。API 返回 token 用量时，评测结果会记录用量。网关运行的美元费用显示为不可用。
+
 `infer` 会在工作区不存在时先准备项目，再调用模型并评分。每次从初始状态运行时，请选择 AIUI 仓库外的新工作区。`--skill` 可指定其他 `aiui-dev` 目录。`--max-steps` 默认 30，范围为 1–100。结果包含调用轨迹、token 用量、skill 指纹、状态和评分。API 密钥仅用于请求。
 
 模型可使用工作区列举/读写工具、删除单个普通文件的 `delete_workspace`、只读 skill 工具，以及 `validate_workspace`。校验只检查公开 AIUI 源码规则和 JSON/JavaScript 语法，不执行提交的代码，也不透露任务隐藏评分；运行时、布局、设备及未支持的 TypeScript 检查会列为未验证。模型会话没有 shell、构建、测试运行器或预览工具。完成需求和可用检查后应结束；写入并重读校验脚本不等于执行。删除过时源码形式，不要用空文件代替删除。
@@ -71,7 +82,7 @@ npm run --silent bench -- grade-all \
   --workspaces /tmp/aiui-bench-manual --output-dir bench/results/manual
 ```
 
-批量脚本为每个任务创建独立工作区并调用 `infer`，生成 `summary.json`、`report.md`、每个任务的推理轨迹和工作区。它接受相同的 provider 和模型参数。运行 DeepSeek 时设置 `DEEPSEEK_API_KEY`，运行 OpenAI 时设置 `OPENAI_API_KEY`。
+批量脚本为每个任务创建独立工作区并调用 `infer`，生成 `summary.json`、`report.md`、每个任务的推理轨迹和工作区。它接受相同的 provider 和模型参数。运行 DeepSeek 时设置 `DEEPSEEK_API_KEY`，运行 OpenAI 时设置 `OPENAI_API_KEY`，使用 `--provider gateway` 时设置上述两个网关环境变量。
 
 ```sh
 node bench/scripts/run-all.js \

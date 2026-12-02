@@ -56,6 +56,17 @@ npm run --silent bench -- infer 002-create-counter \
 
 `--provider openai` defaults to `gpt-6.2-sol`. The CLI also selects OpenAI for `gpt-*` and `o`-series model IDs. To use another OpenAI model that supports function calls through Responses, pass its exact API model ID with `--provider openai --model`. With neither flag, the default is DeepSeek's `deepseek-flash`. OpenAI uses the Responses API with storage disabled, the model's default reasoning effort, and a 16,384-output-token cap per turn.
 
+For an OpenAI-compatible Chat Completions gateway, set `AIUI_BENCHMARK_API_BASE_URL` to its API base (for example, `https://gateway.example.com/v1`) and provide `AIUI_BENCHMARK_API_KEY` through the execution environment or use `--api-key-file` with `infer`. The benchmark appends `/chat/completions` to that base. Select the gateway explicitly and pass the exact model ID configured there.
+
+```sh
+npm run --silent bench -- infer 002-create-counter \
+  --workspace /tmp/aiui-counter-gateway \
+  --provider gateway --model your-model-id \
+  --output bench/results/counter.gateway.infer.json
+```
+
+The selected model must support Chat Completions function calling. Gateway results include token usage when the API supplies it. USD estimates are unavailable for gateway runs.
+
 `infer` prepares the workspace if it does not exist, then runs the model and grades its files. Choose a new workspace outside the AIUI repository for each clean run. `--skill` selects an alternative `aiui-dev` directory. `--max-steps` defaults to 30 (range 1–100). The output contains the trace, token usage, skill fingerprint, status, and grading. The key is used only for the API request.
 
 The model has workspace listing/read/write tools, `delete_workspace` for one regular file, read-only skill tools, and `validate_workspace`. Validation checks public AIUI source rules and JSON/JavaScript syntax without executing submitted code or revealing hidden task checks. It reports runtime, layout, device, and unsupported TypeScript checks as unverified. There is no shell, build, test runner, or preview tool in the model session. Finish after the requested edits and available checks; writing and rereading a helper script does not execute it. Delete obsolete source forms rather than replacing them with empty files.
@@ -71,7 +82,7 @@ npm run --silent bench -- grade-all \
   --workspaces /tmp/aiui-bench-manual --output-dir bench/results/manual
 ```
 
-The batch runner invokes `infer` once per task in a fresh workspace, then writes `summary.json`, `report.md`, individual infer traces, and the generated workspaces. It accepts the same provider and model flags. Export `DEEPSEEK_API_KEY` for DeepSeek or `OPENAI_API_KEY` for OpenAI.
+The batch runner invokes `infer` once per task in a fresh workspace, then writes `summary.json`, `report.md`, individual infer traces, and the generated workspaces. It accepts the same provider and model flags. Export `DEEPSEEK_API_KEY` for DeepSeek, `OPENAI_API_KEY` for OpenAI, or both gateway environment variables for `--provider gateway`.
 
 ```sh
 node bench/scripts/run-all.js \

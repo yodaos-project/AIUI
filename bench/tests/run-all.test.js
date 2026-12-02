@@ -114,6 +114,19 @@ test('run-all rejects a missing secret before creating result files', async () =
     const openai = run(['--provider', 'openai'], { OPENAI_API_KEY: '', DEEPSEEK_API_KEY: 'test-key' });
     assert.equal(openai.status, 2);
     assert.match(openai.stderr, /OPENAI_API_KEY is missing/);
+    const gateway = ['--provider', 'gateway'];
+    const base = { AIUI_BENCHMARK_API_KEY: '', AIUI_BENCHMARK_API_BASE_URL: 'https://gateway.example.test/v1' };
+    const missingModel = run(gateway, base);
+    assert.equal(missingModel.status, 2);
+    assert.match(missingModel.stderr, /requires an explicit --model/);
+    const gatewayModel = [...gateway, '--model', 'custom-model'];
+    const invalidBase = run(gatewayModel, { ...base, AIUI_BENCHMARK_API_BASE_URL: 'https://gateway.example.test/v1?credential=value' });
+    assert.equal(invalidBase.status, 2);
+    assert.match(invalidBase.stderr, /Set AIUI_BENCHMARK_API_BASE_URL/);
+    assert.doesNotMatch(invalidBase.stderr, /gateway\.example\.test|credential=value/);
+    const missingKey = run(gatewayModel, base);
+    assert.equal(missingKey.status, 2);
+    assert.match(missingKey.stderr, /AIUI_BENCHMARK_API_KEY is missing/);
   } finally {
     await rm(parent, { recursive: true, force: true });
   }

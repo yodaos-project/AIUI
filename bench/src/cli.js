@@ -14,7 +14,7 @@ import { modelConfig } from './model-provider.js';
 import { getTask, root, tasks } from './schema.js';
 import { prepare } from './workspace.js';
 
-const usage = 'usage: bench list | inspect ID | prepare ID --workspace PATH | infer ID --workspace PATH [--provider deepseek|openai] [--model MODEL] [--api-key-file PATH] [--skill PATH] [--max-steps N] [--output FILE] | prepare-all --workspaces PATH | grade ID [--workspace PATH] [--output FILE] | grade-all --workspaces PATH [--output-dir PATH] | summary RESULT.json...';
+const usage = 'usage: bench list | inspect ID | prepare ID --workspace PATH | infer ID --workspace PATH [--provider deepseek|openai|gateway] [--model MODEL] [--api-key-file PATH] [--skill PATH] [--max-steps N] [--output FILE] | prepare-all --workspaces PATH | grade ID [--workspace PATH] [--output FILE] | grade-all --workspaces PATH [--output-dir PATH] | summary RESULT.json...';
 
 /** Emit one machine-readable JSON value to stdout. */
 function print(value) {
