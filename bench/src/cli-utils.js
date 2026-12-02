@@ -18,6 +18,16 @@ export function optionValue(args, name) {
   return value;
 }
 
+/** Parse the model options shared by infer and the batch runner. */
+export function modelOptions(args) {
+  return {
+    provider: optionValue(args, '--provider'),
+    model: optionValue(args, '--model'),
+    apiProtocol: optionValue(args, '--api-protocol'),
+    baseUrl: optionValue(args, '--base-url'),
+  };
+}
+
 /** Parse the bounded agent turn limit; omission means the CLI default of 30. */
 export function parseMaxSteps(value) {
   if (value === undefined) return 30;

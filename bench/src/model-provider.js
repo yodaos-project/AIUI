@@ -3,15 +3,68 @@ import { toolDefinitions } from './agent-tools.js';
 const providers = {
   deepseek: { defaultModel: 'deepseek-flash', keyEnv: 'DEEPSEEK_API_KEY', label: 'DeepSeek' },
   openai: { defaultModel: 'gpt-6.2-sol', keyEnv: 'OPENAI_API_KEY', label: 'OpenAI' },
+  custom: { keyEnv: 'AIUI_BENCHMARK_API_KEY', label: 'Chat Completions gateway' },
 };
 
-export function modelConfig({ provider, model } = {}) {
+function chatCompletionsEndpoint(baseUrl) {
+  const url = URL.canParse(baseUrl) ? new URL(baseUrl) : null;
+  if (!url || !['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
+    throw new Error('Set --base-url or AIUI_BENCHMARK_API_BASE_URL to an HTTP(S) API base URL without credentials, query, or fragment');
+  }
+  url.pathname = url.pathname.replace(/\/+$/, '') + '/chat/completions';
+  return url.href;
+}
+
+export function modelConfig({ provider, model, apiProtocol, baseUrl } = {}) {
   const selected = provider ?? (/^(?:gpt-|o\d)/i.test(model ?? '') ? 'openai' : 'deepseek');
   if (!Object.hasOwn(providers, selected)) {
-    throw new Error('provider must be deepseek or openai');
+    throw new Error('provider must be deepseek, openai, or custom');
   }
   const { defaultModel, ...config } = providers[selected];
+  if (selected === 'custom') {
+    if (apiProtocol !== 'chat-completions') throw new Error('--provider custom requires --api-protocol chat-completions');
+    if (!model?.trim()) throw new Error('--provider custom requires an explicit --model');
+    const endpoint = chatCompletionsEndpoint(baseUrl ?? process.env.AIUI_BENCHMARK_API_BASE_URL);
+    return { provider: selected, model: model.trim(), ...config, endpoint };
+  }
+  if (apiProtocol !== undefined || baseUrl !== undefined) {
+    throw new Error('--api-protocol and --base-url require --provider custom');
+  }
   return { provider: selected, model: model || defaultModel, ...config };
+}
+
+/** Send a model turn through an OpenAI-compatible Chat Completions endpoint. */
+export async function chatCompletions({ endpoint, apiKey, model, messages, fetchImpl = fetch }) {
+  const requestedAt = new Date();
+  let response;
+  try {
+    response = await fetchImpl(endpoint, {
+      method: 'POST',
+      redirect: 'error',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model, messages, tools: toolDefinitions, tool_choice: 'auto',
+        max_completion_tokens: 16_384, stream: false,
+      }),
+      signal: AbortSignal.timeout(120_000),
+    });
+  } catch {
+    throw new Error('Chat Completions gateway request failed');
+  }
+  if (!response.ok) throw new Error(`Chat Completions gateway returned HTTP ${response.status}`);
+
+  const body = await response.json().catch(() => null);
+  const choice = body?.choices?.[0];
+  if (!choice?.message || !['stop', 'tool_calls'].includes(choice.finish_reason)) {
+    throw new Error('Chat Completions gateway returned an unsupported response');
+  }
+  const calls = choice.message.tool_calls;
+  if (calls != null && (!Array.isArray(calls) || calls.some(call =>
+    call?.type !== 'function' || !call.id || !call.function?.name || typeof call.function.arguments !== 'string'
+  ))) {
+    throw new Error('Chat Completions gateway returned an invalid tool call');
+  }
+  return { message: choice.message, finishReason: choice.finish_reason, usage: body.usage ?? null, requestedAt };
 }
 
 const openaiTools = toolDefinitions.map(({ type, function: definition }) => ({

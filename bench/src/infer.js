@@ -9,7 +9,7 @@ import { readFile, readdir, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { executeTool, toolDefinitions } from './agent-tools.js';
 import { grade } from './grader.js';
-import { modelConfig, openaiCompletion } from './model-provider.js';
+import { chatCompletions, modelConfig, openaiCompletion } from './model-provider.js';
 import { estimateRequestCost, PRICING_AS_OF, PRICING_SOURCE } from './pricing.js';
 
 const API_URL = 'https://api.deepseek.com/chat/completions';
@@ -96,11 +96,11 @@ async function executeToolCall(call, context) {
  *
  * @param {{id: string, description: string}} task Loaded task.
  * @param {string} workspace Prepared project root.
- * @param {{apiKey: string, model?: string, provider?: string, skill: string, maxSteps?: number, fetchImpl?: typeof fetch}} options
+ * @param {{apiKey: string, model?: string, provider?: string, apiProtocol?: string, baseUrl?: string, skill: string, maxSteps?: number, fetchImpl?: typeof fetch}} options
  * @returns {Promise<object>} Trace, token usage, status, grading, and metadata.
  */
-export async function infer(task, workspace, { apiKey, model, provider, skill, maxSteps = 30, fetchImpl = fetch }) {
-  const config = modelConfig({ provider, model });
+export async function infer(task, workspace, { apiKey, skill, maxSteps = 30, fetchImpl = fetch, ...options }) {
+  const config = modelConfig(options);
   if (!apiKey) throw new Error(`${config.keyEnv} is required for infer`);
   if (!Number.isInteger(maxSteps) || maxSteps < 1 || maxSteps > 100) {
     throw new Error('maxSteps must be between 1 and 100');
@@ -111,7 +111,8 @@ export async function infer(task, workspace, { apiKey, model, provider, skill, m
   const workspaceRoot = await realpath(workspace);
   const skillText = await readFile(path.join(skillRoot, 'SKILL.md'), 'utf8');
   const isOpenAI = config.provider === 'openai';
-  const requestCompletion = isOpenAI ? openaiCompletion : deepseekCompletion;
+  const hasPublicPricing = config.provider === 'deepseek';
+  const requestCompletion = { deepseek: deepseekCompletion, openai: openaiCompletion, custom: chatCompletions }[config.provider];
   const messages = [
     { role: isOpenAI ? 'developer' : 'system', content: 'You are an AIUI coding agent. Work only through the provided workspace and skill tools. Read relevant skill references before coding. Never assume browser or Mini Program APIs are available. You cannot see benchmark grading rules. Use delete_workspace to remove obsolete or temporary files, and validate_workspace for the available public source and syntax checks. There is no shell, test runner, build command, runtime preview, or device tool; do not create helper scripts you cannot execute. After the requested edits and available checks are complete, finish with a concise summary and report unavailable execution or visual checks as unverified.' },
     { role: 'user', content: `Task: ${task.description}\n\nAIUI skill entrypoint:\n${skillText}\n\nUse list_skill/read_skill for linked references. Use list_workspace/read_workspace/write_workspace for project files.` },
@@ -125,8 +126,8 @@ export async function infer(task, workspace, { apiKey, model, provider, skill, m
     complete: true,
     pricedRequests: 0,
     unpricedRequests: 0,
-    pricingSource: isOpenAI ? null : PRICING_SOURCE,
-    pricingAsOf: isOpenAI ? null : PRICING_AS_OF,
+    pricingSource: hasPublicPricing ? PRICING_SOURCE : null,
+    pricingAsOf: hasPublicPricing ? PRICING_AS_OF : null,
   };
   let status = 'max_steps';
   let finalMessage = '';
@@ -136,7 +137,7 @@ export async function infer(task, workspace, { apiKey, model, provider, skill, m
   for (let step = 1; step <= maxSteps; step++) {
     let completion;
     try {
-      completion = await requestCompletion({ apiKey, model: config.model, messages, fetchImpl });
+      completion = await requestCompletion({ endpoint: config.endpoint, apiKey, model: config.model, messages, fetchImpl });
     } catch (error) {
       status = 'error';
       errorMessage = errorText(error);
@@ -154,9 +155,9 @@ export async function infer(task, workspace, { apiKey, model, provider, skill, m
       ?? (Number.isInteger(cacheHit) ? completion.usage.prompt_tokens - cacheHit : undefined);
     usage.promptCacheHitTokens += cacheHit ?? 0;
     usage.promptCacheMissTokens += cacheMiss ?? 0;
-    const requestCost = isOpenAI ? null : estimateRequestCost({
+    const requestCost = hasPublicPricing ? estimateRequestCost({
       model: config.model, usage: completion.usage, at: completion.requestedAt,
-    });
+    }) : null;
     if (requestCost) {
       cost.knownUsd += requestCost.estimatedUsd;
       cost.pricedRequests++;

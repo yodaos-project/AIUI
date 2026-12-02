@@ -5,7 +5,7 @@ import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { optionValue, parseMaxSteps, resolvedRate } from '../src/cli-utils.js';
+import { modelOptions, optionValue, parseMaxSteps, resolvedRate } from '../src/cli-utils.js';
 import { modelConfig } from '../src/model-provider.js';
 import { root, tasks } from '../src/schema.js';
 
@@ -139,7 +139,7 @@ export function markdownReport(summary) {
 }
 
 /** Invoke the existing infer command once, retaining stdout and stderr. */
-async function runTask(task, workspaceRoot, outputDir, { model, provider, maxSteps }) {
+async function runTask(task, workspaceRoot, outputDir, { model, provider, apiProtocol, maxSteps, env }) {
   const id = task.id;
   const outputFile = path.join(outputDir, `${id}.infer.json`);
   const args = [
@@ -150,7 +150,8 @@ async function runTask(task, workspaceRoot, outputDir, { model, provider, maxSte
     '--max-steps', String(maxSteps),
     '--output', outputFile,
   ];
-  const child = spawn(process.execPath, args, { cwd: repository, stdio: ['ignore', 'pipe', 'pipe'] });
+  if (apiProtocol) args.push('--api-protocol', apiProtocol);
+  const child = spawn(process.execPath, args, { cwd: repository, env, stdio: ['ignore', 'pipe', 'pipe'] });
   let stdout = '';
   let stderr = '';
   child.stdout.on('data', chunk => { stdout += chunk; });
@@ -176,15 +177,16 @@ async function runTask(task, workspaceRoot, outputDir, { model, provider, maxSte
 }
 
 async function main(args) {
-  const { model, provider, keyEnv } = modelConfig({
-    model: optionValue(args, '--model'),
-    provider: optionValue(args, '--provider'),
-  });
+  const selection = modelOptions(args);
+  const { model, provider, keyEnv } = modelConfig(selection);
   if (!process.env[keyEnv]?.trim()) {
     throw new Error(`${keyEnv} is missing`);
   }
 
   const maxSteps = parseMaxSteps(optionValue(args, '--max-steps'));
+  const { apiProtocol, baseUrl } = selection;
+  // Pass the URL through the environment so it stays out of each child command line.
+  const env = baseUrl === undefined ? process.env : { ...process.env, AIUI_BENCHMARK_API_BASE_URL: baseUrl };
   const concurrency = Number(optionValue(args, '--concurrency') ?? 4);
   if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 32) {
     throw new Error('--concurrency must be an integer from 1 to 32');
@@ -201,7 +203,7 @@ async function main(args) {
 
   try {
     results = await runConcurrent(catalog, concurrency, async task => {
-      const result = await runTask(task, workspaceRoot, outputDir, { model, provider, maxSteps });
+      const result = await runTask(task, workspaceRoot, outputDir, { model, provider, apiProtocol, maxSteps, env });
       process.stdout.write(`${task.id}: ${result.status}, resolved=${result.resolved}\n`);
       return result;
     });

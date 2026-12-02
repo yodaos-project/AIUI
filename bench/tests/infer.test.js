@@ -108,6 +108,63 @@ test('OpenAI replays Responses items and matches tool outputs to call IDs', asyn
   assert.equal(JSON.parse(outputs[1].output).value.valid, true);
 }));
 
+test('gateway infer uses the configured base and model and replays Chat Completions tools', async () => withWorkspace(async (task, workspace) => {
+  const baseUrl = 'https://gateway.example.test/api/v1/';
+  const toolCall = {
+    id: 'call_1', type: 'function',
+    function: { name: 'write_workspace', arguments: JSON.stringify({ path: 'pages/index/index.ink', content: solution }) },
+  };
+  const replies = [
+    { finish_reason: 'tool_calls', message: { role: 'assistant', content: null, tool_calls: [toolCall] } },
+    { finish_reason: 'stop', message: { role: 'assistant', content: 'Done.' } },
+  ];
+  const requests = [];
+  const result = await infer(task, workspace, {
+    provider: 'custom', apiProtocol: 'chat-completions', model: 'gpt-custom-alias', baseUrl, apiKey: 'fixture-gateway-key',
+    skill: path.resolve(root, '../skills/aiui-dev'),
+    fetchImpl: async (url, options) => {
+      assert.equal(url, baseUrl + 'chat/completions');
+      assert.equal(options.redirect, 'error');
+      assert.equal(options.headers.Authorization, 'Bearer fixture-gateway-key');
+      requests.push(JSON.parse(options.body));
+      return Response.json({ choices: [replies.shift()], usage: { prompt_tokens: 30, completion_tokens: 5 } });
+    },
+  });
+  assert.equal(result.status, 'completed', result.error);
+  assert.equal(result.grading.resolved, true);
+  assert.equal(result.provider, 'custom');
+  assert.equal(result.model, 'gpt-custom-alias');
+  assert.equal(requests[0].model, result.model);
+  assert.equal(requests[0].messages[0].role, 'system');
+  assert.ok(requests[0].tools.some(tool => tool.function.name === 'write_workspace'));
+  assert.deepEqual(requests[1].messages.at(-2).tool_calls, [toolCall]);
+  assert.equal(requests[1].messages.at(-1).tool_call_id, toolCall.id);
+  assert.equal(JSON.parse(requests[1].messages.at(-1).content).ok, true);
+  assert.equal(result.usage.promptTokens, 60);
+  assert.equal(result.cost.estimatedUsd, null);
+  assert.equal(result.cost.pricingSource, null);
+  assert.ok(!JSON.stringify(result).includes(baseUrl));
+  assert.ok(!JSON.stringify(result).includes('fixture-gateway-key'));
+}));
+
+test('gateway errors omit private request and response details', async () => withWorkspace(async (task, workspace) => {
+  const options = {
+    provider: 'custom', apiProtocol: 'chat-completions', model: 'custom-model', baseUrl: 'https://gateway.example.test/v1',
+    apiKey: 'fixture-gateway-key', skill: path.resolve(root, '../skills/aiui-dev'),
+  };
+  const fixtures = [
+    [() => { throw new Error(options.baseUrl); }, 'Chat Completions gateway request failed'],
+    [() => new Response(options.apiKey, { status: 401 }), 'Chat Completions gateway returned HTTP 401'],
+    [() => new Response(options.apiKey), 'Chat Completions gateway returned an unsupported response'],
+  ];
+  for (const [fetchImpl, expected] of fixtures) {
+    const result = await infer(task, workspace, { ...options, fetchImpl });
+    assert.equal(result.status, 'error');
+    assert.equal(result.error, expected);
+    assert.equal(result.steps, 0);
+  }
+}));
+
 test('OpenAI incomplete responses do not execute partial tool calls', async () => withWorkspace(async (task, workspace) => {
   const page = path.join(workspace, 'pages/index/index.ink');
   const result = await infer(task, workspace, {
