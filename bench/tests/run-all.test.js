@@ -104,12 +104,16 @@ test('run-all rejects a missing secret before creating result files', async () =
   const parent = await mkdtemp(path.join(os.tmpdir(), 'aiui-bench-run-all-'));
   try {
     const outputDir = path.join(parent, 'results');
-    const result = spawnSync(process.execPath, [runner, '--output-dir', outputDir], {
+    const run = (modelArgs, keys) => spawnSync(process.execPath, [runner, '--output-dir', outputDir, ...modelArgs], {
       encoding: 'utf8',
-      env: { ...process.env, DEEPSEEK_API_KEY: '' },
+      env: { ...process.env, ...keys },
     });
+    const result = run([], { DEEPSEEK_API_KEY: '' });
     assert.equal(result.status, 2);
     assert.match(result.stderr, /DEEPSEEK_API_KEY is missing/);
+    const openai = run(['--provider', 'openai'], { OPENAI_API_KEY: '', DEEPSEEK_API_KEY: 'test-key' });
+    assert.equal(openai.status, 2);
+    assert.match(openai.stderr, /OPENAI_API_KEY is missing/);
   } finally {
     await rm(parent, { recursive: true, force: true });
   }

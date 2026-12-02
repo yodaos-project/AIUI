@@ -32,7 +32,7 @@ npm run --silent bench -- summary bench/results/counter.grade.json
 
 `prepare` 复制初始项目，目标目录已存在时会拒绝执行。每次尝试都使用新的目录。`grade ID` 不带 `--workspace` 时会给仓库内的初始 fixture 评分；初始状态通常应为未通过。
 
-### 用 DeepSeek 跑单个任务
+### 用 API 模型跑单个任务
 
 可以在本地环境设置 `DEEPSEEK_API_KEY`，也可以把密钥存在仓库外的文本文件中。不要把密钥写进任务 fixture 或结果文件。
 
@@ -45,7 +45,18 @@ npm run --silent bench -- infer 002-create-counter \
 npm run --silent bench -- summary bench/results/counter.infer.json
 ```
 
-`infer` 会在工作区不存在时先准备项目，再调用模型并评分。工作区已存在时会复用它，因此新一轮运行应换新路径。工作区必须位于 AIUI 仓库外。`--model` 默认是 `deepseek-flash`；`--skill` 可选择其他 `aiui-dev` skill 目录；`--max-steps` 默认 30，可设为 1–100。结果文件包含调用轨迹、token 用量、skill 指纹、状态和评分，不保存 API key。
+运行 OpenAI 时，设置 `OPENAI_API_KEY`，也可以通过 `--api-key-file` 指定存有 OpenAI 密钥的文件。
+
+```sh
+npm run --silent bench -- infer 002-create-counter \
+  --workspace /tmp/aiui-counter-openai \
+  --provider openai --model gpt-6.2-sol \
+  --output bench/results/counter.openai.infer.json
+```
+
+`--provider openai` 默认使用 `gpt-6.2-sol`。直接指定 `gpt-*` 或 `o` 系列模型 ID 时，CLI 也会自动选择 OpenAI。要运行其他支持 Responses 函数调用的 OpenAI 模型，通过 `--provider openai --model` 指定准确的 API 模型 ID。两个参数都省略时，默认使用 DeepSeek 的 `deepseek-flash`。OpenAI 使用 Responses API，关闭响应存储，沿用模型默认推理强度，每轮输出上限为 16,384 token。
+
+`infer` 会在工作区不存在时先准备项目，再调用模型并评分。每次从初始状态运行时，请选择 AIUI 仓库外的新工作区。`--skill` 可指定其他 `aiui-dev` 目录。`--max-steps` 默认 30，范围为 1–100。结果包含调用轨迹、token 用量、skill 指纹、状态和评分。API 密钥仅用于请求。
 
 模型可使用工作区列举/读写工具、删除单个普通文件的 `delete_workspace`、只读 skill 工具，以及 `validate_workspace`。校验只检查公开 AIUI 源码规则和 JSON/JavaScript 语法，不执行提交的代码，也不透露任务隐藏评分；运行时、布局、设备及未支持的 TypeScript 检查会列为未验证。模型会话没有 shell、构建、测试运行器或预览工具。完成需求和可用检查后应结束；写入并重读校验脚本不等于执行。删除过时源码形式，不要用空文件代替删除。
 
@@ -60,7 +71,7 @@ npm run --silent bench -- grade-all \
   --workspaces /tmp/aiui-bench-manual --output-dir bench/results/manual
 ```
 
-使用 DeepSeek 时，批量脚本会在独立工作区并行调用 `infer`，生成 `summary.json`、`report.md`、每个任务的 infer 轨迹和工作区。先在环境变量中设置 `DEEPSEEK_API_KEY`：
+批量脚本为每个任务创建独立工作区并调用 `infer`，生成 `summary.json`、`report.md`、每个任务的推理轨迹和工作区。它接受相同的 provider 和模型参数。运行 DeepSeek 时设置 `DEEPSEEK_API_KEY`，运行 OpenAI 时设置 `OPENAI_API_KEY`。
 
 ```sh
 node bench/scripts/run-all.js \
@@ -76,11 +87,11 @@ node bench/scripts/run-all.js \
 
 ### 在 GitHub Actions 跑完整任务集
 
-在仓库的 Actions secrets 中添加名为 `DEEPSEEK_API_KEY` 的密钥。进入仓库 **Actions** 页面，选择 **AIUI Coding Benchmark**，点击 **Run workflow**，勾选一个或两个模型，并设置最大步数和任务并发数（默认 4）。所选模型依次运行，每个模型内部并行执行任务。GitHub 的 `choice` 输入只能单选，因此每个支持的模型使用独立的勾选框。该 workflow 仅手动触发，先运行测试框架的测试，再对每个选中模型执行全部任务。要在页面看到 **Run workflow** 按钮，workflow 文件须位于仓库默认分支。
+按需添加仓库 Actions secret。DeepSeek 使用 `DEEPSEEK_API_KEY`，GPT-6.2 Sol 使用 `OPENAI_API_KEY`。进入 **Actions** → **AIUI Coding Benchmark** → **Run workflow**，勾选模型并设置最大步数和任务并发数（默认 4）。只跑 OpenAI 时，取消默认勾选的 DeepSeek。该 workflow 先测试框架，再依次运行选中的模型，每个模型内部并行执行任务。要在页面看到 **Run workflow** 按钮，workflow 文件须位于仓库默认分支。
 
-对应 workflow 运行页面的 **Summary** 首先用表格汇总所选模型的 resolved 分数和预估平均美元费用（总费用除以全部任务数）。展开各模型的 **Details** 可查看每个任务的结果与费用。如果有任务缺少费用估算，该模型的平均费用显示为 `N/A`。下载 `aiui-bench-<run-id>-<attempt>` artifact，可获得各模型的 `summary.json`、`report.md`、infer 轨迹和生成的工作区。只要所有选中模型都生成了完整报告，即使有任务未通过或单个任务出错，Actions job 仍视为成功；缺少报告或批量运行未完成仍会失败。结果中不包含 API key。workflow 名称和报告格式不限定 Provider；目前 infer CLI 仅支持 DeepSeek 模型。
+对应 workflow 运行页面的 **Summary** 首先用表格汇总所选模型的 resolved 分数和预估平均美元费用（总费用除以全部任务数）。展开各模型的 **Details** 可查看每个任务的结果与费用。如果有任务缺少费用估算，该模型的平均费用显示为 `N/A`。下载 `aiui-bench-<run-id>-<attempt>` artifact，可获得各模型的 `summary.json`、`report.md`、infer 轨迹和生成的工作区。只要所有选中模型都生成了完整报告，即使有任务未通过或单个任务出错，Actions job 仍视为成功；缺少报告或批量运行未完成仍会失败。结果中不包含 API key。
 
-费用根据 API 每次请求返回的缓存命中、未命中和输出 token 数，以及请求发生时的 UTC 峰时／非峰时，按 [DeepSeek 官方美元价格](https://api-docs.deepseek.com/quick_start/pricing/)估算。`src/pricing.js` 中的单价快照日期为 2026-09-30；官方调价后须更新。若任务缺少用量信息或有 API 请求失败，费用显示为 `N/A`，报告和 `bench summary` 仍保留已知费用的小计；实际扣费以 Provider 账单为准。
+OpenAI 运行记录 token 用量，费用显示为 `N/A`，因为 Benchmark 尚无 OpenAI 价格表。DeepSeek 费用按[官方美元价格](https://api-docs.deepseek.com/quick_start/pricing/)估算，依据每次请求的 UTC 峰时或非峰时、缓存命中和未命中数量，以及输出 token 数。`src/pricing.js` 中的单价快照日期为 2026-09-30。缺少用量或 API 请求失败时，估算费用显示为 `N/A`。报告和 `bench summary` 会保留已知费用的小计。
 
 ## 新增任务
 
@@ -198,3 +209,4 @@ npm run --silent bench -- grade 081-create-greeting --workspace /tmp/aiui-greeti
 评分版本 2 将上述规则对齐 AIUI 0.19，评分记录及批量摘要包含 `gradingVersion`。规则版本不同时，不直接比较历史摘要，应先用同一当前框架重评两轮保留工作区。重评分只衡量保留产物：历史 `max_steps` 即使代码通过仍算未完成，也无法衡量新增模型工具和提示的效果；这些改动需要独立、重复的新推理运行。
 
 DeepSeek 请求格式和模型 ID 参见 [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/) 与 [Tool Calls 指南](https://api-docs.deepseek.com/guides/tool_calls/)。
+OpenAI 请求格式参见 [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create) 和[函数调用指南](https://developers.openai.com/api/docs/guides/function-calling)。

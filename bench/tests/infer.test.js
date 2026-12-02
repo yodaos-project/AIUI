@@ -50,6 +50,83 @@ test('DeepSeek infer writes workspace through tools then grades it', async () =>
   assert.equal(await readFile(path.join(workspace, 'pages/index/index.ink'), 'utf8'), solution);
 }));
 
+test('OpenAI replays Responses items and matches tool outputs to call IDs', async () => withWorkspace(async (task, workspace) => {
+  const reasoning = { type: 'reasoning', id: 'rs_1', summary: [], encrypted_content: 'encrypted-test-state' };
+  const commentary = {
+    type: 'message', id: 'msg_1', role: 'assistant', phase: 'commentary',
+    content: [{ type: 'output_text', text: 'Writing the Page.' }],
+  };
+  const write = {
+    type: 'function_call', id: 'fc_1', call_id: 'call_1', name: 'write_workspace',
+    arguments: JSON.stringify({ path: 'pages/index/index.ink', content: solution }),
+  };
+  const validate = { type: 'function_call', id: 'fc_2', call_id: 'call_2', name: 'validate_workspace', arguments: '{}' };
+  const requests = [];
+  const replies = [
+    { status: 'completed', output: [{ ...reasoning, created_by: 'agent_1' }, commentary, write, validate], usage: {
+      input_tokens: 150, input_tokens_details: { cached_tokens: 100 }, output_tokens: 30, output_tokens_details: { reasoning_tokens: 10 },
+    } },
+    { status: 'completed', output: [commentary, {
+      type: 'message', role: 'assistant', phase: 'final_answer',
+      content: [{ type: 'output_text', text: 'Done.' }],
+    }], usage: { input_tokens: 200, input_tokens_details: { cached_tokens: 150 }, output_tokens: 5 } },
+  ];
+  const result = await infer(task, workspace, {
+    apiKey: 'test-key',
+    model: 'gpt-6.2-sol',
+    skill: path.resolve(root, '../skills/aiui-dev'),
+    fetchImpl: async (url, options) => {
+      requests.push(JSON.parse(options.body));
+      assert.equal(url, 'https://api.openai.com/v1/responses');
+      assert.equal(options.headers.Authorization, 'Bearer test-key');
+      return { ok: true, json: async () => replies.shift() };
+    },
+  });
+  assert.equal(result.status, 'completed', result.error);
+  assert.equal(result.grading.resolved, true);
+  assert.equal(result.provider, 'openai');
+  assert.equal(result.finalMessage, 'Done.');
+  assert.equal(result.steps, 2);
+  assert.deepEqual(result.usage, {
+    promptTokens: 350, completionTokens: 35, promptCacheHitTokens: 250, promptCacheMissTokens: 100,
+  });
+  assert.equal(result.cost.estimatedUsd, null);
+  assert.equal(result.cost.pricingSource, null);
+  assert.equal(result.trace[0].usage.completion_tokens_details.reasoning_tokens, 10);
+  assert.ok(!JSON.stringify(result).includes('test-key'));
+  assert.ok(!JSON.stringify(result).includes(reasoning.encrypted_content));
+  assert.equal(requests[0].model, 'gpt-6.2-sol');
+  assert.equal(requests[0].store, false);
+  assert.equal(requests[0].input[0].role, 'developer');
+  assert.ok(requests[0].tools.every(tool => tool.type === 'function' && tool.strict && tool.name && !tool.function));
+  assert.deepEqual(requests[1].input.slice(0, 6), [...requests[0].input, reasoning, commentary, write, validate]);
+  const outputs = requests[1].input.slice(6);
+  assert.deepEqual(outputs.map(({ type, call_id }) => [type, call_id]), [
+    ['function_call_output', 'call_1'], ['function_call_output', 'call_2'],
+  ]);
+  assert.equal(JSON.parse(outputs[0].output).ok, true);
+  assert.equal(JSON.parse(outputs[1].output).value.valid, true);
+}));
+
+test('OpenAI incomplete responses do not execute partial tool calls', async () => withWorkspace(async (task, workspace) => {
+  const page = path.join(workspace, 'pages/index/index.ink');
+  const result = await infer(task, workspace, {
+    apiKey: 'test-key', provider: 'openai', skill: path.resolve(root, '../skills/aiui-dev'),
+    fetchImpl: async () => ({ ok: true, json: async () => ({
+      status: 'incomplete',
+      incomplete_details: { reason: 'max_output_tokens' },
+      output: [{
+        type: 'function_call', call_id: 'call_1', name: 'write_workspace',
+        arguments: JSON.stringify({ path: 'pages/index/index.ink', content: solution }),
+      }],
+    }) }),
+  });
+  assert.equal(result.model, 'gpt-6.2-sol');
+  assert.equal(result.status, 'error');
+  assert.match(result.error, /max_output_tokens/);
+  await assert.rejects(readFile(page), { code: 'ENOENT' });
+}));
+
 test('infer can remove obsolete files, validate public source, and finish without a shell', async () => withWorkspace(async (task, workspace) => {
   await mkdir(path.join(workspace, 'pages/index'), {recursive: true});
   await writeFile(path.join(workspace, 'pages/index/index.js'), 'obsolete');
