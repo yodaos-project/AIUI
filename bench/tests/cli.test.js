@@ -52,6 +52,19 @@ test('CLI reports an empty key file even when an environment key exists', async 
   } finally { await rm(parent, { recursive: true, force: true }); }
 });
 
+test('CLI selects the OpenAI credential for GPT models before preparing a workspace', async () => {
+  const parent = await mkdtemp(path.join(os.tmpdir(), 'aiui-cli-openai-'));
+  try {
+    const destination = path.join(parent, 'workspace');
+    const result = run(['infer', '001-create-page', '--workspace', destination, '--model', 'gpt-6.2-sol'], {
+      OPENAI_API_KEY: ' ',
+    });
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /set OPENAI_API_KEY or pass --api-key-file/);
+    assert.equal(await absent(destination), true);
+  } finally { await rm(parent, { recursive: true, force: true }); }
+});
+
 test('CLI rejects a symlinked path into the repository before preparing', async () => {
   const parent = await mkdtemp(path.join(os.tmpdir(), 'aiui-cli-path-'));
   try {

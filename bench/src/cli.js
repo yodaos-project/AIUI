@@ -10,10 +10,11 @@ import path from 'node:path';
 import { assertOutsideRepository, optionValue, parseMaxSteps, resolvedRate } from './cli-utils.js';
 import { grade } from './grader.js';
 import { infer } from './infer.js';
+import { modelConfig } from './model-provider.js';
 import { getTask, root, tasks } from './schema.js';
 import { prepare } from './workspace.js';
 
-const usage = 'usage: bench list | inspect ID | prepare ID --workspace PATH | infer ID --workspace PATH [--model MODEL] [--api-key-file PATH] [--skill PATH] [--max-steps N] [--output FILE] | prepare-all --workspaces PATH | grade ID [--workspace PATH] [--output FILE] | grade-all --workspaces PATH [--output-dir PATH] | summary RESULT.json...';
+const usage = 'usage: bench list | inspect ID | prepare ID --workspace PATH | infer ID --workspace PATH [--provider deepseek|openai] [--model MODEL] [--api-key-file PATH] [--skill PATH] [--max-steps N] [--output FILE] | prepare-all --workspaces PATH | grade ID [--workspace PATH] [--output FILE] | grade-all --workspaces PATH [--output-dir PATH] | summary RESULT.json...';
 
 /** Emit one machine-readable JSON value to stdout. */
 function print(value) {
@@ -88,7 +89,7 @@ async function gradeAll(options) {
  * supplied empty file is an error rather than a fallback to another key.
  * Never include the key in CLI JSON output or result artifacts.
  */
-async function apiKeyFromOptions(options) {
+async function apiKeyFromOptions(options, keyEnv) {
   const keyFile = optionValue(options, '--api-key-file');
   if (keyFile) {
     const file = path.resolve(keyFile);
@@ -96,10 +97,11 @@ async function apiKeyFromOptions(options) {
     if (!apiKey) throw new Error(`API key file is empty: ${file}`);
     return apiKey;
   }
-  if (!process.env.DEEPSEEK_API_KEY) {
-    throw new Error('set DEEPSEEK_API_KEY or pass --api-key-file PATH for infer');
+  const apiKey = process.env[keyEnv]?.trim();
+  if (!apiKey) {
+    throw new Error(`set ${keyEnv} or pass --api-key-file PATH for infer`);
   }
-  return process.env.DEEPSEEK_API_KEY;
+  return apiKey;
 }
 
 /**
@@ -111,22 +113,26 @@ async function inferTask(id, options) {
   const task = await getTask(id);
   const workspace = path.resolve(requireOption(options, '--workspace', 'infer'));
   const maxSteps = parseMaxSteps(optionValue(options, '--max-steps'));
-  const model = optionValue(options, '--model') || 'deepseek-flash';
+  const { model, provider, keyEnv } = modelConfig({
+    model: optionValue(options, '--model'),
+    provider: optionValue(options, '--provider'),
+  });
   const skill = path.resolve(optionValue(options, '--skill') || path.join(root, '../skills/aiui-dev'));
   const outputFile = optionValue(options, '--output');
 
   const repository = await realpath(path.resolve(root, '..'));
   await assertOutsideRepository(repository, workspace);
-  const apiKey = await apiKeyFromOptions(options);
+  const apiKey = await apiKeyFromOptions(options, keyEnv);
   if (!await exists(workspace)) await prepare(task, workspace);
   await assertOutsideRepository(repository, await realpath(workspace));
 
-  const result = await infer(task, workspace, { apiKey, model, skill, maxSteps });
+  const result = await infer(task, workspace, { apiKey, model, provider, skill, maxSteps });
   const outputPath = path.resolve(outputFile || path.join(root, 'results', `${task.id}-${Date.now()}.json`));
   await saveJson(outputPath, result);
 
   print({
     task: id,
+    provider: result.provider,
     model: result.model,
     status: result.status,
     resolved: result.grading?.resolved ?? false,

@@ -32,7 +32,7 @@ npm run --silent bench -- summary bench/results/counter.grade.json
 
 `prepare` copies the starting fixture and refuses an existing destination. Use a fresh directory for each attempt. `grade ID` without `--workspace` grades the checked-in starting fixture, which is normally expected to be unresolved.
 
-### Run one task with DeepSeek
+### Run one task with an API model
 
 Set `DEEPSEEK_API_KEY` in your local environment or store the key in a local text file outside this repository. Never put a key in a task fixture or result file.
 
@@ -45,7 +45,18 @@ npm run --silent bench -- infer 002-create-counter \
 npm run --silent bench -- summary bench/results/counter.infer.json
 ```
 
-`infer` prepares the workspace if it does not exist, then runs the model and grades its files. An existing workspace is reused, so choose a new path for a clean run. The workspace must be outside the AIUI repository. `--model` defaults to `deepseek-flash`; `--skill` selects an alternative `aiui-dev` skill directory; `--max-steps` defaults to 30 (range 1–100). The output contains the trace, token usage, skill fingerprint, status, and grading. The key is used only for the API request.
+To run OpenAI, set `OPENAI_API_KEY` or pass `--api-key-file` with an OpenAI key.
+
+```sh
+npm run --silent bench -- infer 002-create-counter \
+  --workspace /tmp/aiui-counter-openai \
+  --provider openai --model gpt-6.2-sol \
+  --output bench/results/counter.openai.infer.json
+```
+
+`--provider openai` defaults to `gpt-6.2-sol`. The CLI also selects OpenAI for `gpt-*` and `o`-series model IDs. To use another OpenAI model that supports function calls through Responses, pass its exact API model ID with `--provider openai --model`. With neither flag, the default is DeepSeek's `deepseek-flash`. OpenAI uses the Responses API with storage disabled, the model's default reasoning effort, and a 16,384-output-token cap per turn.
+
+`infer` prepares the workspace if it does not exist, then runs the model and grades its files. Choose a new workspace outside the AIUI repository for each clean run. `--skill` selects an alternative `aiui-dev` directory. `--max-steps` defaults to 30 (range 1–100). The output contains the trace, token usage, skill fingerprint, status, and grading. The key is used only for the API request.
 
 The model has workspace listing/read/write tools, `delete_workspace` for one regular file, read-only skill tools, and `validate_workspace`. Validation checks public AIUI source rules and JSON/JavaScript syntax without executing submitted code or revealing hidden task checks. It reports runtime, layout, device, and unsupported TypeScript checks as unverified. There is no shell, build, test runner, or preview tool in the model session. Finish after the requested edits and available checks; writing and rereading a helper script does not execute it. Delete obsolete source forms rather than replacing them with empty files.
 
@@ -60,7 +71,7 @@ npm run --silent bench -- grade-all \
   --workspaces /tmp/aiui-bench-manual --output-dir bench/results/manual
 ```
 
-For DeepSeek, the batch runner invokes `infer` once per task in a fresh workspace, then writes `summary.json`, `report.md`, individual infer traces, and the generated workspaces. Set `DEEPSEEK_API_KEY` in the environment before running it:
+The batch runner invokes `infer` once per task in a fresh workspace, then writes `summary.json`, `report.md`, individual infer traces, and the generated workspaces. It accepts the same provider and model flags. Export `DEEPSEEK_API_KEY` for DeepSeek or `OPENAI_API_KEY` for OpenAI.
 
 ```sh
 node bench/scripts/run-all.js \
@@ -76,11 +87,11 @@ Exit codes: `grade` and `infer` return 0 for a resolved result, 1 for an unresol
 
 ### Run the complete suite in GitHub Actions
 
-Add a repository Actions secret named `DEEPSEEK_API_KEY`. In the repository's **Actions** tab, select **AIUI Coding Benchmark**, click **Run workflow**, check one or both model boxes, and set the maximum steps and task concurrency (default 4). Selected models run sequentially, with parallel tasks within each model. GitHub's `choice` input supports only one selection, so each supported model has its own checkbox. The workflow runs only when manually dispatched, executes the harness tests, then runs every task once per selected model. The workflow file must be on the repository's default branch for the **Run workflow** button to appear.
+Add the repository Actions secret for each provider you plan to run. Use `DEEPSEEK_API_KEY` for DeepSeek and `OPENAI_API_KEY` for GPT-6.2 Sol. In **Actions** → **AIUI Coding Benchmark** → **Run workflow**, select the model checkboxes and set the maximum steps and task concurrency (default 4). For an OpenAI-only run, clear the default DeepSeek checkbox. The workflow tests the harness, then runs the selected models sequentially with parallel tasks within each model. The workflow file must be on the repository's default branch for the **Run workflow** button to appear.
 
-The workflow run's **Summary** page starts with a table comparing the selected models' resolved scores and estimated average USD cost per task (total cost divided by all tasks). Expand **Details** to see each model's per-task results and costs. If any task lacks a cost estimate, that model's average is `N/A`. Download the `aiui-bench-<run-id>-<attempt>` artifact for each model's `summary.json`, `report.md`, infer traces, and generated workspaces. The Actions job succeeds once every selected model has produced complete reports, even when some tasks are unresolved or have per-task errors. A missing report or a batch setup failure still fails the job. Results do not include the API key. The workflow name and report format are provider-neutral; the current inference CLI supports DeepSeek models only.
+The workflow run's **Summary** page starts with a table comparing the selected models' resolved scores and estimated average USD cost per task (total cost divided by all tasks). Expand **Details** to see each model's per-task results and costs. If any task lacks a cost estimate, that model's average is `N/A`. Download the `aiui-bench-<run-id>-<attempt>` artifact for each model's `summary.json`, `report.md`, infer traces, and generated workspaces. The Actions job succeeds once every selected model has produced complete reports, even when some tasks are unresolved or have per-task errors. A missing report or a batch setup failure still fails the job. Results do not include the API key.
 
-Costs are estimates from the API's per-request cache-hit, cache-miss, and output token counts, using the [published DeepSeek USD prices](https://api-docs.deepseek.com/quick_start/pricing/) and each request's UTC peak/off-peak period. The rate table in `src/pricing.js` is dated 2026-09-30 and must be updated when prices change. A task with missing usage or a failed API request shows `N/A` rather than a misleading zero; the report and `bench summary` keep a known-cost subtotal. The provider's billing record remains authoritative.
+OpenAI runs record token usage and show `N/A` for cost because the benchmark has no OpenAI pricing table. DeepSeek estimates use the [published USD prices](https://api-docs.deepseek.com/quick_start/pricing/), the request's UTC peak/off-peak period, and its cache-hit, cache-miss, and output tokens. The rate table in `src/pricing.js` is dated 2026-09-30. Missing usage or a failed API request makes the estimate `N/A`. The report and `bench summary` retain any known subtotal.
 
 ## Add a new task
 
@@ -198,3 +209,4 @@ These 80 tasks cover Page state and event handling, Widgets, Workers, geolocatio
 Grading version 2 aligns these rules with AIUI 0.19. Grade records and batch summaries include `gradingVersion`; historical summaries must not be compared directly across rule versions. Regrade both saved workspace sets with the same current harness first. This measures saved artifacts only: a historical `max_steps` run remains incomplete even when its code passes, and regrading does not measure the effect of the new model tools or prompt. Use fresh repeated inference runs to evaluate those changes.
 
 The DeepSeek request format and model IDs follow the [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/) and [Tool Calls guide](https://api-docs.deepseek.com/guides/tool_calls/).
+OpenAI uses the [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create) and its [function calling](https://developers.openai.com/api/docs/guides/function-calling) protocol.

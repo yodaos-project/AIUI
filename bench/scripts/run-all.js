@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { optionValue, parseMaxSteps, resolvedRate } from '../src/cli-utils.js';
+import { modelConfig } from '../src/model-provider.js';
 import { root, tasks } from '../src/schema.js';
 
 const repository = path.resolve(root, '..');
@@ -63,7 +64,7 @@ function resultFor(task, infer, exitCode, stderr) {
  * Summarize all catalog entries, including runs that failed before writing an
  * infer JSON file. A missing record must never inflate the resolved rate.
  */
-export function summarizeRuns(results, model, startedAt, finishedAt) {
+export function summarizeRuns(results, model, startedAt, finishedAt, provider = modelConfig({ model }).provider) {
   const gradingVersions = [...new Set(results.map(result => result.gradingVersion ?? null))];
   const resolved = results.filter(result => result.resolved).length;
   const usage = results.reduce((total, result) => ({
@@ -77,6 +78,7 @@ export function summarizeRuns(results, model, startedAt, finishedAt) {
     schemaVersion: 1,
     gradingVersion: gradingVersions.length === 1 ? gradingVersions[0] : null,
     gradingVersions,
+    provider,
     model,
     startedAt,
     finishedAt,
@@ -122,7 +124,9 @@ export function markdownReport(summary) {
     `Resolved: **${summary.resolved}/${summary.total} (${Math.round(summary.resolvedRate * 100)}%)**`,
     `Tokens: ${summary.usage.promptTokens} prompt, ${summary.usage.completionTokens} completion`,
     `Estimated API cost (USD): **${displayUsd(summary.cost.estimatedUsd)}**${summary.cost.complete ? '' : ` (known subtotal ${displayUsd(summary.cost.knownUsd)}; ${summary.cost.unpricedTasks} task(s) unavailable)`}`,
-    `Pricing: [published DeepSeek USD token rates](${summary.cost.pricingSource || 'https://api-docs.deepseek.com/quick_start/pricing/'}), snapshot ${summary.cost.pricingAsOf || 'unknown'}; cache hit/miss and UTC peak hours are applied per request. Estimates may differ from billed charges.`,
+    summary.cost.pricingSource
+      ? `Pricing uses [published USD token rates](${summary.cost.pricingSource}), snapshot ${summary.cost.pricingAsOf || 'unknown'}. Estimates may differ from billed charges.`
+      : 'No pricing snapshot is available for this run.',
     '',
     '| Task | Status | Resolved | Required | Regression | Violations | Est. cost (USD) |',
     '| --- | --- | --- | ---: | ---: | ---: | ---: |',
@@ -135,12 +139,13 @@ export function markdownReport(summary) {
 }
 
 /** Invoke the existing infer command once, retaining stdout and stderr. */
-async function runTask(task, workspaceRoot, outputDir, model, maxSteps) {
+async function runTask(task, workspaceRoot, outputDir, { model, provider, maxSteps }) {
   const id = task.id;
   const outputFile = path.join(outputDir, `${id}.infer.json`);
   const args = [
     cli, 'infer', id,
     '--workspace', path.join(workspaceRoot, id),
+    '--provider', provider,
     '--model', model,
     '--max-steps', String(maxSteps),
     '--output', outputFile,
@@ -171,11 +176,14 @@ async function runTask(task, workspaceRoot, outputDir, model, maxSteps) {
 }
 
 async function main(args) {
-  if (!process.env.DEEPSEEK_API_KEY?.trim()) {
-    throw new Error('DEEPSEEK_API_KEY is missing; configure the GitHub Actions secret');
+  const { model, provider, keyEnv } = modelConfig({
+    model: optionValue(args, '--model'),
+    provider: optionValue(args, '--provider'),
+  });
+  if (!process.env[keyEnv]?.trim()) {
+    throw new Error(`${keyEnv} is missing`);
   }
 
-  const model = optionValue(args, '--model') || 'deepseek-flash';
   const maxSteps = parseMaxSteps(optionValue(args, '--max-steps'));
   const concurrency = Number(optionValue(args, '--concurrency') ?? 4);
   if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 32) {
@@ -193,7 +201,7 @@ async function main(args) {
 
   try {
     results = await runConcurrent(catalog, concurrency, async task => {
-      const result = await runTask(task, workspaceRoot, outputDir, model, maxSteps);
+      const result = await runTask(task, workspaceRoot, outputDir, { model, provider, maxSteps });
       process.stdout.write(`${task.id}: ${result.status}, resolved=${result.resolved}\n`);
       return result;
     });
@@ -203,7 +211,7 @@ async function main(args) {
     await rm(workspaceRoot, { recursive: true, force: true });
   }
 
-  const summary = summarizeRuns(results, model, startedAt, new Date().toISOString());
+  const summary = summarizeRuns(results, model, startedAt, new Date().toISOString(), provider);
   const report = markdownReport(summary);
   await writeFile(path.join(outputDir, 'summary.json'), `${JSON.stringify(summary, null, 2)}\n`);
   await writeFile(path.join(outputDir, 'report.md'), report);
