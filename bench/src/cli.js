@@ -7,14 +7,14 @@
  */
 import { access, lstat, mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { assertOutsideRepository, optionValue, parseMaxSteps, resolvedRate } from './cli-utils.js';
+import { assertOutsideRepository, modelOptions, optionValue, parseMaxSteps, resolvedRate } from './cli-utils.js';
 import { grade } from './grader.js';
 import { infer } from './infer.js';
 import { modelConfig } from './model-provider.js';
 import { getTask, root, tasks } from './schema.js';
 import { prepare } from './workspace.js';
 
-const usage = 'usage: bench list | inspect ID | prepare ID --workspace PATH | infer ID --workspace PATH [--provider deepseek|openai|gateway] [--model MODEL] [--api-key-file PATH] [--skill PATH] [--max-steps N] [--output FILE] | prepare-all --workspaces PATH | grade ID [--workspace PATH] [--output FILE] | grade-all --workspaces PATH [--output-dir PATH] | summary RESULT.json...';
+const usage = 'usage: bench list | inspect ID | prepare ID --workspace PATH | infer ID --workspace PATH [--provider deepseek|openai|custom] [--api-protocol chat-completions] [--base-url URL] [--model MODEL] [--api-key-file PATH] [--skill PATH] [--max-steps N] [--output FILE] | prepare-all --workspaces PATH | grade ID [--workspace PATH] [--output FILE] | grade-all --workspaces PATH [--output-dir PATH] | summary RESULT.json...';
 
 /** Emit one machine-readable JSON value to stdout. */
 function print(value) {
@@ -113,10 +113,8 @@ async function inferTask(id, options) {
   const task = await getTask(id);
   const workspace = path.resolve(requireOption(options, '--workspace', 'infer'));
   const maxSteps = parseMaxSteps(optionValue(options, '--max-steps'));
-  const { model, provider, keyEnv } = modelConfig({
-    model: optionValue(options, '--model'),
-    provider: optionValue(options, '--provider'),
-  });
+  const selection = modelOptions(options);
+  const { keyEnv } = modelConfig(selection);
   const skill = path.resolve(optionValue(options, '--skill') || path.join(root, '../skills/aiui-dev'));
   const outputFile = optionValue(options, '--output');
 
@@ -126,7 +124,7 @@ async function inferTask(id, options) {
   if (!await exists(workspace)) await prepare(task, workspace);
   await assertOutsideRepository(repository, await realpath(workspace));
 
-  const result = await infer(task, workspace, { apiKey, model, provider, skill, maxSteps });
+  const result = await infer(task, workspace, { ...selection, apiKey, skill, maxSteps });
   const outputPath = path.resolve(outputFile || path.join(root, 'results', `${task.id}-${Date.now()}.json`));
   await saveJson(outputPath, result);
 

@@ -3,33 +3,38 @@ import { toolDefinitions } from './agent-tools.js';
 const providers = {
   deepseek: { defaultModel: 'deepseek-flash', keyEnv: 'DEEPSEEK_API_KEY', label: 'DeepSeek' },
   openai: { defaultModel: 'gpt-6.2-sol', keyEnv: 'OPENAI_API_KEY', label: 'OpenAI' },
-  gateway: { keyEnv: 'AIUI_BENCHMARK_API_KEY', label: 'Chat Completions gateway' },
+  custom: { keyEnv: 'AIUI_BENCHMARK_API_KEY', label: 'Chat Completions gateway' },
 };
 
-function gatewayEndpoint(baseUrl) {
+function chatCompletionsEndpoint(baseUrl) {
   const url = URL.canParse(baseUrl) ? new URL(baseUrl) : null;
   if (!url || !['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
-    throw new Error('Set AIUI_BENCHMARK_API_BASE_URL to an HTTP(S) API base URL without credentials, query, or fragment');
+    throw new Error('Set --base-url or AIUI_BENCHMARK_API_BASE_URL to an HTTP(S) API base URL without credentials, query, or fragment');
   }
   url.pathname = url.pathname.replace(/\/+$/, '') + '/chat/completions';
   return url.href;
 }
 
-export function modelConfig({ provider, model, baseUrl = process.env.AIUI_BENCHMARK_API_BASE_URL } = {}) {
+export function modelConfig({ provider, model, apiProtocol, baseUrl } = {}) {
   const selected = provider ?? (/^(?:gpt-|o\d)/i.test(model ?? '') ? 'openai' : 'deepseek');
   if (!Object.hasOwn(providers, selected)) {
-    throw new Error('provider must be deepseek, openai, or gateway');
+    throw new Error('provider must be deepseek, openai, or custom');
   }
   const { defaultModel, ...config } = providers[selected];
-  if (selected === 'gateway') {
-    if (!model?.trim()) throw new Error('--provider gateway requires an explicit --model');
-    return { provider: selected, model: model.trim(), ...config, endpoint: gatewayEndpoint(baseUrl) };
+  if (selected === 'custom') {
+    if (apiProtocol !== 'chat-completions') throw new Error('--provider custom requires --api-protocol chat-completions');
+    if (!model?.trim()) throw new Error('--provider custom requires an explicit --model');
+    const endpoint = chatCompletionsEndpoint(baseUrl ?? process.env.AIUI_BENCHMARK_API_BASE_URL);
+    return { provider: selected, model: model.trim(), ...config, endpoint };
+  }
+  if (apiProtocol !== undefined || baseUrl !== undefined) {
+    throw new Error('--api-protocol and --base-url require --provider custom');
   }
   return { provider: selected, model: model || defaultModel, ...config };
 }
 
 /** Send a model turn through an OpenAI-compatible Chat Completions endpoint. */
-export async function gatewayCompletion({ endpoint, apiKey, model, messages, fetchImpl = fetch }) {
+export async function chatCompletions({ endpoint, apiKey, model, messages, fetchImpl = fetch }) {
   const requestedAt = new Date();
   let response;
   try {

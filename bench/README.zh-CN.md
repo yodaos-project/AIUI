@@ -56,12 +56,13 @@ npm run --silent bench -- infer 002-create-counter \
 
 `--provider openai` 默认使用 `gpt-6.2-sol`。直接指定 `gpt-*` 或 `o` 系列模型 ID 时，CLI 也会自动选择 OpenAI。要运行其他支持 Responses 函数调用的 OpenAI 模型，通过 `--provider openai --model` 指定准确的 API 模型 ID。两个参数都省略时，默认使用 DeepSeek 的 `deepseek-flash`。OpenAI 使用 Responses API，关闭响应存储，沿用模型默认推理强度，每轮输出上限为 16,384 token。
 
-使用兼容 OpenAI Chat Completions 的网关时，将 `AIUI_BENCHMARK_API_BASE_URL` 设为 API 基础地址（例如 `https://gateway.example.com/v1`），通过执行环境注入 `AIUI_BENCHMARK_API_KEY`，或在运行 `infer` 时通过 `--api-key-file` 传入密钥。评测程序会在基础地址后拼接 `/chat/completions`。显式选择网关，并传入网关配置的准确模型 ID。
+使用兼容 OpenAI Chat Completions 的网关时，指定 `--provider custom --api-protocol chat-completions`，传入 API 基础地址和准确的模型 ID。评测程序会在基础地址后拼接 `/chat/completions`。在执行环境中设置 `AIUI_BENCHMARK_API_KEY`，或在运行 `infer` 时通过 `--api-key-file` 传入密钥。需要让地址留在环境配置中时，省略 `--base-url` 并设置 `AIUI_BENCHMARK_API_BASE_URL`。
 
 ```sh
 npm run --silent bench -- infer 002-create-counter \
   --workspace /tmp/aiui-counter-gateway \
-  --provider gateway --model your-model-id \
+  --provider custom --api-protocol chat-completions \
+  --base-url https://gateway.example.com/v1 --model your-model-id \
   --output bench/results/counter.gateway.infer.json
 ```
 
@@ -82,7 +83,7 @@ npm run --silent bench -- grade-all \
   --workspaces /tmp/aiui-bench-manual --output-dir bench/results/manual
 ```
 
-批量脚本为每个任务创建独立工作区并调用 `infer`，生成 `summary.json`、`report.md`、每个任务的推理轨迹和工作区。它接受相同的 provider 和模型参数。运行 DeepSeek 时设置 `DEEPSEEK_API_KEY`，运行 OpenAI 时设置 `OPENAI_API_KEY`，使用 `--provider gateway` 时设置上述两个网关环境变量。
+批量脚本为每个任务创建独立工作区并调用 `infer`，生成 `summary.json`、`report.md`、每个任务的推理轨迹和工作区。它接受相同的 provider、协议、基础地址和模型参数。运行 DeepSeek 时设置 `DEEPSEEK_API_KEY`，运行 OpenAI 时设置 `OPENAI_API_KEY`，使用 `--provider custom` 时设置 `AIUI_BENCHMARK_API_KEY`。
 
 ```sh
 node bench/scripts/run-all.js \

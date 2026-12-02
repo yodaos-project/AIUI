@@ -9,7 +9,7 @@ import { readFile, readdir, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { executeTool, toolDefinitions } from './agent-tools.js';
 import { grade } from './grader.js';
-import { gatewayCompletion, modelConfig, openaiCompletion } from './model-provider.js';
+import { chatCompletions, modelConfig, openaiCompletion } from './model-provider.js';
 import { estimateRequestCost, PRICING_AS_OF, PRICING_SOURCE } from './pricing.js';
 
 const API_URL = 'https://api.deepseek.com/chat/completions';
@@ -96,11 +96,11 @@ async function executeToolCall(call, context) {
  *
  * @param {{id: string, description: string}} task Loaded task.
  * @param {string} workspace Prepared project root.
- * @param {{apiKey: string, model?: string, provider?: string, baseUrl?: string, skill: string, maxSteps?: number, fetchImpl?: typeof fetch}} options
+ * @param {{apiKey: string, model?: string, provider?: string, apiProtocol?: string, baseUrl?: string, skill: string, maxSteps?: number, fetchImpl?: typeof fetch}} options
  * @returns {Promise<object>} Trace, token usage, status, grading, and metadata.
  */
-export async function infer(task, workspace, { apiKey, model, provider, baseUrl, skill, maxSteps = 30, fetchImpl = fetch }) {
-  const config = modelConfig({ provider, model, baseUrl });
+export async function infer(task, workspace, { apiKey, skill, maxSteps = 30, fetchImpl = fetch, ...options }) {
+  const config = modelConfig(options);
   if (!apiKey) throw new Error(`${config.keyEnv} is required for infer`);
   if (!Number.isInteger(maxSteps) || maxSteps < 1 || maxSteps > 100) {
     throw new Error('maxSteps must be between 1 and 100');
@@ -112,7 +112,7 @@ export async function infer(task, workspace, { apiKey, model, provider, baseUrl,
   const skillText = await readFile(path.join(skillRoot, 'SKILL.md'), 'utf8');
   const isOpenAI = config.provider === 'openai';
   const hasPublicPricing = config.provider === 'deepseek';
-  const requestCompletion = { deepseek: deepseekCompletion, openai: openaiCompletion, gateway: gatewayCompletion }[config.provider];
+  const requestCompletion = { deepseek: deepseekCompletion, openai: openaiCompletion, custom: chatCompletions }[config.provider];
   const messages = [
     { role: isOpenAI ? 'developer' : 'system', content: 'You are an AIUI coding agent. Work only through the provided workspace and skill tools. Read relevant skill references before coding. Never assume browser or Mini Program APIs are available. You cannot see benchmark grading rules. Use delete_workspace to remove obsolete or temporary files, and validate_workspace for the available public source and syntax checks. There is no shell, test runner, build command, runtime preview, or device tool; do not create helper scripts you cannot execute. After the requested edits and available checks are complete, finish with a concise summary and report unavailable execution or visual checks as unverified.' },
     { role: 'user', content: `Task: ${task.description}\n\nAIUI skill entrypoint:\n${skillText}\n\nUse list_skill/read_skill for linked references. Use list_workspace/read_workspace/write_workspace for project files.` },

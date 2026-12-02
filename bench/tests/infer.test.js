@@ -120,7 +120,7 @@ test('gateway infer uses the configured base and model and replays Chat Completi
   ];
   const requests = [];
   const result = await infer(task, workspace, {
-    provider: 'gateway', model: 'gpt-custom-alias', baseUrl, apiKey: 'fixture-gateway-key',
+    provider: 'custom', apiProtocol: 'chat-completions', model: 'gpt-custom-alias', baseUrl, apiKey: 'fixture-gateway-key',
     skill: path.resolve(root, '../skills/aiui-dev'),
     fetchImpl: async (url, options) => {
       assert.equal(url, baseUrl + 'chat/completions');
@@ -132,7 +132,7 @@ test('gateway infer uses the configured base and model and replays Chat Completi
   });
   assert.equal(result.status, 'completed', result.error);
   assert.equal(result.grading.resolved, true);
-  assert.equal(result.provider, 'gateway');
+  assert.equal(result.provider, 'custom');
   assert.equal(result.model, 'gpt-custom-alias');
   assert.equal(requests[0].model, result.model);
   assert.equal(requests[0].messages[0].role, 'system');
@@ -149,7 +149,7 @@ test('gateway infer uses the configured base and model and replays Chat Completi
 
 test('gateway errors omit private request and response details', async () => withWorkspace(async (task, workspace) => {
   const options = {
-    provider: 'gateway', model: 'custom-model', baseUrl: 'https://gateway.example.test/v1',
+    provider: 'custom', apiProtocol: 'chat-completions', model: 'custom-model', baseUrl: 'https://gateway.example.test/v1',
     apiKey: 'fixture-gateway-key', skill: path.resolve(root, '../skills/aiui-dev'),
   };
   const fixtures = [

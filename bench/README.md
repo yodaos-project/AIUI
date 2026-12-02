@@ -56,12 +56,13 @@ npm run --silent bench -- infer 002-create-counter \
 
 `--provider openai` defaults to `gpt-6.2-sol`. The CLI also selects OpenAI for `gpt-*` and `o`-series model IDs. To use another OpenAI model that supports function calls through Responses, pass its exact API model ID with `--provider openai --model`. With neither flag, the default is DeepSeek's `deepseek-flash`. OpenAI uses the Responses API with storage disabled, the model's default reasoning effort, and a 16,384-output-token cap per turn.
 
-For an OpenAI-compatible Chat Completions gateway, set `AIUI_BENCHMARK_API_BASE_URL` to its API base (for example, `https://gateway.example.com/v1`) and provide `AIUI_BENCHMARK_API_KEY` through the execution environment or use `--api-key-file` with `infer`. The benchmark appends `/chat/completions` to that base. Select the gateway explicitly and pass the exact model ID configured there.
+For an OpenAI-compatible Chat Completions gateway, use `--provider custom --api-protocol chat-completions` and pass its API base and exact model ID. The benchmark appends `/chat/completions` to the base. Set `AIUI_BENCHMARK_API_KEY` in the execution environment or use `--api-key-file` with `infer`. To keep the URL out of the command line, omit `--base-url` and set `AIUI_BENCHMARK_API_BASE_URL` in the environment.
 
 ```sh
 npm run --silent bench -- infer 002-create-counter \
   --workspace /tmp/aiui-counter-gateway \
-  --provider gateway --model your-model-id \
+  --provider custom --api-protocol chat-completions \
+  --base-url https://gateway.example.com/v1 --model your-model-id \
   --output bench/results/counter.gateway.infer.json
 ```
 
@@ -82,7 +83,7 @@ npm run --silent bench -- grade-all \
   --workspaces /tmp/aiui-bench-manual --output-dir bench/results/manual
 ```
 
-The batch runner invokes `infer` once per task in a fresh workspace, then writes `summary.json`, `report.md`, individual infer traces, and the generated workspaces. It accepts the same provider and model flags. Export `DEEPSEEK_API_KEY` for DeepSeek, `OPENAI_API_KEY` for OpenAI, or both gateway environment variables for `--provider gateway`.
+The batch runner invokes `infer` once per task in a fresh workspace, then writes `summary.json`, `report.md`, individual infer traces, and the generated workspaces. It accepts the same provider, protocol, base URL, and model flags. Export `DEEPSEEK_API_KEY` for DeepSeek, `OPENAI_API_KEY` for OpenAI, or `AIUI_BENCHMARK_API_KEY` for `--provider custom`.
 
 ```sh
 node bench/scripts/run-all.js \
