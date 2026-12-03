@@ -10,6 +10,8 @@ Read `agent.connectionState` (`unavailable`, `connecting`, `ready`, or `closed`)
 
 Save this example as `pages/send/index.ink` and add `pages/send/index` to `app.json` under `pages`. The Page reads the current state and capabilities on load and again on `connectionstatechange` or `capabilitieschange`. The button enables when the session is `ready` and supports both the send operation and text content.
 
+To try sending, open the Page in an active Agent conversation that supports text messages. In a local preview opened with `aix launch-page`, the session may be `unavailable` with `operations: []`. In that case the Page reports that text messages are unavailable and keeps the button disabled. A `ready` session with empty operations also keeps the button disabled.
+
 ```html
 <script def>
 {
@@ -29,6 +31,7 @@ export default {
   data: {
     canSend: false,
     sending: false,
+    availabilityMessage: '',
     sendError: '',
   },
 
@@ -36,7 +39,14 @@ export default {
     const agent = getApp().getAgent();
     this.agent = agent;
     this.refreshSendButton = () => {
-      this.setData({ canSend: canSendText(agent) });
+      const canSend = canSendText(agent);
+      let availabilityMessage = '';
+      if (!canSend) {
+        availabilityMessage = agent.connectionState === 'connecting'
+          ? 'Connecting to the conversation…'
+          : 'Text messages are unavailable in this conversation.';
+      }
+      this.setData({ canSend, availabilityMessage });
     };
     agent.addEventListener('connectionstatechange', this.refreshSendButton);
     agent.addEventListener('capabilitieschange', this.refreshSendButton);
@@ -82,7 +92,9 @@ export default {
     <button disabled="{{!canSend || sending}}" bindtap="sendUserText">
       {{sending ? 'Sending…' : 'Send message'}}
     </button>
-    <text ink:if="{{sendError}}">{{sendError}}</text>
+    <text ink:if="{{availabilityMessage || sendError}}">
+      {{availabilityMessage || sendError}}
+    </text>
   </view>
 </page>
 ```
