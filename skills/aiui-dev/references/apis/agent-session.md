@@ -8,9 +8,9 @@ Read `agent.connectionState` (`unavailable`, `connecting`, `ready`, or `closed`)
 
 ## Send Text from a Page Button
 
-Save this example as `pages/send/index.ink` and add `pages/send/index` to `app.json` under `pages`. The Page reads the current state and capabilities on load and again on `connectionstatechange` or `capabilitieschange`. The button enables when the session is `ready` and supports both the send operation and text content.
+Save this example as `pages/send/index.ink` and add `pages/send/index` to `app.json` under `pages`. The Page reads the current state and capabilities on load and again on `connectionstatechange` or `capabilitieschange`. The button enables when the session is `ready` and `contentTypes` includes `text`.
 
-To try sending, open the Page in an active Agent conversation that supports text messages. In a local preview opened with `aix launch-page`, the session may be `unavailable` with `operations: []`. In that case the Page reports that text messages are unavailable and keeps the button disabled. A `ready` session with empty operations also keeps the button disabled.
+To try sending, open the Page in an active Agent conversation that supports text messages. If a local preview opened with `aix launch-page` reports `unavailable`, the Page shows that text messages are unavailable and keeps the button disabled.
 
 ```html
 <script def>
@@ -21,10 +21,8 @@ To try sending, open the Page in an active Agent conversation that supports text
 
 <script setup>
 function canSendText(agent) {
-  const { operations, contentTypes } = agent.capabilities;
   return agent.connectionState === 'ready' &&
-    operations.includes('conversation.sendMessage') &&
-    contentTypes.includes('text');
+    agent.capabilities.contentTypes.includes('text');
 }
 
 export default {
@@ -99,11 +97,11 @@ export default {
 </page>
 ```
 
-The session listeners refresh availability. The tap handler rechecks availability before submitting one message. The button stays disabled while the request is pending and returns to its current availability when the request settles.
+The session listeners refresh availability. The tap handler rechecks readiness and text support before submitting one message. The button stays disabled while the request is pending. If the request is rejected, including when the send operation is unavailable, the Page shows an error.
 
 ## Operations
 
-| Capability to check | Call and result |
+| Operation | Call and result |
 | --- | --- |
 | `conversation.sendMessage` | `agent.conversation.sendMessage(message, options?)` resolves on acknowledgment. It does not return a model reply. |
 | `conversation.sendCard` | `agent.conversation.sendCard({ title, description?, href?, data? }, options?)` resolves to a handle with a read-only `id`. Supply a nonempty title and handle `DataError` if the current environment rejects an optional field. |
