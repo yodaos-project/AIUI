@@ -1,3 +1,17 @@
+# v1.4.0 (2026-12-03)
+
+- Improved the account sign-in logic.
+- Removed the preview version of Ink from AIUI Studio.
+- Removed the .aix package upload entry from the "Create Agent" entry point.
+- AIUI Coding now supports uploading local images (PNG, JPG, WEBP), up to 5 images with a maximum size of 5 MB each.
+- Improved the AIUI Coding process and status messages, and applied unified design guidelines.
+- Improved simulator performance and upgraded Ink to v0.20.1.
+- Added a .aix package upload entry to the on-device debugging page.
+- Added "Widget Preview Image" to the review submission page, allowing developers to customize the widget preview image displayed in the app.
+- Added display of in-agent usage permission information.
+- Improved notifications for AIUI publication and removal.
+- Added a usage heatmap for AIUI Studio.
+
 # v1.3.0 (2026-10-23)
 
 - Added widget debugging: you can now preview and debug widgets declared in AIX directly in simulator debugging, and widget preview images are generated automatically for review submission.
