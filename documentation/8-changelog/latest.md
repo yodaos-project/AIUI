@@ -1,37 +1,86 @@
 # v0.22.0
 
-## 界面与样式
+AIUI 0.22 让智能体可以在多个页面复用同一段界面，在网络短暂中断后继续接收服务端推送，并在兼容设备上展示三维模型。此次更新还改善了图片排版、长列表滚动和音频播放。
 
-- **复用界面片段。**用 WXML 命名模板定义一次状态标签或信息卡，再用 `<import>` 在多个页面复用。每个页面可以传入自己的文字和数据。
-- **确认弹窗。**新增 `<modal>`，可以在当前页面上显示确认框，例如在删除内容前请用户确认。
-- **图片和视频排版。**用 `aspect-ratio` 设置宽高比，用 `object-fit` 和 `object-position` 控制缩放、裁剪和对齐。
-- **文字与动画。**支持字间距、长词换行、`font` 简写和字号关键字。用 `animation-play-state` 可以暂停或继续动画。
-- **样式与组件兼容性。**WXSS 支持更多选择器，也可以根据页面可视区域的宽高比应用样式。多条规则匹配同一元素时会考虑选择器优先级，传给组件的内容也会正确显示在指定的命名插槽中。
+## 在多个页面复用同一段界面
 
-## 网络与请求
+列表页和详情页都要显示状态标签时，可以用 WXML 命名模板统一写法。在应用根目录下创建 `templates/status.wxml`：
 
-- **断线后继续接收更新。**`EventSource` 在网络短暂中断后会尝试重连。若服务器给更新分配了事件 ID，重连时会发送 `Last-Event-ID`，让服务器知道从哪里继续推送。使用 `wx.createEventSource()` 时，应用仍需自行处理重连。详见 [EventSource](/AIUI/api/network-event-source)。
-- **请求超时和取消。**用 `AbortSignal.timeout()` 给请求设置等待时限，也可以用 `AbortSignal.any()` 同时支持超时和用户主动取消。详见 [HTTPS](/AIUI/api/network-https)。
-- **WebSocket。**可以直接发送类型化数组或 `DataView` 的一部分。连接关闭时，可以查看关闭码、原因和是否正常关闭。详见 [WebSocket](/AIUI/api/network-websocket)。
+```xml
+<template name="statusBadge">
+  <text>{{label}}</text>
+</template>
+```
 
-## 空间显示与端侧推理
+在页面的 WXML 文件顶层导入模板，再把页面数据 `statusText` 传给它：
 
-- **三维模型。**兼容的 Android 设备可用 `<model>` 在页面里显示资源已内嵌的 glTF 2.0 模型，并通过 `animation-name` 选择动画。
-- **空间页面。**支持空间显示的眼镜可以通过 WebXR 将当前页面放到空间中，保留页面数据和滚动位置。
-- **设备端识别。**启用 WebNN 的眼镜和支持 WebNN 的浏览器可以在本地运行模型，例如识别手写数字。应用可通过 `navigator.ml` 检查是否可用。
+```xml
+<import src="/templates/status.wxml" />
+<template is="statusBadge" data="{{label: statusText}}" />
+```
 
-## 音频与视频
+如果 `statusText` 是「已完成」，页面就会显示「已完成」。其他页面可以用同一个模板传入不同文字。需要独立处理点击或保存状态的界面可以使用[自定义组件](/AIUI/framework/open-agent-format-custom-components)。
 
-- **显示手机正在播放的曲目。**Rokid Glasses 2 在支持系统媒体会话的环境中，可读取蓝牙连接手机上的曲目信息和播放状态。应用需要声明 `MEDIA_CONTENT_CONTROL` 并获得授权。
-- **播放和录音。**切换音频来源时保留音量设置，录音更能应对短暂的处理停顿。在支持音频会话的环境中，可通过 `navigator.audioSession` 监听播放或录制中断。
-- **读取包内视频。**JavaScript 可以将应用包内的 `.mp4` 文件导入为 `Blob`，便于把视频文件传给接收二进制数据的 API。
+## 让图片和视频按比例显示
 
-## 性能与开发体验
+横图和竖图混排时，可以给缩略图统一设置宽高比。下面的样式将图片放进 16∶9 的框，按原比例缩放并裁掉超出的部分：
 
-- **长列表与缩略图。**减少滚动时每帧的处理量，也降低了缩略图解码的内存占用。Web 页面复用文字排版结果并跳过屏幕外的文本行。
-- **查找元素。**`Entity.matches()` 可以检查元素是否符合选择条件，`Entity.closest()` 可以找到包含该元素的卡片或列表项。
-- **脚本与性能排查。**新增自定义事件 `CustomEvent`、可编辑的矩形数据 `DOMRect` 和条件检查 `console.assert()`。用 `PerformanceObserver` 可以集中接收应用记录的性能标记和耗时。
+```css
+.thumbnail {
+  width: 240px;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+```
+
+图片和视频都可以用 `object-position` 调整内容的位置，例如把图片顶部对齐到框的上边缘。对于容易撑宽卡片的长链接，可以用 `overflow-wrap: break-word` 让文字换行。
+
+## 断线后继续接收进度更新
+
+如果服务器会主动推送任务进度，可以用 `EventSource` 接收。连接短暂中断时，运行时会尝试重连。下面的页面会在重连时显示提示，并在用户离开页面时关闭连接：
+
+```javascript
+export default {
+  onLoad() {
+    this.stream = new EventSource('https://api.example.com/tasks/progress');
+    this.stream.onmessage = ({ data }) => this.setData({ progress: data });
+    this.stream.onerror = () => {
+      if (this.stream.readyState === EventSource.CONNECTING) {
+        this.setData({ progress: '正在重新连接…' });
+      }
+    };
+  },
+  onUnload() {
+    this.stream?.close();
+  },
+};
+```
+
+将示例地址换成自己的进度接口，并在页面上显示 `progress`。如果服务器为更新分配了事件 ID，重连时会通过 `Last-Event-ID` 告诉服务器上次收到了哪条。Web 跨域连接时，服务器需要允许这个请求头。使用 `wx.createEventSource()` 时，应用需要自行处理重连。详见 [EventSource](/AIUI/api/network-event-source)。
+
+## 在页面里展示三维模型
+
+在兼容的 Android 设备上，可以用 `<model>` 在页面里展示会动的产品模型。将带内嵌资源的 glTF 2.0 模型放入应用包，再通过 `animation-name` 选择要播放的动画片段。
+
+支持空间显示的眼镜还可以通过 WebXR 将当前页面放到空间中，保留页面数据和滚动位置。在显示空间模式入口前，可以用 `navigator.xr?.isSessionSupported('immersive-ar')` 检查是否可用。
+
+## 性能与体验
+
+- **长列表与缩略图。**滚动时每帧处理量更少，Web 页面也会复用文字排版结果，跳过屏幕外的文本行。缩略图解码占用更少内存。
+- **播放与录音。**切换音频来源时保留音量设置。录音可以应对短暂的处理停顿。
 - **WebAssembly。**部分原生环境减少了 WebAssembly 与 JavaScript 之间的内存复制。详见 [WebAssembly](/AIUI/api/webassembly)。
+
+## 更多改进
+
+- **确认弹窗。**用 `<modal>` 在当前页面上显示确认框，例如在删除内容前请用户确认。
+- **请求支持超时和取消。**用 `AbortSignal.timeout()` 设置等待时限，用 `AbortSignal.any()` 合并超时和用户主动取消。详见 [HTTPS](/AIUI/api/network-https)。
+- **WebSocket 发送与关闭。**可以直接发送类型化数组或 `DataView` 的切片。连接关闭时会报告关闭码、原因和是否正常关闭。详见 [WebSocket](/AIUI/api/network-websocket)。
+- **显示手机正在播放的曲目。**Rokid Glasses 2 在支持系统媒体会话的环境中，可读取蓝牙连接手机上的曲目信息和播放状态。应用需声明 `MEDIA_CONTENT_CONTROL` 并获得授权。
+- **在本地运行识别模型。**启用 WebNN 的眼镜和支持 WebNN 的浏览器可以在本地运行模型，例如识别手写数字。应用可通过 `navigator.ml` 检查是否可用。
+- **媒体接口。**包内 `.mp4` 可作为 `Blob` 导入。在支持音频会话的环境中，可用 `navigator.audioSession` 监听播放或录制中断。
+- **样式与组件。**新增字间距、`font` 简写、字号关键字和动画暂停控制。WXSS 支持更多选择器和视口宽高比查询，并改善了选择器优先级与组件命名插槽的处理。
+- **脚本与调试。**`Entity.matches()` 和 `Entity.closest()` 可用于匹配和查找页面元素。新增 `CustomEvent`、可修改的 `DOMRect` 和 `console.assert()`，还可用 `PerformanceObserver` 收集性能标记与耗时记录。
 
 # v0.21.0
 
