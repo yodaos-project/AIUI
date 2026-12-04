@@ -48,7 +48,7 @@ export default {
 | 定位 | `GEOLOCATION` | `geolocation` |
 | 摄像头 | `CAMERA` | `camera` |
 | 麦克风 | `RECORD_AUDIO` | `microphone` |
-| 曲目与播放状态 | `MEDIA_CONTENT_CONTROL` | `system-media-session` |
+| 系统播放信息 | `MEDIA_CONTENT_CONTROL` | `system-media-session` |
 
 清单声明不等于系统授权。应用应声明实际需要的权限。权限状态按应用会话保存，重新打开应用会建立新会话；运行中修改 `app.json` 不会更新当前权限。
 

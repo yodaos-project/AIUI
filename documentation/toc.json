@@ -830,7 +830,7 @@
           },
           {
             "id": "system-media-session",
-            "label": "曲目与播放状态",
+            "label": "系统播放信息",
             "docId": "media-system-media-session",
             "docPath": "3-api/media/system-media-session.md"
           }
@@ -975,7 +975,7 @@
       },
       {
         "id": "storage",
-        "label": "数据存储",
+        "label": "存储与编码",
         "expanded": false,
         "children": [
           {
@@ -988,51 +988,84 @@
             "label": "OPFS",
             "docId": "storage-opfs",
             "docPath": "3-api/storage/opfs.md"
+          },
+          {
+            "id": "encoding",
+            "label": "编码",
+            "docId": "encoding",
+            "docPath": "3-api/encoding.md"
           }
         ]
       },
       {
-        "id": "canvas",
-        "label": "画布",
-        "hasIndex": true
+        "id": "graphics-and-spatial",
+        "label": "图形与空间",
+        "expanded": false,
+        "children": [
+          {
+            "id": "canvas",
+            "label": "画布",
+            "hasIndex": true,
+            "docId": "canvas",
+            "docPath": "3-api/canvas/index.md"
+          },
+          {
+            "id": "image-processing",
+            "label": "图像处理",
+            "docId": "image-processing",
+            "docPath": "3-api/canvas/image-processing.md"
+          },
+          {
+            "id": "webxr",
+            "label": "空间模式（WebXR）",
+            "docId": "webxr",
+            "docPath": "3-api/webxr.md"
+          }
+        ]
       },
       {
-        "id": "encoding",
-        "label": "编码"
+        "id": "security-and-permissions",
+        "label": "安全与权限",
+        "expanded": false,
+        "children": [
+          {
+            "id": "permissions",
+            "label": "权限状态",
+            "docId": "permissions",
+            "docPath": "3-api/permissions.md"
+          },
+          {
+            "id": "crypto",
+            "label": "加密",
+            "docId": "crypto",
+            "docPath": "3-api/crypto.md"
+          }
+        ]
       },
       {
-        "id": "crypto",
-        "label": "加密"
-      },
-      {
-        "id": "permissions",
-        "label": "权限状态",
-        "docPath": "3-api/permissions.md"
-      },
-      {
-        "id": "webassembly",
-        "label": "WebAssembly",
-        "docPath": "3-api/webassembly.md"
-      },
-      {
-        "id": "webxr",
-        "label": "空间模式（WebXR）",
-        "docId": "webxr",
-        "docPath": "3-api/webxr.md"
-      },
-      {
-        "id": "image-processing",
-        "label": "图像处理",
-        "docId": "image-processing",
-        "docPath": "3-api/canvas/image-processing.md"
-      },
-      {
-        "id": "console",
-        "label": "控制台"
-      },
-      {
-        "id": "performance",
-        "label": "性能"
+        "id": "runtime-and-debugging",
+        "label": "运行时与调试",
+        "expanded": false,
+        "children": [
+          {
+            "id": "webassembly",
+            "label": "WebAssembly",
+            "docId": "webassembly",
+            "docPath": "3-api/webassembly.md"
+          },
+          {
+            "id": "console",
+            "label": "控制台",
+            "docId": "console",
+            "docPath": "3-api/console.md"
+          },
+          {
+            "id": "performance",
+            "label": "性能",
+            "docId": "performance",
+            "docPath": "3-api/performance.md"
+          }
+        ]
       },
       {
         "id": "open-services",

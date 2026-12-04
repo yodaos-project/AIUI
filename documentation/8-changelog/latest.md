@@ -74,7 +74,7 @@ async function readNowPlaying() {
 
 没有可读取的媒体会话时，`getActiveSession()` 返回 `null`。如果页面需要在切歌或暂停时自动刷新，可以保留访问句柄，在收到 `change` 事件后重新读取播放信息，离开页面时再调用 `close()`。
 
-授权与完整示例见[曲目与播放状态](/AIUI/api/media-system-media-session)。
+授权与完整示例见[系统播放信息](/AIUI/api/media-system-media-session)。
 
 ## 在本地运行神经网络
 

@@ -1,4 +1,4 @@
-# 曲目与播放状态（MediaSessionAccess）
+# 系统播放信息（MediaSessionAccess）
 
 用 `MediaSessionAccess` 在页面显示当前蓝牙音频的曲目标题、艺人、专辑和播放状态。访问权限按本次智能体会话管理。
 
