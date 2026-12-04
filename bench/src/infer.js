@@ -1,5 +1,5 @@
 /**
- * DeepSeek tool-calling driver. Each infer run sees one task description, a
+ * Model tool-calling driver. Each infer run sees one task description, a
  * prepared workspace, and the selected aiui-dev skill. The trace records
  * model/tool traffic without saving or exposing the API key.
  * @module infer
@@ -9,6 +9,7 @@ import { readFile, readdir, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { executeTool, toolDefinitions } from './agent-tools.js';
 import { grade } from './grader.js';
+import { chatCompletions, modelConfig, openaiCompletion } from './model-provider.js';
 import { estimateRequestCost, PRICING_AS_OF, PRICING_SOURCE } from './pricing.js';
 
 const API_URL = 'https://api.deepseek.com/chat/completions';
@@ -95,11 +96,12 @@ async function executeToolCall(call, context) {
  *
  * @param {{id: string, description: string}} task Loaded task.
  * @param {string} workspace Prepared project root.
- * @param {{apiKey: string, model?: string, skill: string, maxSteps?: number, fetchImpl?: typeof fetch}} options
+ * @param {{apiKey: string, model?: string, provider?: string, apiProtocol?: string, baseUrl?: string, skill: string, maxSteps?: number, fetchImpl?: typeof fetch}} options
  * @returns {Promise<object>} Trace, token usage, status, grading, and metadata.
  */
-export async function infer(task, workspace, { apiKey, model = 'deepseek-flash', skill, maxSteps = 30, fetchImpl = fetch }) {
-  if (!apiKey) throw new Error('DEEPSEEK_API_KEY is required for infer');
+export async function infer(task, workspace, { apiKey, skill, maxSteps = 30, fetchImpl = fetch, ...options }) {
+  const config = modelConfig(options);
+  if (!apiKey) throw new Error(`${config.keyEnv} is required for infer`);
   if (!Number.isInteger(maxSteps) || maxSteps < 1 || maxSteps > 100) {
     throw new Error('maxSteps must be between 1 and 100');
   }
@@ -108,8 +110,11 @@ export async function infer(task, workspace, { apiKey, model = 'deepseek-flash',
   const skillRoot = await realpath(skill);
   const workspaceRoot = await realpath(workspace);
   const skillText = await readFile(path.join(skillRoot, 'SKILL.md'), 'utf8');
+  const isOpenAI = config.provider === 'openai';
+  const hasPublicPricing = config.provider === 'deepseek';
+  const requestCompletion = { deepseek: deepseekCompletion, openai: openaiCompletion, custom: chatCompletions }[config.provider];
   const messages = [
-    { role: 'system', content: 'You are an AIUI coding agent. Work only through the provided workspace and skill tools. Read relevant skill references before coding. Never assume browser or Mini Program APIs are available. You cannot see benchmark grading rules. Use delete_workspace to remove obsolete or temporary files, and validate_workspace for the available public source and syntax checks. There is no shell, test runner, build command, runtime preview, or device tool; do not create helper scripts you cannot execute. After the requested edits and available checks are complete, finish with a concise summary and report unavailable execution or visual checks as unverified.' },
+    { role: isOpenAI ? 'developer' : 'system', content: 'You are an AIUI coding agent. Work only through the provided workspace and skill tools. Read relevant skill references before coding. Never assume browser or Mini Program APIs are available. You cannot see benchmark grading rules. Use delete_workspace to remove obsolete or temporary files, and validate_workspace for the available public source and syntax checks. There is no shell, test runner, build command, runtime preview, or device tool; do not create helper scripts you cannot execute. After the requested edits and available checks are complete, finish with a concise summary and report unavailable execution or visual checks as unverified.' },
     { role: 'user', content: `Task: ${task.description}\n\nAIUI skill entrypoint:\n${skillText}\n\nUse list_skill/read_skill for linked references. Use list_workspace/read_workspace/write_workspace for project files.` },
   ];
   const trace = [];
@@ -121,17 +126,18 @@ export async function infer(task, workspace, { apiKey, model = 'deepseek-flash',
     complete: true,
     pricedRequests: 0,
     unpricedRequests: 0,
-    pricingSource: PRICING_SOURCE,
-    pricingAsOf: PRICING_AS_OF,
+    pricingSource: hasPublicPricing ? PRICING_SOURCE : null,
+    pricingAsOf: hasPublicPricing ? PRICING_AS_OF : null,
   };
   let status = 'max_steps';
   let finalMessage = '';
   let errorMessage;
+  let steps = 0;
 
   for (let step = 1; step <= maxSteps; step++) {
     let completion;
     try {
-      completion = await deepseekCompletion({ apiKey, model, messages, fetchImpl });
+      completion = await requestCompletion({ endpoint: config.endpoint, apiKey, model: config.model, messages, fetchImpl });
     } catch (error) {
       status = 'error';
       errorMessage = errorText(error);
@@ -139,6 +145,7 @@ export async function infer(task, workspace, { apiKey, model = 'deepseek-flash',
       cost.unpricedRequests++;
       break;
     }
+    steps++;
 
     usage.promptTokens += completion.usage?.prompt_tokens || 0;
     usage.completionTokens += completion.usage?.completion_tokens || 0;
@@ -148,7 +155,9 @@ export async function infer(task, workspace, { apiKey, model = 'deepseek-flash',
       ?? (Number.isInteger(cacheHit) ? completion.usage.prompt_tokens - cacheHit : undefined);
     usage.promptCacheHitTokens += cacheHit ?? 0;
     usage.promptCacheMissTokens += cacheMiss ?? 0;
-    const requestCost = estimateRequestCost({ model, usage: completion.usage, at: completion.requestedAt });
+    const requestCost = hasPublicPricing ? estimateRequestCost({
+      model: config.model, usage: completion.usage, at: completion.requestedAt,
+    }) : null;
     if (requestCost) {
       cost.knownUsd += requestCost.estimatedUsd;
       cost.pricedRequests++;
@@ -170,16 +179,10 @@ export async function infer(task, workspace, { apiKey, model = 'deepseek-flash',
       usage: completion.usage,
       cost: requestCost,
     });
-    messages.push({
-      role: 'assistant',
-      content: assistant.content || '',
-      ...(calls.length ? { tool_calls: calls } : {}),
-    });
-
     if (!calls.length) {
       if (completion.finishReason !== 'stop') {
         status = 'error';
-        errorMessage = 'DeepSeek stopped without a final answer';
+        errorMessage = `${config.label} stopped without a final answer`;
         break;
       }
       status = 'completed';
@@ -187,10 +190,19 @@ export async function infer(task, workspace, { apiKey, model = 'deepseek-flash',
       break;
     }
 
+    if (isOpenAI) {
+      // Replay every item in order, including reasoning and assistant phases.
+      for (const item of completion.output) messages.push(item);
+    } else {
+      messages.push({ role: 'assistant', content: assistant.content || '', tool_calls: calls });
+    }
     for (const call of calls) {
       const result = await executeToolCall(call, { workspace: workspaceRoot, skill: skillRoot });
       trace.push({ step, tool: call.function?.name, arguments: call.function?.arguments, result });
-      messages.push({ role: 'tool', tool_call_id: call.id, content: JSON.stringify(result) });
+      const output = JSON.stringify(result);
+      messages.push(isOpenAI
+        ? { type: 'function_call_output', call_id: call.id, output }
+        : { role: 'tool', tool_call_id: call.id, content: output });
     }
   }
 
@@ -215,15 +227,15 @@ export async function infer(task, workspace, { apiKey, model = 'deepseek-flash',
   return {
     schemaVersion: 1,
     task: task.id,
-    provider: 'deepseek',
-    model,
+    provider: config.provider,
+    model: config.model,
     workspace: workspaceRoot,
     startedAt,
     finishedAt: new Date().toISOString(),
     skillFingerprint: fingerprint,
     status,
     ...(errorMessage ? { error: errorMessage } : {}),
-    steps: messages.filter(message => message.role === 'assistant').length,
+    steps,
     usage,
     cost,
     finalMessage,

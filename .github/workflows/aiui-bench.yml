@@ -11,6 +11,10 @@ on:
         description: Run with deepseek-v4-pro
         type: boolean
         default: false
+      model_openai_gpt_6_2_sol:
+        description: Run with OpenAI GPT-6.2 Sol
+        type: boolean
+        default: false
       max_steps:
         description: Maximum model turns per task (1-100)
         type: number
@@ -41,15 +45,6 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Check provider credentials
-        env:
-          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-        run: |
-          if [[ -z "$DEEPSEEK_API_KEY" ]]; then
-            echo '::error::Configure the repository secret DEEPSEEK_API_KEY before running this workflow.'
-            exit 1
-          fi
-
       - name: Test benchmark harness
         run: npm run bench:test
 
@@ -57,14 +52,27 @@ jobs:
         id: bench
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           MODEL_DEEPSEEK_FLASH: ${{ inputs.model_deepseek_flash }}
           MODEL_DEEPSEEK_V4_PRO: ${{ inputs.model_deepseek_v4_pro }}
+          MODEL_OPENAI_GPT_6_2_SOL: ${{ inputs.model_openai_gpt_6_2_sol }}
           BENCH_MAX_STEPS: ${{ inputs.max_steps }}
           BENCH_CONCURRENCY: ${{ inputs.concurrency }}
         run: |
           models=()
           if [[ "$MODEL_DEEPSEEK_FLASH" == 'true' ]]; then models+=(deepseek-flash); fi
           if [[ "$MODEL_DEEPSEEK_V4_PRO" == 'true' ]]; then models+=(deepseek-v4-pro); fi
+          if (( ${#models[@]} > 0 )) && [[ -z "$DEEPSEEK_API_KEY" ]]; then
+            echo '::error::Configure the repository secret DEEPSEEK_API_KEY for the selected DeepSeek models.'
+            exit 2
+          fi
+          if [[ "$MODEL_OPENAI_GPT_6_2_SOL" == 'true' ]]; then
+            if [[ -z "$OPENAI_API_KEY" ]]; then
+              echo '::error::Configure the repository secret OPENAI_API_KEY for GPT-6.2 Sol.'
+              exit 2
+            fi
+            models+=(gpt-6.2-sol)
+          fi
           if (( ${#models[@]} == 0 )); then
             echo '::error::Select at least one model.'
             exit 2

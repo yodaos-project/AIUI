@@ -100,16 +100,40 @@ test('run-all preserves grading versions and identifies mixed historical rules',
   assert.match(markdownReport(mixed), /Grading version: unknown or mixed/);
 });
 
-test('run-all rejects a missing secret before creating result files', async () => {
+test('run-all validates provider options before creating result files', async () => {
   const parent = await mkdtemp(path.join(os.tmpdir(), 'aiui-bench-run-all-'));
   try {
     const outputDir = path.join(parent, 'results');
-    const result = spawnSync(process.execPath, [runner, '--output-dir', outputDir], {
+    const run = (modelArgs, keys) => spawnSync(process.execPath, [runner, '--output-dir', outputDir, ...modelArgs], {
       encoding: 'utf8',
-      env: { ...process.env, DEEPSEEK_API_KEY: '' },
+      env: { ...process.env, ...keys },
     });
+    const result = run([], { DEEPSEEK_API_KEY: '' });
     assert.equal(result.status, 2);
     assert.match(result.stderr, /DEEPSEEK_API_KEY is missing/);
+    const openai = run(['--provider', 'openai'], { OPENAI_API_KEY: '', DEEPSEEK_API_KEY: 'test-key' });
+    assert.equal(openai.status, 2);
+    assert.match(openai.stderr, /OPENAI_API_KEY is missing/);
+    const custom = ['--provider', 'custom'];
+    const base = { AIUI_BENCHMARK_API_KEY: '', AIUI_BENCHMARK_API_BASE_URL: 'https://gateway.example.test/v1' };
+    const missingProtocol = run([...custom, '--model', 'custom-model'], base);
+    assert.equal(missingProtocol.status, 2);
+    assert.match(missingProtocol.stderr, /requires --api-protocol chat-completions/);
+    const unsupportedProtocol = run([...custom, '--api-protocol', 'responses', '--model', 'custom-model'], base);
+    assert.equal(unsupportedProtocol.status, 2);
+    assert.match(unsupportedProtocol.stderr, /requires --api-protocol chat-completions/);
+    const chat = [...custom, '--api-protocol', 'chat-completions'];
+    const missingModel = run(chat, base);
+    assert.equal(missingModel.status, 2);
+    assert.match(missingModel.stderr, /requires an explicit --model/);
+    const customModel = [...chat, '--model', 'custom-model'];
+    const invalidBase = run([...customModel, '--base-url', 'https://private.example.test/v1?credential=value'], base);
+    assert.equal(invalidBase.status, 2);
+    assert.match(invalidBase.stderr, /Set --base-url or AIUI_BENCHMARK_API_BASE_URL/);
+    assert.doesNotMatch(invalidBase.stderr, /private\.example\.test|credential=value/);
+    const missingKey = run(customModel, base);
+    assert.equal(missingKey.status, 2);
+    assert.match(missingKey.stderr, /AIUI_BENCHMARK_API_KEY is missing/);
   } finally {
     await rm(parent, { recursive: true, force: true });
   }
