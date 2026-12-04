@@ -1,3 +1,99 @@
+# v0.22.0
+
+AIUI 0.22 让智能体可以复用界面片段、在网络短暂中断后继续接收服务端事件，并用更丰富的样式控制图片、视频和文字。支持空间显示的眼镜还可以把页面放到空间中，播放三维模型动画。
+
+本节记录开发中的 0.22 运行时变更。设备或开发工具升级到对应版本后，才能使用这些能力。
+
+## 在多个页面复用界面片段
+
+可以用命名模板定义一段可复用的 WXML，再把它导入多个页面。例如，把状态标签写在应用根目录下的 `templates/status.wxml`：
+
+```xml
+<template name="statusBadge">
+  <text class="status-badge">{{label}}</text>
+</template>
+```
+
+在页面的 WXML 文件顶层导入模板，并把页面数据传进去：
+
+```xml
+<import src="/templates/status.wxml" />
+<template is="statusBadge" data="{{label: statusText}}" />
+```
+
+模板内部只能读取通过 `data` 传入的字段。需要独立状态或生命周期的界面仍可使用[自定义组件](/AIUI/framework/open-agent-format-custom-components)。页面还可以用 `<modal>` 显示确认框，通过 `open` 控制显示状态，在 `binddismiss` 中处理关闭。
+
+## 控制图片、视频和文字的排版
+
+使用 `aspect-ratio` 可以从已知的一边推算另一边。比如给缩略图固定宽度，让高度按 16∶9 自动计算，再用 `object-fit: cover` 保持图片原比例并填满区域：
+
+```css
+.thumbnail {
+  width: 240px;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+```
+
+给 `<image>` 或 `<video>` 设置 `object-position` 可以调整内容在框内的位置。文字支持 `letter-spacing`、`overflow-wrap: break-word`、`font` 简写和 `font-size` 尺寸关键字。WXSS 还支持 `:is()`、`:where()`、`:nth-last-child()`、属性比较选择器、按视口宽高比匹配的媒体查询，以及用 `animation-play-state` 暂停动画。
+
+## 在连接中断后继续接收服务端事件
+
+用 `new EventSource()` 建立的服务端事件（SSE）流遇到临时网络错误或流结束时，会尝试重新连接。服务端发送过事件 ID 时，重连请求会通过 `Last-Event-ID` 带上最近的有效 ID，服务端可据此补发遗漏的内容。
+
+```javascript
+export default {
+  onLoad() {
+    this.stream = new EventSource('https://api.example.com/tasks/progress');
+    this.stream.onmessage = ({ data }) => this.setData({ progress: data });
+    this.stream.onerror = () => {
+      if (this.stream.readyState === EventSource.CONNECTING) {
+        this.setData({ progress: '正在重新连接…' });
+      }
+    };
+  },
+  onUnload() {
+    this.stream?.close();
+  },
+};
+```
+
+请将示例地址换成自己的 SSE 服务。收到业务结束事件后可以主动调用 `close()`。自动重连适用于标准 `EventSource` 构造器创建的流，`wx.createEventSource()` 仍由应用处理重连。跨域的 Web 端点需要在 CORS 预检响应中允许 `Last-Event-ID` 请求头。
+
+## 为请求设置超时并支持取消
+
+`AbortSignal.timeout()` 可以为请求设置时限，`AbortSignal.any()` 可以合并用户取消和超时信号。任一信号触发时，传入该信号的 `fetch()` 都会中止：
+
+```javascript
+async function loadStatus(url, cancelSignal) {
+  const signal = AbortSignal.any([cancelSignal, AbortSignal.timeout(5000)]);
+  const response = await fetch(url, { signal });
+  return response.json();
+}
+```
+
+调用方可传入 `AbortController` 的 `signal`，并在用户取消时调用 `abort()`。请求或响应体读取被中止时，调用方可捕获拒绝并更新页面提示。请求用法见 [HTTPS](/AIUI/api/network-https)。
+
+## 在眼镜上显示空间内容
+
+带空间显示能力的眼镜可以用 WebXR 将当前 Page 从平面显示切换到空间显示，保留页面数据和滚动位置。用 `navigator.xr?.isSessionSupported('immersive-ar')` 检查是否可用，再显示空间模式入口。兼容的 Android 设备也可以在普通页面中用 `<model>` 显示带内嵌资源的 glTF 2.0 模型，并通过 `animation-name` 选择动画片段。
+
+在启用了 WebNN 的眼镜和支持 WebNN 的浏览器中，Page 或 Agent Worker 可以使用 `navigator.ml` 与 `MLGraphBuilder` 运行推理。使用前检查 `navigator.ml`，并通过 `opSupportLimits()` 确认可用的算子和张量类型。
+
+## 性能与体验
+
+- 长列表滚动时减少每帧处理量，Web 页面复用文字排版结果并跳过屏幕之外的文本行。
+- 加载缩略图时减少解码内存占用，原生 WebAssembly 在受支持的场景下减少线性内存复制。详见 [WebAssembly](/AIUI/api/webassembly)。
+- 音频切换来源时保留音量设置，录音更能应对短暂的处理停顿。可通过 `navigator.audioSession` 在支持音频会话的环境中监听播放或录制中断。
+
+## 更多改进
+
+- `WebSocket.send()` 可以直接发送类型化数组或 `DataView` 切片，关闭事件提供 `code`、`reason` 和 `wasClean`。详见 [WebSocket](/AIUI/api/network-websocket)。
+- `Entity.matches()` 判断元素是否匹配选择器，`Entity.closest()` 可以沿祖先查找匹配项。传入组件的节点能正确匹配命名插槽，WXSS 级联会区分选择器优先级。
+- 支持 `CustomEvent`、可修改的 `DOMRect` 和 `console.assert()`。`PerformanceObserver` 可以成批接收 `performance.mark()` 和 `performance.measure()` 产生的记录。
+- 包内 `.mp4` 文件可通过 JavaScript `import` 作为 `Blob` 读取。Rokid Glasses 2 在支持系统媒体会话的运行环境中，可通过 `navigator.requestMediaSessionAccess()` 读取蓝牙连接手机的曲目信息和播放状态。智能体需声明 `MEDIA_CONTENT_CONTROL` 并获得授权。
+
 # v0.21.0
 
 AIUI 0.21 让智能体可以把经纬度转换成地址、为用户打开系统导航，并在 AI 生成的界面中播放视频。这次更新还带来了图片处理、条码识别和网络请求方面的新能力，同时优化了复杂界面、绘图、录音和数据保存的性能。

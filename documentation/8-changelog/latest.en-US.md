@@ -1,3 +1,99 @@
+# v0.22.0
+
+AIUI 0.22 lets agents reuse interface fragments, resume server-sent events after brief network interruptions, and control how images, video, and text fit a layout. Glasses with spatial display support can also present Pages in space and play animated 3D models.
+
+This section covers the 0.22 runtime while it is in development. These capabilities become available when your device or development tool runs the corresponding version.
+
+## Reuse an interface fragment across Pages
+
+Define a named template in WXML and import it into multiple Pages. For example, save a status badge as `templates/status.wxml` at the application root:
+
+```xml
+<template name="statusBadge">
+  <text class="status-badge">{{label}}</text>
+</template>
+```
+
+Import the template at the top level of a Page's WXML file and pass in the Page data:
+
+```xml
+<import src="/templates/status.wxml" />
+<template is="statusBadge" data="{{label: statusText}}" />
+```
+
+The template body has access only to the fields supplied through `data`. Use a [custom component](/AIUI/framework/open-agent-format-custom-components) when a piece of UI needs its own state or lifecycle. A Page can also show a confirmation dialog with `<modal>`, control its visibility with `open`, and handle dismissal with `binddismiss`.
+
+## Control how images, video, and text fit
+
+Use `aspect-ratio` to size one dimension from the other. For example, set a thumbnail's width, let its height follow a 16:9 ratio, and use `object-fit: cover` to fill the box without stretching the image:
+
+```css
+.thumbnail {
+  width: 240px;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+```
+
+Set `object-position` on an `<image>` or `<video>` to adjust its alignment within the box. For text, use `letter-spacing`, `overflow-wrap: break-word`, the `font` shorthand, or `font-size` keywords. WXSS also supports `:is()`, `:where()`, `:nth-last-child()`, attribute comparisons, viewport aspect-ratio media queries, and pausing animations with `animation-play-state`.
+
+## Resume server-sent events after an interruption
+
+A server-sent events (SSE) stream created with `new EventSource()` tries to reconnect after a temporary network error or when the stream ends. If the server sent event IDs, the reconnect request includes the latest valid ID in `Last-Event-ID` so the server can replay missed updates.
+
+```javascript
+export default {
+  onLoad() {
+    this.stream = new EventSource('https://api.example.com/tasks/progress');
+    this.stream.onmessage = ({ data }) => this.setData({ progress: data });
+    this.stream.onerror = () => {
+      if (this.stream.readyState === EventSource.CONNECTING) {
+        this.setData({ progress: 'Reconnecting…' });
+      }
+    };
+  },
+  onUnload() {
+    this.stream?.close();
+  },
+};
+```
+
+Replace the example URL with your own SSE endpoint. Call `close()` when the server signals that the task is complete. Streams opened with the standard `EventSource` constructor reconnect automatically. For `wx.createEventSource()`, the application handles reconnection. A cross-origin Web endpoint needs to allow the `Last-Event-ID` request header in its CORS preflight response.
+
+## Set a request timeout and allow cancellation
+
+Use `AbortSignal.timeout()` to set a deadline and `AbortSignal.any()` to combine it with a user cancellation signal. When either signal fires, the combined signal aborts `fetch()`:
+
+```javascript
+async function loadStatus(url, cancelSignal) {
+  const signal = AbortSignal.any([cancelSignal, AbortSignal.timeout(5000)]);
+  const response = await fetch(url, { signal });
+  return response.json();
+}
+```
+
+Pass an `AbortController`'s `signal` and call `abort()` when the user cancels. Handle the rejected request or response-body read to update the Page. See [HTTPS](/AIUI/api/network-https) for request examples.
+
+## Present spatial content on glasses
+
+Glasses with spatial display support can use WebXR to move the current Page from a flat view into space while keeping its data and scroll position. Check `navigator.xr?.isSessionSupported('immersive-ar')` before showing an entry point. Compatible Android devices can also display a glTF 2.0 model with embedded resources inside an ordinary Page using `<model>`. Use `animation-name` to select a clip.
+
+On glasses with WebNN enabled and in browsers that support WebNN, a Page or Agent Worker can run inference with `navigator.ml` and `MLGraphBuilder`. Check whether `navigator.ml` is present and use `opSupportLimits()` to confirm the available operations and tensor types.
+
+## Performance and experience
+
+- Large lists do less work per frame while scrolling. Web Pages reuse text layouts and skip offscreen lines.
+- Thumbnail decoding uses less memory. Native WebAssembly reduces linear memory copying in supported cases. See [WebAssembly](/AIUI/api/webassembly).
+- Audio preserves its volume setting when the source changes, and recording tolerates brief processing stalls. In environments that support audio sessions, use `navigator.audioSession` to observe playback or recording interruptions.
+
+## More improvements
+
+- `WebSocket.send()` accepts typed array and `DataView` slices directly. Close events expose `code`, `reason`, and `wasClean`. See [WebSocket](/AIUI/api/network-websocket).
+- `Entity.matches()` checks an element against a selector, and `Entity.closest()` looks for a matching ancestor. Supplied elements are placed in their named slots, and the WXSS cascade respects selector specificity.
+- Added `CustomEvent`, mutable `DOMRect`, and `console.assert()`. `PerformanceObserver` delivers batches of entries recorded by `performance.mark()` and `performance.measure()`.
+- Import a bundled `.mp4` file as a `Blob` in JavaScript. On Rokid Glasses 2 with system media session support, `navigator.requestMediaSessionAccess()` can read track metadata and playback state from a phone connected over Bluetooth. The agent must declare `MEDIA_CONTENT_CONTROL` and receive authorization.
+
 # v0.21.0
 
 AIUI 0.21 lets agents look up a readable address from coordinates, open system navigation, and play video in AI-generated interfaces. This update also adds image processing, barcode detection, and networking capabilities, while improving performance for complex interfaces, drawing, recording, and data storage.
