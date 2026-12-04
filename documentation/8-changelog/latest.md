@@ -1,6 +1,54 @@
 # v0.22.0
 
-AIUI 0.22 让智能体可以在多个页面复用同一段界面，在网络短暂中断后继续接收服务端推送，并在兼容设备上展示三维模型。此次更新还改善了图片排版、长列表滚动和音频播放。
+AIUI 0.22 为 Rokid Glasses 2 带来三维模型与空间模式。智能体还可以在多个页面复用同一段界面，断线后继续接收服务端推送，并更快地开始播放分段打包的媒体。
+
+## 在页面中展示和播放三维模型
+
+在 Rokid Glasses 2 上，可以用 `<model>` 在普通页面内展示三维内容，例如在导览页里放一只会走动的狐狸。将包含网格和贴图的 glTF 2.0 文件放进应用包。下面的示例加载 `assets/fox.glb`，并循环播放模型内名为 `Walk` 的动画：
+
+```xml
+<model src="/assets/fox.glb" width="240" height="160"
+  animation-name="Walk" autoplay loop>
+  <text>暂时无法显示模型</text>
+</model>
+```
+
+`animation-name` 要与模型文件里的动画名称一致，也可以绑定到页面数据，让用户切换动画。模型会适应组件的显示区域，加载失败时显示组件内部的提示。除了 `.glb`，也支持把网格和贴图内嵌到文件中的 `.gltf`。
+
+## 把同一个页面切换到空间模式（XR）
+
+在 Rokid Glasses 2 上，空间模式可以把页面中的模型、文字和面板一起放进空间。用户转头时，固定在空间里的内容会随观看角度变化。切换模式时，当前页面的数据、滚动位置和模型播放状态会保留。
+
+下面是进入和退出沉浸式空间模式的 Page 方法。显示入口前，先用 `await navigator.xr?.isSessionSupported('immersive-ar')` 检查是否可用，再把 `enterSpace` 绑定到用户的确认操作：
+
+```javascript
+export default {
+  async enterSpace() {
+    if (this.xrSession) return;
+    const session = await navigator.xr.requestSession('immersive-ar');
+    this.xrSession = session;
+    session.addEventListener('end', () => {
+      this.xrSession = null;
+    });
+    try {
+      const layer = await session.requestPageLayer();
+      session.updateRenderState({ baseLayer: layer });
+    } catch (error) {
+      await session.end();
+      throw error;
+    }
+  },
+  exitSpace() {
+    return this.xrSession?.end();
+  },
+};
+```
+
+空间显示从挂载页面图层时开始。`exitSpace()`、系统返回操作或离开页面会结束显示，回到普通的平面界面。无法进入时，可以在当前页面提示用户。
+
+- **选择显示方式。**`immersive-ar` 使用眼镜的视场；需要自行设置垂直视场角时，可以用 `inline` 会话挂载页面图层，再设置 `inlineVerticalFieldOfView`。
+- **安排前后层次和常用操作。**用 `inset-back` 调整已定位面板的深度，值越大越靠近用户。空间中的模型和面板可以互相遮挡，点击按覆盖关系命中可见内容。用 `dom-overlay` 把退出按钮等常用控件固定在眼镜画面上，转头时也能找到它们。
+- **使用 Rokid Ring。**普通页面可以通过 `onRingEvent` 接收主戒指手势。默认操作包括滑动滚动页面、点按选择，以及双击退出导航或返回。获得控制器权限的 XR 会话可通过 `inputSources` 读取已连接的控制器，并监听 `select` 等操作。
 
 ## 在多个页面复用同一段界面
 
@@ -36,6 +84,8 @@ AIUI 0.22 让智能体可以在多个页面复用同一段界面，在网络短�
 
 图片和视频都可以用 `object-position` 调整内容的位置，例如把图片顶部对齐到框的上边缘。对于容易撑宽卡片的长链接，可以用 `overflow-wrap: break-word` 让文字换行。
 
+需要修改图片本身时，可以用 `createImageProcessor()` 组合裁剪、旋转、缩放和灰度处理，调用 `toImageBitmap()` 时再执行。处理结果还可用 `createImageBlob()` 直接编码为图片文件，方便保存或上传。详见 [Canvas](/AIUI/api/canvas)。
+
 ## 断线后继续接收进度更新
 
 如果服务器会主动推送任务进度，可以用 `EventSource` 接收。连接短暂中断时，运行时会尝试重连。下面的页面会在重连时显示提示，并在用户离开页面时关闭连接：
@@ -59,28 +109,26 @@ export default {
 
 将示例地址换成自己的进度接口，并在页面上显示 `progress`。如果服务器为更新分配了事件 ID，重连时会通过 `Last-Event-ID` 告诉服务器上次收到了哪条。Web 跨域连接时，服务器需要允许这个请求头。使用 `wx.createEventSource()` 时，应用需要自行处理重连。详见 [EventSource](/AIUI/api/network-event-source)。
 
-## 在页面里展示三维模型
-
-在兼容的 Android 设备上，可以用 `<model>` 在页面里展示会动的产品模型。将带内嵌资源的 glTF 2.0 模型放入应用包，再通过 `animation-name` 选择要播放的动画片段。
-
-支持空间显示的眼镜还可以通过 WebXR 将当前页面放到空间中，保留页面数据和滚动位置。在显示空间模式入口前，可以用 `navigator.xr?.isSessionSupported('immersive-ar')` 检查是否可用。
-
 ## 性能与体验
 
+- **转头时空间画面更稳定。**在全屏空间模式下，眼镜在显示前用更新的头部朝向校正已渲染的画面，减少画面跟随头部动作的滞后。
 - **长列表与缩略图。**滚动时每帧处理量更少，Web 页面也会复用文字排版结果，跳过屏幕外的文本行。缩略图解码占用更少内存。
+- **分段媒体更早开始播放。**面向 0.22 打包且包含首个完整播放片段的 AIX 应用，可以从包内首段开始播放，再按需下载后续片段。打包时仍可以选择把媒体完整保存在包内。
 - **播放与录音。**切换音频来源时保留音量设置。录音可以应对短暂的处理停顿。
 - **WebAssembly。**部分原生环境减少了 WebAssembly 与 JavaScript 之间的内存复制。详见 [WebAssembly](/AIUI/api/webassembly)。
 
 ## 更多改进
 
-- **确认弹窗。**用 `<modal>` 在当前页面上显示确认框，例如在删除内容前请用户确认。
-- **请求支持超时和取消。**用 `AbortSignal.timeout()` 设置等待时限，用 `AbortSignal.any()` 合并超时和用户主动取消。详见 [HTTPS](/AIUI/api/network-https)。
+- **确认弹窗。**用 `<modal>` 在当前页面上显示确认框，例如在删除内容前请用户确认。A2UI 弹窗也使用半透明背景遮罩。
+- **请求支持超时和取消。**用 `AbortSignal.timeout()` 设置等待时限，用 `AbortSignal.any()` 合并多个取消条件，也可用 `AbortSignal.abort()` 创建已取消的信号。`FormData` 保留传入的 `File` 对象，遍历表单时按需读取条目。详见 [HTTPS](/AIUI/api/network-https)。
 - **WebSocket 发送与关闭。**可以直接发送类型化数组或 `DataView` 的切片。连接关闭时会报告关闭码、原因和是否正常关闭。详见 [WebSocket](/AIUI/api/network-websocket)。
-- **显示手机正在播放的曲目。**Rokid Glasses 2 在支持系统媒体会话的环境中，可读取蓝牙连接手机上的曲目信息和播放状态。应用需声明 `MEDIA_CONTENT_CONTROL` 并获得授权。
-- **在本地运行识别模型。**启用 WebNN 的眼镜和支持 WebNN 的浏览器可以在本地运行模型，例如识别手写数字。应用可通过 `navigator.ml` 检查是否可用。
-- **媒体接口。**包内 `.mp4` 可作为 `Blob` 导入。在支持音频会话的环境中，可用 `navigator.audioSession` 监听播放或录制中断。
-- **样式与组件。**新增字间距、`font` 简写、字号关键字和动画暂停控制。WXSS 支持更多选择器和视口宽高比查询，并改善了选择器优先级与组件命名插槽的处理。
-- **脚本与调试。**`Entity.matches()` 和 `Entity.closest()` 可用于匹配和查找页面元素。新增 `CustomEvent`、可修改的 `DOMRect` 和 `console.assert()`，还可用 `PerformanceObserver` 收集性能标记与耗时记录。
+- **开放服务初始化错误。**等待 `createOpenAPI()` 时，如果获取服务清单或请求头失败，会抛出带数字 `code` 的 `OpenServiceError`。已有代码可以改用 `error.name` 和 `error.code` 判断原因，用 `error.message` 显示提示。详见 [Open Services](/AIUI/api/open-services)。
+- **显示手机正在播放的曲目。**Rokid Glasses 2 在支持系统媒体会话的环境中，可以显示蓝牙连接手机上的曲目信息和播放状态。应用需声明 `MEDIA_CONTENT_CONTROL`，再通过 `navigator.requestMediaSessionAccess()` 请求授权。
+- **在本地运行识别模型。**在启用 WebNN 的 Rokid Glasses 2 上，可以用 `navigator.ml` 构建并运行小型模型，例如识别手写数字。先检查 `navigator.ml` 是否可用。
+- **媒体接口。**包内 `.mp4` 可作为 `Blob` 导入。在支持音频会话的环境中，可用 `navigator.audioSession` 监听播放或录制中断。`wx.speech.startRecognition()` 返回 `undefined`，识别结果通过 `success` 回调接收。
+- **样式与组件。**新增字间距、`font` 简写、字号关键字、`hwb()` 颜色和动画暂停控制。WXSS 支持 `:is()`、`:where()`、`:nth-last-child()` 和属性比较等选择器、逗号分隔或按视口宽高比匹配的媒体查询，以及 `place-items` 和 `place-self`。修复了选择器优先级、命名插槽、开关样式和饼图外侧数值标签的格式。
+- **Canvas 和页面交互。**无效的 `setLineDash()` 参数会保留原有虚线样式，Canvas 卸载后的迟到绘制调用也能安全处理。页面事件回调保留所属页面的上下文，空查询参数与省略查询参数会按同一路由识别。
+- **脚本与调试。**`Entity.matches()` 和 `Entity.closest()` 可用于匹配和查找页面元素。新增 `CustomEvent`、可修改的 `DOMRect` 和 `console.assert()`。定时器可以向回调传参，`URLSearchParams.size` 可以查询参数条数。Base64 编解码和未处理的 Promise 拒绝报告也得到改进，用 `PerformanceObserver` 可以收集性能标记与耗时记录。
 
 # v0.21.0
 

@@ -1,6 +1,54 @@
 # v0.22.0
 
-AIUI 0.22 lets agents reuse interface fragments across pages, resume server updates after a brief disconnect, and display 3D models on compatible devices. This release also improves image layout, long-list scrolling, and audio playback.
+AIUI 0.22 brings 3D models and spatial mode to Rokid Glasses 2. Agents can also reuse interface fragments across pages, resume server updates after a disconnect, and start playing packaged media fragments sooner.
+
+## Display and animate 3D models on a page
+
+On Rokid Glasses 2, use `<model>` to show 3D content on an ordinary page, such as a walking fox on a tour page. Bundle a glTF 2.0 file containing the mesh and textures. This example loads `assets/fox.glb` and loops the clip named `Walk`:
+
+```xml
+<model src="/assets/fox.glb" width="240" height="160"
+  animation-name="Walk" autoplay loop>
+  <text>Model unavailable</text>
+</model>
+```
+
+Set `animation-name` to a clip name from the model file. Bind it to page data to let users switch clips. The model fits inside the component's display area, and the child text appears if the model fails to load. You can also use a `.gltf` file with its mesh and textures embedded.
+
+## Move the same page into spatial mode (XR)
+
+On Rokid Glasses 2, spatial mode places the page's models, text, and panels together in space. When users turn their heads, content fixed in space changes with their viewing angle. The page keeps its data, scroll position, and model playback state when switching modes.
+
+These Page methods enter and exit immersive spatial mode. Before showing the entry control, check `await navigator.xr?.isSessionSupported('immersive-ar')`. Bind `enterSpace` to the user's confirmation action:
+
+```javascript
+export default {
+  async enterSpace() {
+    if (this.xrSession) return;
+    const session = await navigator.xr.requestSession('immersive-ar');
+    this.xrSession = session;
+    session.addEventListener('end', () => {
+      this.xrSession = null;
+    });
+    try {
+      const layer = await session.requestPageLayer();
+      session.updateRenderState({ baseLayer: layer });
+    } catch (error) {
+      await session.end();
+      throw error;
+    }
+  },
+  exitSpace() {
+    return this.xrSession?.end();
+  },
+};
+```
+
+Spatial presentation begins when the page layer is attached. Calling `exitSpace()`, using the system Back action, or leaving the page returns the view to its ordinary flat layout. If the page cannot enter spatial mode, you can show a message in the current view.
+
+- **Choose the field of view.** `immersive-ar` uses the glasses' field of view. To set your own vertical field of view, attach a page layer in an `inline` session and set `inlineVerticalFieldOfView`.
+- **Arrange depth and keep controls in view.** Use `inset-back` to adjust the depth of a positioned panel. Larger values bring it closer to the user. Models and panels can cover one another in space, and taps reach the visible content. Use `dom-overlay` to keep controls such as Exit fixed in the glasses display as the user turns their head.
+- **Use Rokid Ring.** An ordinary page can listen for primary Ring gestures through `onRingEvent`. Default actions include swiping to scroll, tapping to select, and double-tapping to leave navigation or go back. An XR session with controller access can read connected controllers from `inputSources` and listen for actions such as `select`.
 
 ## Reuse an interface fragment across pages
 
@@ -36,6 +84,8 @@ When portrait and landscape images appear together, use a fixed aspect ratio for
 
 Use `object-position` to align an image or video within its frame. For example, align an image to the top edge to keep that part visible. Use `overflow-wrap: break-word` to wrap a long link that would otherwise overflow a card.
 
+To change the image itself, use `createImageProcessor()` to combine cropping, rotation, resizing, and grayscale conversion. Calling `toImageBitmap()` runs the operations. Use `createImageBlob()` to encode the result as an image file for saving or uploading. See [Canvas](/AIUI/api/canvas).
+
 ## Keep receiving progress updates after a disconnect
 
 If a server pushes task updates, receive them with `EventSource`. The runtime tries to reconnect after a brief interruption. This page shows a message while reconnecting and closes the connection when the user leaves:
@@ -59,28 +109,26 @@ export default {
 
 Replace the example URL with your progress endpoint and display `progress` on the page. If the server assigned event IDs, the reconnect request sends `Last-Event-ID` so the server knows where to resume. For cross-origin Web connections, the server needs to allow that request header. Apps using `wx.createEventSource()` handle reconnection themselves. See [EventSource](/AIUI/api/network-event-source).
 
-## Display 3D models on a page
-
-On compatible Android devices, use `<model>` to display an animated product model on a page. Bundle a glTF 2.0 model with embedded assets and select an animation clip with `animation-name`.
-
-Glasses with spatial display support can also use WebXR to move the current page into space while keeping its data and scroll position. Check `navigator.xr?.isSessionSupported('immersive-ar')` before showing the control for spatial mode.
-
 ## Performance and experience
 
+- **More stable spatial content when turning.** In full-screen spatial mode, the glasses correct the rendered frame with a more recent head orientation before displaying it. This reduces how far the image lags behind the user's movement.
 - **Long lists and thumbnails.** Scrolling does less work per frame. Web pages reuse text layouts and skip offscreen lines. Thumbnail decoding uses less memory.
+- **Earlier playback for fragmented media.** An AIX app packaged for 0.22 with a complete first playback fragment can play that fragment from the package and download the rest as needed. Packaging can also keep the full media file embedded.
 - **Playback and recording.** Audio keeps its volume setting when the source changes, and recording tolerates brief processing stalls.
 - **WebAssembly.** Some native environments copy less memory between WebAssembly and JavaScript. See [WebAssembly](/AIUI/api/webassembly).
 
 ## More improvements
 
-- **Confirmation dialogs.** Use `<modal>` to show a dialog over the current page, such as a prompt to confirm deletion.
-- **Request timeouts and cancellation.** Use `AbortSignal.timeout()` to set a deadline and `AbortSignal.any()` to combine it with user cancellation. See [HTTPS](/AIUI/api/network-https).
+- **Confirmation dialogs.** Use `<modal>` to show a dialog over the current page, such as a prompt to confirm deletion. A2UI dialogs also use a translucent backdrop.
+- **Request timeouts and cancellation.** Use `AbortSignal.timeout()` to set a deadline, `AbortSignal.any()` to combine cancellation conditions, or `AbortSignal.abort()` to create an already aborted signal. `FormData` preserves the `File` objects passed to it and reads entries as you iterate. See [HTTPS](/AIUI/api/network-https).
 - **WebSocket sends and close events.** WebSocket accepts typed array and `DataView` slices directly. Close events report the code, reason, and whether the connection closed cleanly. See [WebSocket](/AIUI/api/network-websocket).
-- **Show what the phone is playing.** On Rokid Glasses 2 with system media session support, an agent can read track information and playback state from a phone connected over Bluetooth. The app needs to declare `MEDIA_CONTENT_CONTROL` and obtain authorization.
-- **Run recognition models locally.** Glasses with WebNN enabled and browsers that support WebNN can run models locally, such as one that recognizes handwritten digits. Check for `navigator.ml` before using it.
-- **Media APIs.** Import a bundled `.mp4` as a `Blob`. Where audio sessions are available, use `navigator.audioSession` to observe playback or recording interruptions.
-- **Styles and components.** Added letter spacing, the `font` shorthand, font-size keywords, and animation pause control. WXSS supports more selectors and viewport aspect-ratio queries, and improves the handling of selector specificity and named component slots.
-- **Scripting and debugging.** Use `Entity.matches()` and `Entity.closest()` to match and find page elements. Added `CustomEvent`, mutable `DOMRect`, and `console.assert()`. Use `PerformanceObserver` to collect timing marks and measurements recorded by the app.
+- **Open Services initialization errors.** When fetching the service manifest or headers fails, awaiting `createOpenAPI()` throws an `OpenServiceError` with a numeric `code`. Check `error.name` and `error.code` in existing handlers, and use `error.message` for display. See [Open Services](/AIUI/api/open-services).
+- **Show what the phone is playing.** On Rokid Glasses 2 with system media session support, an agent can display track information and playback state from a phone connected over Bluetooth. Declare `MEDIA_CONTENT_CONTROL` and request access with `navigator.requestMediaSessionAccess()`.
+- **Run recognition models locally.** On Rokid Glasses 2 with WebNN enabled, use `navigator.ml` to build and run small models, such as one that recognizes handwritten digits. Check for `navigator.ml` before using it.
+- **Media APIs.** Import a bundled `.mp4` as a `Blob`. Where audio sessions are available, use `navigator.audioSession` to observe playback or recording interruptions. `wx.speech.startRecognition()` returns `undefined` and delivers results to the `success` callback.
+- **Styles and components.** Added letter spacing, the `font` shorthand, font-size keywords, `hwb()` colors, and animation pause control. WXSS supports selectors such as `:is()`, `:where()`, `:nth-last-child()`, and attribute comparisons, plus comma-separated and viewport aspect-ratio media queries, `place-items`, and `place-self`. Fixed selector specificity, named slots, switch styling, and the formatting of pie chart labels outside the slices.
+- **Canvas and page interactions.** Invalid `setLineDash()` input leaves the existing dash pattern in place. Drawing calls after Canvas removal are handled safely. Event handlers keep their owning page context, and routing treats an empty query the same as an omitted query.
+- **Scripting and debugging.** Use `Entity.matches()` and `Entity.closest()` to match and find page elements. Added `CustomEvent`, mutable `DOMRect`, and `console.assert()`. Timers can pass arguments to callbacks, and `URLSearchParams.size` gives the number of parameters. Base64 handling and reporting of unhandled promise rejections also improved. Use `PerformanceObserver` to collect timing marks and measurements.
 
 # v0.21.0
 
