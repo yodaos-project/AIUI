@@ -131,3 +131,9 @@ text {
 In actual development, it is recommended to prioritize **class selectors** for style control so that rendering performance and style maintainability remain high.
 
 *For more advanced selector usage, see [MDN CSS Selectors](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Selectors).*
+
+## Match attributes and resolve competing rules
+
+Use `[disabled]` to test presence, `[role="button"]` for an exact value, and `[data-kind^="icon-"]`, `[data-file$=".png"]`, or `[data-label*="warn"]` for prefix, suffix, or substring comparisons. `[data-tags~=primary]` matches whitespace-separated tokens, and `[lang|=en]` matches `en` or `en-` followed by more text. Use `[lang|=en i]` for ASCII case-insensitive matching or `s` to enforce case-sensitive matching.
+
+For competing rules at the same cascade priority, selector specificity takes precedence over source order. Source order breaks ties. See [pseudo-classes](/AIUI/framework/wxss-pseudo-class) for grouping and negation.

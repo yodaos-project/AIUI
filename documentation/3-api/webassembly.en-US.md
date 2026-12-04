@@ -128,6 +128,8 @@ Creates non-shared memory. `descriptor.initial` is the initial page count and `m
 
 #### `buffer`
 
+The native runtime can share the linear memory backing between Wasm code and JavaScript. Changes are visible across supported call boundaries, including imported JavaScript callbacks. Create a new view from `memory.buffer` after growth.
+
 Read-only current `ArrayBuffer` with stable identity until growth. Reacquire the buffer and any views after growth.
 
 #### `grow(delta)`

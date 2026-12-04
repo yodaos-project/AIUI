@@ -40,6 +40,24 @@ console.log(defaultAPI === customAPI); // false
 ```
 
 
+## 处理初始化失败
+
+获取服务清单或请求头失败时，`createOpenAPI()` 以 `OpenServiceError` 拒绝。使用数字 `code` 判断如何处理，用 `message` 显示原因。旧代码如果直接比较错误字符串，可以改为检查这些字段。
+
+```javascript
+import { createOpenAPI } from 'open';
+
+try {
+  await createOpenAPI('my-service');
+} catch (error) {
+  if (error.name === 'OpenServiceError') {
+    console.error(error.code, error.message);
+  } else {
+    throw error;
+  }
+}
+```
+
 ## API Reference
 
 ### 基础接口
@@ -84,3 +102,7 @@ import { createOpenAPI } from 'open';
 - `createOpenAPI()` 默认连接宿主选择的默认 Open Service
 - `createOpenAPI(service)` 会尝试连接指定名称的 Open Service
 - 每次调用都会重新创建实例，因此如果你需要复用某个 Open Service 实例，应该把返回值保存下来并在后续重复使用
+
+### `OpenServiceError`
+
+继承 `Error`，`name` 为 `'OpenServiceError'`，`code` 为数字，`message` 保留原始错误文本。两个初始化请求均失败时，返回服务清单请求的错误。

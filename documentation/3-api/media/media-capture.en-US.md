@@ -418,6 +418,8 @@ Each `dataavailable` event provides an encoded video chunk. Combine the complete
 - `MediaRecorder` currently recognizes `audio/wav`, `audio/ogg;codecs=opus`, `video/webm;codecs=vp8,opus`, and `video/mp4`.
 - Constraints are requests. A device may return different compatible settings; read the final result with `track.getSettings()`.
 
+Use the [video component's live preview](/AIUI/components/video#preview-live-camera-video) to display a camera stream on a Page.
+
 ## API Reference
 
 ### `navigator.mediaDevices`

@@ -71,6 +71,14 @@
 }
 ```
 
+### `:nth-last-child(n)`
+
+从末尾开始计数。`.row:nth-last-child(2)` 匹配恰好是父级倒数第二个子元素的行。
+
+### `:is()`、`:where()` 和 `:not()`
+
+`:is(.card, .panel)` 和 `:where(.card, .panel)` 匹配任一选择器。`:where()` 不增加选择器优先级。`:not(.row.selected)` 排除同时具有这两个类名的元素。`:is()` 和 `:not()` 取参数中最高的选择器优先级。
+
 ## 3. 状态伪类
 
 ### `:disabled`

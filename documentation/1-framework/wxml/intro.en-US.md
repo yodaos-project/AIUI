@@ -48,4 +48,4 @@ export default {
 
 ## Reuse an Interface
 
-To use the same interface in multiple places, create a [custom component](/AIUI/framework/open-agent-format-custom-components). A single-file interface with incremental update support can also use [region updates](/AIUI/framework/wxml-template) to add content as it arrives.
+Reuse markup with a [named template](/AIUI/framework/wxml-template), or use a [custom component](/AIUI/framework/open-agent-format-custom-components) when the UI needs separate properties, events, or state. A single-file interface with incremental update support can also use region updates to add content as it arrives.

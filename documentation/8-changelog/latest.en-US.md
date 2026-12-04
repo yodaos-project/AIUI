@@ -15,6 +15,8 @@ Use `<model>` to show 3D content on an ordinary page, such as a walking fox on a
 
 Set `animation-name` to a clip name from the model file. Bind it to page data to let users switch clips. The model fits inside the component's display area, and the child text appears if the model fails to load. You can also use a `.gltf` file with its mesh and textures embedded.
 
+See [3D models](/AIUI/components/model) for animation and export options.
+
 ## Move the same page into spatial mode (XR)
 
 Spatial mode places the page's models, text, and panels together in space. When users turn their heads, content fixed in space changes with their viewing angle. The page keeps its data, scroll position, and model playback state when switching modes.
@@ -50,6 +52,8 @@ Spatial presentation begins when the page layer is attached. Calling `exitSpace(
 - **Arrange depth and keep controls in view.** Use `inset-back` to adjust the depth of a positioned panel. Larger values bring it closer to the user. Models and panels can cover one another in space, and taps reach the visible content. Use `dom-overlay` to keep controls such as Exit fixed in view as the user turns their head.
 - **Handle gestures and controller input.** An ordinary page can listen for gestures through `onRingEvent`. Default actions include swiping to scroll, tapping to select, and double-tapping to leave navigation or go back. An XR session with controller access can read its input sources from `inputSources` and listen for actions such as `select`.
 
+See [Spatial mode](/AIUI/api/webxr) for the API reference.
+
 ## Show what's playing with MediaSessionAccess
 
 Use `MediaSessionAccess` to read the title, artist, album, and playback state of Bluetooth audio. For example, a page can display the current track and show whether it is playing or paused.
@@ -70,6 +74,8 @@ async function readNowPlaying() {
 
 `getActiveSession()` returns `null` when there is no media session to read. To refresh the page when the track changes or playback pauses, keep the access handle and read the playback information again on each `change` event. Call `close()` when leaving the page.
 
+See [Now playing](/AIUI/api/media-system-media-session) for authorization and the full example.
+
 ## Run recognition models locally with WebNN
 
 A page or Agent Worker can use WebNN to run a neural network locally. For example, pass an image of a handwritten digit to a recognition model and use its scores to determine which digit the image most likely shows.
@@ -86,6 +92,8 @@ try {
 ```
 
 To run a model, use `MLGraphBuilder` to define its inputs and operations, then call `build()` to create a computation graph. Submit the work with `dispatch()` and use `await context.readTensor(output)` to read the output. You can reuse the same graph for multiple images.
+
+See [WebNN](/AIUI/api/ai-webnn) for an example that builds and runs a graph.
 
 ## Reuse an interface fragment across pages
 

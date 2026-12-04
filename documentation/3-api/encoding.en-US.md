@@ -110,6 +110,10 @@ for await (const text of textStream) {
 
 All four encoding classes are available in pages and Agent Workers. Closing, cancellation, and error propagation follow [Streams](/AIUI/api/network-streams).
 
+## Encode and decode Base64
+
+Use `btoa()` for a string representing bytes through U+00FF, and `atob()` to get those bytes back as a string. Use `TextEncoder` before encoding arbitrary Unicode text as bytes.
+
 ## API Reference
 
 ### `TextEncoder`
@@ -195,3 +199,11 @@ Read-only `ReadableStream` emitting nonempty string chunks; the endpoint is stab
 #### `decoderStream.writable`
 
 Read-only `WritableStream` accepting the same byte input types as `TextDecoder.decode()`; the endpoint is stable.
+
+### `atob(encoded)`
+
+Decodes Base64. ASCII whitespace and missing trailing padding are accepted. Invalid characters, lengths, or padding throw `InvalidCharacterError`.
+
+### `btoa(input)`
+
+Encodes a binary string as padded Base64. Characters over U+00FF throw `InvalidCharacterError`.

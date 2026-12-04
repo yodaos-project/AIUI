@@ -128,6 +128,8 @@ view[0] = 42;
 
 #### `buffer`
 
+原生运行时可以让 Wasm 和 JavaScript 访问同一段线性内存，修改在受支持的调用边界上可见，包括 Wasm 调用导入的 JavaScript 函数时。内存增长后从 `memory.buffer` 重新创建视图。
+
 只读的当前 `ArrayBuffer`，增长前重复读取身份稳定。增长后必须重新获取 buffer 和基于它的视图。
 
 #### `grow(delta)`

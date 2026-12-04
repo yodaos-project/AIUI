@@ -28,8 +28,14 @@ recognition.start();
 **wx**
 
 ```javascript api-style=wx
-const sessionId = wx.speech.startRecognition();
-console.log('识别会话:', sessionId);
+wx.speech.startRecognition({
+  success({ transcript, confidence }) {
+    console.log(transcript, confidence);
+  },
+  fail({ errMsg }) {
+    console.error(errMsg);
+  },
+});
 ```
 
 <!-- /aiui-api-style -->
@@ -606,3 +612,7 @@ await session.updateContext([
 #### `SpeechRecognitionErrorEvent`
 
 继承自 `Event`，提供只读的 `error: string`、`message: string` 和 `sessionId: string`。
+
+### `wx.speech.startRecognition(options?)`
+
+开始识别并返回 `undefined`。通过 `options.success` 读取结果，参数包括 `transcript`、`confidence` 和 `isFinal`。错误通过 `options.fail` 接收。

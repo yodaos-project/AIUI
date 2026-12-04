@@ -110,6 +110,10 @@ for await (const text of textStream) {
 
 四个编码类均可在页面与 Agent Worker 中使用。编码流的关闭、取消与错误传播遵循 [Streams](/AIUI/api/network-streams)。
 
+## 编解码 Base64
+
+使用 `btoa()` 编码由 U+00FF 及以下字符表示的字节，用 `atob()` 解码回二进制字符串。需要编码任意 Unicode 文本时，先用 `TextEncoder` 取得字节。
+
 ## API Reference
 
 ### `TextEncoder`
@@ -195,3 +199,11 @@ for await (const text of textStream) {
 #### `decoderStream.writable`
 
 只读的 `WritableStream`，接受与 `TextDecoder.decode()` 相同的字节输入类型，属性返回稳定的端点。
+
+### `atob(encoded)`
+
+解码 Base64。允许 ASCII 空白及省略末尾填充。无效字符、长度或填充会抛出 `InvalidCharacterError`。
+
+### `btoa(input)`
+
+将二进制字符串编码为带填充的 Base64。字符超出 U+00FF 时抛出 `InvalidCharacterError`。

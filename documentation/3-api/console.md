@@ -33,6 +33,10 @@ console.log("主流程继续执行");
 - **对象深度**: 在打印深度嵌套的对象时，控制台默认支持展示最多 4 层深度的内容，超出部分会显示为 `[Object]`。
 - **Inspector 支持**: 如果开启了 Inspector 功能，日志信息会同步发送到 Chrome DevTools 或其他兼容的调试工具中。
 
+## 记录断言失败
+
+用 `console.assert()` 排查意外的状态。例如 `console.assert(items.length > 0, 'Expected an item')`。条件为假值时输出错误日志，随后继续执行。
+
 ## API Reference
 
 ### 接口说明
@@ -53,3 +57,7 @@ console.log("主流程继续执行");
 
 - **`console.group(...args)`**: 创建一个新的日志分组，后续的日志输出将会增加缩进。
 - **`console.groupEnd()`**: 结束当前日志分组，减少缩进层级。
+
+### `console.assert(condition?, ...args)`
+
+条件为假值或未传入时，输出以 `Assertion failed` 开头的日志，其余参数用于补充信息。返回 `undefined`。

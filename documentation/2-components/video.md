@@ -16,6 +16,48 @@
 ></video>
 ```
 
+## 预览实时相机画面
+
+在 `app.json` 中声明 `CAMERA`。将按钮绑定到 `startPreview`，并把相机流的对象 URL 作为视频来源：
+
+```xml
+<video ink:if="{{previewUrl}}" src="{{previewUrl}}" autoplay muted />
+```
+
+```javascript
+export default {
+  data: { previewUrl: '' },
+
+  async startPreview() {
+    if (this.previewRequest || this.cameraStream) return;
+    const request = {};
+    this.previewRequest = request;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      if (this.previewRequest !== request) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      this.cameraStream = stream;
+      this.cameraURL = URL.createObjectURL(stream);
+      this.setData({ previewUrl: this.cameraURL });
+    } finally {
+      if (this.previewRequest === request) this.previewRequest = null;
+    }
+  },
+
+  onUnload() {
+    this.previewRequest = null;
+    this.cameraStream?.getTracks().forEach((track) => track.stop());
+    if (this.cameraURL) URL.revokeObjectURL(this.cameraURL);
+  },
+};
+```
+
+在 Page 中使用此示例，并在按钮回调中处理授权失败。离开页面时停止轨道并释放对象 URL。详见[媒体采集](/AIUI/api/media-media-capture)。
+
+使用 WXSS 的 `object-fit` 与 `object-position` 控制页内视频画面和封面的排版。详见 [WXSS 属性](/AIUI/framework/wxss-property)。
+
 ## 属性
 
 | 属性 | 类型 | 默认值 | 说明 |

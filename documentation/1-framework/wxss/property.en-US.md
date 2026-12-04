@@ -21,6 +21,8 @@ Flex is the preferred layout method for agent interface development.
 }
 ```
 
+Use `place-items: start end` to set `align-items` and `justify-items` together. Use `place-self` for a single item, setting `align-self` and `justify-self`. A single value applies to both axes. In Flexbox, the `align-*` value affects layout.
+
 ### Position
 Used to precisely control where an element appears on the screen.
 
@@ -55,6 +57,22 @@ Controls the space occupied by an element.
 }
 ```
 
+### Size and align media
+
+Use `aspect-ratio` to calculate an automatic dimension from the other one. A single number such as `2` means `2 / 1` and `auto` uses natural sizing. Limits such as `max-height` still apply.
+
+```css
+.thumbnail {
+  width: 240px;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center top;
+}
+```
+
+`object-fit` accepts `fill`, `contain`, `cover`, `none`, and `scale-down` for images, inline video frames, and video posters. `none` keeps the natural size. `scale-down` keeps it when it fits and shrinks it otherwise. `object-position` aligns the fitted media in its box.
+
 ### Borders and Rounded Corners
 Controls the border appearance of an element.
 
@@ -78,6 +96,8 @@ Controls the border appearance of an element.
   text-align: center;
 }
 ```
+
+Use `font` to set font size and family with optional style, weight, and line height, as in `font: italic 600 16px/1.4 sans-serif`. `font-size` accepts `xx-small` through `xxx-large` as well as `smaller` and `larger` relative to the parent. Use `letter-spacing` for character spacing and `overflow-wrap: break-word` to wrap long strings. `word-wrap` is an alias for `overflow-wrap`.
 
 ### Text Overflow Handling
 Used to handle truncation of long text.

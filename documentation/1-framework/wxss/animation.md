@@ -107,3 +107,12 @@ export default {
 - `animation-fill-mode` 支持 `none`、`forwards`、`backwards`、`both`。
 - timing function 支持 `linear`、`ease` 系列、`cubic-bezier()`、`step-start`、`step-end` 和 `steps()`。`steps(n, jump-none)` 要求 `n >= 2`，其他 steps 要求正整数。
 - duration 或次数为零时，在 delay 之后完成，不会持续播放。
+
+## 暂停与继续播放
+
+用 `animation-play-state: paused` 保留当前进度，改回 `running` 后继续播放。延迟期间暂停也会保留剩余的延迟时间。多个动画可分别指定播放状态。
+
+```css
+.indicator { animation: pulse 2s infinite; }
+.indicator.is-paused { animation-play-state: paused; }
+```

@@ -47,3 +47,10 @@ AIUI 的 Web API 实现遵循以下原则：
 1. **标准优先**：尽可能遵循 WHATWG 和 W3C 标准。
 2. **场景清晰**：每个 API 页面说明适用场景、当前行为和限制。
 3. **按需使用**：优先选择完成任务所需的最简单接口，再使用流、音频处理等进阶能力。
+
+## 相关接口
+
+- [空间模式与控制器输入](/AIUI/api/webxr)
+- [WebNN 推理](/AIUI/api/ai-webnn)
+- [图像处理](/AIUI/api/image-processing)
+- [取消操作与超时](/AIUI/api/network-abort)

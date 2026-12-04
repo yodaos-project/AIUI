@@ -41,6 +41,20 @@ console.log(`Estimated memory: ${result.bytes} bytes`);
 
 The result is a runtime estimate for the current application. Use it to observe trends rather than as the total memory usage of the device.
 
+## Listen for measurements
+
+Use `PerformanceObserver` to receive batches of marks and measurements. The callback runs asynchronously after pending Promise microtasks. To include measurements retained before subscribing, use `buffered: true` for a single entry type.
+
+```javascript
+const observer = new PerformanceObserver((list) => {
+  for (const entry of list.getEntriesByType('measure')) {
+    console.log(entry.name, entry.duration);
+  }
+});
+observer.observe({ type: 'measure', buffered: true });
+// Call observer.disconnect() when finished.
+```
+
 ## API Reference
 
 ### `performance.now()`
@@ -76,3 +90,31 @@ Every entry contains `name`, `entryType`, `startTime`, and `duration`, and suppo
 ### `performance.measureUserAgentSpecificMemory()`
 
 Returns a `Promise<MemoryMeasurement>`. The result contains total bytes in `bytes` and detailed parts in `breakdown`.
+
+### `PerformanceObserver`
+
+#### `new PerformanceObserver(callback)`
+
+Available in a Page or Agent Worker. Calls `callback(list, observer, options)`. The initial delivery can report `options.droppedEntriesCount` for subscribed entries evicted by the timeline limit.
+
+#### `supportedEntryTypes`
+
+A frozen list containing `'mark'` and `'measure'`.
+
+#### `observe(options)`
+
+Use `{ entryTypes }` for a list of types or `{ type, buffered? }` for one type. Invalid or conflicting options throw `TypeError`. Switching option forms on an observer throws `InvalidModificationError`, including after disconnecting.
+
+#### `takeRecords()`
+
+Returns queued entries in order and clears that queue. It keeps the subscription active.
+
+#### `disconnect()`
+
+Stops the subscription and discards queued entries.
+
+### `PerformanceObserverEntryList`
+
+#### `getEntries()`, `getEntriesByType(type)` and `getEntriesByName(name, type?)`
+
+Read the entries delivered in this callback, optionally filtering by type or name.

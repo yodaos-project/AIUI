@@ -2,6 +2,8 @@
 
 If you want AIUI to carry a more complete interaction flow instead of just placing UI inside chat messages, the best place to start is with immersive AIUI. Its core characteristic is that the main interaction happens inside a standalone interface, where the AI and the user continuously collaborate around that interface.
 
+Immersive AIUI describes how the agent opens and presents its own interface. Use [spatial mode (WebXR)](../../3-api/webxr.en-US.md) to place that page's models, text, and panels in space.
+
 ## 1. First Understand How It Differs from Conversational AIUI
 
 The biggest difference between immersive AIUI and conversational AIUI is not that one has a "larger page" or a "more complex interface," but that they differ in how they are invoked and how their context model works.

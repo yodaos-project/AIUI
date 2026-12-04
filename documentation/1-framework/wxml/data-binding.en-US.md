@@ -145,7 +145,7 @@ export default {
 };
 ```
 
-The object spread runs in JavaScript. Do not pass objects with `<template name>` / `<template is>`; these forms are not currently supported. To reuse an interface, use a [custom component](/AIUI/framework/open-agent-format-custom-components).
+This example spreads an object in JavaScript. For a named WXML template, pass its data with `data="{{item}}"` or `data="{{...item}}"`. See [named templates](/AIUI/framework/wxml-template).
 
 ## Continue updating in a callback
 

@@ -87,6 +87,8 @@ if (URL.canParse('/items', 'https://example.com')) {
 
 #### URLSearchParams
 
+`params.size` 返回条目总数，同名参数分别计数。例如 `new URLSearchParams('tag=a&tag=b').size` 的结果为 2。
+
 `URLSearchParams` 接口定义了一些处理 URL 查询参数的方法。
 
 #### 构造函数
@@ -106,3 +108,13 @@ if (URL.canParse('/items', 'https://example.com')) {
 - **`toString()`**: 返回序列化后的查询字符串。
 - **`entries()` / `keys()` / `values()`**：遍历键值对、键或值。
 - 支持 `for...of` 直接遍历键值对。
+
+### 对象 URL
+
+#### `URL.createObjectURL(object)`
+
+为支持的 `Blob` 或 `MediaStream` 创建对象 URL。例如，将相机流的 URL 作为[实时视频预览](/AIUI/components/video)来源。
+
+#### `URL.revokeObjectURL(url)`
+
+页面用完后释放对象 URL。结束采集时还要停止流的轨道。

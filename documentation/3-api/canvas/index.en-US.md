@@ -156,6 +156,8 @@ bitmap.close();
 
 When only one dimension is specified, the other preserves the aspect ratio. Call `close()` when finished; a closed bitmap can no longer be drawn.
 
+For reusable crop, rotate, resize, or grayscale steps, use [image processing](/AIUI/api/image-processing).
+
 ## API Reference
 
 ### `createImageBitmap()`
@@ -315,3 +317,7 @@ Adds a rounded-rectangle path; radii default to `0`. Accepts a number, `{ x, y }
 #### `ctx.drawImage(image, ...args)`
 
 Draws an image using the 3-, 5-, or 9-argument form. A closed `ImageBitmap` throws `InvalidStateError`; create a new image before drawing again.
+
+#### `ctx.setLineDash(segments)`
+
+Accepts iterable lengths, such as an array or typed array. An odd-length pattern is repeated. An empty pattern clears the dash. A negative or nonfinite segment leaves the previous pattern in place.

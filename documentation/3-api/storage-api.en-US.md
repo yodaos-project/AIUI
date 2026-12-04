@@ -82,6 +82,8 @@ console.log(savedUser.name); // "Admin"
 
 See [WeChat Mini Program Compatible APIs](/AIUI/api/weixin-compatible-apis) for the complete wx compatibility list.
 
+String keys such as `'k'.repeat(2048)` work with `setItem()`, `getItem()`, and `removeItem()`. Storage quotas still apply.
+
 ## API Reference
 
 ### `Storage`

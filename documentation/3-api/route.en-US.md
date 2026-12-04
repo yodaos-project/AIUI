@@ -74,6 +74,8 @@ Keeps the current page and navigates to a regular page within the app. It cannot
 
 Required `options.url` accepts an absolute path or a path relative to the current page directory, plus URL query parameters. Successful navigation delivers parameters to `onLoad(query)`. An identical current path and query succeeds without adding a page. Optional `success`, `fail`, and `complete` callbacks receive `{ errMsg }`; returns `undefined`.
 
+Navigating to the active route with the same query reuses the current Page. An empty launch query is equivalent to an omitted query. Change the query to open a new instance of the same route.
+
 #### `wx.redirectTo(options)`
 
 Closes the current page and navigates to a regular page within the app. It cannot navigate to a tabBar page.

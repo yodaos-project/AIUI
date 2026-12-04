@@ -47,3 +47,10 @@ AIUI's Web API implementation follows these principles:
 1. **Standards first**: Follow WHATWG and W3C standards whenever possible.
 2. **Clear use cases**: Each API page explains when to use the capability, its current behavior, and its limits.
 3. **Use only what is needed**: Start with the simplest interface for the task, then choose advanced capabilities such as streams or audio processing when necessary.
+
+## Additional references
+
+- [Spatial mode and controller input](/AIUI/api/webxr)
+- [WebNN inference](/AIUI/api/ai-webnn)
+- [Image processing](/AIUI/api/image-processing)
+- [Cancellation and timeouts](/AIUI/api/network-abort)

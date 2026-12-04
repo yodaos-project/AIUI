@@ -33,6 +33,14 @@ Used to apply different styles based on device characteristics such as screen wi
 }
 ```
 
+Use `aspect-ratio`, `min-aspect-ratio`, or `max-aspect-ratio` to test the layout viewport ratio. A comma-separated list matches when any condition is true. The same conditions work with `window.matchMedia()`.
+
+```css
+@media (min-aspect-ratio: 4/3), (min-width: 480px) {
+  .toolbar { flex-direction: row; }
+}
+```
+
 ## 3. `@keyframes`
 Used to define a CSS animation sequence.
 

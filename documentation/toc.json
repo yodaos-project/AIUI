@@ -475,6 +475,12 @@
             "docPath": "2-components/view.md"
           },
           {
+            "id": "modal",
+            "label": "<modal>",
+            "docId": "modal",
+            "docPath": "2-components/modal.md"
+          },
+          {
             "id": "scroll-view",
             "label": "<scroll-view>",
             "docId": "scroll-view",
@@ -660,6 +666,12 @@
             "docPath": "2-components/video.md"
           },
           {
+            "id": "model",
+            "label": "<model>",
+            "docId": "model",
+            "docPath": "2-components/model.md"
+          },
+          {
             "id": "lottie-view",
             "label": "<lottie-view>",
             "docId": "lottie-view",
@@ -815,6 +827,12 @@
             "label": "媒体库",
             "docId": "media-media-library",
             "docPath": "3-api/media/media-library.md"
+          },
+          {
+            "id": "system-media-session",
+            "label": "正在播放",
+            "docId": "media-system-media-session",
+            "docPath": "3-api/media/system-media-session.md"
           }
         ]
       },
@@ -829,6 +847,12 @@
             "label": "HTTPS",
             "docId": "network-https",
             "docPath": "3-api/network/https.md"
+          },
+          {
+            "id": "abort",
+            "label": "取消操作与超时",
+            "docId": "network-abort",
+            "docPath": "3-api/network/abort.md"
           },
           {
             "id": "event-source",
@@ -940,6 +964,12 @@
             "label": "Agent 会话",
             "docId": "ai-agent-session",
             "docPath": "3-api/ai/agent-session.md"
+          },
+          {
+            "id": "webnn",
+            "label": "WebNN",
+            "docId": "ai-webnn",
+            "docPath": "3-api/ai/webnn.md"
           }
         ]
       },
@@ -983,6 +1013,18 @@
         "id": "webassembly",
         "label": "WebAssembly",
         "docPath": "3-api/webassembly.md"
+      },
+      {
+        "id": "webxr",
+        "label": "空间模式（WebXR）",
+        "docId": "webxr",
+        "docPath": "3-api/webxr.md"
+      },
+      {
+        "id": "image-processing",
+        "label": "图像处理",
+        "docId": "image-processing",
+        "docPath": "3-api/canvas/image-processing.md"
       },
       {
         "id": "console",

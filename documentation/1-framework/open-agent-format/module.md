@@ -177,6 +177,8 @@ console.log(path);
 
 除默认导出外，资源模块还会额外提供 `mimeType` 和 `path` 两个命名导出。
 
+包内 `.mp4` 默认也导出为 `Blob`，MIME 类型为 `video/mp4`。
+
 ## 类型化资源导入
 
 在需要显式指定资源类型时，可以通过 import attributes 获取更具体的运行时对象：
@@ -194,6 +196,16 @@ console.log(click instanceof Sound);
 - `type: 'image'` 仅适用于图片资源，默认导出为 `ImageData`
 - `type: 'sound'` 仅适用于音频资源，默认导出为 `Sound`
 - 不支持的类型或不匹配的资源类型会导致模块加载失败
+
+## 准备分段播放的媒体
+
+通过 `progressive: 'prefer'` 声明音频或视频资源，让打包工具为符合要求的媒体准备片段。导入结果是资源引用，可作为播放组件的来源。
+
+```javascript
+import clip from '../assets/clip.mp4' with { type: 'video', progressive: 'prefer' };
+```
+
+音频使用 `type: 'audio'`。分段支持 H.264 MP4 和 AAC-LC M4A。使用 AIX 命令行打包时，媒体保留在包内。发布时如果采用远程片段，面向 `^0.22.0` 的包在初始化数据和首段合计不超过 64 KiB 时，可以从内嵌的首段开始播放，再下载后续片段。
 
 ## 补充说明
 

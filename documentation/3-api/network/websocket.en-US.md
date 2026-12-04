@@ -89,6 +89,23 @@ For these scenarios, [HTTPS](/AIUI/api/network-https) or [Event Source](/AIUI/ap
 - **[Event Source](/AIUI/api/network-event-source)**: Learn which business scenarios are better suited to one-way streaming pushes from the server.
 - **[WeChat Mini Program Compatible APIs](/AIUI/api/weixin-compatible-apis)**: See the wx APIs supported by AIUI.
 
+## Send a byte slice and inspect closure
+
+A typed array or `DataView` sends only the bytes visible through that view. A `CloseEvent` provides the closing `code`, `reason`, and `wasClean`.
+
+```javascript
+const socket = new WebSocket('wss://api.example.com/upload');
+socket.addEventListener('open', () => {
+  const bytes = new Uint8Array([1, 2, 3, 4]);
+  socket.send(new DataView(bytes.buffer, 1, 2)); // Sends 2 and 3.
+});
+socket.addEventListener('close', ({ code, reason, wasClean }) => {
+  console.log(code, reason, wasClean);
+});
+```
+
+Sending validates the buffer first. Views over shared or resizable buffers raise `TypeError`. Valid data sent while connecting raises `InvalidStateError`.
+
 ## API Reference
 
 ### `new WebSocket(url, protocols?)`
@@ -99,9 +116,9 @@ Creates a Web-standard WebSocket connection. `url` must use the `ws` or `wss` pr
 
 - `addEventListener('open', callback)`: Observes the connection opening.
 - `addEventListener('message', callback)`: Observes messages; event `data` contains the payload.
-- `addEventListener('close', callback)`: Observes connection closure.
+- `addEventListener('close', callback)` receives a `CloseEvent` with `code`, `reason`, and `wasClean`.
 - `addEventListener('error', callback)`: Observes connection errors.
-- `send(data)`: Sends string or binary data.
+- `send(data)` sends a string, `ArrayBuffer`, or `ArrayBufferView`.
 - `close(code?, reason?)`: Closes the connection with an optional close code and reason.
 - `readyState`: Current connection state, comparable with `CONNECTING`, `OPEN`, `CLOSING`, and `CLOSED`.
 - `url`, `protocol`, and `extensions`: Current connection information.

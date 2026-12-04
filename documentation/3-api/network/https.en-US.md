@@ -182,6 +182,8 @@ If you need continuous one-way server push, continue with [Event Source](/AIUI/a
 - **[WebSocket](/AIUI/api/network-websocket)**: Learn how to design and manage bidirectional real-time long connections.
 - **[WeChat Mini Program Compatible APIs](/AIUI/api/weixin-compatible-apis)**: See the wx APIs supported by AIUI.
 
+To set a deadline or cancel a request from a page action, pass a signal through `fetch` options. See [Cancellation and timeouts](/AIUI/api/network-abort).
+
 ## API Reference
 
 ### Entry Points
@@ -387,6 +389,8 @@ Returns a `ReadableStream<string>` of UTF-8 text chunks; a request with no body 
 - `new Blob(parts, options?)` creates immutable binary data and supports `arrayBuffer()`, `bytes()`, `text()`, `stream()`, and `slice()`.
 - `new File(parts, name, options?)` adds `name` and `lastModified` to `Blob` data.
 - `new FormData()` manages form fields with `append()`, `set()`, `get()`, `getAll()`, `has()`, `delete()`, `entries()`, `keys()`, `values()`, and `forEach()`.
+
+When a `File` is appended without a filename override, `get()` and iteration return that same object. Supplying a different filename creates a new file for that entry. Iterators read entries as they advance.
 
 ### `Response`
 

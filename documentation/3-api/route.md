@@ -74,6 +74,8 @@ wx.navigateTo({
 
 `options.url` 为必填字符串，支持绝对路径或相对当前页面目录的路径，以及 URL 查询参数。成功后参数传给目标 `onLoad(query)`。`navigateTo` 的目标路径及查询参数与当前页相同时成功，不新增页面。可选 `success`、`fail`、`complete` 回调接收 `{ errMsg }`，返回 `undefined`。
 
+跳转到当前路由且查询参数相同时，会复用当前 Page。空启动参数与省略查询参数等价。需要打开同一路由的新实例时，可以传入不同的查询参数。
+
 #### `wx.redirectTo(options)`
 
 关闭当前页面并跳转到应用内的普通页面，不能跳转到 tabBar 页面。

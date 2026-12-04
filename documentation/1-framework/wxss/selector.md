@@ -131,3 +131,9 @@ text {
 在实际开发中，推荐优先使用 **类选择器** 来控制样式，以保持较高的渲染性能和样式的可维护性。
 
 *更多高级选择器的用法，请参考 [MDN CSS 选择器](https://developer.mozilla.org/zh-CN/docs/Web/CSS/CSS_Selectors)。*
+
+## 匹配属性并处理样式冲突
+
+用 `[disabled]` 判断属性是否存在，用 `[role="button"]` 精确匹配，用 `[data-kind^="icon-"]`、`[data-file$=".png"]` 或 `[data-label*="warn"]` 匹配前缀、后缀或子串。`[data-tags~=primary]` 匹配空白分隔的词，`[lang|=en]` 匹配 `en` 或以 `en-` 开头的值。`[lang|=en i]` 忽略 ASCII 大小写，`s` 显式区分大小写。
+
+两条规则的级联优先级相同时，先比较选择器优先级，优先级相同再按源码顺序决定。选择器分组和取反见[伪类](/AIUI/framework/wxss-pseudo-class)。

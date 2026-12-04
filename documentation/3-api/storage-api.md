@@ -82,6 +82,8 @@ console.log(savedUser.name); // "Admin"
 
 完整的 wx 兼容接口见[微信小程序兼容 API](/AIUI/api/weixin-compatible-apis)。
 
+`setItem()`、`getItem()` 和 `removeItem()` 支持 `'k'.repeat(2048)` 这样的字符串键。总体存储容量仍受配额约束。
+
 ## API Reference
 
 ### `Storage`

@@ -177,6 +177,8 @@ The currently supported default asset types include:
 
 In addition to the default export, asset modules also expose `mimeType` and `path` as named exports.
 
+A packaged `.mp4` also exports a `Blob` by default, with MIME type `video/mp4`.
+
 ## Typed Asset Imports
 
 When you need explicit runtime materialization, import attributes can be used to get more specific objects:
@@ -194,6 +196,16 @@ In this mode:
 - `type: 'image'` only works with image assets and returns `ImageData`
 - `type: 'sound'` only works with audio assets and returns `Sound`
 - Unsupported types or mismatched asset types cause module loading to fail
+
+## Prepare media for progressive playback
+
+Declare a video or audio import with `progressive: 'prefer'` to let the packager prepare eligible media in fragments. The import returns a resource reference. Pass it as the player's source.
+
+```javascript
+import clip from '../assets/clip.mp4' with { type: 'video', progressive: 'prefer' };
+```
+
+Use `type: 'audio'` for audio. The profile supports H.264 MP4 and AAC-LC M4A. The AIX CLI keeps the media embedded. When publishing with remote fragments, a package targeting `^0.22.0` can play an embedded first fragment while downloading the rest, if the initialization data and first fragment fit within 64 KiB.
 
 ## Notes
 

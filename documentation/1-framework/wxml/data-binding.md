@@ -145,7 +145,7 @@ export default {
 };
 ```
 
-对象展开语法在 JavaScript 中执行；不要使用 `<template name>` / `<template is>` 传递对象，它们当前不支持。需要复用界面时，请使用[自定义组件](/AIUI/framework/open-agent-format-custom-components)。
+此示例在 JavaScript 中展开对象。调用 WXML 命名模板时，也可用 `data="{{item}}"` 传入对象，或用 `data="{{...item}}"` 展开对象。详见[命名模板](/AIUI/framework/wxml-template)。
 
 ## 在回调中继续更新
 

@@ -469,6 +469,12 @@
         "expanded": true,
         "children": [
           { "id": "view", "label": "<view>", "docId": "view", "docPath": "2-components/view.en-US.md" },
+          {
+            "id": "modal",
+            "label": "<modal>",
+            "docId": "modal",
+            "docPath": "2-components/modal.en-US.md"
+          },
           { "id": "scroll-view", "label": "<scroll-view>", "docId": "scroll-view", "docPath": "2-components/scroll-view.en-US.md" },
           { "id": "swiper", "label": "<swiper>", "docId": "swiper", "docPath": "2-components/swiper.en-US.md" },
           { "id": "card", "label": "<card>", "docId": "card", "docPath": "2-components/card.en-US.md" }
@@ -529,6 +535,12 @@
         "children": [
           { "id": "image", "label": "<image>", "docId": "image", "docPath": "2-components/image.en-US.md" },
           { "id": "video", "label": "<video>", "docId": "video", "docPath": "2-components/video.en-US.md" },
+          {
+            "id": "model",
+            "label": "<model>",
+            "docId": "model",
+            "docPath": "2-components/model.en-US.md"
+          },
           { "id": "lottie-view", "label": "<lottie-view>", "docId": "lottie-view", "docPath": "2-components/lottie-view.en-US.md" }
         ]
       },
@@ -657,6 +669,12 @@
             "docPath": "3-api/media/media-library.en-US.md"
           },
           {
+            "id": "system-media-session",
+            "label": "Now playing",
+            "docId": "media-system-media-session",
+            "docPath": "3-api/media/system-media-session.en-US.md"
+          },
+          {
             "id": "video",
             "label": "Video Playback",
             "docId": "media-video",
@@ -675,6 +693,12 @@
             "label": "HTTPS",
             "docId": "network-https",
             "docPath": "3-api/network/https.en-US.md"
+          },
+          {
+            "id": "abort",
+            "label": "Cancellation and timeouts",
+            "docId": "network-abort",
+            "docPath": "3-api/network/abort.en-US.md"
           },
           {
             "id": "event-source",
@@ -786,6 +810,12 @@
             "label": "Agent Sessions",
             "docId": "ai-agent-session",
             "docPath": "3-api/ai/agent-session.en-US.md"
+          },
+          {
+            "id": "webnn",
+            "label": "WebNN",
+            "docId": "ai-webnn",
+            "docPath": "3-api/ai/webnn.en-US.md"
           }
         ]
       },
@@ -829,6 +859,18 @@
         "id": "webassembly",
         "label": "WebAssembly",
         "docPath": "3-api/webassembly.en-US.md"
+      },
+      {
+        "id": "webxr",
+        "label": "Spatial mode (WebXR)",
+        "docId": "webxr",
+        "docPath": "3-api/webxr.en-US.md"
+      },
+      {
+        "id": "image-processing",
+        "label": "Image processing",
+        "docId": "image-processing",
+        "docPath": "3-api/canvas/image-processing.en-US.md"
       },
       {
         "id": "console",

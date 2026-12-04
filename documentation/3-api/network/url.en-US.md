@@ -87,6 +87,8 @@ The `URL` interface is used to parse, construct, normalize, and encode URLs.
 
 #### URLSearchParams
 
+`params.size` is the total number of entries. Repeated keys count separately, so `new URLSearchParams('tag=a&tag=b').size` is 2.
+
 The `URLSearchParams` interface defines methods for working with URL query parameters.
 
 #### Constructor
@@ -106,3 +108,13 @@ The `URLSearchParams` interface defines methods for working with URL query param
 - **`toString()`**: Returns the serialized query string.
 - **`entries()` / `keys()` / `values()`**: Iterates over entries, keys, or values.
 - Supports direct key-value iteration with `for...of`.
+
+### Object URLs
+
+#### `URL.createObjectURL(object)`
+
+Creates an object URL for a supported `Blob` or `MediaStream`. For example, use a camera stream's URL as the source for [live video preview](/AIUI/components/video).
+
+#### `URL.revokeObjectURL(url)`
+
+Releases the URL when the page is done with it. Stop a capture stream's tracks separately.

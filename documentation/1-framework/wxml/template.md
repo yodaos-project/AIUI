@@ -1,6 +1,27 @@
 # 模板与单文件区域更新
 
-自定义组件使用 `<template>` 描述组件内部显示的内容。需要复用界面时，请创建[自定义组件](/AIUI/framework/open-agent-format-custom-components)；当前不支持用 `<template name="...">` 和 `<template is="...">` 定义并调用可复用片段。
+用命名模板在多处复用一段 WXML。需要独立属性、事件或生命周期时，使用[自定义组件](/AIUI/framework/open-agent-format-custom-components)。
+
+## 复用命名模板
+
+把模板保存到 `templates/status.wxml`：
+
+```xml
+<template name="statusBadge">
+  <text>{{label}}</text>
+</template>
+```
+
+在页面 WXML 顶层导入，并传入页面数据 `statusText`：
+
+```xml
+<import src="/templates/status.wxml" />
+<template is="statusBadge" data="{{label: statusText}}" />
+```
+
+模板只读取 `data` 给出的字段。可以用 `data="{{item}}"` 传对象，像示例那样显式传字段，也可以用 `data="{{...item}}"` 展开对象。省略 `data` 时，模板作用域为空。`is` 支持绑定。名称找不到或调用形成递归时，不产生内容。
+
+以斜杠开头的路径以应用包为根。相对路径从导入文件所在目录计算。导入只带入目标文件的顶层命名模板。本地模板优先，两个文件声明同名模板时以第一个导入为准。跨目录共享模板时，资源路径可以从应用根目录写起。
 
 ## 在单文件界面中预留更新区域
 
