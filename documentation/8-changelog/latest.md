@@ -1,6 +1,6 @@
 # v0.22.0
 
-AIUI 0.22 新增三维模型与空间模式。智能体还可以在多个页面复用同一段界面，断线后继续接收服务端推送，并更快地开始播放分段打包的媒体。
+AIUI 0.22 新增三维模型与空间模式。智能体还可以显示正在播放的曲目，并通过 WebNN 在本地运行识别模型。这次更新也改进了页面复用、断线重连和分段媒体播放。
 
 ## 在页面中展示和播放三维模型
 
@@ -49,6 +49,43 @@ export default {
 - **选择显示方式。**`immersive-ar` 使用系统的视场角。需要自行设置垂直视场角时，可以用 `inline` 会话挂载页面图层，再设置 `inlineVerticalFieldOfView`。
 - **安排前后层次和常用操作。**用 `inset-back` 调整已定位面板的深度，值越大越靠近用户。空间中的模型和面板可以互相遮挡，点击按覆盖关系命中可见内容。用 `dom-overlay` 把退出按钮等常用控件固定在视野中，转头时也能找到它们。
 - **处理手势与控制器输入。**普通页面可以通过 `onRingEvent` 接收手势。默认操作包括滑动滚动页面、点按选择，以及双击退出导航或返回。获得控制器权限的 XR 会话可通过 `inputSources` 读取输入来源，并监听 `select` 等操作。
+
+## 用 MediaSessionAccess 显示正在播放的曲目
+
+智能体可以用 `MediaSessionAccess` 读取蓝牙音频的曲目标题、艺人、专辑和播放状态。例如，可以在页面上显示当前曲目，并告诉用户它正在播放还是已暂停。
+
+先将 `MEDIA_CONTENT_CONTROL` 加入 `app.json` 的 `permissions`。用户点击「查看当前曲目」时，调用 `navigator.requestMediaSessionAccess()` 请求授权。授权后会得到一个 `MediaSessionAccess` 对象。下面的函数读取一次播放信息，然后释放访问句柄：
+
+```javascript
+async function readNowPlaying() {
+  const access = await navigator.requestMediaSessionAccess();
+  try {
+    const snapshot = await access.getActiveSession();
+    return snapshot;
+  } finally {
+    access.close();
+  }
+}
+```
+
+没有可读取的媒体会话时，`getActiveSession()` 返回 `null`。如果页面需要在切歌或暂停时自动刷新，可以保留访问句柄，在收到 `change` 事件后重新读取播放信息，离开页面时再调用 `close()`。
+
+## 用 WebNN 在本地运行识别模型
+
+页面或 Agent Worker 可以用 WebNN 在本地运行神经网络。例如，把一张手写数字图片交给识别模型，再根据模型给出的分数判断它最像哪个数字。
+
+`navigator.ml.createContext()` 创建推理上下文。可以先用下面的代码查看支持哪些运算、数据类型和输入形状：
+
+```javascript
+const context = await navigator.ml.createContext();
+try {
+  console.log(context.opSupportLimits());
+} finally {
+  context.destroy();
+}
+```
+
+实际运行模型时，用 `MLGraphBuilder` 定义模型的输入和计算步骤，再通过 `build()` 生成计算图。用 `dispatch()` 提交计算，再用 `await context.readTensor(output)` 等待并读取输出。处理多张图片时，可以复用同一张计算图。
 
 ## 在多个页面复用同一段界面
 
@@ -123,8 +160,6 @@ export default {
 - **请求支持超时和取消。**用 `AbortSignal.timeout()` 设置等待时限，用 `AbortSignal.any()` 合并多个取消条件，也可用 `AbortSignal.abort()` 创建已取消的信号。`FormData` 保留传入的 `File` 对象，遍历表单时按需读取条目。详见 [HTTPS](/AIUI/api/network-https)。
 - **WebSocket 发送与关闭。**可以直接发送类型化数组或 `DataView` 的切片。连接关闭时会报告关闭码、原因和是否正常关闭。详见 [WebSocket](/AIUI/api/network-websocket)。
 - **开放服务初始化错误。**等待 `createOpenAPI()` 时，如果获取服务清单或请求头失败，会抛出带数字 `code` 的 `OpenServiceError`。已有代码可以改用 `error.name` 和 `error.code` 判断原因，用 `error.message` 显示提示。详见 [Open Services](/AIUI/api/open-services)。
-- **显示正在播放的曲目。**智能体可以显示蓝牙音频的曲目信息和播放状态。应用需声明 `MEDIA_CONTENT_CONTROL`，再通过 `navigator.requestMediaSessionAccess()` 请求授权。
-- **在本地运行识别模型。**使用 WebNN 的 `navigator.ml` 可以构建并运行小型模型，例如识别手写数字。
 - **媒体接口。**包内 `.mp4` 可作为 `Blob` 导入。用 `navigator.audioSession` 可以监听播放或录制中断。`wx.speech.startRecognition()` 返回 `undefined`，识别结果通过 `success` 回调接收。
 - **样式与组件。**新增字间距、`font` 简写、字号关键字、`hwb()` 颜色和动画暂停控制。WXSS 支持 `:is()`、`:where()`、`:nth-last-child()` 和属性比较等选择器、逗号分隔或按视口宽高比匹配的媒体查询，以及 `place-items` 和 `place-self`。修复了选择器优先级、命名插槽、开关样式和饼图外侧数值标签的格式。
 - **Canvas 和页面交互。**无效的 `setLineDash()` 参数会保留原有虚线样式，Canvas 卸载后的迟到绘制调用也能安全处理。页面事件回调保留所属页面的上下文，空查询参数与省略查询参数会按同一路由识别。

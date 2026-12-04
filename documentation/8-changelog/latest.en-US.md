@@ -1,6 +1,6 @@
 # v0.22.0
 
-AIUI 0.22 adds 3D models and spatial mode. Agents can also reuse interface fragments across pages, resume server updates after a disconnect, and start playing packaged media fragments sooner.
+AIUI 0.22 adds 3D models and spatial mode. Agents can also show what's playing and run recognition models locally with WebNN. This release improves template reuse, event stream reconnection, and playback of packaged media fragments.
 
 ## Display and animate 3D models on a page
 
@@ -49,6 +49,43 @@ Spatial presentation begins when the page layer is attached. Calling `exitSpace(
 - **Choose the field of view.** `immersive-ar` uses the system field of view. To set your own vertical field of view, attach a page layer in an `inline` session and set `inlineVerticalFieldOfView`.
 - **Arrange depth and keep controls in view.** Use `inset-back` to adjust the depth of a positioned panel. Larger values bring it closer to the user. Models and panels can cover one another in space, and taps reach the visible content. Use `dom-overlay` to keep controls such as Exit fixed in view as the user turns their head.
 - **Handle gestures and controller input.** An ordinary page can listen for gestures through `onRingEvent`. Default actions include swiping to scroll, tapping to select, and double-tapping to leave navigation or go back. An XR session with controller access can read its input sources from `inputSources` and listen for actions such as `select`.
+
+## Show what's playing with MediaSessionAccess
+
+Use `MediaSessionAccess` to read the title, artist, album, and playback state of Bluetooth audio. For example, a page can display the current track and show whether it is playing or paused.
+
+Add `MEDIA_CONTENT_CONTROL` to `permissions` in `app.json`. When the user taps **Show current track**, call `navigator.requestMediaSessionAccess()` to request permission. Once authorized, the call returns a `MediaSessionAccess` object. This function reads the playback information once and releases access:
+
+```javascript
+async function readNowPlaying() {
+  const access = await navigator.requestMediaSessionAccess();
+  try {
+    const snapshot = await access.getActiveSession();
+    return snapshot;
+  } finally {
+    access.close();
+  }
+}
+```
+
+`getActiveSession()` returns `null` when there is no media session to read. To refresh the page when the track changes or playback pauses, keep the access handle and read the playback information again on each `change` event. Call `close()` when leaving the page.
+
+## Run recognition models locally with WebNN
+
+A page or Agent Worker can use WebNN to run a neural network locally. For example, pass an image of a handwritten digit to a recognition model and use its scores to determine which digit the image most likely shows.
+
+Use `navigator.ml.createContext()` to create an inference context. This example shows how to check the supported operations, data types, and input shapes:
+
+```javascript
+const context = await navigator.ml.createContext();
+try {
+  console.log(context.opSupportLimits());
+} finally {
+  context.destroy();
+}
+```
+
+To run a model, use `MLGraphBuilder` to define its inputs and operations, then call `build()` to create a computation graph. Submit the work with `dispatch()` and use `await context.readTensor(output)` to read the output. You can reuse the same graph for multiple images.
 
 ## Reuse an interface fragment across pages
 
@@ -123,8 +160,6 @@ Replace the example URL with your progress endpoint and display `progress` on th
 - **Request timeouts and cancellation.** Use `AbortSignal.timeout()` to set a deadline, `AbortSignal.any()` to combine cancellation conditions, or `AbortSignal.abort()` to create an already aborted signal. `FormData` preserves the `File` objects passed to it and reads entries as you iterate. See [HTTPS](/AIUI/api/network-https).
 - **WebSocket sends and close events.** WebSocket accepts typed array and `DataView` slices directly. Close events report the code, reason, and whether the connection closed cleanly. See [WebSocket](/AIUI/api/network-websocket).
 - **Open Services initialization errors.** When fetching the service manifest or headers fails, awaiting `createOpenAPI()` throws an `OpenServiceError` with a numeric `code`. Check `error.name` and `error.code` in existing handlers, and use `error.message` for display. See [Open Services](/AIUI/api/open-services).
-- **Show what's playing.** Agents can display track information and playback state for Bluetooth audio. Declare `MEDIA_CONTENT_CONTROL` and request access with `navigator.requestMediaSessionAccess()`.
-- **Run recognition models locally.** Use WebNN through `navigator.ml` to build and run small models, such as one that recognizes handwritten digits.
 - **Media APIs.** Import a bundled `.mp4` as a `Blob`. Use `navigator.audioSession` to observe playback or recording interruptions. `wx.speech.startRecognition()` returns `undefined` and delivers results to the `success` callback.
 - **Styles and components.** Added letter spacing, the `font` shorthand, font-size keywords, `hwb()` colors, and animation pause control. WXSS supports selectors such as `:is()`, `:where()`, `:nth-last-child()`, and attribute comparisons, plus comma-separated and viewport aspect-ratio media queries, `place-items`, and `place-self`. Fixed selector specificity, named slots, switch styling, and the formatting of pie chart labels outside the slices.
 - **Canvas and page interactions.** Invalid `setLineDash()` input leaves the existing dash pattern in place. Drawing calls after Canvas removal are handled safely. Event handlers keep their owning page context, and routing treats an empty query the same as an omitted query.
