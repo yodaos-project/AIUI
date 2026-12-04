@@ -1,3 +1,170 @@
+# v0.22.0
+
+AIUI 0.22 adds 3D models and spatial mode. Agents can also show what's playing and run recognition models locally with WebNN. This release improves template reuse, event stream reconnection, and playback of packaged media fragments.
+
+## Display and animate 3D models on a page
+
+Use `<model>` to show 3D content on an ordinary page, such as a walking fox on a tour page. Bundle a glTF 2.0 file containing the mesh and textures. This example loads `assets/fox.glb` and loops the clip named `Walk`:
+
+```xml
+<model src="/assets/fox.glb" width="240" height="160"
+  animation-name="Walk" autoplay loop>
+  <text>Model unavailable</text>
+</model>
+```
+
+Set `animation-name` to a clip name from the model file. Bind it to page data to let users switch clips. The model fits inside the component's display area, and the child text appears if the model fails to load. You can also use a `.gltf` file with its mesh and textures embedded.
+
+## Move the same page into spatial mode (XR)
+
+Spatial mode places the page's models, text, and panels together in space. When users turn their heads, content fixed in space changes with their viewing angle. The page keeps its data, scroll position, and model playback state when switching modes.
+
+Bind the Page methods below to controls that enter and exit immersive spatial mode:
+
+```javascript
+export default {
+  async enterSpace() {
+    if (this.xrSession) return;
+    const session = await navigator.xr.requestSession('immersive-ar');
+    this.xrSession = session;
+    session.addEventListener('end', () => {
+      this.xrSession = null;
+    });
+    try {
+      const layer = await session.requestPageLayer();
+      session.updateRenderState({ baseLayer: layer });
+    } catch (error) {
+      await session.end();
+      throw error;
+    }
+  },
+  exitSpace() {
+    return this.xrSession?.end();
+  },
+};
+```
+
+Spatial presentation begins when the page layer is attached. Calling `exitSpace()`, using the system Back action, or leaving the page returns the view to its ordinary flat layout. If the page cannot enter spatial mode, you can show a message in the current view.
+
+- **Choose the field of view.** `immersive-ar` uses the system field of view. To set your own vertical field of view, attach a page layer in an `inline` session and set `inlineVerticalFieldOfView`.
+- **Arrange depth and keep controls in view.** Use `inset-back` to adjust the depth of a positioned panel. Larger values bring it closer to the user. Models and panels can cover one another in space, and taps reach the visible content. Use `dom-overlay` to keep controls such as Exit fixed in view as the user turns their head.
+- **Handle gestures and controller input.** An ordinary page can listen for gestures through `onRingEvent`. Default actions include swiping to scroll, tapping to select, and double-tapping to leave navigation or go back. An XR session with controller access can read its input sources from `inputSources` and listen for actions such as `select`.
+
+## Show what's playing with MediaSessionAccess
+
+Use `MediaSessionAccess` to read the title, artist, album, and playback state of Bluetooth audio. For example, a page can display the current track and show whether it is playing or paused.
+
+Add `MEDIA_CONTENT_CONTROL` to `permissions` in `app.json`. When the user taps **Show current track**, call `navigator.requestMediaSessionAccess()` to request permission. Once authorized, the call returns a `MediaSessionAccess` object. This function reads the playback information once and releases access:
+
+```javascript
+async function readNowPlaying() {
+  const access = await navigator.requestMediaSessionAccess();
+  try {
+    const snapshot = await access.getActiveSession();
+    return snapshot;
+  } finally {
+    access.close();
+  }
+}
+```
+
+`getActiveSession()` returns `null` when there is no media session to read. To refresh the page when the track changes or playback pauses, keep the access handle and read the playback information again on each `change` event. Call `close()` when leaving the page.
+
+## Run recognition models locally with WebNN
+
+A page or Agent Worker can use WebNN to run a neural network locally. For example, pass an image of a handwritten digit to a recognition model and use its scores to determine which digit the image most likely shows.
+
+Use `navigator.ml.createContext()` to create an inference context. This example shows how to check the supported operations, data types, and input shapes:
+
+```javascript
+const context = await navigator.ml.createContext();
+try {
+  console.log(context.opSupportLimits());
+} finally {
+  context.destroy();
+}
+```
+
+To run a model, use `MLGraphBuilder` to define its inputs and operations, then call `build()` to create a computation graph. Submit the work with `dispatch()` and use `await context.readTensor(output)` to read the output. You can reuse the same graph for multiple images.
+
+## Reuse an interface fragment across pages
+
+When a list page and a detail page both need a status badge, use a named WXML template to define it once. Create `templates/status.wxml` at the application root:
+
+```xml
+<template name="statusBadge">
+  <text>{{label}}</text>
+</template>
+```
+
+Import the template at the top level of the page's WXML file and pass in the page's `statusText` value:
+
+```xml
+<import src="/templates/status.wxml" />
+<template is="statusBadge" data="{{label: statusText}}" />
+```
+
+If `statusText` is “Completed,” the page displays “Completed.” Another page can use the same template with a different label. Use a [custom component](/AIUI/framework/open-agent-format-custom-components) when part of the interface needs to handle its own clicks or keep its own state.
+
+## Fit images and video to a consistent shape
+
+When portrait and landscape images appear together, use a fixed aspect ratio for the thumbnails. This style gives each image a 16:9 frame, scales the image without stretching it, and crops any part outside the frame:
+
+```css
+.thumbnail {
+  width: 240px;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+```
+
+Use `object-position` to align an image or video within its frame. For example, align an image to the top edge to keep that part visible. Use `overflow-wrap: break-word` to wrap a long link that would otherwise overflow a card.
+
+To change the image itself, use `createImageProcessor()` to combine cropping, rotation, resizing, and grayscale conversion. Calling `toImageBitmap()` runs the operations. Use `createImageBlob()` to encode the result as an image file for saving or uploading. See [Canvas](/AIUI/api/canvas).
+
+## Keep receiving progress updates after a disconnect
+
+If a server pushes task updates, receive them with `EventSource`. The runtime tries to reconnect after a brief interruption. This page shows a message while reconnecting and closes the connection when the user leaves:
+
+```javascript
+export default {
+  onLoad() {
+    this.stream = new EventSource('https://api.example.com/tasks/progress');
+    this.stream.onmessage = ({ data }) => this.setData({ progress: data });
+    this.stream.onerror = () => {
+      if (this.stream.readyState === EventSource.CONNECTING) {
+        this.setData({ progress: 'Reconnecting…' });
+      }
+    };
+  },
+  onUnload() {
+    this.stream?.close();
+  },
+};
+```
+
+Replace the example URL with your progress endpoint and display `progress` on the page. If the server assigned event IDs, the reconnect request sends `Last-Event-ID` so the server knows where to resume. For cross-origin Web connections, the server needs to allow that request header. Apps using `wx.createEventSource()` handle reconnection themselves. See [EventSource](/AIUI/api/network-event-source).
+
+## Performance and experience
+
+- **More stable spatial content when turning.** In full-screen spatial mode, the runtime corrects the rendered frame with a more recent head orientation before displaying it. This reduces how far the image lags behind the user's movement.
+- **Long lists and thumbnails.** Scrolling does less work per frame. Web pages reuse text layouts and skip offscreen lines. Thumbnail decoding uses less memory.
+- **Earlier playback for fragmented media.** An AIX app packaged for 0.22 with a complete first playback fragment can play that fragment from the package and download the rest as needed. Packaging can also keep the full media file embedded.
+- **Playback and recording.** Audio keeps its volume setting when the source changes, and recording tolerates brief processing stalls.
+- **WebAssembly.** The native runtime reduces memory copying between WebAssembly and JavaScript. See [WebAssembly](/AIUI/api/webassembly).
+
+## More improvements
+
+- **Confirmation dialogs.** Use `<modal>` to show a dialog over the current page, such as a prompt to confirm deletion. A2UI dialogs also use a translucent backdrop.
+- **Request timeouts and cancellation.** Use `AbortSignal.timeout()` to set a deadline, `AbortSignal.any()` to combine cancellation conditions, or `AbortSignal.abort()` to create an already aborted signal. `FormData` preserves the `File` objects passed to it and reads entries as you iterate. See [HTTPS](/AIUI/api/network-https).
+- **WebSocket sends and close events.** WebSocket accepts typed array and `DataView` slices directly. Close events report the code, reason, and whether the connection closed cleanly. See [WebSocket](/AIUI/api/network-websocket).
+- **Open Services initialization errors.** When fetching the service manifest or headers fails, awaiting `createOpenAPI()` throws an `OpenServiceError` with a numeric `code`. Check `error.name` and `error.code` in existing handlers, and use `error.message` for display. See [Open Services](/AIUI/api/open-services).
+- **Media APIs.** Import a bundled `.mp4` as a `Blob`. Use `navigator.audioSession` to observe playback or recording interruptions. `wx.speech.startRecognition()` returns `undefined` and delivers results to the `success` callback.
+- **Styles and components.** Added letter spacing, the `font` shorthand, font-size keywords, `hwb()` colors, and animation pause control. WXSS supports selectors such as `:is()`, `:where()`, `:nth-last-child()`, and attribute comparisons, plus comma-separated and viewport aspect-ratio media queries, `place-items`, and `place-self`. Fixed selector specificity, named slots, switch styling, and the formatting of pie chart labels outside the slices.
+- **Canvas and page interactions.** Invalid `setLineDash()` input leaves the existing dash pattern in place. Drawing calls after Canvas removal are handled safely. Event handlers keep their owning page context, and routing treats an empty query the same as an omitted query.
+- **Scripting and debugging.** Use `Entity.matches()` and `Entity.closest()` to match and find page elements. Added `CustomEvent`, mutable `DOMRect`, and `console.assert()`. Timers can pass arguments to callbacks, and `URLSearchParams.size` gives the number of parameters. Base64 handling and reporting of unhandled promise rejections also improved. Use `PerformanceObserver` to collect timing marks and measurements.
+
 # v0.21.0
 
 AIUI 0.21 lets agents look up a readable address from coordinates, open system navigation, and play video in AI-generated interfaces. This update also adds image processing, barcode detection, and networking capabilities, while improving performance for complex interfaces, drawing, recording, and data storage.
