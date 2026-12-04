@@ -830,7 +830,7 @@
           },
           {
             "id": "system-media-session",
-            "label": "正在播放",
+            "label": "曲目与播放状态",
             "docId": "media-system-media-session",
             "docPath": "3-api/media/system-media-session.md"
           }

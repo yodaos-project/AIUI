@@ -670,7 +670,7 @@
           },
           {
             "id": "system-media-session",
-            "label": "Now playing",
+            "label": "Track info and playback state",
             "docId": "media-system-media-session",
             "docPath": "3-api/media/system-media-session.en-US.md"
           },
