@@ -57,7 +57,7 @@ navigator.connection.addEventListener('change', updateNetworkState);
 ## 使用专项能力
 
 - 通过 `navigator.xr` 打开[空间会话](/AIUI/api/webxr)。
-- 通过 `navigator.ml` 创建 [WebNN 推理上下文](/AIUI/api/ai-webnn)。
+- 通过 `navigator.ml` 创建推理上下文。详见[神经网络](/AIUI/api/ai-webnn)。
 - 通过 `navigator.requestMediaSessionAccess()` [读取当前曲目](/AIUI/api/media-system-media-session)。
 - 通过 `navigator.audioSession` 观察[应用音频播放或录制中断](/AIUI/api/media-audio-player)。
 

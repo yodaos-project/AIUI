@@ -813,7 +813,7 @@
           },
           {
             "id": "webnn",
-            "label": "WebNN",
+            "label": "Neural Networks",
             "docId": "ai-webnn",
             "docPath": "3-api/ai/webnn.en-US.md"
           }

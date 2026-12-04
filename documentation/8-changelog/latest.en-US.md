@@ -76,7 +76,7 @@ async function readNowPlaying() {
 
 See [Now playing](/AIUI/api/media-system-media-session) for authorization and the full example.
 
-## Run recognition models locally with WebNN
+## Run a neural network locally
 
 A page or Agent Worker can use WebNN to run a neural network locally. For example, pass an image of a handwritten digit to a recognition model and use its scores to determine which digit the image most likely shows.
 
@@ -93,7 +93,7 @@ try {
 
 To run a model, use `MLGraphBuilder` to define its inputs and operations, then call `build()` to create a computation graph. Submit the work with `dispatch()` and use `await context.readTensor(output)` to read the output. You can reuse the same graph for multiple images.
 
-See [WebNN](/AIUI/api/ai-webnn) for an example that builds and runs a graph.
+See [Neural Networks](/AIUI/api/ai-webnn) for an example that builds and runs a graph.
 
 ## Reuse an interface fragment across pages
 

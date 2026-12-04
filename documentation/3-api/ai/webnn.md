@@ -1,4 +1,4 @@
-# WebNN
+# 神经网络
 
 在 Page 或 Agent Worker 中使用 WebNN 执行神经网络计算，例如把手写数字图片转换为各类别的识别得分。用 `MLGraphBuilder` 定义计算步骤，再复用同一个计算图处理多个输入。
 

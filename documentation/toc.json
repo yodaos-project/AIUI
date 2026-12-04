@@ -967,7 +967,7 @@
           },
           {
             "id": "webnn",
-            "label": "WebNN",
+            "label": "神经网络",
             "docId": "ai-webnn",
             "docPath": "3-api/ai/webnn.md"
           }

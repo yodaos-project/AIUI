@@ -76,7 +76,7 @@ async function readNowPlaying() {
 
 授权与完整示例见[正在播放](/AIUI/api/media-system-media-session)。
 
-## 用 WebNN 在本地运行识别模型
+## 在本地运行神经网络
 
 页面或 Agent Worker 可以用 WebNN 在本地运行神经网络。例如，把一张手写数字图片交给识别模型，再根据模型给出的分数判断它最像哪个数字。
 
@@ -93,7 +93,7 @@ try {
 
 实际运行模型时，用 `MLGraphBuilder` 定义模型的输入和计算步骤，再通过 `build()` 生成计算图。用 `dispatch()` 提交计算，再用 `await context.readTensor(output)` 等待并读取输出。处理多张图片时，可以复用同一张计算图。
 
-构建并执行计算图的示例见 [WebNN](/AIUI/api/ai-webnn)。
+构建并执行计算图的示例见[神经网络](/AIUI/api/ai-webnn)。
 
 ## 在多个页面复用同一段界面
 

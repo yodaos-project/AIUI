@@ -35,9 +35,9 @@ if (status === 'available') {
 }
 ```
 
-## 在本地运行识别模型
+## 在本地运行神经网络
 
-使用 [WebNN](/AIUI/api/ai-webnn) 在 Page 或 Agent Worker 中构建计算图并运行推理。例如，用同一张图对多张手写数字图片进行识别。
+使用 WebNN 在 Page 或 Agent Worker 中构建计算图并运行推理。例如，用同一张图对多张手写数字图片进行识别。详见[神经网络](/AIUI/api/ai-webnn)。
 
 ## 继续阅读
 

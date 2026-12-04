@@ -1,4 +1,4 @@
-# WebNN
+# Neural Networks
 
 Run neural network calculations in a Page or Agent Worker, such as scoring the possible digits in a handwritten image. Describe the operations with `MLGraphBuilder` and reuse the same graph for multiple inputs.
 
