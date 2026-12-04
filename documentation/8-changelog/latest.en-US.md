@@ -1,116 +1,36 @@
 # v0.22.0
 
-If you are building an agent that shows delivery progress, AIUI 0.22 lets the list and detail pages share a status badge. If the user briefly loses their connection, the page can reconnect and keep receiving updates. This release also improves scrolling in long lists and adds 3D model support for glasses that can display spatial content.
+## Interface and styling
 
-These changes are in development. To try them, check that your device or development tool is running the 0.22 runtime.
+- **Reusable interface fragments.** Define a status badge or card once as a named WXML template. Use `<import>` to share it across pages, with each page supplying its own text and data.
+- **Confirmation dialogs.** Use the new `<modal>` component to show a dialog over the current page, such as a prompt to confirm deletion.
+- **Image and video layout.** Use `aspect-ratio` to set the ratio of width to height, and `object-fit` and `object-position` to control scaling, cropping, and alignment.
+- **Text and animation.** WXSS supports letter spacing, wrapping long words, the `font` shorthand, and font-size keywords. Use `animation-play-state` to pause or resume animations.
+- **Style and component compatibility.** WXSS supports more selectors and can apply styles based on the aspect ratio of the visible page area. The cascade accounts for selector specificity when rules match the same element. Content passed to a component appears in its designated named slot.
 
-## Build the page
+## Networking and requests
 
-### Share a status badge across pages
+- **Resume updates after a disconnect.** `EventSource` tries to reconnect after a brief network interruption. If the server assigned event IDs, the reconnect request sends `Last-Event-ID` so the server knows where to resume. Apps using `wx.createEventSource()` still handle reconnection themselves. See [EventSource](/AIUI/api/network-event-source).
+- **Request timeouts and cancellation.** Set a deadline with `AbortSignal.timeout()`, or use `AbortSignal.any()` to let either the deadline or user cancellation stop a request. See [HTTPS](/AIUI/api/network-https).
+- **WebSockets.** Send a slice of a typed array or `DataView` directly. When the connection closes, read the close code, reason, and whether it closed cleanly. See [WebSocket](/AIUI/api/network-websocket).
 
-If the list and detail pages both show “Out for delivery,” use a named template to keep the badge markup in one place. Define the badge in your app's `templates/status.wxml` file:
+## Spatial display and on-device inference
 
-```xml
-<template name="statusBadge">
-  <text class="status-badge">{{label}}</text>
-</template>
-```
+- **3D models.** On compatible Android devices, use `<model>` to display a glTF 2.0 model with embedded assets. Select an animation with `animation-name`.
+- **Spatial pages.** Glasses with spatial display support can use WebXR to move the current page into space while keeping its data and scroll position.
+- **On-device recognition.** Glasses with WebNN enabled and browsers that support WebNN can run models locally, such as a model that recognizes handwritten digits. Check for `navigator.ml` before using it.
 
-On any page that needs the badge, put `<import>` at the top level of its WXML file. Then pass the page's `statusText` value to the template:
+## Audio and video
 
-```xml
-<import src="/templates/status.wxml" />
-<template is="statusBadge" data="{{label: statusText}}" />
-```
+- **Show what the phone is playing.** On Rokid Glasses 2 with system media session support, an agent can read track information and playback state from a phone connected over Bluetooth. The app needs to declare `MEDIA_CONTENT_CONTROL` and obtain authorization.
+- **Playback and recording.** Audio keeps its volume setting when the source changes, and recording tolerates brief processing stalls. Where audio sessions are available, use `navigator.audioSession` to observe playback or recording interruptions.
+- **Read bundled video files.** Import a bundled `.mp4` as a JavaScript `Blob` to pass the file to APIs that accept binary data.
 
-If `statusText` is “Out for delivery,” the badge displays that text. Another page can use the same template with a different message. If the badge needs to handle its own clicks or keep its own state, use a [custom component](/AIUI/framework/open-agent-format-custom-components).
+## Performance and developer experience
 
-### Keep thumbnails the same size
-
-A list can contain both portrait and landscape images. Give all the thumbnails a 16:9 frame to line them up. The example makes each frame 240 pixels wide and 135 pixels tall. The image scales without stretching, and any part outside the frame is cropped:
-
-```css
-.thumbnail {
-  width: 240px;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-}
-```
-
-Set `object-position` on an `<image>` or `<video>` to choose which part stays in view, such as the top of an image. Use `overflow-wrap: break-word` to wrap long links or order numbers that would otherwise overflow a card.
-
-### Ask the user to confirm an action
-
-When someone selects “Cancel delivery,” the page can open a confirmation dialog with `<modal>`. The page controls whether it is visible with `open` and updates that state on `binddismiss` to close the dialog.
-
-## Handle network interruptions
-
-### Keep receiving progress after a disconnect
-
-If your server pushes updates such as “Order accepted” or “Out for delivery,” receive them with `EventSource`. This type of connection is called server-sent events, or SSE. In 0.22, it tries to reconnect after a brief interruption or when the connection ends. The page below shows a message while reconnecting and closes the connection when the user leaves:
-
-```javascript
-export default {
-  onLoad() {
-    this.stream = new EventSource('https://api.example.com/tasks/progress');
-    this.stream.onmessage = ({ data }) => this.setData({ progress: data });
-    this.stream.onerror = () => {
-      if (this.stream.readyState === EventSource.CONNECTING) {
-        this.setData({ progress: 'Reconnecting…' });
-      }
-    };
-  },
-  onUnload() {
-    this.stream?.close();
-  },
-};
-```
-
-Replace the example URL with your progress endpoint and display `progress` on the page. When the server assigns event IDs, the reconnect request uses `Last-Event-ID` to tell the server which update arrived last. The server can then resume from the next update. For a cross-origin Web connection, the server also needs to allow that request header.
-
-Call `close()` when the task completes. If the app uses `wx.createEventSource()`, it handles reconnection itself. See [EventSource](/AIUI/api/network-event-source) for connection examples.
-
-### Set a time limit for a one-time refresh
-
-When the user taps “Refresh,” you can limit the request to five seconds and let them cancel it sooner. The function below uses `AbortSignal.timeout()` to set the deadline and `AbortSignal.any()` to combine it with user cancellation:
-
-```javascript
-async function loadStatus(url, cancelSignal) {
-  const signal = AbortSignal.any([cancelSignal, AbortSignal.timeout(5000)]);
-  const response = await fetch(url, { signal });
-  return response.json();
-}
-```
-
-Pass an `AbortController`'s `signal` when you call the function, and call the controller's `abort()` when the user cancels. Handle the error after a cancellation or timeout so the page can clear its loading indicator. See [HTTPS](/AIUI/api/network-https) for request examples.
-
-## Use capabilities available on the device
-
-### Show an animated 3D model
-
-For example, let users view an animated product model on a page. Compatible Android devices can display a glTF 2.0 model with embedded assets using `<model>`. Use `animation-name` to select a clip.
-
-Glasses with spatial display support can also use WebXR to move the page into space while keeping its data and scroll position. Check `navigator.xr?.isSessionSupported('immersive-ar')` before showing the control that opens spatial mode.
-
-### Show what the phone is playing
-
-On Rokid Glasses 2 with system media session support, an agent can display the track name and playback state from a phone connected over Bluetooth. Declare `MEDIA_CONTENT_CONTROL` and request access with `navigator.requestMediaSessionAccess()`.
-
-### Run a recognition model on the device
-
-For example, an agent can run a small model that recognizes handwritten digits. This uses WebNN and works on glasses with WebNN enabled and in browsers that support it.
-
-In a page or Agent Worker, check for `navigator.ml`, then use `MLGraphBuilder` to describe the model's calculations. Use `opSupportLimits()` to check which operations and data types are available.
-
-## Performance and compatibility
-
-- **Long lists and thumbnails.** Scrolling does less work per frame. Web pages reuse text layouts and skip offscreen lines. Thumbnail decoding uses less memory.
-- **Playback and recording.** The volume setting stays the same when the audio source changes, and recording tolerates brief processing stalls. Where audio sessions are available, use `navigator.audioSession` to observe playback or recording interruptions. A bundled `.mp4` can also be imported as a JavaScript `Blob`.
-- **Styles and components.** Adjust letter spacing, set multiple font properties with `font`, choose a size with `font-size` keywords, or pause an animation with `animation-play-state`. WXSS supports more selectors, including `:is()`, `:where()`, `:nth-last-child()`, and attribute comparisons, as well as styles based on the display area's aspect ratio. When several rules match an element, the cascade considers how specific each selector is. Content passed into components goes into its designated named slot.
-- **Find page elements.** `Entity.matches()` checks whether an element matches a selector. `Entity.closest()` can find the card or list item that contains an element.
-- **Persistent connections.** `WebSocket.send()` accepts a slice of a typed array or a `DataView` directly. When the connection closes, you can read the code, reason, and whether it closed cleanly. See [WebSocket](/AIUI/api/network-websocket).
-- **Script diagnostics.** Added `CustomEvent` for custom events, mutable `DOMRect` for rectangle data, and `console.assert()` for checking conditions. `PerformanceObserver` gathers the timing marks and measurements your app records.
+- **Long lists and thumbnails.** Scrolling does less work per frame, and thumbnail decoding uses less memory. Web pages reuse text layouts and skip offscreen lines.
+- **Find elements.** `Entity.matches()` checks whether an element matches a selector. `Entity.closest()` can find the card or list item that contains it.
+- **Script and performance diagnostics.** Added `CustomEvent` for custom events, mutable `DOMRect` for rectangle data, and `console.assert()` for checking conditions. Use `PerformanceObserver` to collect timing marks and measurements recorded by the app.
 - **WebAssembly.** Some native environments copy less memory between WebAssembly and JavaScript. See [WebAssembly](/AIUI/api/webassembly).
 
 # v0.21.0
