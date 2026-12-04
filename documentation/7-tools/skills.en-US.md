@@ -22,7 +22,7 @@ npx skills add https://github.com/yodaos-project/AIUI --skill aiui-dev
 
 For another skill, replace `aiui-dev` with its name from the table and follow the prompts to select your coding assistant. See the [Skills CLI documentation](https://github.com/vercel-labs/skills#install-a-skill) for requirements and installation options.
 
-If you use AIUI Coding in AIUI Studio, you can download and enable the built-in `aiui-dev` in the editor. See [AIUI Editor](/AIUI/tools/editor) for the steps.
+If you use AIUI Coding in AIUI Studio, you can download and enable the built-in `aiui-dev`. See the [AIUI Studio quick start](../0-guide/quickstart/quickstart.en-US.md) for the steps.
 
 In your prompt, name the skill, share the relevant materials, and say what you want the assistant to verify.
 

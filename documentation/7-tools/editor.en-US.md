@@ -1,166 +1,40 @@
 # AIUI Editor
 
-## I. What Is AIUI Editor
+Open an AIUI project in [AIUI Editor](https://open.rokid.com/aiui/editor) to edit source files, run a Page or Widget in the browser, debug on glasses, or download an AIX package.
 
-AIUI Editor is an integrated workspace for AIUI projects. It helps developers import projects, browse files, edit code, preview pages, and run simulations in one interface.
+## Open a project
 
-AIUI Editor is part of the AIUI development toolchain and does not replace the AIUI framework:
+Open the import menu at the top of **Explorer** and choose a project source.
 
-- AIUI provides page structure, the component system, and the development model for agent applications.
-- AIUI Editor connects project import, file editing, page discovery, and runtime preview.
+| Source | How to open it |
+| --- | --- |
+| **Local Folder** | Select the project root containing `app.json`. Grant access to the selected folder when the browser prompts you. |
+| **Local .aix** | Select an existing `.aix` file. The editor extracts it and opens it in the workspace. |
+| **GitHub Subdirectory** | Paste a public repository directory URL, such as the [cut-card sample](https://github.com/yodaos-project/AIUI/tree/v0.21.x/samples/cut-card), and click **Confirm Import**. GitHub sources open as read-only. |
 
-Access: [https://js.rokid.com/craft](https://js.rokid.com/craft)
+After import, the project tree appears on the left. If GitHub import fails or you need to edit a repository’s source files, download the repository and open the project folder locally.
 
-## II. Initialize an AIUI Project
+## Edit and preview in the browser
 
-1.Enter the following commands in a terminal.
+1. Open the file you want to edit in **Explorer**. Press Ctrl+S (Windows or Linux) or ⌘S (macOS) to save your changes. To write changes to the local folder, grant the browser write access to that folder.
+2. In the toolbar, select the Page or Widget to run and set **Run Destination** to **Browser Preview**.
+3. If the target takes parameters, open **Run Settings** and enter the values. For example, when running `pages/index/index` in cut-card, set the required `location` field to `北京`.
+4. Click **Run** and check the UI in **Preview**. When the preview is ready, click **Enter** to open the interactive canvas. Use **Back**, **Tap**, **Swipe Up**, and **Swipe Down** in **Controls** to simulate glasses input. After editing and saving the source, click **Run** again to see the result.
 
-```plain
-npm create @yodaos-pkg/aiui-agent@latest my-agent
-```
+If the target is missing from the list, check that you opened the project root containing `app.json` and that the target path is declared there. If the project fails to run, open **Issues** at the bottom for diagnostics or **Logs** for runtime output.
 
-```plain
-cd my-agent  # Enter the my-agent folder
-ls           # List files and subdirectories
-```
+## Run on glasses
 
-![image.png](../image/craft.en-us/01.png)
+Open the editor in desktop Chrome or Edge. Connect glasses that support AIX development over USB and enable USB debugging on the device.
 
-2.Locate the project files.
+1. Open **Run Destination** in the toolbar, select **Devices**, then click **Add USB Device**. Select your glasses in the browser and confirm the USB debugging authorization on the device.
+2. Select the connected glasses under **Run Destination**, then select the Page or Widget to run. Enter any required parameters in **Run Settings**.
+3. Click **Run**. The editor packages and installs the project, then sends a launch request. When you see **Launch request accepted**, check that the UI opens and test the interactions on the glasses.
 
-![image.png](../image/craft.en-us/02.png)
+To install the project by itself, select **Install Project** in the **Run Destination** menu. If the device does not appear, check the USB connection and debugging authorization on the device.
 
-## III. Import an AIUI Project into AIUI Editor
+## Package and download an AIX file
 
-1.Open AIUI Editor: [https://js.rokid.com/craft?lang=zh-CN](https://js.rokid.com/craft?lang=zh-CN)
+Click **Pack** in the toolbar, review the settings, then click **Start Packaging**. When **Packaging Complete** appears, click the filename in the results to download the `.aix` file.
 
-![image.png](../image/craft.en-us/03.png)
-
-2.Import AIUI from a local folder, a local `.aix` file, or a GitHub subdirectory.
-
-![image.png](../image/craft.en-us/04.png)
-
-## IV. Debug in AIUI Editor
-
-1.Click **Run Agent** to start Web debugging.
-
-![image.png](../image/craft.en-us/05.png)
-
-2.The Web IDE simulates the complete flow from wake-up and speech recognition through LLM processing to voice playback.
-3.The right side provides buttons for simulated glasses actions, including back, single click, and forward/backward swipes.
-
-![image.png](../image/craft.en-us/06.png)
-
-## V. Develop with the AIUI Coding Agent in AIUI Editor
-
-1.AIUI Editor provides a free LLM (DeepSeek V4 Pro) by default. Download and enable a Skill to assist development.
-
-![image.png](../image/craft.en-us/07.png)
-
-2.You can also replace it with your own model.
-
-![image.png](../image/craft.en-us/08.png)
-
-3.Start using it from the AIUI Code main page.
-
-![image.png](../image/craft.en-us/09.png)
-
-## VI. Create an AIUI Agent in AIUI Studio
-
-Sign in to AIUI Studio (China): [https://aiui.rokid.com/space](https://aiui.rokid.com/space)
-
-There are three ways to create an AIUI agent:
-
-| Creation method | Use case | Result |
-| :---: | :---: | :---: |
-| Conversational creation | Build an agent from scratch | Enter AIUI CODING and generate a complete project with natural language |
-| Local import | An AIUI project already exists locally | Authorize a system folder and import the code |
-| GitHub import | Code is in a remote repository | Import a specified directory by repository URL, branch, or tag |
-
-**Warning:** Choose only one method. New users are recommended to use conversational creation.
-
-**Method 1: Create through AI Coding.** AIUI CODING is the main development interface. Download and enable the built-in `aiui-dev` Skill first.
-
-![image.png](../image/craft.en-us/10.png)
-
-You can continue to describe features, UI changes, or troubleshooting tasks in natural language. The AI reads the project context and edits project files directly.
-
-**Method 2: Import a local AIUI project.**
-
-1.Create the project in a terminal or command prompt using the commands above.
-
-![image.png](../image/craft.en-us/11.png)
-
-2.Locate the project files.
-
-![image.png](../image/craft.en-us/12.png)
-
-3.Click **Local Import** and select the corresponding folder.
-
-![image.png](../image/craft.en-us/13.png)
-
-**Method 3: Import from GitHub.**
-
-AIUI Sample project: [https://github.com/jsar-project/AIUI/tree/main/samples](https://github.com/jsar-project/AIUI/tree/main/samples)
-
-![image.png](../image/craft.en-us/14.png)
-
-## VII. Bind a Project in AIUI Editor to an AIUI Agent
-
-1.In AIUI Editor, open **Settings > Local Management** and bind the corresponding AIUI agent.
-
-![image.png](../image/craft.en-us/15.png)
-
-![image.png](../image/craft.en-us/16.png)
-
-2.Package and upload the AIUI project to AIUI Studio.
-
-![image.png](../image/craft.en-us/17.png)
-
-3.Set permissions according to the project and enter its description on the right.
-
-![image.png](../image/craft.en-us/18.png)
-
-## VIII. Debug on Glasses
-
-**Warning:** The AIUI project must be bound to an AIUI agent and packaged and uploaded before real-device debugging is available.
-
-1.In the Rokid AI app, open **Settings > Developer** and update the glasses resource package.
-
-![image.png](../image/craft.en-us/19.png)
-
-2.After seeing “Agent resource package downloaded successfully,” invoke the agent by voice to experience the complete interaction flow.
-
-Example: “Leqi, open the xxx agent.”
-
-![image.png](../image/craft.en-us/20.png)
-
-## IX. Publish and Submit for Review
-
-1.In [AIUI Studio](https://aiui.rokid.com/), open **Build & Submit for Review**, fill in the basic information, permissions, and preview materials, then save and submit.
-
-![image.png](../image/craft.en-us/21.png)
-
-| Field | Requirement | Details |
-| --- | --- | --- |
-| Agent name | Required | No more than 20 characters; accurately describe the function and must be unique |
-| Icon | Required | Replace the default icon |
-| Version | Automatically generated and incremented | Cannot be edited by developers |
-| Agent ID | System-generated | Keep it safe |
-| App category | Required | Match the agent's actual function |
-| Feature description | Required | No more than 500 characters; describe capabilities and use cases accurately |
-| Opening message | Required | Recommended within 300 characters; guide first-time users without repeating the feature description |
-| Agent icon | Required | Clear, correctly oriented, and related to the name and function |
-| Permissions | Select as needed | Truthfully declare network, camera, microphone, and speaker use and explain the purpose |
-| Rokid account permissions | Select as needed | Required when using Rokid account or other personal information |
-| Preview materials | Required | Upload 3–5 files, including at least one image and one video |
-
-2.After confirming that the materials and current version are correct, click **Submit for Review**.
-
-Review statuses:
-
-- **Under review:** Wait for platform review and check the status in the agent list.
-- **Rejected:** Fix the code or materials according to the reason, then package, save, and resubmit.
-- **Approved:** The agent becomes publishable and can be displayed and used in the Rokid AI App agent store.
-
-Before submitting, confirm that the core real-device flow works, permissions match the code, descriptions are accurate, and preview files meet the required quantity and formats.
+When you are ready to publish, follow the [review and publishing guide](../0-guide/bundle/publish.en-US.md) in AIUI Studio.
