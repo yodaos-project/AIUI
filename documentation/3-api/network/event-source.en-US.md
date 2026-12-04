@@ -19,7 +19,6 @@ eventSource.onmessage = (event) => {
 
 eventSource.onerror = () => {
   console.error('Event Source connection error');
-  eventSource.close();
 };
 ```
 
@@ -70,6 +69,28 @@ If you only need one request and one response, use [HTTPS](/AIUI/api/network-htt
 - **[WebSocket](/AIUI/api/network-websocket)**: Learn how to design and manage bidirectional real-time long connections.
 - **[WeChat Mini Program Compatible APIs](/AIUI/api/weixin-compatible-apis)**: See the wx APIs supported by AIUI.
 
+## Resume a stream after a disconnect
+
+The standard `EventSource` constructor retries when a stream ends or has a transient transport error. During the wait, `readyState` is `CONNECTING` and `error` fires. The delay defaults to three seconds and can be changed by a valid server `retry:` field. A successful connection fires `open` again.
+
+```javascript
+const source = new EventSource('https://api.example.com/tasks/progress');
+
+source.onmessage = ({ data, lastEventId }) => {
+  console.log(lastEventId, data);
+};
+source.onerror = () => {
+  if (source.readyState === EventSource.CONNECTING) {
+    console.info('Reconnecting…');
+  }
+};
+// Call source.close() after the task ends or the page unloads.
+```
+
+A complete event block with `id:` updates the resume position, even without `data:`. A nonempty ID is sent as `Last-Event-ID` on reconnect. An empty `id:` clears it. For cross-origin Web requests, allow `Last-Event-ID` in the CORS preflight response. Explicit closure, Page unload, HTTP 204, and invalid responses stop retries.
+
+With `wx.createEventSource()` or a stream returned by Open Services, implement reconnection in the application.
+
 ## API Reference
 
 ### `new EventSource(url)`
@@ -82,6 +103,10 @@ Opens an SSE connection with GET. Pass an absolute HTTP or HTTPS URL. Relative U
 - `onmessage`: Called for default message events; `data` contains the payload.
 - `onerror`: Called when a connection error occurs.
 - `close()`: Closes the connection.
+
+#### `readyState`
+
+`EventSource.CONNECTING` (0) includes waiting to retry, `OPEN` (1) means connected, and `CLOSED` (2) means closed. A message's `lastEventId` gives the last event ID observed by the stream.
 
 ### wx APIs
 

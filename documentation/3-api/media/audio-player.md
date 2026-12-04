@@ -102,6 +102,18 @@ track.addEventListener('cuechange', () => {
 
 同一个 cue 在 `cues`、`activeCues` 和 `getCueById()` 中保持对象身份。读取后可以修改文字或时间，再把同一个对象交给 `removeCue()`。`SpeechAudioPlayer` 的生成字幕也遵循此规则，见[语音播报](/AIUI/api/ai-speech-synthesis)。
 
+## 观察播放中断
+
+在 Page 中使用 `navigator.audioSession` 声明音频用途，并监听播放中断。例如，在开始持续播放前设置会话类型：
+
+```javascript
+const session = navigator.audioSession;
+session.type = 'playback';
+session.addEventListener('statechange', () => {
+  console.log(session.state);
+});
+```
+
 ## API Reference
 
 ### 构造函数
@@ -346,3 +358,21 @@ AudioPlayer 提供了一系列监听方法来响应播放状态的变化：
 #### `cue.pauseOnExit`
 
 可写的 `boolean`，默认 `false`；当前保存该标记，不会自动暂停播放器。需要暂停时由应用在字幕变化回调中调用 `pause()`。
+
+### `AudioSession`
+
+#### `navigator.audioSession`
+
+返回当前窗口的音频会话，用于观察应用自身的音频状态。读取系统正在播放的曲目见 [MediaSessionAccess](/AIUI/api/media-system-media-session)。
+
+#### `type`
+
+可选 `auto`（默认）、`playback`、`transient`、`transient-solo`、`ambient`、`play-and-record`。在播放或录制前按用途设置。
+
+#### `state`
+
+只读。可为 `inactive`、`active` 或 `interrupted`。
+
+#### `statechange`
+
+状态变化时触发，在监听器中读取 `state`。也可通过 `onstatechange` 注册监听器。

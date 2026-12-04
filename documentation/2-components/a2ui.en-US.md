@@ -150,3 +150,5 @@ For example, this `Modal` refers to an existing open button, title, and body. In
   "panelAppearance": { "borderRadius": 16, "padding": 20 }
 }
 ```
+
+An open A2UI modal uses a translucent backdrop. To control a dialog directly from page data and events, use [the WXML modal component](/AIUI/components/modal).

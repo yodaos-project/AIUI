@@ -48,10 +48,13 @@ export default {
 | 定位 | `GEOLOCATION` | `geolocation` |
 | 摄像头 | `CAMERA` | `camera` |
 | 麦克风 | `RECORD_AUDIO` | `microphone` |
+| 正在播放 | `MEDIA_CONTENT_CONTROL` | `system-media-session` |
 
 清单声明不等于系统授权。应用应声明实际需要的权限。权限状态按应用会话保存，重新打开应用会建立新会话；运行中修改 `app.json` 不会更新当前权限。
 
 同一次采集同时需要相机和麦克风时，两项都获准才能继续。当前没有通用的 `navigator.permissions.request()` 方法；权限查询也不支持媒体库或蓝牙等其他名称。
+
+要申请读取正在播放的音频，请使用 [MediaSessionAccess](/AIUI/api/media-system-media-session)。
 
 ## API Reference
 
@@ -67,7 +70,7 @@ export default {
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `descriptor.name` | `'geolocation' \| 'camera' \| 'microphone'` | 是 | 权限查询名称，区分大小写。 |
+| `descriptor.name` | `'geolocation' \| 'camera' \| 'microphone' \| 'system-media-session'` | 是 | 权限查询名称，区分大小写。 |
 | `descriptor.panTiltZoom` | `false` | 否 | 仅适用于相机；当前不支持 `true`。 |
 
 缺少或无效的描述对象、未知名称，以及相机 `panTiltZoom: true` 都以 `TypeError` 拒绝。查询不触发授权请求，也不代表对应设备一定可用。

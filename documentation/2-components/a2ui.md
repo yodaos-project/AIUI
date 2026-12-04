@@ -150,3 +150,5 @@ A2UI `Modal` 可通过 `headerChild` 指定标题组件，通过 `panelAppearanc
   "panelAppearance": { "borderRadius": 16, "padding": 20 }
 }
 ```
+
+A2UI 弹窗打开时会显示半透明遮罩。需要通过页面数据和事件直接控制弹窗时，可用 [WXML 弹窗组件](/AIUI/components/modal)。

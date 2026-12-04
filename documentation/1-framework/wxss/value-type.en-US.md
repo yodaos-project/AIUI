@@ -33,6 +33,8 @@ All standard CSS color definition formats are supported.
 }
 ```
 
+`hwb(217 10% 85% / 95%)` sets hue, whiteness, blackness, and optional alpha. Separate the first three values with spaces.
+
 ## 3. String
 
 Wrapped in single or double quotes, primarily used for the `content` property.

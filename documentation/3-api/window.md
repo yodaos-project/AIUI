@@ -74,6 +74,20 @@ AIUI 会将部分 Web API 显式挂载到 `window`，但不要据此推断每个
 
 Agent Worker 使用独立的全局作用域，不提供 `Window`。有关 Worker 全局对象和生命周期，请参阅 [AgentWorker](/AIUI/api/framework-agent-worker)。
 
+## 发送自定义事件
+
+在 Page 或 Agent Worker 中，可用 `CustomEvent` 向 `EventTarget` 上的监听器传递数据。
+
+```javascript
+const target = new EventTarget();
+target.addEventListener('selectionchange', (event) => {
+  console.log(event.detail.itemId);
+});
+target.dispatchEvent(new CustomEvent('selectionchange', {
+  detail: { itemId: 'a1' },
+}));
+```
+
 ## API Reference
 
 ### `window.innerWidth`
@@ -119,6 +133,8 @@ Agent Worker 使用独立的全局作用域，不提供 `Window`。有关 Worker
 - **参数**：`stringToEncode`，`string`，要编码的二进制字符串。
 - **返回值**：Base64 编码后的 `string`。
 
+关于空白、填充和字符范围，详见 [Base64 编码](/AIUI/api/encoding)。
+
 ### `createImageBlob(source, options?)`
 
 将 `ImageBitmap` 异步编码为 PNG 或 JPEG `Blob`。`source` 必须在调用时处于打开
@@ -132,3 +148,43 @@ reject，编码队列已满时会以 `EncodingError` reject。
 | `options.quality` | `number` | 否 | JPEG 质量，取值 0 至 1；无效值使用编码器默认值，PNG 会忽略。 |
 
 **返回值**：`Promise<Blob>`，其 `type` 表示实际输出格式。
+
+### `CustomEvent`
+
+#### `new CustomEvent(type, init?)`
+
+创建指定类型的事件。`init.detail` 会传给监听器，默认 `null`。可选的 `bubbles`、`cancelable` 和 `composed` 均默认为 `false`。
+
+#### `detail`
+
+只读，返回传入的原始值，对象身份保持一致。
+
+### `DOMRect` 和 `DOMRectReadOnly`
+
+#### 构造函数
+
+`new DOMRect(x?, y?, width?, height?)` 创建坐标与尺寸可写的矩形。`new DOMRectReadOnly(...)` 创建只读矩形。省略或传入 `undefined` 的值默认为零。Page 和 Agent Worker 均可使用两种构造函数。
+
+#### 边界和快照
+
+`top`、`right`、`bottom` 和 `left` 根据坐标和尺寸计算，包含尺寸为负数的情况。`DOMRect.fromRect(value?)` 和 `DOMRectReadOnly.fromRect(value?)` 复制坐标和尺寸。`toJSON()` 返回坐标、尺寸及计算出的边界。
+
+### 定时器
+
+#### `setTimeout(callback, delay?, ...args)`
+
+在延时后调度回调，按顺序传入额外参数。可用 `clearTimeout()` 清除返回的定时器 ID。
+
+#### `setInterval(callback, delay?, ...args)`
+
+重复调用回调，每次传入同一组参数。可用 `clearInterval()` 清除返回的定时器 ID。
+
+### 媒体查询事件
+
+#### `window.matchMedia(query)`
+
+计算逗号分隔的查询列表。任意一项匹配时，整组匹配。整体结果变化时，返回对象会触发 `change`。详见 [WXSS 媒体查询](/AIUI/framework/wxss-at-rule)。
+
+#### `new MediaQueryListEvent(type, init?)`
+
+创建带 `media` 和 `matches` 的事件，默认值为空字符串和 `false`。可选的 `bubbles`、`cancelable` 和 `composed` 均默认为 `false`。

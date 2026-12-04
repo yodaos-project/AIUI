@@ -16,6 +16,48 @@
 ></video>
 ```
 
+## Preview live camera video
+
+Declare `CAMERA` in `app.json`. Bind a button to `startPreview` and use the stream's object URL as the video source:
+
+```xml
+<video ink:if="{{previewUrl}}" src="{{previewUrl}}" autoplay muted />
+```
+
+```javascript
+export default {
+  data: { previewUrl: '' },
+
+  async startPreview() {
+    if (this.previewRequest || this.cameraStream) return;
+    const request = {};
+    this.previewRequest = request;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      if (this.previewRequest !== request) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      this.cameraStream = stream;
+      this.cameraURL = URL.createObjectURL(stream);
+      this.setData({ previewUrl: this.cameraURL });
+    } finally {
+      if (this.previewRequest === request) this.previewRequest = null;
+    }
+  },
+
+  onUnload() {
+    this.previewRequest = null;
+    this.cameraStream?.getTracks().forEach((track) => track.stop());
+    if (this.cameraURL) URL.revokeObjectURL(this.cameraURL);
+  },
+};
+```
+
+Render this example from a Page, and handle permission errors in the button handler. Stop the stream tracks and revoke its URL when leaving. See [Media Capture](/AIUI/api/media-media-capture).
+
+Use WXSS `object-fit` and `object-position` to control how inline frames and posters fit. See [WXSS properties](/AIUI/framework/wxss-property).
+
 ## Properties
 
 | Property | Type | Default | Description |

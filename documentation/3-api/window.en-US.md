@@ -75,6 +75,20 @@ AIUI explicitly mounts a subset of Web APIs on `window`. Do not assume that ever
 
 Agent Workers use a separate global scope and do not provide `Window`. See [AgentWorker](/AIUI/api/framework-agent-worker) for its global object and lifecycle.
 
+## Send a custom event
+
+In a Page or Agent Worker, use `CustomEvent` to send data to listeners on an `EventTarget`.
+
+```javascript
+const target = new EventTarget();
+target.addEventListener('selectionchange', (event) => {
+  console.log(event.detail.itemId);
+});
+target.dispatchEvent(new CustomEvent('selectionchange', {
+  detail: { itemId: 'a1' },
+}));
+```
+
 ## API Reference
 
 ### `window.innerWidth`
@@ -120,6 +134,8 @@ Encodes a binary string as Base64.
 - **Parameter**: `stringToEncode`, the binary `string` to encode.
 - **Return value**: The Base64-encoded `string`.
 
+See [Base64 encoding](/AIUI/api/encoding) for whitespace, padding, and character handling.
+
 ### `createImageBlob(source, options?)`
 
 Asynchronously encodes an `ImageBitmap` as a PNG or JPEG `Blob`. `source` must be
@@ -133,3 +149,43 @@ with `NotSupportedError`, and a full encoding queue rejects with `EncodingError`
 | `options.quality` | `number` | No | JPEG quality from 0 through 1; invalid values use the encoder default and PNG ignores it. |
 
 **Return value**: `Promise<Blob>` whose `type` reports the actual output format.
+
+### `CustomEvent`
+
+#### `new CustomEvent(type, init?)`
+
+Creates an event of the given type. `init.detail` is the value received by listeners, with `null` as the default. The optional `bubbles`, `cancelable`, and `composed` flags default to `false`.
+
+#### `detail`
+
+Read-only. Returns the original value, preserving object identity.
+
+### `DOMRect` and `DOMRectReadOnly`
+
+#### Constructors
+
+`new DOMRect(x?, y?, width?, height?)` creates a rectangle with writable coordinates and dimensions. `new DOMRectReadOnly(...)` creates the read-only variant. Omitted or undefined values default to zero. Both constructors are available in a Page or Agent Worker.
+
+#### Edges and snapshots
+
+`top`, `right`, `bottom`, and `left` are computed from position and size, including negative sizes. `DOMRect.fromRect(value?)` and `DOMRectReadOnly.fromRect(value?)` copy coordinates and dimensions. `toJSON()` returns the coordinates, dimensions, and computed edges.
+
+### Timers
+
+#### `setTimeout(callback, delay?, ...args)`
+
+Queues the callback after the delay and forwards extra arguments in order. Clear the returned timer ID with `clearTimeout()`.
+
+#### `setInterval(callback, delay?, ...args)`
+
+Repeats the callback with the same supplied arguments. Clear the returned timer ID with `clearInterval()`.
+
+### Media query events
+
+#### `window.matchMedia(query)`
+
+Evaluates a comma-separated query list. It matches if any entry matches. The returned object's `change` event fires when the overall result changes. See [WXSS media queries](/AIUI/framework/wxss-at-rule).
+
+#### `new MediaQueryListEvent(type, init?)`
+
+Creates an event with `media` and `matches`, which default to an empty string and `false`. The optional `bubbles`, `cancelable`, and `composed` flags default to `false`.

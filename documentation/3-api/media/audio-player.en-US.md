@@ -102,6 +102,18 @@ track.addEventListener('cuechange', () => {
 
 The same cue preserves its identity across `cues`, `activeCues`, and `getCueById()`. Modify its text or times after reading it, and pass that same object to `removeCue()`. Generated subtitles on `SpeechAudioPlayer` follow the same rule; see [Speech synthesis](/AIUI/api/ai-speech-synthesis).
 
+## Observe playback interruptions
+
+Use `navigator.audioSession` in a Page to describe how the app uses audio and observe interruptions. For example, set the type before starting persistent playback:
+
+```javascript
+const session = navigator.audioSession;
+session.type = 'playback';
+session.addEventListener('statechange', () => {
+  console.log(session.state);
+});
+```
+
 ## API Reference
 
 ### Constructor
@@ -346,3 +358,21 @@ Read-only source-text length, possibly `null`.
 #### `cue.pauseOnExit`
 
 Writable `boolean`, defaulting to `false`. Currently stores the flag without automatically pausing playback; call `pause()` from application cue-change logic when needed.
+
+### `AudioSession`
+
+#### `navigator.audioSession`
+
+Returns the current window's audio session. Use it to observe the app's own audio. To read the system's current track, see [MediaSessionAccess](/AIUI/api/media-system-media-session).
+
+#### `type`
+
+Accepts `auto` (the default), `playback`, `transient`, `transient-solo`, `ambient`, and `play-and-record`. Set it according to the intended use before playing or recording.
+
+#### `state`
+
+Read-only. Values are `inactive`, `active`, and `interrupted`.
+
+#### `statechange`
+
+Fires when the state changes. Read `state` in the handler, or assign a handler to `onstatechange`.

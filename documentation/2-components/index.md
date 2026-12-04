@@ -9,6 +9,8 @@ AIUI 提供一组内置 UI 组件，用于通过 WXML 构建界面。
 - [Swiper](/AIUI/components/swiper)：使用 `swiper` 与 `swiper-item` 组织分页内容。
 - [Card](/AIUI/components/card)：组合封面、标题、正文和页脚。
 
+- 用[弹窗](/AIUI/components/modal)显示确认操作或覆盖页面的内容。
+
 ## Date Components
 
 - [Calendar](/AIUI/components/calendar)：用于展示月份、周和日程信息的日历组件。
@@ -46,6 +48,8 @@ AIUI 提供一组内置 UI 组件，用于通过 WXML 构建界面。
 - [Image](/AIUI/components/image)：用于显示图片内容。
 - [Video](/AIUI/components/video)：播放视频并响应播放事件。
 - [LottieView](/AIUI/components/lottie-view)：用于渲染 Lottie 动画资源。
+
+- 用[三维模型](/AIUI/components/model)展示模型和动画。
 
 ## Location Components
 

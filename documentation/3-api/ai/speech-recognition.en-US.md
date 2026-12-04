@@ -28,8 +28,14 @@ recognition.start();
 **wx**
 
 ```javascript api-style=wx
-const sessionId = wx.speech.startRecognition();
-console.log('Recognition session:', sessionId);
+wx.speech.startRecognition({
+  success({ transcript, confidence }) {
+    console.log(transcript, confidence);
+  },
+  fail({ errMsg }) {
+    console.error(errMsg);
+  },
+});
 ```
 
 <!-- /aiui-api-style -->
@@ -606,3 +612,7 @@ Extends `Event` and exposes read-only `resultIndex: number`, `results: SpeechRec
 #### `SpeechRecognitionErrorEvent`
 
 Extends `Event` and exposes read-only `error: string`, `message: string`, and `sessionId: string` properties.
+
+### `wx.speech.startRecognition(options?)`
+
+Starts recognition and returns `undefined`. Read the result through `options.success`, whose payload includes `transcript`, `confidence`, and `isFinal`. Read errors through `options.fail`.

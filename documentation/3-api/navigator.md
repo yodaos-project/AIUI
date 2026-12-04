@@ -54,6 +54,13 @@ navigator.connection.addEventListener('change', updateNetworkState);
 
 使用 `navigator.permissions.query({ name: 'microphone' })` 读取当前权限，不开始采集或弹出授权界面。支持的名称、实时变化通知及声明与授权的区别，详见[权限状态](/AIUI/api/permissions)。
 
+## 使用专项能力
+
+- 通过 `navigator.xr` 打开[空间会话](/AIUI/api/webxr)。
+- 通过 `navigator.ml` 创建推理上下文。详见[神经网络](/AIUI/api/ai-webnn)。
+- 通过 `navigator.requestMediaSessionAccess()` [读取当前曲目](/AIUI/api/media-system-media-session)。
+- 通过 `navigator.audioSession` 观察[应用音频播放或录制中断](/AIUI/api/media-audio-player)。
+
 ## API Reference
 
 ### 属性

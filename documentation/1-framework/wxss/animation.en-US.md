@@ -107,3 +107,12 @@ Keep endpoint transform types and ordering consistent. Compatible values interpo
 - `animation-fill-mode` accepts `none`, `forwards`, `backwards`, or `both`.
 - Timing functions include `linear`, the `ease` family, `cubic-bezier()`, `step-start`, `step-end`, and `steps()`. `steps(n, jump-none)` requires `n >= 2`; other steps require a positive integer.
 - Zero duration or iteration count completes after the delay without continuous playback.
+
+## Pause and resume
+
+Set `animation-play-state: paused` to hold the current progress, then change it back to `running` to resume. Pausing during a delay also holds the remaining delay. You can list one play state per animation.
+
+```css
+.indicator { animation: pulse 2s infinite; }
+.indicator.is-paused { animation-play-state: paused; }
+```

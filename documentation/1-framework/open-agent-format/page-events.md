@@ -221,6 +221,12 @@ export default {
 
 更多页面环境感知方法见 [Page API](/AIUI/api/framework-page)；交互建议见[交互设计](/AIUI/design/interaction)。
 
+## 处理页面控制器手势
+
+聚焦且可交互的 Page 通过 `onRingEvent(event)` 接收主要手势。每个手势有 `keydown` 和 `keyup` 两个阶段。选择一个阶段执行一次业务操作，并同步调用 `event.preventDefault()` 覆盖默认行为。页面在 `keydown` 后失去输入焦点时，该手势的 `keyup` 不再发送给它。
+
+`event.code` 可以是 `Swipe`、`Tap`、`DoubleTap`、`Snap`、`Fist`、`Pinch` 或 `DrawCircle`。滑动方向通过 `event.parameters.direction` 读取。默认左右滑动滚动，点按激活选择，双击退出导航、返回或请求关闭。获准使用控制器的 [XR 会话](/AIUI/api/webxr) 会接收自己的控制器操作。
+
 ## Rokid Glasses
 
 在 Rokid Glasses 上，页面级按键事件通常会通过 `event.code` 提供按键编码。常见的 `code` 包括 `Backspace`、`ArrowUp`、`ArrowDown`、`Enter`，部分宿主集成还会额外上报一个名为 `GlobalHook` 的设备侧按键编码。

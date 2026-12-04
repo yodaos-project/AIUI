@@ -33,6 +33,10 @@ console.log("主流程继续执行");
 - **Object depth**: When printing deeply nested objects, the console shows up to 4 levels by default. Anything deeper is displayed as `[Object]`.
 - **Inspector support**: If Inspector is enabled, log messages are also sent to Chrome DevTools or other compatible debugging tools.
 
+## Log an assertion failure
+
+`console.assert()` helps inspect unexpected state during debugging. For example, call `console.assert(items.length > 0, 'Expected an item')`. A falsey condition logs an error and execution continues.
+
 ## API Reference
 
 ### API Description
@@ -53,3 +57,7 @@ Used to create hierarchical groups in console output.
 
 - **`console.group(...args)`**: Creates a new log group. Subsequent log output is indented.
 - **`console.groupEnd()`**: Ends the current log group and reduces the indentation level.
+
+### `console.assert(condition?, ...args)`
+
+Logs a message beginning with `Assertion failed` when the condition is falsey or omitted. Additional arguments provide details. Returns `undefined`.

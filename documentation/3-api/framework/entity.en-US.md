@@ -44,6 +44,18 @@ if (result.interrupted) {
 
 For a scrolling sequence that produces events, the Promise returned by `scrollTo()` or `scrollBy()` settles after `scrollend` has been dispatched, so code after `await` can read the final position. A no-movement operation dispatches no events but still settles its Promise. User input or a newer scrolling command can interrupt smooth scrolling, in which case `interrupted` is `true`.
 
+## Find the card that contains an element
+
+In a Page handler, use `closest()` to find the card that contains an icon and `matches()` to check its state.
+
+```javascript
+const icon = this.querySelector('.card .icon');
+const card = icon?.closest('.card');
+if (card?.matches('[selected]')) {
+  console.log(card.dataset.id);
+}
+```
+
 ## API Reference
 
 ### Instance Members
@@ -121,6 +133,16 @@ const container = page.querySelector('#container');
 const title = container.querySelector('.title');
 const items = container.querySelectorAll('[selected]');
 ```
+
+### Selector checks
+
+#### `entity.matches(selector)`
+
+Returns whether the current element matches the selector.
+
+#### `entity.closest(selector)`
+
+Returns the first matching element, starting with the current element and then walking up its rendered ancestors. Returns `null` without a match. Both methods accept the same selectors as `querySelector()` and throw `TypeError` for an invalid selector list.
 
 ### `EntityList`
 

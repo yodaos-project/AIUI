@@ -44,6 +44,18 @@ if (result.interrupted) {
 
 对于会产生事件的滚动序列，`scrollTo()` 或 `scrollBy()` 返回的 Promise 会在 `scrollend` 派发后完成，因此从 `await` 后继续执行时可以读取最终位置。无位移操作不派发事件，但 Promise 仍会完成。用户操作或后续滚动命令可能打断平滑滚动，此时返回结果的 `interrupted` 为 `true`。
 
+## 查找元素所属的卡片
+
+在 Page 回调中可以用 `closest()` 查找图标所属的卡片，再用 `matches()` 检查卡片状态。
+
+```javascript
+const icon = this.querySelector('.card .icon');
+const card = icon?.closest('.card');
+if (card?.matches('[selected]')) {
+  console.log(card.dataset.id);
+}
+```
+
 ## API Reference
 
 ### 实例成员
@@ -121,6 +133,16 @@ const container = page.querySelector('#container');
 const title = container.querySelector('.title');
 const items = container.querySelectorAll('[selected]');
 ```
+
+### 选择器匹配
+
+#### `entity.matches(selector)`
+
+返回当前元素是否匹配选择器。
+
+#### `entity.closest(selector)`
+
+从当前元素开始向上查找，返回渲染树中第一个匹配的元素，无匹配时返回 `null`。两个方法接受与 `querySelector()` 相同的选择器，无效选择器列表会抛出 `TypeError`。
 
 ### `EntityList`
 

@@ -33,6 +33,14 @@
 }
 ```
 
+用 `aspect-ratio`、`min-aspect-ratio` 或 `max-aspect-ratio` 查询布局视口的宽高比。逗号分隔的条件满足任意一个即可匹配。这些条件也可用于 `window.matchMedia()`。
+
+```css
+@media (min-aspect-ratio: 4/3), (min-width: 480px) {
+  .toolbar { flex-direction: row; }
+}
+```
+
 ## 3. `@keyframes` (动画关键帧)
 用于定义 CSS 动画序列。
 

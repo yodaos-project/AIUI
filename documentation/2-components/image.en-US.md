@@ -48,6 +48,8 @@ For example, keep a fixed width and calculate the height automatically:
 }
 ```
 
+Use WXSS `object-fit` and `object-position` to control fitting and alignment. See [WXSS properties](/AIUI/framework/wxss-property) and [image processing](/AIUI/api/image-processing) for changing the image itself.
+
 ## Properties
 
 | Property | Type | Default | Description |

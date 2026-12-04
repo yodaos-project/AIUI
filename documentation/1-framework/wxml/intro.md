@@ -48,4 +48,4 @@ export default {
 
 ## 复用界面
 
-需要在多个位置使用同一段界面时，可以创建[自定义组件](/AIUI/framework/open-agent-format-custom-components)。对于支持增量更新的单文件界面，也可以使用[区域更新](/AIUI/framework/wxml-template)逐步补充内容。
+用[命名模板](/AIUI/framework/wxml-template)复用标记。界面需要独立属性、事件或状态时，可以创建[自定义组件](/AIUI/framework/open-agent-format-custom-components)。支持增量更新的单文件界面还可逐步补充指定区域。

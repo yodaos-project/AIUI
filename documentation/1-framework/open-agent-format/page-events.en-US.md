@@ -221,6 +221,12 @@ State events also contain:
 
 See the [Page API](/AIUI/api/framework-page) for more world-awareness methods and [Interaction Design](/AIUI/design/interaction) for design guidance.
 
+## Handle controller gestures on a Page
+
+A focused, interactive Page receives primary gestures through `onRingEvent(event)`. Each gesture has `keydown` and `keyup` phases. Handle one phase to run your action once, and call `event.preventDefault()` synchronously to override the default. If the Page loses input ownership after `keydown`, it does not receive `keyup` for that gesture.
+
+`event.code` can be `Swipe`, `Tap`, `DoubleTap`, `Snap`, `Fist`, `Pinch`, or `DrawCircle`. Swipe direction is in `event.parameters.direction`. Left and right swipes scroll, tap activates selection, and double tap leaves navigation, goes back, or requests close. An authorized [XR controller session](/AIUI/api/webxr) receives its own controller actions.
+
 ## Rokid Glasses
 
 On Rokid Glasses, page-level key events usually provide key codes through `event.code`. Common `code` values include `Backspace`, `ArrowUp`, `ArrowDown`, and `Enter`. Some host integrations also report an additional device-side key code named `GlobalHook`.

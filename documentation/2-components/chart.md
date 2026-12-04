@@ -188,3 +188,7 @@ export default {
 ## 柱状图数值标签
 
 竖向柱状图也支持 `show-value-labels="true"`，可配合 `value-label-format` 和 `value-label-color` 显示数值。标签跟随柱形位置与数据动画，不会改变柱形本身的颜色。
+
+## 设置饼图数值格式
+
+用 `value-label-format` 设置饼图外侧的数值标签。例如使用 `percent` 时，数值 120 占正数总和 400 的扇区显示 `30%`。用 `grouped` 添加千位分隔符，用 `compact` 显示 `1.2k` 等紧凑数值。外侧标签取决于主题与可用空间。`show-percentage` 单独控制扇区内的百分比。

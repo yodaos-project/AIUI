@@ -41,6 +41,20 @@ console.log(`当前估算内存：${result.bytes} bytes`);
 
 返回值是运行时对当前应用内存的估算，适合观察变化趋势，不应当视为设备的全部内存占用。
 
+## 监听耗时记录
+
+用 `PerformanceObserver` 成批接收标记和耗时记录。回调在待处理的 Promise 微任务后异步执行。需要读到订阅前仍保留的某类条目时，使用 `buffered: true`。
+
+```javascript
+const observer = new PerformanceObserver((list) => {
+  for (const entry of list.getEntriesByType('measure')) {
+    console.log(entry.name, entry.duration);
+  }
+});
+observer.observe({ type: 'measure', buffered: true });
+// Call observer.disconnect() when finished.
+```
+
 ## API Reference
 
 ### `performance.now()`
@@ -76,3 +90,31 @@ console.log(`当前估算内存：${result.bytes} bytes`);
 ### `performance.measureUserAgentSpecificMemory()`
 
 返回 `Promise<MemoryMeasurement>`。结果包含总字节数 `bytes` 和分项信息 `breakdown`。
+
+### `PerformanceObserver`
+
+#### `new PerformanceObserver(callback)`
+
+可在 Page 或 Agent Worker 中使用，调用 `callback(list, observer, options)`。首次投递可能通过 `options.droppedEntriesCount` 报告因时间线达到上限而移除的已订阅类型条目数量。
+
+#### `supportedEntryTypes`
+
+冻结的列表，包含 `'mark'` 和 `'measure'`。
+
+#### `observe(options)`
+
+用 `{ entryTypes }` 指定多种类型，或用 `{ type, buffered? }` 指定单一类型。选项无效或冲突会抛出 `TypeError`。同一观察器换用另一种选项形式时抛出 `InvalidModificationError`，断开后也一样。
+
+#### `takeRecords()`
+
+按入队顺序返回记录并清空队列，保留订阅。
+
+#### `disconnect()`
+
+停止订阅并丢弃待投递条目。
+
+### `PerformanceObserverEntryList`
+
+#### `getEntries()`、`getEntriesByType(type)` 与 `getEntriesByName(name, type?)`
+
+读取本次回调中的条目，可按类型或名称筛选。

@@ -21,6 +21,8 @@ Flex 是智能体界面开发的首选布局方式。
 }
 ```
 
+用 `place-items: start end` 同时设置 `align-items` 和 `justify-items`。单个元素可用 `place-self` 设置 `align-self` 和 `justify-self`。单个值会用于两个方向。Flex 布局使用其中的 `align-*` 值。
+
 ### 定位 (Position)
 用于精确控制元素在屏幕上的位置。
 
@@ -55,6 +57,22 @@ Flex 是智能体界面开发的首选布局方式。
 }
 ```
 
+### 设置媒体比例与对齐
+
+用 `aspect-ratio` 从已知尺寸推算另一条自动尺寸。`2` 等价于 `2 / 1`，`auto` 使用组件的自然尺寸。`max-height` 等约束仍然生效。
+
+```css
+.thumbnail {
+  width: 240px;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center top;
+}
+```
+
+图片、页内视频和视频封面支持 `fill`、`contain`、`cover`、`none` 和 `scale-down`。`none` 使用原始尺寸，`scale-down` 只在超出框时等比缩小。`object-position` 控制缩放后的内容在框内的位置。
+
 ### 边框与圆角
 控制元素的边框视觉效果。
 
@@ -78,6 +96,8 @@ Flex 是智能体界面开发的首选布局方式。
   text-align: center;
 }
 ```
+
+用 `font` 一次设置字号、字体以及可选的样式、字重和行高，例如 `font: italic 600 16px/1.4 sans-serif`。`font-size` 支持 `xx-small` 到 `xxx-large`，以及相对父元素的 `smaller` 和 `larger`。用 `letter-spacing` 设置字间距，用 `overflow-wrap: break-word` 让长字符串换行。`word-wrap` 是 `overflow-wrap` 的别名。
 
 ### 文本溢出处理
 处理长文本的截断。

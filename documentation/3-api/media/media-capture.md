@@ -418,6 +418,8 @@ recorder.start(1000);
 - `MediaRecorder` 当前识别 `audio/wav`、`audio/ogg;codecs=opus`、`video/webm;codecs=vp8,opus` 与 `video/mp4`。
 - 约束是请求值，实际设备可以返回不同但兼容的设置；使用 `track.getSettings()` 读取最终结果。
 
+需要在 Page 中显示相机实时画面时，使用[视频组件的相机预览](/AIUI/components/video#预览实时相机画面)。
+
 ## API Reference
 
 ### `navigator.mediaDevices`

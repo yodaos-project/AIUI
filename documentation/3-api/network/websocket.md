@@ -89,6 +89,23 @@ socket.onClose(() => {
 - **[Event Source](/AIUI/api/network-event-source)**：查看服务端单向流式推送更适合怎样的业务。
 - **[微信小程序兼容 API](/AIUI/api/weixin-compatible-apis)**：查看 AIUI 支持的 wx API 列表。
 
+## 发送部分字节并读取关闭结果
+
+传入类型化数组或 `DataView` 时，只发送视图可见的字节。`CloseEvent` 提供关闭码 `code`、原因 `reason` 和正常关闭标记 `wasClean`。
+
+```javascript
+const socket = new WebSocket('wss://api.example.com/upload');
+socket.addEventListener('open', () => {
+  const bytes = new Uint8Array([1, 2, 3, 4]);
+  socket.send(new DataView(bytes.buffer, 1, 2)); // Sends 2 and 3.
+});
+socket.addEventListener('close', ({ code, reason, wasClean }) => {
+  console.log(code, reason, wasClean);
+});
+```
+
+发送时先校验缓冲区。共享或可调整大小的缓冲区视图会抛出 `TypeError`，连接建立前发送有效数据会抛出 `InvalidStateError`。
+
 ## API Reference
 
 ### `new WebSocket(url, protocols?)`
@@ -99,9 +116,9 @@ socket.onClose(() => {
 
 - `addEventListener('open', callback)`：监听连接打开。
 - `addEventListener('message', callback)`：监听消息，事件的 `data` 为消息内容。
-- `addEventListener('close', callback)`：监听连接关闭。
+- `addEventListener('close', callback)` 接收含 `code`、`reason` 和 `wasClean` 的 `CloseEvent`。
 - `addEventListener('error', callback)`：监听连接错误。
-- `send(data)`：发送字符串或二进制数据。
+- `send(data)` 接受字符串、`ArrayBuffer` 或 `ArrayBufferView`。
 - `close(code?, reason?)`：关闭连接，可携带关闭码和原因。
 - `readyState`：当前连接状态，可与 `CONNECTING`、`OPEN`、`CLOSING`、`CLOSED` 比较。
 - `url`、`protocol`、`extensions`：当前连接信息。

@@ -35,6 +35,10 @@ if (status === 'available') {
 }
 ```
 
+## Run a neural network locally
+
+Use WebNN to build a graph and run inference in a Page or Agent Worker. For example, run a handwriting recognizer over successive images using the same graph. See [Neural Networks](/AIUI/api/ai-webnn).
+
 ## Continue Reading
 
 - **[Speech Recognition](/AIUI/api/ai-speech-recognition)**: See how to capture the user's voice and receive recognition results.

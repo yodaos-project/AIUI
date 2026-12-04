@@ -48,10 +48,13 @@ export default {
 | Geolocation | `GEOLOCATION` | `geolocation` |
 | Camera | `CAMERA` | `camera` |
 | Microphone | `RECORD_AUDIO` | `microphone` |
+| Now playing | `MEDIA_CONTENT_CONTROL` | `system-media-session` |
 
 A manifest declaration does not grant system permission. Applications should declare the permissions they need. Permission state belongs to an application session; reopening the application starts a new session. Editing `app.json` during execution does not update current permissions.
 
 Capture requiring both camera and microphone can proceed only after both are allowed. There is no generic `navigator.permissions.request()` method. Queries do not support other names such as media-library or Bluetooth permissions.
+
+To request access to currently playing audio, use [MediaSessionAccess](/AIUI/api/media-system-media-session).
 
 ## API Reference
 
@@ -67,7 +70,7 @@ Returns `Promise<PermissionStatus>`.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `descriptor.name` | `'geolocation' \| 'camera' \| 'microphone'` | Yes | Case-sensitive permission name. |
+| `descriptor.name` | `'geolocation' \| 'camera' \| 'microphone' \| 'system-media-session'` | Yes | Case-sensitive permission name. |
 | `descriptor.panTiltZoom` | `false` | No | Camera only; `true` is unsupported. |
 
 Missing or invalid descriptor objects, unknown names, and camera `panTiltZoom: true` reject with `TypeError`. A query neither requests authorization nor guarantees that the device is available.

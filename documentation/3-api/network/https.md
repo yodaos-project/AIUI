@@ -189,6 +189,8 @@ AIUI 当前提供两种常见入口：
 - **[WebSocket](/AIUI/api/network-websocket)**：查看双向实时长连接场景如何设计与管理。
 - **[微信小程序兼容 API](/AIUI/api/weixin-compatible-apis)**：查看 AIUI 支持的 wx API 列表。
 
+需要为请求设置时限或响应页面取消操作时，可以通过 `fetch` 选项传入信号。详见[取消操作与超时](/AIUI/api/network-abort)。
+
 ## API Reference
 
 ### `fetch(input, options?)`
@@ -387,6 +389,8 @@ console.log(headers.get('content-type'));
 - `new Blob(parts, options?)` 创建一组不可变的二进制数据，支持 `arrayBuffer()`、`bytes()`、`text()`、`stream()` 和 `slice()`。
 - `new File(parts, name, options?)` 在 `Blob` 基础上增加 `name` 和 `lastModified`。
 - `new FormData()` 管理表单字段，支持 `append()`、`set()`、`get()`、`getAll()`、`has()`、`delete()`、`entries()`、`keys()`、`values()` 和 `forEach()`。
+
+用 `append()` 添加 `File` 且不覆盖文件名时，`get()` 和遍历会返回同一个文件对象。传入不同文件名时，该条目使用新的文件对象。迭代器在前进时读取条目。
 
 ### `Response`
 

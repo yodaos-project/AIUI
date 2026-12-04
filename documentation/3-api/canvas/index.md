@@ -156,6 +156,8 @@ bitmap.close();
 
 只指定一个尺寸时，另一个尺寸按原比例计算。处理完后调用 `close()`；关闭后的位图不能再绘制。
 
+需要复用裁剪、旋转、缩放或灰度步骤时，使用[图像处理](/AIUI/api/image-processing)。
+
 ## API Reference
 
 ### `createImageBitmap()`
@@ -314,3 +316,7 @@ ctx.flush();
 #### `ctx.drawImage(image, ...args)`
 
 绘制图像，支持 3、5、9 参数形式。已关闭的 `ImageBitmap` 抛出 `InvalidStateError`，应重新创建图像后再绘制。
+
+#### `ctx.setLineDash(segments)`
+
+接受数组、类型化数组等可迭代长度。奇数个长度会复制一组，空序列清除虚线。出现负值或非有限数值时保留之前的样式。

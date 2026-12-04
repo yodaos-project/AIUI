@@ -1,6 +1,27 @@
 # Templates and Single-File Region Updates
 
-Custom components use `<template>` to describe their own view. To reuse an interface, create a [custom component](/AIUI/framework/open-agent-format-custom-components). Defining and invoking reusable fragments with `<template name="...">` and `<template is="...">` is not currently supported.
+Use named templates to reuse markup in more than one place. Use [custom components](/AIUI/framework/open-agent-format-custom-components) for UI with independent properties, events, and lifecycle.
+
+## Reuse a named template
+
+Save a template in `templates/status.wxml`:
+
+```xml
+<template name="statusBadge">
+  <text>{{label}}</text>
+</template>
+```
+
+At the top level of the Page's WXML, import the file and pass in the Page's `statusText` data:
+
+```xml
+<import src="/templates/status.wxml" />
+<template is="statusBadge" data="{{label: statusText}}" />
+```
+
+The body reads only the fields supplied by `data`. You can pass an object with `data="{{item}}"`, write named fields as above, or spread an object with `data="{{...item}}"`. An omitted `data` gives the body an empty scope. The `is` attribute can be a binding. Unknown template names and recursive calls render no content.
+
+A leading slash starts at the app root. Relative paths start at the importing file. Imports are direct and bring in top-level named templates from the named file. Local templates take priority. If two files declare the same name, the first import wins. Use app-root asset paths when sharing a template across directories.
 
 ## Reserve a Region in a Single-File Interface
 

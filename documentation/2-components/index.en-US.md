@@ -9,6 +9,8 @@ AIUI provides built-in UI components for constructing interfaces with WXML.
 - [Swiper](/AIUI/components/swiper): Organizes paged content with `swiper` and `swiper-item`.
 - [Card](/AIUI/components/card): Composes a cover, title, body, and footer.
 
+- Use [Modal](/AIUI/components/modal) for confirmations and content above the page.
+
 ## Date Components
 
 - [Calendar](/AIUI/components/calendar): Displays month, week, and schedule information.
@@ -46,6 +48,8 @@ AIUI provides built-in UI components for constructing interfaces with WXML.
 - [Image](/AIUI/components/image): Displays image content.
 - [Video](/AIUI/components/video): Plays video and reports playback events.
 - [LottieView](/AIUI/components/lottie-view): Renders Lottie animation assets.
+
+- Use [Model](/AIUI/components/model) to display an animated 3D model.
 
 ## Location Components
 

@@ -40,6 +40,24 @@ console.log(defaultAPI === customAPI); // false
 ```
 
 
+## Handle initialization errors
+
+If reading the service manifest or request headers fails, `createOpenAPI()` rejects with `OpenServiceError`. Use its numeric `code` to decide how to handle the failure and `message` for display. Update code that previously compared the rejection as a string to inspect these fields.
+
+```javascript
+import { createOpenAPI } from 'open';
+
+try {
+  await createOpenAPI('my-service');
+} catch (error) {
+  if (error.name === 'OpenServiceError') {
+    console.error(error.code, error.message);
+  } else {
+    throw error;
+  }
+}
+```
+
 ## API Reference
 
 ### Basic API
@@ -84,3 +102,7 @@ Returns a Promise that resolves to a JavaScript SDK object. You can use this obj
 - `createOpenAPI()` connects to the default Open Service selected by the host
 - `createOpenAPI(service)` attempts to connect to the Open Service identified by that name
 - Because each call creates a new instance, you should store and reuse the returned object if you want to keep using the same Open Service instance
+
+### `OpenServiceError`
+
+An `Error` with `name` set to `'OpenServiceError'`, a numeric `code`, and the original `message`. If both initialization requests fail, the error describes the manifest request.

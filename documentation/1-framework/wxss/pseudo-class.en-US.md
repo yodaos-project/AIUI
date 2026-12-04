@@ -71,6 +71,14 @@ Selects the nth child element of its parent. Formulas and keywords such as `odd`
 }
 ```
 
+### `:nth-last-child(n)`
+
+Counts from the end. For example, `.row:nth-last-child(2)` selects a row that is the second-to-last child of its parent.
+
+### `:is()`, `:where()`, and `:not()`
+
+`:is(.card, .panel)` and `:where(.card, .panel)` match either selector. `:where()` contributes zero specificity. `:not(.row.selected)` excludes an element that has both classes. `:is()` and `:not()` use the specificity of their most specific argument.
+
 ## 3. State Pseudo-classes
 
 ### `:disabled`

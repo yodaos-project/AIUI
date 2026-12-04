@@ -188,3 +188,7 @@ Both `x-axis` and `y-axis` support these common fields:
 ## Bar-chart value labels
 
 Vertical bar charts also support `show-value-labels="true"`. Use `value-label-format` and `value-label-color` to format values. Labels follow bar positions and data animation without changing the bar color.
+
+## Format pie chart values
+
+`value-label-format` formats pie values shown outside the slices. For example, with `percent`, a slice with value 120 out of a positive total of 400 displays `30%`. Use `grouped` for thousands separators or `compact` to show a value such as `1.2k`. Outer labels depend on the theme and the available space. `show-percentage` separately controls percentages drawn inside the slices.
