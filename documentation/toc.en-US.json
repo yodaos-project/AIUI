@@ -670,7 +670,7 @@
           },
           {
             "id": "system-media-session",
-            "label": "Now playing",
+            "label": "System playback info",
             "docId": "media-system-media-session",
             "docPath": "3-api/media/system-media-session.en-US.md"
           },
@@ -821,7 +821,7 @@
       },
       {
         "id": "storage",
-        "label": "Data Storage",
+        "label": "Storage and Encoding",
         "expanded": false,
         "children": [
           {
@@ -834,51 +834,84 @@
             "label": "OPFS",
             "docId": "storage-opfs",
             "docPath": "3-api/storage/opfs.en-US.md"
+          },
+          {
+            "id": "encoding",
+            "label": "Encoding",
+            "docId": "encoding",
+            "docPath": "3-api/encoding.en-US.md"
           }
         ]
       },
       {
-        "id": "canvas",
-        "label": "Canvas",
-        "hasIndex": true
+        "id": "graphics-and-spatial",
+        "label": "Graphics and Spatial UI",
+        "expanded": false,
+        "children": [
+          {
+            "id": "canvas",
+            "label": "Canvas",
+            "hasIndex": true,
+            "docId": "canvas",
+            "docPath": "3-api/canvas/index.en-US.md"
+          },
+          {
+            "id": "image-processing",
+            "label": "Image processing",
+            "docId": "image-processing",
+            "docPath": "3-api/canvas/image-processing.en-US.md"
+          },
+          {
+            "id": "webxr",
+            "label": "Spatial mode (WebXR)",
+            "docId": "webxr",
+            "docPath": "3-api/webxr.en-US.md"
+          }
+        ]
       },
       {
-        "id": "encoding",
-        "label": "Encoding"
+        "id": "security-and-permissions",
+        "label": "Security and Permissions",
+        "expanded": false,
+        "children": [
+          {
+            "id": "permissions",
+            "label": "Permission State",
+            "docId": "permissions",
+            "docPath": "3-api/permissions.en-US.md"
+          },
+          {
+            "id": "crypto",
+            "label": "Crypto",
+            "docId": "crypto",
+            "docPath": "3-api/crypto.en-US.md"
+          }
+        ]
       },
       {
-        "id": "crypto",
-        "label": "Crypto"
-      },
-      {
-        "id": "permissions",
-        "label": "Permission State",
-        "docPath": "3-api/permissions.en-US.md"
-      },
-      {
-        "id": "webassembly",
-        "label": "WebAssembly",
-        "docPath": "3-api/webassembly.en-US.md"
-      },
-      {
-        "id": "webxr",
-        "label": "Spatial mode (WebXR)",
-        "docId": "webxr",
-        "docPath": "3-api/webxr.en-US.md"
-      },
-      {
-        "id": "image-processing",
-        "label": "Image processing",
-        "docId": "image-processing",
-        "docPath": "3-api/canvas/image-processing.en-US.md"
-      },
-      {
-        "id": "console",
-        "label": "Console"
-      },
-      {
-        "id": "performance",
-        "label": "Performance"
+        "id": "runtime-and-debugging",
+        "label": "Runtime and Debugging",
+        "expanded": false,
+        "children": [
+          {
+            "id": "webassembly",
+            "label": "WebAssembly",
+            "docId": "webassembly",
+            "docPath": "3-api/webassembly.en-US.md"
+          },
+          {
+            "id": "console",
+            "label": "Console",
+            "docId": "console",
+            "docPath": "3-api/console.en-US.md"
+          },
+          {
+            "id": "performance",
+            "label": "Performance",
+            "docId": "performance",
+            "docPath": "3-api/performance.en-US.md"
+          }
+        ]
       },
       {
         "id": "open-services",

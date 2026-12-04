@@ -48,7 +48,7 @@ export default {
 | Geolocation | `GEOLOCATION` | `geolocation` |
 | Camera | `CAMERA` | `camera` |
 | Microphone | `RECORD_AUDIO` | `microphone` |
-| Now playing | `MEDIA_CONTENT_CONTROL` | `system-media-session` |
+| System playback info | `MEDIA_CONTENT_CONTROL` | `system-media-session` |
 
 A manifest declaration does not grant system permission. Applications should declare the permissions they need. Permission state belongs to an application session; reopening the application starts a new session. Editing `app.json` during execution does not update current permissions.
 

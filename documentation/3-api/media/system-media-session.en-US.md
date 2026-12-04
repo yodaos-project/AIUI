@@ -1,4 +1,4 @@
-# Now playing (MediaSessionAccess)
+# System playback info (MediaSessionAccess)
 
 Use `MediaSessionAccess` to display the title, artist, album, and playback state for the current Bluetooth audio on a page. Access is scoped to the current agent session.
 

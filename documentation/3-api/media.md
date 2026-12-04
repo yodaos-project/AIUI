@@ -13,7 +13,7 @@ AIUI 提供音频播放、短音效、音频处理、视频播放、媒体采集
 | 使用麦克风或相机完成拍照、录音和录像 | [媒体采集](/AIUI/api/media-media-capture) |
 | 浏览、读取或保存系统媒体库中的图片和音频 | [媒体库](/AIUI/api/media-media-library) |
 | 选择麦克风拾音模式，或录制设备正在播放的系统音频 | [选择录音音源](/AIUI/api/media-media-capture#选择录音音源) |
-| 显示当前曲目和播放状态 | [正在播放](/AIUI/api/media-system-media-session) |
+| 显示当前曲目和播放状态 | [系统播放信息](/AIUI/api/media-system-media-session) |
 | 在界面中预览相机画面 | [相机预览](/AIUI/components/video#预览实时相机画面) |
 
 ## 继续阅读

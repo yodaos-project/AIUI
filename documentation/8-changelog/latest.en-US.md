@@ -74,7 +74,7 @@ async function readNowPlaying() {
 
 `getActiveSession()` returns `null` when there is no media session to read. To refresh the page when the track changes or playback pauses, keep the access handle and read the playback information again on each `change` event. Call `close()` when leaving the page.
 
-See [Now playing](/AIUI/api/media-system-media-session) for authorization and the full example.
+See [System playback info](/AIUI/api/media-system-media-session) for authorization and the full example.
 
 ## Run a neural network locally
 
