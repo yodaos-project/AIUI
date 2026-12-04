@@ -1,12 +1,14 @@
 # v0.22.0
 
-AIUI 0.22 让智能体可以复用界面片段、在网络短暂中断后继续接收服务端事件，并用更丰富的样式控制图片、视频和文字。支持空间显示的眼镜还可以把页面放到空间中，播放三维模型动画。
+如果你正在做一个显示配送进度的智能体，AIUI 0.22 可以让列表页和详情页共用同一个状态标签。用户短暂掉线时，页面也可以重新连接，继续接收进度更新。这一版还改善了长列表的滚动表现，并为支持空间显示的眼镜增加了三维模型能力。
 
-本节记录开发中的 0.22 运行时变更。设备或开发工具升级到对应版本后，才能使用这些能力。
+本节介绍开发中的 0.22 功能。使用前请确认设备或开发工具运行的是 0.22。
 
-## 在多个页面复用界面片段
+## 搭建页面
 
-可以用命名模板定义一段可复用的 WXML，再把它导入多个页面。例如，把状态标签写在应用根目录下的 `templates/status.wxml`：
+### 同一个状态标签，多个页面都能用
+
+列表页和详情页都要显示「配送中」时，可以用命名模板把标签的写法集中在一个地方。在应用的 `templates/status.wxml` 文件中定义标签：
 
 ```xml
 <template name="statusBadge">
@@ -14,18 +16,18 @@ AIUI 0.22 让智能体可以复用界面片段、在网络短暂中断后继续�
 </template>
 ```
 
-在页面的 WXML 文件顶层导入模板，并把页面数据传进去：
+在需要显示标签的页面里，把 `<import>` 放在 WXML 文件顶层，再把页面数据 `statusText` 传给模板：
 
 ```xml
 <import src="/templates/status.wxml" />
 <template is="statusBadge" data="{{label: statusText}}" />
 ```
 
-模板内部只能读取通过 `data` 传入的字段。需要独立状态或生命周期的界面仍可使用[自定义组件](/AIUI/framework/open-agent-format-custom-components)。页面还可以用 `<modal>` 显示确认框，通过 `open` 控制显示状态，在 `binddismiss` 中处理关闭。
+如果页面的 `statusText` 是「配送中」，标签就会显示「配送中」。其他页面可以用同一个模板传入不同文字。如果这块界面还需要独立处理点击或保存自己的状态，可以创建[自定义组件](/AIUI/framework/open-agent-format-custom-components)。
 
-## 控制图片、视频和文字的排版
+### 让缩略图大小一致
 
-使用 `aspect-ratio` 可以从已知的一边推算另一边。比如给缩略图固定宽度，让高度按 16∶9 自动计算，再用 `object-fit: cover` 保持图片原比例并填满区域：
+如果列表里的图片有横有竖，可以把缩略图统一成 16∶9。下面的样式会把缩略图设为宽 240、高 135 像素。图片按原比例缩放，超出框的部分会裁掉：
 
 ```css
 .thumbnail {
@@ -36,11 +38,17 @@ AIUI 0.22 让智能体可以复用界面片段、在网络短暂中断后继续�
 }
 ```
 
-给 `<image>` 或 `<video>` 设置 `object-position` 可以调整内容在框内的位置。文字支持 `letter-spacing`、`overflow-wrap: break-word`、`font` 简写和 `font-size` 尺寸关键字。WXSS 还支持 `:is()`、`:where()`、`:nth-last-child()`、属性比较选择器、按视口宽高比匹配的媒体查询，以及用 `animation-play-state` 暂停动画。
+给 `<image>` 或 `<video>` 设置 `object-position`，可以选择在框里保留哪一部分，比如让图片顶部靠齐。遇到容易撑宽卡片的长链接或订单号，可以用 `overflow-wrap: break-word` 让它们换行。
 
-## 在连接中断后继续接收服务端事件
+### 在提交前让用户确认
 
-用 `new EventSource()` 建立的服务端事件（SSE）流遇到临时网络错误或流结束时，会尝试重新连接。服务端发送过事件 ID 时，重连请求会通过 `Last-Event-ID` 带上最近的有效 ID，服务端可据此补发遗漏的内容。
+例如，用户点了「取消配送」，页面可以用 `<modal>` 打开确认框。页面用 `open` 控制它是否显示，并在收到 `binddismiss` 事件时更新状态，关闭确认框。
+
+## 处理网络波动
+
+### 掉线后继续接收进度
+
+如果服务器会主动推送「已接单」「配送中」等更新，可以用 `EventSource` 接收。这种连接也叫 SSE。网络短暂中断或连接结束时，0.22 会尝试重新连接。下面的页面在等待重连时显示提示，用户离开页面后关闭连接：
 
 ```javascript
 export default {
@@ -59,11 +67,13 @@ export default {
 };
 ```
 
-请将示例地址换成自己的 SSE 服务。收到业务结束事件后可以主动调用 `close()`。自动重连适用于标准 `EventSource` 构造器创建的流，`wx.createEventSource()` 仍由应用处理重连。跨域的 Web 端点需要在 CORS 预检响应中允许 `Last-Event-ID` 请求头。
+把示例地址换成自己的进度接口，并在页面上显示 `progress`。服务器给更新附上事件 ID 后，重连请求会用 `Last-Event-ID` 告诉服务器最后收到了哪条，服务器可以从下一条继续发送。Web 页面跨域连接时，服务器还需要允许这个请求头。
 
-## 为请求设置超时并支持取消
+收到任务完成消息后，可调用 `close()` 停止接收。使用 `wx.createEventSource()` 的应用需要自己处理重连。接入方式见 [EventSource](/AIUI/api/network-event-source)。
 
-`AbortSignal.timeout()` 可以为请求设置时限，`AbortSignal.any()` 可以合并用户取消和超时信号。任一信号触发时，传入该信号的 `fetch()` 都会中止：
+### 查一次状态时，给请求设个时限
+
+如果用户只是点了一次「刷新」，可以给这次请求设一个 5 秒时限，也允许用户提前取消。下面的函数用 `AbortSignal.timeout()` 计时，再用 `AbortSignal.any()` 把超时和主动取消合到一起：
 
 ```javascript
 async function loadStatus(url, cancelSignal) {
@@ -73,26 +83,35 @@ async function loadStatus(url, cancelSignal) {
 }
 ```
 
-调用方可传入 `AbortController` 的 `signal`，并在用户取消时调用 `abort()`。请求或响应体读取被中止时，调用方可捕获拒绝并更新页面提示。请求用法见 [HTTPS](/AIUI/api/network-https)。
+调用时传入 `AbortController` 的 `signal`，用户点取消时调用控制器的 `abort()`。取消或超时后，在调用处捕获错误，结束加载提示。请求用法见 [HTTPS](/AIUI/api/network-https)。
 
-## 在眼镜上显示空间内容
+## 用上设备支持的能力
 
-带空间显示能力的眼镜可以用 WebXR 将当前 Page 从平面显示切换到空间显示，保留页面数据和滚动位置。用 `navigator.xr?.isSessionSupported('immersive-ar')` 检查是否可用，再显示空间模式入口。兼容的 Android 设备也可以在普通页面中用 `<model>` 显示带内嵌资源的 glTF 2.0 模型，并通过 `animation-name` 选择动画片段。
+### 展示能动起来的三维模型
 
-在启用了 WebNN 的眼镜和支持 WebNN 的浏览器中，Page 或 Agent Worker 可以使用 `navigator.ml` 与 `MLGraphBuilder` 运行推理。使用前检查 `navigator.ml`，并通过 `opSupportLimits()` 确认可用的算子和张量类型。
+例如，可以让用户在页面里查看带动画的产品模型。兼容的 Android 设备可用 `<model>` 显示资源已内嵌的 glTF 2.0 模型，并用 `animation-name` 选择要播放的动画。
 
-## 性能与体验
+支持空间显示的眼镜还可以用 WebXR 把当前页面放到空间中，保留已有数据和滚动位置。显示空间模式入口前，先用 `navigator.xr?.isSessionSupported('immersive-ar')` 检查是否可用。
 
-- 长列表滚动时减少每帧处理量，Web 页面复用文字排版结果并跳过屏幕之外的文本行。
-- 加载缩略图时减少解码内存占用，原生 WebAssembly 在受支持的场景下减少线性内存复制。详见 [WebAssembly](/AIUI/api/webassembly)。
-- 音频切换来源时保留音量设置，录音更能应对短暂的处理停顿。可通过 `navigator.audioSession` 在支持音频会话的环境中监听播放或录制中断。
+### 展示手机正在播放的曲目
 
-## 更多改进
+Rokid Glasses 2 在支持系统媒体会话的运行环境中，可以显示蓝牙连接手机上的曲目名称和播放状态。应用需声明 `MEDIA_CONTENT_CONTROL`，再通过 `navigator.requestMediaSessionAccess()` 请求授权。
 
-- `WebSocket.send()` 可以直接发送类型化数组或 `DataView` 切片，关闭事件提供 `code`、`reason` 和 `wasClean`。详见 [WebSocket](/AIUI/api/network-websocket)。
-- `Entity.matches()` 判断元素是否匹配选择器，`Entity.closest()` 可以沿祖先查找匹配项。传入组件的节点能正确匹配命名插槽，WXSS 级联会区分选择器优先级。
-- 支持 `CustomEvent`、可修改的 `DOMRect` 和 `console.assert()`。`PerformanceObserver` 可以成批接收 `performance.mark()` 和 `performance.measure()` 产生的记录。
-- 包内 `.mp4` 文件可通过 JavaScript `import` 作为 `Blob` 读取。Rokid Glasses 2 在支持系统媒体会话的运行环境中，可通过 `navigator.requestMediaSessionAccess()` 读取蓝牙连接手机的曲目信息和播放状态。智能体需声明 `MEDIA_CONTENT_CONTROL` 并获得授权。
+### 在设备上运行识别模型
+
+例如，智能体可以在设备上运行一个小型模型来识别手写数字。这项能力使用 WebNN，在已启用该功能的眼镜和支持 WebNN 的浏览器上可用。
+
+在页面或 Agent Worker 中，先检查 `navigator.ml` 是否可用，再用 `MLGraphBuilder` 描述模型要执行的计算。`opSupportLimits()` 可以查看当前环境支持哪些计算和数据类型。
+
+## 性能与兼容性
+
+- **长列表和缩略图。**滚动时减少每帧的处理量。Web 页面复用文字排版结果，并跳过屏幕外的文本行。缩略图解码占用更少内存。
+- **播放和录音。**音频换来源时保留设定的音量，录音可以应对短暂的处理停顿。在支持音频会话的环境中，可通过 `navigator.audioSession` 感知播放或录制中断。包内 `.mp4` 也可作为 `Blob` 导入到 JavaScript。
+- **样式和组件。**可以调整字间距、用 `font` 一次设置多项字体属性、用 `font-size` 关键字选择字号，或用 `animation-play-state` 暂停动画。WXSS 支持更多选择器（包括 `:is()`、`:where()`、`:nth-last-child()` 和属性比较）以及按屏幕显示区域宽高比应用样式。多条样式匹配同一元素时会考虑选择器优先级，传入组件的内容也能正确显示在指定的命名插槽中。
+- **查找页面元素。**`Entity.matches()` 可检查某个元素是否符合选择条件，`Entity.closest()` 则可以从一个元素向外找所属的卡片或列表项。
+- **长连接。**`WebSocket.send()` 可直接发送类型化数组或 `DataView` 的一部分。关闭时可读取关闭码、原因和是否正常关闭。详见 [WebSocket](/AIUI/api/network-websocket)。
+- **脚本与性能排查。**新增自定义事件 `CustomEvent`、可编辑的矩形数据 `DOMRect` 和条件检查 `console.assert()`。`PerformanceObserver` 可集中接收应用记录的性能标记和耗时。
+- **WebAssembly。**部分原生环境减少了 WebAssembly 和 JavaScript 之间的内存复制。详见 [WebAssembly](/AIUI/api/webassembly)。
 
 # v0.21.0
 
