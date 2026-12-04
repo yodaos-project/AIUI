@@ -22,7 +22,7 @@ npx skills add https://github.com/yodaos-project/AIUI --skill aiui-dev
 
 将 `aiui-dev` 替换为表中的其他 Skill 名称，并按提示选择你使用的编码助手。工具版本要求和安装选项见 [Skills CLI 文档](https://github.com/vercel-labs/skills#install-a-skill)。
 
-如果你在 AIUI Studio 中使用 AIUI Coding，可以在编辑器中下载并启用内置的 `aiui-dev`。操作步骤见 [AIUI Editor](/AIUI/tools/editor)。
+如果你在 AIUI Studio 中使用 AIUI Coding，可以下载并启用内置的 `aiui-dev`。操作步骤见 [AIUI Studio 快速入门](../0-guide/quickstart/quickstart.md)。
 
 开始任务时，在提示词里写明 Skill 名称，附上相关材料，并说明你希望助手确认什么。
 

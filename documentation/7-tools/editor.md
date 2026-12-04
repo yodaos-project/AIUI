@@ -1,154 +1,49 @@
 # AIUI Editor
 
-## 1.什么是 AIUI Editor
-AIUI Editor 是面向 AIUI 工程的一体化工作台，帮助开发者在一个界面内完成项目导入、文件浏览、代码编辑与页面预览，模拟调试
+在 [AIUI Editor](https://open.rokid.com/aiui/editor) 中打开 AIUI 工程，编辑源码，在浏览器中运行 Page 或 Widget，也可以连接眼镜调试或下载 AIX 包。
 
-AIUI Editor 属于 AIUI 开发工具链的一部分，不替代 AIUI 框架本身，
+## 打开工程
 
-- AIUI 负责页面结构、组件体系与智能体应用开发模型。
-- AIUI Editor 负责把工程导入、文件编辑、页面发现与运行预览串联起来。
+从左侧**资源管理器**顶部的导入菜单选择工程来源。
 
-访问地址：[https://js.rokid.com/craft](https://js.rokid.com/craft)
+![AIUI Editor 的导入菜单，包含本地文件夹、本地 AIX 和 GitHub 子目录](../image/editor/import-menu.png)
 
-## 2.初始化AIUI项目
-1.在设备终端（terminal）输入
-```plain
-npm create @yodaos-pkg/aiui-agent@latest my-agent
-```
+| 来源 | 操作 |
+| --- | --- |
+| **本地文件夹** | 选择包含 `app.json` 的工程根目录。浏览器请求访问权限时，授权所选目录。 |
+| **本地 .aix** | 选择已经打包的 `.aix` 文件。编辑器会解包并在工作区中打开。 |
+| **GitHub 子目录** | 粘贴公开仓库的目录地址，例如 [cut-card 示例](https://github.com/yodaos-project/AIUI/tree/v0.21.x/samples/cut-card)，然后点击**确认导入**。GitHub 来源以只读方式打开。 |
 
-```plain
-cd my-agent #进入名为 my-agent 的文件夹
-ls #列出当前文件夹里的文件和子文件夹
-```
+导入完成后，左侧会显示工程的文件树。如果 GitHub 导入失败，或需要修改仓库里的源码，可以先把仓库下载到本地，再打开对应的工程文件夹。
 
-![image.png](../image/craft/01.png)
+## 编辑并在浏览器预览
 
-2.文件所在文件位置
-![image.png](../image/craft/02.png)
+1. 在**资源管理器**中打开要修改的文件。编辑完成后，按 Ctrl+S（Windows、Linux）或 ⌘S（macOS）保存。要把改动写回本地目录，请授予浏览器对该目录的写入权限。
+2. 在工具栏中选择要运行的 Page 或 Widget，并将**运行目的地**设为**浏览器预览**。
+3. 如果目标需要参数，打开**运行设置**并填写参数。例如，运行 cut-card 的 `pages/index/index` 时，将必填的 `location` 设为 `北京`。
 
-## 3.使用 AIUI Editor 导入 AIUI 项目
-1.进入 AIUI Editor：[https://js.rokid.com/craft?lang=zh-CN](https://js.rokid.com/craft?lang=zh-CN)
+   ![运行设置中的必填 location 参数已设为北京](../image/editor/run-settings.png)
 
-![image.png](../image/craft/03.png)
+4. 点击**运行**，在**预览**面板中检查界面。预览就绪后，点击**进入**打开交互画布，再用**按键**面板中的**返回**、**点击**、**上滑**和**下滑**模拟眼镜操作。修改并保存源码后，再次点击**运行**查看结果。
 
-2.使用本地文件夹/本地 .aix 文件/ GitHub 子目录 导入 AIUI
+   ![交互画布及右侧的模拟眼镜按键](../image/editor/interactive-preview.png)
 
-![image.png](../image/craft/04.png)
+如果目标未出现在列表中，检查是否打开了包含 `app.json` 的工程根目录，以及目标路径是否在其中声明。遇到运行错误时，在底部打开**问题**查看诊断，或打开**日志**查看运行输出。
 
-## 4.AIUI Editor Web 端调试
-点击运行智能体进行 Web 端调试，
-![image.png](../image/craft/05.png)
-在 Web IDE 中可模拟从唤醒、语言识别、大语言模型最后到语音播报到全过程，右侧有模拟眼镜的返回、单击、前后滑动的按钮
-![image.png](../image/craft/06.png)
+## 在眼镜上运行
 
-## 5.在 AIUI Editor 中使用 AIUI Coding Agent 进行开发
-1.AIUI Editor 中默认免费提供了 LLM（DeepSeek V4 Pro），可以下载 Skill 进行辅助开发，下载完成记得点击启用
-![image.png](../image/craft/07.png)
+使用桌面版 Chrome 或 Edge 打开编辑器，将支持 AIX 开发调试的眼镜通过 USB 连接到电脑，并开启 USB 调试。
 
-2.也可替换自己的模型进行开发
-![image.png](../image/craft/08.png)
+1. 打开工具栏中的**运行目的地**，选择**设备管理**，再点击**添加 USB 设备**。在浏览器中选择眼镜，并在设备上确认 USB 调试授权。
+2. 在**运行目的地**中选择已连接的眼镜，然后选择要运行的 Page 或 Widget。需要传参时，先填写**运行设置**。
+3. 点击**运行**。编辑器会打包当前工程、安装到眼镜并发送启动请求。看到**设备已接受启动请求**后，在眼镜上确认界面已打开并检查交互。
 
-3.在 AIUI Code 主页面使用
-![image.png](../image/craft/09.png)
+只需要安装时，在**运行目的地**菜单中选择**仅安装当前工程**。设备未出现时，检查 USB 连接和设备端的调试授权。
 
-## 6.在 AIUI Studio 中新建 AIUI 智能体
-登陆 AIUI Studio（中国站）：[https://aiui.rokid.com/space](https://aiui.rokid.com/space)
+## 打包和下载 AIX
 
-新建 AIUI 智能体的三种方式：
+点击工具栏中的**打包**，确认设置后点击**开始打包**。出现**打包完成**后，点击结果中的文件名下载 `.aix` 文件。
 
-| 创建方式 | 适用场景 | 结果 |
-| :---: | :---: | :---: |
-| 对话创建 | 从零开始构建智能体 | 进入 AIUI CODING，通过自然语言生成完整工程 |
-| 本地导入 | 本机已有 AIUI 工程 | 授权系统文件夹后导入代码 |
-| GitHub 导入 | 代码位于远程仓库 | 按仓库地址、分支或标签导入指定目录 |
+![打包完成对话框中的 AIX 下载链接](../image/editor/aix-download.png)
 
-**⚠️只需选择一种方式，进行创建AIUI项目，新手推荐使用“对话创建” AIUI 项目**
-
-**【方式一】通过 AI Coding 创建（通过AI创建项目）**
-AIUI CODING 是主要开发界面，初次使用需要下载并启用 AIUI Studio 内置的aiui-dev Skill
-
-![image.png](../image/craft/10.png)
-
-你可以持续用自然语言补充功能、调整界面或排查问题，AI 会读取工程上下文并直接修改项目文件。
-
-**【方式二】本地导入 AIUI 项目（通过npm 创建AIUI脚手架）**
-（1）在设备终端（terminal）/命令提示符（cmd）输入
-
-```plain
-npm create @yodaos-pkg/aiui-agent@latest my-agent
-```
-
-```plain
-cd my-agent  #进入名为 my-agent 的文件夹
-ls           #列出当前文件夹里的文件和子文件夹
-```
-
-![image.png](../image/craft/01.png)
-
-（2）找到文件所在文件位置
-
-![image.png](../image/craft/02.png)
-
-（3）点击“本地导入”，选择本地对应的文件夹
-
-![image.png](../image/craft/13.png)
-
-**【方式三】GitHub 导入**
-AIUI Sample项目：[https://github.com/jsar-project/AIUI/tree/main/samples](https://github.com/jsar-project/AIUI/tree/main/samples)
-
-![image.png](../image/craft/14.png)
-
-## 7.将 AIUI Editor 中的 AIUI 项目绑定到 AIUI 智能体上
-1.AIUI Editor 设置——本地管理——绑定对应 AIUI 智能体
-![image.png](../image/craft/15.png)
-
-![image.png](../image/craft/16.png)
-
-2.将 AIUI 项目打包上传到 AIUI Studio 中
-![image.png](../image/craft/17.png)
-
-3.依据 AIUI 项目情况设置对应的权限，右侧可以填写对 AIUI 的描述
-![image.png](../image/craft/18.png)
-
-## 8.眼镜真机调试
-⚠️  AIUI 项目需要绑定 AIUI Agent 并进行打包上传才可以进行真机调试
-
-Rokid Ai APP 中设置——开发者——更新眼镜资源包
-
-![image.png](../image/craft/19.png)
-
-看到“智能体资源包下载成功”提示后，通过语义命中智能体，完整体验真实交互链路
-
-例如：乐奇，打开xxx智能体
-
-![image.png](../image/craft/20.png)
-
-## 9.发布提审上架到 Rokid Ai 智能体商店中
-在 [AIUI Studio](https://aiui.rokid.com/) 的“构建与提审”栏中填写基本信息、权限依赖和预览素材，然后保存资料并提交审核
-
-![image.png](../image/craft/21.png)
-
-| 字段 | 填写要求 | 内容要求 |
-| --- | --- | --- |
-| 智能体名称 | 必填 | 不超过 20 个字符；应准确表达功能，不得与其他智能体重名 |
-| 图标 | 必填 | 必须更换图标图标，不可使用默认图标 |
-| 版本号 | 系统自动生成和递增 | 开发者无法编辑 |
-| Agent ID | 系统生成 | 请妥善保留 |
-| 应用类别 | 必选 | 应与智能体实际功能一致 |
-| 功能介绍 | 必填 | 不超过 500 个字符；简洁说明真实能力和适用场景 |
-| 开场白 | 必填 | 建议控制在 300 字以内；用于首次进入时引导用户，不与功能介绍重复 |
-| 智能体图标 | 必填 | 内容清晰、方向正确，并与名称和功能相关 |
-| 权限申请 | 依据实际情况勾选 | 如实勾选网络、摄像头、麦克风、扬声器并说明具体用途 |
-| Rokid 账号信息等权限 | 依据实际情况勾选 | 使用 Rokid 账号信息等个人信息时必须提供 |
-| 预览素材 | 必填 | 上传3～5个文件，且至少包含 1 张图片和 1 个视频 |
-
-
-确认资料和当前版本无误后，点击“提交审核”
-
-审核状态：
-
-- 审核中：等待平台审核，期间可在智能体列表查看状态。
-- 审核拒绝：根据拒绝原因修改代码或资料，重新打包、保存并提交。
-- 审核通过：智能体进入可发布状态，并可在 Rokid AI App 的智能体商店中展示和使用。
-
-提交前建议再次确认，真机核心流程已通过、权限声明与代码一致、资料无夸大内容、图片与视频数量和格式符合要求。
+准备上架时，在 AIUI Studio 中按[提审与发布指南](../0-guide/bundle/publish.md)提交审核。
