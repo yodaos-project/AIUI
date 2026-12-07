@@ -6,6 +6,8 @@
 
 评分器检查项目源码、manifest 和部分处理函数的行为，不比较固定补丁，也不验证设备渲染。交给模型的公开输入只有任务描述和准备好的工作区；`task.json` 中的评分规则应对模型隐藏。
 
+`app.json.pages` 中的每个路由都必须解析出非空白的 AIX 工具描述。校验器读取页面的 `<script def>` 或对应的 `.json`，优先使用 `description`，仅在该字段缺省或为 `null` 时使用 `navigationBarTitleText`。
+
 ## 本地运行
 
 需要 Node.js 20 或更新版本，不需要 `npm install` 或 Docker。以下命令都在 AIUI 仓库根目录执行。
@@ -218,7 +220,7 @@ npm run --silent bench -- grade 081-create-greeting --workspace /tmp/aiui-greeti
 
 现有 80 个任务覆盖 Page 状态和事件处理、Widget、Worker、定位、媒体库、存储、Overlay、语音事件、迁移、平台边界、设计选择、多阶段流程、异步竞态、生命周期清理、失败恢复及多文件回归。validator 只检查已确认的 manifest/源码关系和 AIUI 规则，不会拒绝所有未知 API、事件或 WXSS 属性。设备权限、渲染、焦点、媒体、传感器和视觉质量需要额外运行时验证。比较多轮结果时，应固定模型、skill 版本和测试框架版本。
 
-评分版本 2 将上述规则对齐 AIUI 0.19，评分记录及批量摘要包含 `gradingVersion`。规则版本不同时，不直接比较历史摘要，应先用同一当前框架重评两轮保留工作区。重评分只衡量保留产物：历史 `max_steps` 即使代码通过仍算未完成，也无法衡量新增模型工具和提示的效果；这些改动需要独立、重复的新推理运行。
+评分版本 3 要求每个页面都能解析出描述。评分记录及批量摘要包含 `gradingVersion`。跨版本比较前，先用同一版本的框架重评两轮保留工作区。重评分衡量已保留的产物，历史 `max_steps` 即使代码通过仍算未完成。评估模型工具或提示变更的效果时，需要重新运行多轮推理。
 
 DeepSeek 请求格式和模型 ID 参见 [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/) 与 [Tool Calls 指南](https://api-docs.deepseek.com/guides/tool_calls/)。
 OpenAI 请求格式参见 [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create) 和[函数调用指南](https://developers.openai.com/api/docs/guides/function-calling)。

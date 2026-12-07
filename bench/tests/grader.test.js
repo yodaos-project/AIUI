@@ -19,7 +19,7 @@ async function put(workspace, relative, value) {
   await writeFile(file, value);
 }
 function page(logic, body) {
-  return `<script def>{}</script><script setup>${logic}</script><page><view>${body}</view></page><style>.root { display: flex; }</style>`;
+  return `<script def>{"description":"Test page."}</script><script setup>${logic}</script><page><view>${body}</view></page><style>.root { display: flex; }</style>`;
 }
 function withChecks(task, checks) {
   return { ...task, grading: { required: checks, regression: [], constraints: [] } };
@@ -32,7 +32,7 @@ test('behavior awaits each asynchronous button handler', async () => fixture('00
 
 test('location uses a separate multi-file template and awaits the callback', async () => fixture('010-constraint-location', async (task, workspace) => {
   await put(workspace, 'app.json', JSON.stringify({ pages: ['pages/index/index'], permissions: ['GEOLOCATION'] }));
-  await put(workspace, 'pages/index/index.json', '{}');
+  await put(workspace, 'pages/index/index.json', '{"description":"Show the current location."}');
   await put(workspace, 'pages/index/index.wxml', '<view><text>{{latitude}}</text><button bindtap="locate">Locate</button></view>');
   await put(workspace, 'pages/index/index.wxss', '.root { display: flex; }');
   await put(workspace, 'pages/index/index.js', `export default { data: { latitude: null, longitude: null, status: 'idle' }, async locate() { await Promise.resolve(); navigator.geolocation.getCurrentPosition(async position => { await Promise.resolve(); this.setData({ latitude: String(position.coords.latitude), longitude: String(position.coords.longitude) }); }, async error => { await Promise.resolve(); this.setData({ status: 'denied' }); }); } };`);

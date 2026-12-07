@@ -6,6 +6,8 @@
 
 The grader checks source, manifest facts, and selected handler behavior. It does not compare a golden patch or verify device rendering. Keep task checks hidden from the agent: only the description and a prepared workspace are public inputs.
 
+Every route in `app.json.pages` must resolve to a non-blank AIX tool description. The validator reads the page's `<script def>` or its companion `.json` and uses `description`, falling back to `navigationBarTitleText` only when `description` is missing or null.
+
 ## Run locally
 
 Use Node.js 20 or later. The benchmark needs no npm install or Docker. All commands below run from the AIUI repository root.
@@ -218,7 +220,7 @@ The first `grade` should report unresolved; the second should report resolved. V
 
 These 80 tasks cover Page state and event handling, Widgets, Workers, geolocation, media library, storage, overlays, voice events, migration, platform boundaries, design selection, multi-stage user flows, asynchronous races, lifecycle cleanup, recovery paths, and multi-file regressions. The validator checks known manifest/source relationships and supported AIUI rules; it intentionally does not reject every unknown API, event, or WXSS property. Device permissions, rendering, focus, media, sensors, and visual quality require separate runtime checks. Pin the model, skill revision, and harness version when comparing benchmark runs.
 
-Grading version 2 aligns these rules with AIUI 0.19. Grade records and batch summaries include `gradingVersion`; historical summaries must not be compared directly across rule versions. Regrade both saved workspace sets with the same current harness first. This measures saved artifacts only: a historical `max_steps` run remains incomplete even when its code passes, and regrading does not measure the effect of the new model tools or prompt. Use fresh repeated inference runs to evaluate those changes.
+Grading version 3 requires a resolved description for every page. Grade records and batch summaries include `gradingVersion`. Regrade both saved workspace sets with the same harness before comparing results across rule versions. Regrading measures saved artifacts. A historical `max_steps` run remains incomplete even when its code passes. Use fresh repeated inference runs to measure the effect of model tools or prompt changes.
 
 The DeepSeek request format and model IDs follow the [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/) and [Tool Calls guide](https://api-docs.deepseek.com/guides/tool_calls/).
 OpenAI uses the [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create) and its [function calling](https://developers.openai.com/api/docs/guides/function-calling) protocol.

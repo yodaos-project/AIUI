@@ -79,7 +79,7 @@ test('Worker open event must synchronously extend asynchronous work', async () =
 test('location check observes both success and permission denial', async () => fixture('010-constraint-location', async (task, workspace) => {
   await writeFile(path.join(workspace, 'app.json'), JSON.stringify({ pages: ['pages/index/index'], permissions: ['GEOLOCATION'] }));
   await mkdir(path.join(workspace, 'pages/index'), { recursive: true });
-  await writeFile(path.join(workspace, 'pages/index/index.ink'), `<script def>{}</script>
+  await writeFile(path.join(workspace, 'pages/index/index.ink'), `<script def>{"description":"Test page."}</script>
 <script setup>export default { data: { latitude: null, longitude: null, status: 'idle' }, requestPosition() { navigator.geolocation.getCurrentPosition(position => { this.setData({ latitude: position.coords.latitude, longitude: position.coords.longitude }); }, error => { this.setData({ status: 'denied' }); }); } };</script>
 <page><view><text>{{latitude}}</text><text>{{longitude}}</text><text>{{status}}</text><button bindtap="requestPosition">Locate</button></view></page><style>.root { display: flex; }</style>`);
   assert.equal((await grade(task, workspace)).resolved, true);
@@ -87,7 +87,7 @@ test('location check observes both success and permission denial', async () => f
 
 test('no-DOM constraint checks all workspace source files', async () => fixture('011-constraint-no-dom', async (task, workspace) => {
   await mkdir(path.join(workspace, 'pages/index'), { recursive: true });
-  await writeFile(path.join(workspace, 'pages/index/index.ink'), `<script def>{}</script>
+  await writeFile(path.join(workspace, 'pages/index/index.ink'), `<script def>{"description":"Test page."}</script>
 <script setup>export default { data: { status: 'idle' }, activate() { this.setData({ status: 'active' }); } };</script>
 <page><view><text>{{status}}</text><button bindtap="activate">Activate</button></view></page><style>.root { display: flex; }</style>`);
   assert.equal((await grade(task, workspace)).resolved, true);
@@ -110,7 +110,7 @@ test('toggle behavior follows the button binding rather than a fixed handler nam
   assert.equal((await grade(task, workspace)).resolved, true);
 }));
 test('function-valued object properties are valid template handlers', async () => fixture('005-modify-toggle', async (task, workspace) => {
-  await writeFile(path.join(workspace, 'pages/index/index.ink'), `<script def>{}</script>
+  await writeFile(path.join(workspace, 'pages/index/index.ink'), `<script def>{"description":"Test page."}</script>
 <script setup>export default { data: { title: 'Status', enabled: false }, onLoad: function () { this.setData({ enabled: false }); }, onTap: function () { this.setData({ enabled: !this.data.enabled }); } };</script>
 <page><view><text>{{title}}</text><text>{{enabled}}</text><button bindtap="onTap">Toggle</button></view></page><style>.root { display: flex; }</style>`);
   const validation = await validateWorkspace(workspace);

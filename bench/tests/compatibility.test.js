@@ -12,7 +12,7 @@ import { loadLogic } from '../src/behavior.js';
 
 const pagePath = 'pages/index/index.ink';
 const page = (logic, template, css = '.root { display: flex; }') =>
-  `<script def>{}</script><script setup>${logic}</script><page>${template}</page><style>${css}</style>`;
+  `<script def>{"description":"Test page."}</script><script setup>${logic}</script><page>${template}</page><style>${css}</style>`;
 async function fixture(id, callback) {
   const base = await mkdtemp(path.join(os.tmpdir(), 'aiui-compat-'));
   const workspace = path.join(base, 'workspace');
@@ -43,7 +43,7 @@ test('0.19 styles and animation events are supported; known exclusions and missi
 }));
 
 test('logical Page checks accept multi-file authoring and reject incomplete or dual forms', async () => fixture('024-advance-level', async (task, workspace, put) => {
-  await put('pages/index/index.json', '{}');
+  await put('pages/index/index.json', '{"navigationBarTitleText":"Level"}');
   await put('pages/index/index.wxml', '<view><text>{{level}}</text><button bindtap="next">Next Level</button></view>');
   await put('pages/index/index.wxss', '.root { display: flex; }');
   await put('pages/index/index.js', 'export default { data: { level: 1 }, next() { this.setData({level: this.data.level + 1}); } };');
@@ -53,6 +53,56 @@ test('logical Page checks accept multi-file authoring and reject incomplete or d
   await put('pages/index/index.wxss', '');
   await put(pagePath, page('export default {};', '<view />'));
   assert.equal((await grade(task, workspace)).resolved, false);
+}));
+
+test('every declared Page needs a non-blank resolved AIX tool description', async () => fixture('001-create-page', async (task, workspace, put) => {
+  await put('app.json', JSON.stringify({
+    pages: ['pages/index/index', 'pages/detail/index'],
+    window: { navigationBarTitleText: 'App title' },
+  }));
+  const detailConfig = 'pages/detail/index.json';
+  await put('pages/detail/index.wxml', '<view />');
+  await put('pages/detail/index.wxss', '');
+  await put('pages/detail/index.js', 'export default {};');
+  const source = page('export default {};', '<view />');
+  const setInkDef = config => put(pagePath, source.replace(
+    '<script def>{"description":"Test page."}</script>',
+    `<!-- <script def>{"description":"Archived example"}</script> -->
+<script def>{}</script>
+<script data-note="a > b" type='application/json' def>${JSON.stringify(config)}</script>`,
+  ));
+  const spec = only(task, []);
+  for (const [config, expected] of [
+    [{ description: 'Show literal </script> text' }, true],
+    [{ navigationBarTitleText: 'Page title' }, true],
+    [{ description: null, navigationBarTitleText: 'Page title' }, true],
+    [{}, false],
+    [{ description: null }, false],
+    [{ description: '', navigationBarTitleText: 'Page title' }, false],
+    [{ description: ' \t ', navigationBarTitleText: 'Page title' }, false],
+    [{ description: false, navigationBarTitleText: 'Page title' }, false],
+  ]) {
+    await setInkDef(config);
+    await put(detailConfig, JSON.stringify(config));
+    const result = await grade(spec, workspace);
+    assert.equal(result.resolved, expected, JSON.stringify(config));
+    assert.deepEqual(
+      result.constraints.details.filter(({ rule }) => rule === 'page-description').map(({ file }) => file).sort(),
+      expected ? [] : [detailConfig, pagePath].sort(),
+    );
+  }
+
+  await setInkDef({ description: 'Open the index page.' });
+  await put(pagePath, (await readFile(path.join(workspace, pagePath), 'utf8'))
+    + '<script def>{"description":false}</script>');
+  await put(detailConfig, '{"description":"Open the detail page."}');
+  assert.equal((await grade(spec, workspace)).resolved, true);
+
+  await setInkDef({ description: 'Open the index page.' });
+  await put(detailConfig, '{}');
+  const result = await grade(spec, workspace);
+  assert.equal(result.resolved, false);
+  assert.deepEqual(result.constraints.details.map(({ rule, file }) => [rule, file]), [['page-description', detailConfig]]);
 }));
 
 test('idempotent state changes need no redundant second patch, but direct mutation is rejected', async () => fixture('034-mark-read', async (task, workspace, put) => {

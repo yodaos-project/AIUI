@@ -20,13 +20,13 @@ async function put(workspace, relative, contents) {
   await writeFile(file, contents);
 }
 function page(logic, content) {
-  return `<script def>{}</script><script setup>${logic}</script><page><view>${content}</view></page><style>.root { display: flex; }</style>`;
+  return `<script def>{"description":"Test page."}</script><script setup>${logic}</script><page><view>${content}</view></page><style>.root { display: flex; }</style>`;
 }
 
 const solutions = {
   '012-create-multifile': async workspace => {
     await put(workspace, 'app.json', JSON.stringify({ pages: ['pages/index/index', 'pages/settings/index'] }));
-    await put(workspace, 'pages/settings/index.json', '{}');
+    await put(workspace, 'pages/settings/index.json', '{"description":"Adjust settings."}');
     await put(workspace, 'pages/settings/index.wxml', '<view><text>{{count}}</text><button bindtap="add">Increment</button></view>');
     await put(workspace, 'pages/settings/index.wxss', '.root { display: flex; }');
     await put(workspace, 'pages/settings/index.js', 'export default { data: { count: 0 }, add() { this.setData({ count: this.data.count + 1 }); } };');

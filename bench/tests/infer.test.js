@@ -209,7 +209,7 @@ test('infer can remove obsolete files, validate public source, and finish withou
   assert.equal(result.status, 'completed');
   assert.equal(result.steps, 4);
   assert.equal(result.grading.resolved, true);
-  assert.equal(result.grading.gradingVersion, 2);
+  assert.equal(result.grading.gradingVersion, 3);
 }));
 
 test('agent tools reject traversal and symlink writes', async () => withWorkspace(async (_, workspace, directory) => {

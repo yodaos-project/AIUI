@@ -7,7 +7,7 @@ import { getTask, validateTask } from '../src/schema.js';
 import { prepare } from '../src/workspace.js';
 import { grade } from '../src/grader.js';
 
-const solution = `<script def>{}</script>
+const solution = `<script def>{"description":"Save photos to the media library."}</script>
 <script setup>
 export default {
   data: { title: 'Photos', filename: '', status: 'idle' },
