@@ -50,6 +50,47 @@ function block(source, name) {
   return source.match(new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${close}>`, 'i'))?.[1];
 }
 
+/** Read top-level Ink definitions, skipping comments, markup, and other raw blocks. */
+function* pageDefinitions(source) {
+  const tags = /<!--[\s\S]*?(?:-->|$)|<(\/?)([\w:-]+)(?=[\s/>])((?:[^"'<>]|"[^"]*"|'[^']*')*)>/g;
+  let markup;
+  let depth = 0;
+  for (let tag; (tag = tags.exec(source));) {
+    const [, closing, name, attributes] = tag;
+    if (!['script', 'style', 'page', 'template', 'widget'].includes(name) || /\/\s*$/.test(attributes)) continue;
+    if (!closing && (name === 'script' || name === 'style')) {
+      const bodyStart = tags.lastIndex;
+      const rawTokens = /"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|\/\*[\s\S]*?(?:\*\/|$)|\/\/[^\n]*|<\/(script|style)\s*>/g;
+      rawTokens.lastIndex = bodyStart;
+      let end;
+      while ((end = rawTokens.exec(source)) && end[1] !== name) {
+        if (name === 'style' && end[0].startsWith('//')) rawTokens.lastIndex = end.index + 2;
+      }
+      if (!end) return;
+      tags.lastIndex = rawTokens.lastIndex;
+      if (depth || name !== 'script') continue;
+      const fields = attributes.matchAll(/([^\s=]+)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s]+))?/g);
+      if ([...fields].some(([, key]) => key === 'def')) yield source.slice(bodyStart, end.index);
+    } else if (!closing && (!depth || name === markup)) {
+      markup = name;
+      depth++;
+    } else if (closing && name === markup && depth) {
+      depth--;
+    }
+  }
+}
+
+/** Apply AIX's nullish fallback, then require usable tool text for the benchmark. */
+function checkPageDescription(configs, file, issues) {
+  const config = configs.findLast(value => value && typeof value === 'object' && !Array.isArray(value)
+    && [value.navigationBarTitleText, value.description].every(text => text == null || typeof text === 'string')
+    && (value.schema == null || (typeof value.schema === 'object' && !Array.isArray(value.schema))));
+  const resolved = config?.description ?? config?.navigationBarTitleText;
+  if (!resolved?.trim()) {
+    issues.push(issue('page-description', file, 'Page tool description must be a non-blank string. Set description or use navigationBarTitleText when description is missing or null.'));
+  }
+}
+
 /** Recognize method shorthand and function-valued object properties. */
 function hasHandler(logic, name) {
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -118,10 +159,12 @@ export async function validateWorkspace(workspace) {
         { file: `${route}.js`, kind: 'logic' },
         { file: `${route}.wxss`, kind: 'style' },
       );
+      const configFile = `${route}.json`;
       try {
-        JSON.parse(await readWorkspace(workspace, `${route}.json`));
+        const config = JSON.parse(await readWorkspace(workspace, configFile));
+        if (!ink) checkPageDescription([config], configFile, issues);
       } catch {
-        issues.push(issue('page-json', `${route}.json`, 'invalid JSON'));
+        issues.push(issue('page-json', configFile, 'invalid JSON'));
       }
     }
   }
@@ -172,13 +215,16 @@ export async function validateWorkspace(workspace) {
       : item.kind === 'style' ? source : null;
 
     if (item.file.endsWith('.ink')) {
-      const def = block(source, 'script(?:\\s+type="application/json")?\\s+def');
-      if (!def) {
+      const defs = item.kind === 'page'
+        ? [...pageDefinitions(source)]
+        : [block(source, 'script(?:\\s+type="application/json")?\\s+def')].filter(Boolean);
+      if (!defs.length) {
         issues.push(issue('ink-def', item.file, 'missing script def'));
       } else {
         try {
-          const config = JSON.parse(def);
-          if (item.kind === 'widget' && config.widget?.family !== item.family) {
+          const configs = defs.map(def => JSON.parse(def));
+          if (item.kind === 'page') checkPageDescription(configs, item.file, issues);
+          if (item.kind === 'widget' && configs[0].widget?.family !== item.family) {
             issues.push(issue('widget-family', item.file, 'family differs from app.json'));
           }
         } catch {

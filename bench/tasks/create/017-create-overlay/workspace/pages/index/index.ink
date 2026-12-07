@@ -1,4 +1,4 @@
-<script def>{}</script>
+<script def>{"description":"Open the home page."}</script>
 <script setup>
 export default { data: { title: 'Home' } };
 </script>
