@@ -24,6 +24,19 @@ const session = await LanguageModel.create({
 });
 ```
 
+If `model` is omitted, the default model `Qwen3.6-plus` is used, which is enough for most scenarios.
+
+To choose a model explicitly, pass a **model ID** (not a model name) through `model`. See "Available Models" at the end of this page:
+
+```javascript
+const session = await LanguageModel.create({
+  model: '8f72d9c541eb48a79306e27b619ac071', // model ID, Qwen3.6-plus here
+  initialPrompts: [
+    { role: 'system', content: '请用简洁中文回答。' },
+  ],
+});
+```
+
 ## One-Off Request
 
 ```javascript
@@ -93,7 +106,7 @@ const answer = await session.prompt([
 ]);
 ```
 
-The selected model must support image input. Resize and compress images before uploading so a large Data URL does not slow the request or exceed model limits.
+The selected model must support image input. The default model `Qwen3.6-plus` is an image-understanding model and accepts images directly; `DeepSeek-V4-Pro` is a text-only model and cannot take images. Resize and compress images before uploading so a large Data URL does not slow the request or exceed model limits.
 
 ## Streaming Output
 
@@ -178,7 +191,7 @@ const result = await session.prompt('帮我查询一下杭州今天天气');
 
 - Only one active request should run at a time within the same session.
 - `initialPrompts` are better suited for system constraints and initial context. It is not recommended to put every user input into them.
-- If `model` is not explicitly provided, the runtime environment must supply a default model configuration.
+- If `model` is not explicitly provided, the default model `Qwen3.6-plus` is used. Pass the corresponding model ID explicitly when you need a text-only model or specific capabilities.
 - Streaming output returns a polling-style reader object, suitable for consuming text deltas chunk by chunk.
 
 ## Read Next
@@ -209,6 +222,10 @@ import { LanguageModel } from 'language-model';
 #### `create(options?)`
 - **Return value**: `Promise<LanguageModelSession>`
 - **Description**: Creates a new model session.
+- **Common options**:
+  - `model`: The model ID to use. If omitted, the default model `Qwen3.6-plus` is used. See "Available Models" at the end of this page.
+  - `initialPrompts`: Initial messages, usually for system constraints.
+  - `tools`: Function tool declarations.
 
 #### `prompt(input)`
 - **Return value**: `Promise<string>`
@@ -245,3 +262,27 @@ The `toolcall` event object contains the following properties:
 - `toolType`: The tool type, currently always `"function"`.
 - `index`: The index of this tool call in the current request.
 - `isComplete`: Indicates whether this tool call is complete. It is currently always `true`.
+
+## Available Models
+
+The value passed to `create({ model })` is a **model ID**, not a model name. The models available in each environment (China mainland, overseas) are identical, and both support Function Calling; the differences are image input and specs.
+
+| Model | Model ID | Type | Context / max output | Capabilities | Best for |
+| --- | --- | --- | --- | --- | --- |
+| Qwen3.6-plus (default) | `8f72d9c541eb48a79306e27b619ac071` | Image understanding | 1M / 64K | Image input, Function Calling, built-in tools, structured output, thinking mode | Image understanding; the default choice for general cases |
+| DeepSeek-V4-Pro | `1e095d723af84b2097c164028fd539eb` | Text | 1M / 384K | Function Calling, JSON output, thinking mode (on by default) | Long-document analysis, complex reasoning, tool-call-heavy tasks |
+
+### How to Specify
+
+```javascript
+// Use the default model (Qwen3.6-plus) by omitting model
+const defaultSession = await LanguageModel.create();
+
+// Switch to DeepSeek-V4-Pro
+const textSession = await LanguageModel.create({
+  model: '1e095d723af84b2097c164028fd539eb',
+  initialPrompts: [
+    { role: 'system', content: 'You are a rigorous technical documentation assistant.' },
+  ],
+});
+```

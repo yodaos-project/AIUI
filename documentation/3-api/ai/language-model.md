@@ -24,6 +24,19 @@ const session = await LanguageModel.create({
 });
 ```
 
+不传 `model` 时使用默认模型 `Qwen3.6-plus`，多数场景无需显式指定。
+
+需要指定模型时，通过 `model` 传入**模型 ID**（不是模型名称），可用 ID 见文末「可用模型」：
+
+```javascript
+const session = await LanguageModel.create({
+  model: '8f72d9c541eb48a79306e27b619ac071', // 模型 ID，此处为 Qwen3.6-plus
+  initialPrompts: [
+    { role: 'system', content: '请用简洁中文回答。' },
+  ],
+});
+```
+
 ## 一次性请求
 
 ```javascript
@@ -93,7 +106,7 @@ const answer = await session.prompt([
 ]);
 ```
 
-所选模型必须支持图片输入。建议在上传前缩小尺寸并压缩图片，避免 Data URL 过大导致请求变慢或超出模型限制。
+所选模型必须支持图片输入。默认模型 `Qwen3.6-plus` 是图像理解模型，可以直接传图；`DeepSeek-V4-Pro` 是纯文本模型，不能传图。建议在上传前缩小尺寸并压缩图片，避免 Data URL 过大导致请求变慢或超出模型限制。
 
 ## 流式输出
 
@@ -178,7 +191,7 @@ const result = await session.prompt('帮我查询一下杭州今天天气');
 
 - 同一个会话在同一时间只应运行一个活跃请求。
 - `initialPrompts` 更适合放系统约束和初始上下文，不建议把每次用户输入都塞进去。
-- 如果没有显式传入 `model`，运行环境需要提供默认模型配置。
+- 如果没有显式传入 `model`，将使用默认模型 `Qwen3.6-plus`；需要文本专用或不同能力时，显式传入对应的模型 ID。
 - 流式输出返回的是轮询式读取对象，适合逐段消费文本增量。
 
 ## 继续阅读
@@ -209,6 +222,10 @@ import { LanguageModel } from 'language-model';
 #### `create(options?)`
 - **返回值**：`Promise<LanguageModelSession>`
 - **说明**：创建一个新的模型会话。
+- **常用选项**：
+  - `model`：指定模型 ID，不填则使用默认模型 `Qwen3.6-plus`。可用 ID 见文末「可用模型」。
+  - `initialPrompts`：初始消息列表，通常用于放系统约束。
+  - `tools`：声明可用的函数工具。
 
 #### `prompt(input)`
 - **返回值**：`Promise<string>`
@@ -245,3 +262,27 @@ import { LanguageModel } from 'language-model';
 - `toolType`: 工具类型，当前固定为 `"function"`。
 - `index`: 该工具调用在当前请求中的索引。
 - `isComplete`: 标识该工具调用是否已完成，当前固定为 `true`。
+
+## 可用模型
+
+`create({ model })` 中填的是**模型 ID**，不是模型名称。国内和国外环境提供的模型完全一致，两个模型都支持 Function Calling，主要区别在图像输入和规格。
+
+| 模型名称 | 模型 ID | 类型 | 上下文 / 最大输出 | 主要能力 | 适用场景 |
+| --- | --- | --- | --- | --- | --- |
+| Qwen3.6-plus（默认） | `8f72d9c541eb48a79306e27b619ac071` | 图像理解 | 1M / 64K | 图像输入、Function Calling、内置工具、结构化输出、思考模式 | 图文理解；通用场景默认用它 |
+| DeepSeek-V4-Pro | `1e095d723af84b2097c164028fd539eb` | 文本 | 1M / 384K | Function Calling、JSON 输出、思考模式（默认开启） | 长文档分析、复杂推理、工具调用密集 |
+
+### 指定方式
+
+```javascript
+// 使用默认模型（Qwen3.6-plus），不传 model
+const defaultSession = await LanguageModel.create();
+
+// 切换到 DeepSeek-V4-Pro
+const textSession = await LanguageModel.create({
+  model: '1e095d723af84b2097c164028fd539eb',
+  initialPrompts: [
+    { role: 'system', content: '你是一个严谨的技术文档助手。' },
+  ],
+});
+```
