@@ -158,10 +158,10 @@ export default {
 
 Relative paths in `context` resolve against the data of a template item, while paths that start with `/` resolve against the data model of the surface.
 
-`bindaction` is a component event binding interface, not an A2UI protocol field. The host receives two kinds of outgoing requests through it:
+`bindaction` is a component event binding interface, not an A2UI protocol field. Your app sends two kinds of outgoing requests through it:
 
 - `Button.action.event` emits the standard `{ version, action }` message, where `action` is the `event.detail.action` above.
-- `Button.action.functionCall` emits a host request message whose top-level field is `functionCall`, deliberately distinct from the standard `{ version, action }` message. It also carries `surfaceId` and `sourceComponentId`. These messages express a function call intent and never execute arbitrary JavaScript. Implement and allowlist the matching functions in your app, and report an unknown function instead of evaluating it.
+- `Button.action.functionCall` emits a message whose top-level field is `functionCall`, deliberately distinct from the standard `{ version, action }` message. It also carries `surfaceId` and `sourceComponentId`. These messages express a function call intent and never execute arbitrary JavaScript. Implement and allowlist the matching functions in your app, and report an unknown function instead of evaluating it.
 
 ## Properties
 

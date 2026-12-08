@@ -133,7 +133,7 @@ To change the image itself, use `createImageProcessor()` to combine cropping, ro
 
 ## Keep receiving progress updates after a disconnect
 
-If a server pushes task updates, receive them with `EventSource`. The runtime tries to reconnect after a brief interruption. This page shows a message while reconnecting and closes the connection when the user leaves:
+If a server pushes task updates, receive them with `EventSource`. The connection retries automatically after a brief interruption. This page shows a message while reconnecting and closes the connection when the user leaves:
 
 ```javascript
 export default {
@@ -186,11 +186,11 @@ See [Box](/AIUI/components/box), [Sphere](/AIUI/components/sphere), [Plane](/AIU
 
 The adjacent sibling combinator `+` reaches only the next element sibling, while the subsequent sibling combinator `~` reaches every following sibling. Filtered forms such as `:nth-child(2n of .active, [data-pinned])` count only the siblings that match. `:first-of-type`, `:last-of-type`, `:nth-of-type()`, and `:nth-last-of-type()` count by tag name, and `:focus-within` matches a focused element and its ancestors.
 
-When the element structure changes, the runtime re-evaluates only the affected `:has()` hosts. See [Selectors](/AIUI/framework/wxss-selector) and [Pseudo-classes](/AIUI/framework/wxss-pseudo-class).
+When the element structure changes, only the affected `:has()` rules are re-matched. See [Selectors](/AIUI/framework/wxss-selector) and [Pseudo-classes](/AIUI/framework/wxss-pseudo-class).
 
 ## Detect feature support in styles
 
-Use `CSS.supports()` to check whether the runtime supports a WXSS property value or selector. WXSS `@supports` rules use the same checks.
+Use `CSS.supports()` to check whether AIUI supports a WXSS property value or selector. WXSS `@supports` rules use the same checks.
 
 ```javascript
 if (CSS.supports('display', 'grid')) {
@@ -225,15 +225,15 @@ A gradient stop can take two positions, so `red 0% 40%` holds red between them, 
 
 ## Performance and experience
 
-- **More stable spatial content when turning.** In full-screen spatial mode, the runtime corrects the rendered frame with a more recent head orientation before displaying it. This reduces how far the image lags behind the user's movement.
+- **More stable spatial content when turning.** In full-screen spatial mode, the rendered frame is corrected with a more recent head orientation before it is displayed. This reduces how far the image lags behind the user's movement.
 - **Long lists and thumbnails.** Scrolling does less work per frame. Web pages reuse text layouts and skip offscreen lines. Thumbnail decoding uses less memory.
 - **Earlier playback for fragmented media.** An AIX app packaged for 0.22 with a complete first playback fragment can play that fragment from the package and download the rest as needed. Packaging can also keep the full media file embedded.
 - **Playback and recording.** Audio keeps its volume setting when the source changes, and recording tolerates brief processing stalls.
-- **WebAssembly.** The native runtime reduces memory copying between WebAssembly and JavaScript. See [WebAssembly](/AIUI/api/webassembly).
-- **Remote audio starts sooner.** The runtime prefetches remote MP3 files, so an indexed seek does not have to read from the beginning.
+- **WebAssembly.** Less memory copying between WebAssembly and JavaScript. See [WebAssembly](/AIUI/api/webassembly).
+- **Remote audio starts sooner.** Remote MP3 files are prefetched, so an indexed seek does not have to read from the beginning.
 - **Style updates recompute only what changed.** Relational selectors invalidate styles along the combinator direction, so a structural change no longer rematches the whole component tree.
 - **Cheaper A2UI streaming input.** The same JSONL chunk is compacted once, which keeps long streaming updates smoother.
-- **Per-agent execution.** Each agent runs in its own execution environment, the Pages and Agent Workers of one Agent share a single OPFS file tree, and DevTools can observe runtime state across processes.
+- **Per-agent execution.** Each agent runs in its own execution environment, the Pages and Agent Workers of one Agent share a single OPFS file tree, and DevTools can observe the running state across processes.
 
 ## More improvements
 
@@ -516,7 +516,7 @@ AIUI 0.19.0 adds network state awareness, while expanding streaming data process
 - **Expanded Web Crypto**: Added SHA digests and HMAC key generation, import, export, signing, and verification, with more complete `CryptoKey` metadata, binary view handling, and errors.
 - **Network Changes**: Added `navigator.onLine`, `navigator.connection`, and `online`, `offline`, and connection `change` events so applications can read connectivity state and update interfaces or retry requests when it changes.
 - **Speech Synthesis Option Fixes**: Fixed default constructor options for `SpeechSynthesisUtterance`.
-- **More Accurate Capability Queries**: `wx.canIUse()` checks functions registered by the runtime, including function paths such as `request`. Unknown paths, parameter options, and functions added by application code return `false`. A positive result does not guarantee device availability or permission.
+- **More Accurate Capability Queries**: `wx.canIUse()` checks the functions AIUI actually supports, including function paths such as `request`. Unknown paths, parameter options, and functions added by application code return `false`. A positive result does not guarantee device availability or permission.
 
 ## Media and Drawing
 
@@ -685,7 +685,7 @@ AIUI 0.18.0 lets you build Widgets and background tasks, and adds more familiar 
 
   See [Audio Processing (Web Audio)](/AIUI/api/media-web-audio#analyse-microphone-input) for complete usage.
 
-- **Continuous Audio Recognition**: Apps can write recorded or existing audio to `SpeechRecognitionSession` in parts, receive updated recognition text as it becomes available, and finish or cancel the task at any time. `segmentation` now accepts an options object; after the host advertises a supported `vadSilenceDuration` range, applications can use `silenceDurationMs` to configure how many milliseconds of continuous silence end a VAD segment. Spoken output can also be cancelled directly.
+- **Continuous Audio Recognition**: Apps can write recorded or existing audio to `SpeechRecognitionSession` in parts, receive updated recognition text as it becomes available, and finish or cancel the task at any time. `segmentation` now accepts an options object; applications can use `silenceDurationMs` to configure how many milliseconds of continuous silence end a VAD segment, within the range reported by `vadSilenceDuration`. Spoken output can also be cancelled directly.
 
   ```js
   const recognition = new SpeechRecognitionSession({
@@ -753,7 +753,7 @@ AIUI 0.18.0 lets you build Widgets and background tasks, and adds more familiar 
 
 # v0.17.0
 
-AIUI 0.17.0 brings richer agent surfaces, media capabilities, persistent file storage, and improved rendering diagnostics. This release is especially useful for agents that combine wearable interaction, streaming content, and native host capabilities.
+AIUI 0.17.0 brings richer agent surfaces, media capabilities, persistent file storage, and improved rendering diagnostics. This release is especially useful for agents that combine wearable interaction, streaming content, and native device capabilities.
 
 ## Framework
 - **Expanded Component Composition**: Added named slots and expanded component composition capabilities for more flexible built-in and custom component layouts.
@@ -822,7 +822,7 @@ AIUI 0.17.0 brings richer agent surfaces, media capabilities, persistent file st
 # v0.16.0
 
 ## Framework
-- **Page-Level Environment Awareness**: Introduced page-level environment awareness as the foundation for motion-aware and host-driven experiences. Pages can explicitly opt in with `enableWorldAwareness()` and receive higher-level interaction signals without wiring low-level device state by hand.
+- **Page-Level Environment Awareness**: Introduced page-level environment awareness as the foundation for motion-aware and device-state-driven experiences. Pages can explicitly opt in with `enableWorldAwareness()` and receive higher-level interaction signals without wiring device state by hand.
 
   ```js
   export default {
@@ -949,7 +949,7 @@ AIUI 0.17.0 brings richer agent surfaces, media capabilities, persistent file st
 
 ## UI Rendering and Layout
 - **Rendering Performance**: Provides high-performance rendering based on Skia.
-- **Layout Capabilities**: Integrates the Taffy layout engine and provides comprehensive Flexbox layout support.
+- **Layout Capabilities**: Provides comprehensive Flexbox layout support.
 - **Style Animations**: Supports Transform, basic style properties, and animation effects.
 
 ## Component Library

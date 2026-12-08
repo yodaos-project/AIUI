@@ -62,7 +62,7 @@ if (card?.matches('[selected]')) {
 
 | Member | Type | Description |
 | :--- | :--- | :--- |
-| `entity.entityId` | `number` | The runtime entity id |
+| `entity.entityId` | `number` | The entity id |
 | `entity.tagName` | `string` | The tag name of the current entity |
 | `entity.attributes` | `Object` | A snapshot object of the current entity attributes |
 | `entity.dataset` | `DOMStringMap` | A mapped view based on `data-*` attributes |
@@ -113,7 +113,7 @@ delete item.dataset.index;
 Current behavior:
 
 - `data-user-id` maps to `dataset.userId`
-- Writing to `dataset` writes back to the underlying entity attributes
+- Writing to `dataset` writes back to the entity attributes
 - Deleting a `dataset` field also removes the corresponding `data-*` attribute
 
 ### `entity.querySelector(String selector)`

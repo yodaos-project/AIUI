@@ -62,7 +62,7 @@ if (card?.matches('[selected]')) {
 
 | 成员 | 类型 | 说明 |
 | :--- | :--- | :--- |
-| `entity.entityId` | `number` | 运行时实体 id |
+| `entity.entityId` | `number` | 实体 id |
 | `entity.tagName` | `string` | 当前实体的标签名 |
 | `entity.attributes` | `Object` | 当前实体属性的快照对象 |
 | `entity.dataset` | `DOMStringMap` | 基于 `data-*` 属性的映射视图 |
@@ -113,7 +113,7 @@ delete item.dataset.index;
 当前行为：
 
 - `data-user-id` 会映射成 `dataset.userId`
-- 对 `dataset` 的写入会回写到底层实体属性
+- 对 `dataset` 的写入会回写到实体属性
 - 删除 `dataset` 字段时，会同步删除对应的 `data-*` 属性
 
 ### `entity.querySelector(String selector)`

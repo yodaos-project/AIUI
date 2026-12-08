@@ -3,7 +3,7 @@
 音频播放适合背景音乐、完整语音、本地音频文件，以及持续到达的音频数据。AIUI 通过 `AudioPlayer` 提供常规文件播放和流式播放能力。
 
 > **什么时候选择音频处理？**
-> [`AudioContext`](/AIUI/api/media-web-audio) 更适合生成声音、处理 PCM、添加滤波器和分析音频。只播放完整音频文件时，`AudioPlayer` 更简单，并且可以使用运行时提供的文件播放能力。
+> [`AudioContext`](/AIUI/api/media-web-audio) 更适合生成声音、处理 PCM、添加滤波器和分析音频。只播放完整音频文件时，用 `AudioPlayer` 更简单。
 >
 > 因此，可以把本页介绍的音频播放能力作为播放普通音频文件的首选；需要实时处理声音时，再使用[音频处理](/AIUI/api/media-web-audio)。
 
@@ -122,7 +122,7 @@ session.addEventListener('statechange', () => {
 new AudioPlayer(options)
 ```
 
-- `options`: 可选配置对象，会透传到底层音频运行时，可包含 `audio_setting` 等参数。
+- `options`: 可选配置对象，可包含 `audio_setting` 等参数。
 - 只有传入 `options` 时才会启用流式模式。
 - 流式播放时必须显式声明 `options.format`，当前文档明确支持 `pcm` 和 `ogg_opus`。
 
@@ -138,7 +138,7 @@ new AudioPlayer(options)
 #### 流式格式说明
 
 - `append()` 仅文档化支持 `pcm` 和 `ogg_opus` 两种流式输入格式。
-- 当使用 `format: 'ogg_opus'` 时，首次追加的数据必须包含标准 Ogg 头，例如 `OpusHead` 和 `OpusTags`，以便运行时先完成解码器初始化。
+- 当使用 `format: 'ogg_opus'` 时，首次追加的数据必须包含标准 Ogg 头，例如 `OpusHead` 和 `OpusTags`，否则无法开始解码。
 - 流式播放必须显式声明 `format`；不要依赖隐式默认值。
 
 ### 属性
@@ -219,7 +219,7 @@ new AudioPlayer(options)
 - **说明**: 直接设置播放器的音频数据缓冲区。当前文档额外明确支持通过 `hint = "ogg"` 播放本地 Ogg/Opus 数据。
 
 #### `destroy()`
-- **说明**: 销毁播放器实例，释放底层解码器和相关硬件资源。调用后该实例将不再可用。
+- **说明**: 销毁播放器实例并释放它占用的资源。调用后该实例将不再可用。
 
 ### 事件监听
 
@@ -238,7 +238,7 @@ AudioPlayer 提供了一系列监听方法来响应播放状态的变化：
 - **`onSeeked(callback)`**: 当跳转（seek）操作完成且音频准备好继续播放时触发。
 
 #### 异常与缓冲事件
-- **`onError(callback)`**: 当播放过程中发生解码错误、网络错误或资源不存在时触发。回调以字符串形式收到播放错误原因；宿主因内存额度不足拒绝大块音频传输时，会报告 `MemoryBudgetExceeded`。
+- **`onError(callback)`**: 当播放过程中发生解码错误、网络错误或资源不存在时触发。回调以字符串形式收到播放错误原因；音频数据超出内存额度时，会报告 `MemoryBudgetExceeded`。
 - **`onWaiting(callback)`**: 当网络加载速度赶不上播放速度，导致播放暂停进入缓冲状态时触发。
 
 #### 移除监听

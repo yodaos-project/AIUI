@@ -43,7 +43,7 @@ await root.removeEntry('cache', { recursive: true });
 - 每个 Agent 拥有一棵私有的 OPFS 文件树，由它的 Page 和 Agent Worker 共享。
 - Worker 可以通过 `navigator.storage.getDirectory()` 打开这棵树；Page 关闭可写流并提交文件后，Worker 即可读到内容。
 - OPFS 数据与 `localStorage` 和 wx 存储数据相互独立。
-- 宿主未提供 OPFS 后端时，`navigator.storage` 方法会以 `NotSupportedError` 失败。
+- 当前设备不支持持久文件存储时，`navigator.storage` 方法会以 `NotSupportedError` 失败。
 - 当前提供实用型 OPFS 子集，并非完整浏览器 File System Access API。
 - `StorageManager` 与各种句柄不能通过构造函数直接创建。
 

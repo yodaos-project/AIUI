@@ -39,7 +39,7 @@ const result = await performance.measureUserAgentSpecificMemory();
 console.log(`Estimated memory: ${result.bytes} bytes`);
 ```
 
-The result is a runtime estimate for the current application. Use it to observe trends rather than as the total memory usage of the device.
+The result is an estimate of the current application's memory usage. Use it to observe trends rather than as the total memory usage of the device.
 
 ## Listen for measurements
 
@@ -59,7 +59,7 @@ observer.observe({ type: 'measure', buffered: true });
 
 ### `performance.now()`
 
-Returns milliseconds from the runtime's high-resolution time source.
+Returns milliseconds from a high-resolution time source.
 
 ### `performance.timeOrigin`
 

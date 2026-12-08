@@ -15,7 +15,7 @@ const viewport = {
 console.log(viewport);
 ```
 
-这两个属性由运行时维护，智能体应将它们视为只读信息。
+这两个属性是只读信息，智能体不应修改它们。
 
 ## 打开 Widget
 
@@ -35,13 +35,13 @@ AIUI 仅支持通过 `window.open()` 打开已声明的 Widget，不支持打开
 
 ## 关闭当前智能体
 
-调用 `window.close()` 向宿主发送关闭当前智能体实例的请求：
+调用 `window.close()` 请求关闭当前智能体实例：
 
 ```javascript
 window.close();
 ```
 
-该方法只发送关闭请求，实际关闭时机由宿主管理。
+该方法只发出关闭请求，实际关闭时机由系统决定。
 
 ## 直接编码 ImageBitmap
 
@@ -125,7 +125,7 @@ target.dispatchEvent(new CustomEvent('selectionchange', {
 
 ### `window.open(url, target?)`
 
-请求宿主打开当前智能体中已声明的 Widget。
+请求打开当前智能体中已声明的 Widget。
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
@@ -138,7 +138,7 @@ target.dispatchEvent(new CustomEvent('selectionchange', {
 
 ### `window.close()`
 
-请求宿主关闭当前智能体实例。
+请求关闭当前智能体实例。
 
 **返回值**：`undefined`。
 
@@ -161,7 +161,7 @@ target.dispatchEvent(new CustomEvent('selectionchange', {
 ### `createImageBlob(source, options?)`
 
 将 `ImageBitmap` 异步编码为 PNG 或 JPEG `Blob`。`source` 必须在调用时处于打开
-状态；不支持稳定可读像素的 native external/GPU 图像会以 `NotSupportedError`
+状态；像素无法稳定读取的图像会以 `NotSupportedError`
 reject，编码队列已满时会以 `EncodingError` reject。
 
 | 参数 | 类型 | 必填 | 说明 |

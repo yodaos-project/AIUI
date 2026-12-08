@@ -158,10 +158,10 @@ export default {
 
 `context` 中的相对路径按模板条目的数据解析，以 `/` 开头的路径按 surface 的数据模型解析。
 
-`bindaction` 是组件事件绑定接口，不是 A2UI 协议字段。宿主通过它接收两类出站请求：
+`bindaction` 是组件事件绑定接口，不是 A2UI 协议字段。应用通过它发出两类出站请求：
 
 - `Button.action.event` 发出标准的 `{ version, action }` 消息，`action` 即上面的 `event.detail.action`。
-- `Button.action.functionCall` 发出宿主请求消息，顶层字段是 `functionCall`，有意与标准的 `{ version, action }` 消息区分；消息还带有 `surfaceId` 和 `sourceComponentId`。这类消息只表达函数调用意图，不会执行任意 JavaScript。应用需要实现并放行对应的函数，遇到未实现的函数应报告错误，而不是求值执行。
+- `Button.action.functionCall` 发出的消息顶层字段是 `functionCall`，有意与标准的 `{ version, action }` 消息区分；消息还带有 `surfaceId` 和 `sourceComponentId`。这类消息只表达函数调用意图，不会执行任意 JavaScript。应用需要实现并放行对应的函数，遇到未实现的函数应报告错误，而不是求值执行。
 
 ## 属性
 

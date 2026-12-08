@@ -104,7 +104,7 @@ socket.addEventListener('close', ({ code, reason, wasClean }) => {
 });
 ```
 
-发送时先校验缓冲区。共享或可调整大小的缓冲区视图会抛出 `TypeError`，连接建立前发送有效数据会抛出 `InvalidStateError`。零长度视图，以及底层固定长度缓冲区已分离的视图，会发送空二进制帧。
+发送时先校验缓冲区。共享或可调整大小的缓冲区视图会抛出 `TypeError`，连接建立前发送有效数据会抛出 `InvalidStateError`。零长度视图，以及缓冲区已分离的视图，会发送空二进制帧。
 
 连接开始关闭后，`send()` 会丢弃有效载荷，但仍然立即把相应的字节数计入 `bufferedAmount`。传输队列排空后，这些被丢弃的字节仍保留在总数中，连接关闭后也是如此。
 

@@ -124,7 +124,7 @@ await fetch('https://example.com/upload', {
 });
 ```
 
-传入 `FormData` 时不需要手动设置 `content-type`；运行时会生成包含 boundary 的请求头。
+传入 `FormData` 时不需要手动设置 `content-type`；请求头会自动带上 boundary。
 
 ## 使用 `RequestTask` 监听响应头和分块
 
@@ -587,7 +587,7 @@ wx.request({
 
 #### `options.dataType`
 
-返回值解析模式，默认是 `json`。当设置为 `json` 时，运行时会尝试在赋值给 `res.data` 之前先做一次 JSON 解析。
+返回值解析模式，默认是 `json`。当设置为 `json` 时，会先尝试解析 JSON，再赋值给 `res.data`。
 
 #### `options.success`
 

@@ -29,7 +29,7 @@ Flex 是智能体界面开发的首选布局方式。
 
 `flex-flow` 在一条声明中同时设置 `flex-direction` 和 `flex-wrap`。两个成员都可以省略且顺序任意，`flex-flow: row wrap`、`flex-flow: wrap row`、`flex-flow: row` 和 `flex-flow: wrap` 都合法；每个成员最多出现一次，因此 `flex-flow: row column` 非法。
 
-被省略的成员会重置为引擎的初始值，而不是保持不变。运行时的 `flex-direction` 初始值是 `column` 而不是浏览器的 `row`，因此 `flex-flow: wrap` 会解析为 `flex-direction: column` 加 `flex-wrap: wrap`。因为重置本身仍然是一次声明，简写会覆盖它省略成员上更早的长属性：
+被省略的成员会重置为初始值，而不是保持不变。AIUI 中 `flex-direction` 的初始值是 `column`，浏览器是 `row`，因此 `flex-flow: wrap` 等价于 `flex-direction: column` 加 `flex-wrap: wrap`。简写会覆盖它省略成员上更早的长属性：
 
 ```css
 .list {

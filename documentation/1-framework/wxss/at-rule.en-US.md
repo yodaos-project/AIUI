@@ -74,7 +74,7 @@ An unsupported feature stays unknown under `not`, and an `or` group can still ma
 Media types such as `screen` and `print` are not supported.
 
 ## 3. `@supports`
-Used to apply rules depending on whether the runtime supports a property value or selector. The checks are the same as the ones used by `CSS.supports()` in scripts; see [Window](/AIUI/api/window).
+Used to apply rules depending on whether AIUI supports a property value or selector. The checks are the same as the ones used by `CSS.supports()` in scripts; see [Window](/AIUI/api/window).
 
 ```css
 @supports (display: grid) {
@@ -137,4 +137,4 @@ To bundle a font with your application, follow the setup and preview steps in [C
 
 After `@import`, combine classes in WXML with `class="container flex-center"`; framework-specific `composes` is unsupported. See [Animations and transforms](/AIUI/framework/wxss-animation) for concurrent keyframes, events, and replay.
 
-An at-rule the runtime does not recognize is skipped: its prelude is consumed up to the terminating semicolon or block, so the rules after it still parse.
+An unsupported at-rule is skipped, and the rules after it still apply.

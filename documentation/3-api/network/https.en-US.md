@@ -124,7 +124,7 @@ await fetch('https://example.com/upload', {
 });
 ```
 
-Do not set `content-type` manually for `FormData`; the runtime creates the request header with the required boundary.
+Do not set `content-type` manually for `FormData`; the request header with the required boundary is added automatically.
 
 ## Observe headers and chunks with `RequestTask`
 
@@ -587,7 +587,7 @@ Response body mode. Defaults to `text`. When set to `arraybuffer`, `res.data` in
 
 #### `options.dataType`
 
-Response parsing mode. Defaults to `json`. When set to `json`, the runtime attempts to parse the response before assigning it to `res.data`.
+Response parsing mode. Defaults to `json`. When set to `json`, the response is parsed as JSON before it is assigned to `res.data`.
 
 #### `options.success`
 

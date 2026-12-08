@@ -129,7 +129,7 @@ The independent transform properties `translate`, `rotate`, and `scale` are also
 
 Transform lists are matched by operation position: matching operations interpolate component by component, `translateX` / `translateY` can interpolate with `translate`, and `scaleX` / `scaleY` can interpolate with `scale`. When one list is shorter, identity operations are added, such as `translateX(0)`, `scale(1)`, or `rotate(0deg)`; incompatible operation pairs switch discretely at 50% progress.
 
-Lengths interpolate with lengths and percentages interpolate with percentages. A length-to-percentage pair uses the same discrete 50% fallback. Matrix-to-matrix animation interpolates the six matrix components directly; general matrix decomposition is not implemented. Keep endpoint transform types and ordering consistent, and note that transform lists are not decomposed into equivalent representations.
+Lengths interpolate with lengths and percentages interpolate with percentages. A length-to-percentage pair uses the same discrete 50% fallback. Matrix-to-matrix animation interpolates the six matrix components. Keep endpoint transform types and ordering consistent, and make the two transform lists match item by item.
 
 ## 3D transform limits
 

@@ -75,7 +75,7 @@
 
 ## 3. `@supports` (特性查询)
 
-`@supports` 按运行时是否支持某个属性值或选择器决定是否应用其中的规则，判断方式与脚本中的 `CSS.supports()` 一致，详见 [Window](/AIUI/api/window)。
+`@supports` 按 AIUI 是否支持某个属性值或选择器决定是否应用其中的规则，判断方式与脚本中的 `CSS.supports()` 一致，详见 [Window](/AIUI/api/window)。
 
 ```css
 @supports (display: grid) {
@@ -138,4 +138,4 @@
 
 `@import` 导入后，在 WXML 中使用 `class="container flex-center"` 组合类；不支持示例框架中的 `composes`。`@keyframes` 的并发、事件与重播说明见[动画与变换](/AIUI/framework/wxss-animation)。
 
-运行时无法识别的 at 规则会被跳过：它的前导内容会一直消费到结束的分号或代码块，因此后面的规则仍然可以正常解析。
+不支持的 at 规则会被跳过，它后面的规则仍然生效。

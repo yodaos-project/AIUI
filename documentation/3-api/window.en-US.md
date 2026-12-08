@@ -15,7 +15,7 @@ const viewport = {
 console.log(viewport);
 ```
 
-The runtime maintains both properties. Agents should treat them as read-only information.
+Both properties are read-only information; agents should not modify them.
 
 ## Open a Widget
 
@@ -35,13 +35,13 @@ In AIUI, `window.open()` opens declared Widgets only. It cannot open Pages, exte
 
 ## Close the Current Agent
 
-Call `window.close()` to send the host a request to close the current Agent instance:
+Call `window.close()` to request closing the current Agent instance:
 
 ```javascript
 window.close();
 ```
 
-The method only sends a close request. The host controls when the Agent closes.
+The method only sends a close request. The system decides when the Agent actually closes.
 
 ## Encode an ImageBitmap Directly
 
@@ -87,7 +87,7 @@ The table below lists the Web APIs available in a Page and in an Agent Worker.
 
 ## Check WXSS Feature Support
 
-Use `CSS.supports()` to query whether the runtime supports a WXSS property value or selector. In a Page, `CSS` and `window.CSS` refer to the same object, and WXSS `@supports` rules use the same checks.
+Use `CSS.supports()` to query whether the current environment supports a WXSS property value or selector. In a Page, `CSS` and `window.CSS` refer to the same object, and WXSS `@supports` rules use the same checks.
 
 ```javascript
 const gridSupported = CSS.supports('display', 'grid');
@@ -126,7 +126,7 @@ target.dispatchEvent(new CustomEvent('selectionchange', {
 
 ### `window.open(url, target?)`
 
-Requests that the host open a Widget declared by the current Agent.
+Requests opening a Widget declared by the current Agent.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -139,7 +139,7 @@ Throws a `TypeError` when `url` is empty. Do not pass a `target` other than `_wi
 
 ### `window.close()`
 
-Requests that the host close the current Agent instance.
+Requests closing the current Agent instance.
 
 **Return value**: `undefined`.
 
@@ -162,7 +162,7 @@ See [Base64 encoding](/AIUI/api/encoding) for whitespace, padding, and character
 ### `createImageBlob(source, options?)`
 
 Asynchronously encodes an `ImageBitmap` as a PNG or JPEG `Blob`. `source` must be
-open when called. Native external/GPU images without stable readable pixels reject
+open when called. Images without stable readable pixels reject
 with `NotSupportedError`, and a full encoding queue rejects with `EncodingError`.
 
 | Parameter | Type | Required | Description |
@@ -268,7 +268,7 @@ Creates an event with `media` and `matches`, which default to an empty string an
 
 #### `CSS.supports(property, value)`
 
-The two-argument form checks whether the runtime supports a WXSS property value. Both arguments are `string`.
+The two-argument form checks whether the current environment supports a WXSS property value. Both arguments are `string`.
 
 #### `CSS.supports(condition)`
 

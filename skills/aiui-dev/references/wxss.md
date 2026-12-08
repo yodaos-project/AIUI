@@ -34,7 +34,7 @@ Authoring rules:
 - Use type selectors only when the rule truly applies to all instances of a component tag.
 - Do not generate selector categories that are not listed in this file.
 - A comma-separated rule that contains an invalid or unsupported selector is invalid as a whole; `:is()` and `:where()` skip invalid arguments instead.
-- `:host-focus` reflects instance-level host focus and is not the same as element `:focus`.
+- `:host-focus` matches when the whole component instance is focused; it is not the same as element `:focus`.
 
 ## Confirmed Layout Properties
 
@@ -271,7 +271,7 @@ Styling authoring rules:
 The following WXSS features are also confirmed:
 
 - `@import` can be used to import external style sheets.
-- `@supports` applies rules depending on whether the runtime supports a property value or selector. Its checks are the same as the ones used by `CSS.supports()` in scripts.
+- `@supports` applies rules depending on whether AIUI supports a property value or selector. Its checks are the same as the ones used by `CSS.supports()` in scripts.
 - Media queries are used in the sample capability pages and are part of the confirmed authoring surface.
 - `@keyframes` defines animations; `@font-face` loads custom fonts.
 - `!important` participates in cascade priority, including overriding keyframe values.

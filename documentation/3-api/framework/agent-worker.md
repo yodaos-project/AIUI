@@ -1,6 +1,6 @@
 # AgentWorker
 
-`AgentWorker` 表示由运行时创建的后台任务实例。入口脚本默认导出对象中的字段和方法会复制到该实例，并在调用 `onOpen(event)` 时作为 `this` 使用。
+`AgentWorker` 表示一个后台任务实例。入口脚本默认导出对象中的字段和方法会复制到该实例，并在调用 `onOpen(event)` 时作为 `this` 使用。
 
 ## 保存当前任务的共享状态
 
@@ -75,7 +75,7 @@ self.addEventListener('open', (event) => {
 
 ## 当前行为
 
-- `AgentWorker` 由运行时创建，不能使用 `new AgentWorker()`。
+- `AgentWorker` 不能使用 `new AgentWorker()` 创建。
 - `name`、`navigator` 和 `close` 是保留成员，默认导出中的同名字段不会覆盖它们。
 - `this.navigator` 与全局 `navigator` 是同一个对象。
 - 全局 `self` 和 `globalThis` 指向 Agent Worker 的全局对象，不等于 `onOpen()` 中的 `this`。
@@ -122,7 +122,7 @@ Agent Worker 的声明方式和运行时长配置请参阅 [Agent Worker 开发]
 | :--- | :--- | :--- |
 | `id` | `string` | 当前智能体的内容标识 |
 | `renderingEnabled` | `boolean` | 启动当前任务的入口是否具备界面显示能力 |
-| `versions` | `NavigatorVersions` | AIUI 运行时版本信息 |
+| `versions` | `NavigatorVersions` | AIUI 版本信息 |
 | `userAgent` | `string` | 当前运行环境标识 |
 | `language` | `string` | 首选语言 |
 | `languages` | `string[]` | 按优先级排列的语言列表 |

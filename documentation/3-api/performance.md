@@ -39,7 +39,7 @@ const result = await performance.measureUserAgentSpecificMemory();
 console.log(`当前估算内存：${result.bytes} bytes`);
 ```
 
-返回值是运行时对当前应用内存的估算，适合观察变化趋势，不应当视为设备的全部内存占用。
+返回值是当前应用内存占用的估算，适合观察变化趋势，不应当视为设备的全部内存占用。
 
 ## 监听耗时记录
 
@@ -59,7 +59,7 @@ observer.observe({ type: 'measure', buffered: true });
 
 ### `performance.now()`
 
-返回相对于当前运行时高精度时间源的毫秒数。
+返回相对于高精度时间源的毫秒数。
 
 ### `performance.timeOrigin`
 

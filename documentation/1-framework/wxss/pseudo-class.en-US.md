@@ -46,7 +46,7 @@ Matches the focused element and its ancestors. Use it to highlight a container w
 ```
 
 ### `:host-focus`
-Matches the state where the whole host instance is focused. It differs from the element-level `:focus`; use it only when the condition depends on the focus state of the entire instance.
+Matches the state where the whole component instance is focused. It differs from the element-level `:focus`; use it only when the condition depends on the focus state of the entire instance.
 
 ```css
 .card:host-focus {
@@ -152,9 +152,9 @@ An invalid or unsupported argument invalidates `:not()` and the selector that co
 }
 ```
 
-Arguments accept a comma-separated list of complex selectors and may nest `:has()`. Pseudo-elements are outside the argument syntax, and an empty argument list is invalid. `:has()` contributes the specificity of its most specific argument on top of the compound that hosts it.
+Arguments accept a comma-separated list of complex selectors and may nest `:has()`. Pseudo-elements are outside the argument syntax, and an empty argument list is invalid. `:has()` contributes the specificity of its most specific argument on top of the compound selector it belongs to.
 
-Style invalidation follows the relation backwards. Changing an attribute, class, id, or pseudo-state re-evaluates the `:has()` hosts among the changed element, its ancestors, and their preceding siblings. Inserting or removing a node re-evaluates the hosts around the changed parent.
+When an attribute, class, id, pseudo-state, or the node structure changes, only the affected `:has()` rules are re-matched; no manual style refresh is needed.
 
 ---
 

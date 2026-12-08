@@ -29,7 +29,7 @@ Use `place-items: start end` to set `align-items` and `justify-items` together. 
 
 `flex-flow` sets `flex-direction` and `flex-wrap` in one declaration. Both members are optional and may appear in either order, so `flex-flow: row wrap`, `flex-flow: wrap row`, `flex-flow: row`, and `flex-flow: wrap` are all valid. Each member may appear at most once, so `flex-flow: row column` is invalid.
 
-An omitted member resets its longhand to the engine's initial value rather than leaving it untouched. The runtime's initial `flex-direction` is `column`, not the browser default `row`, so `flex-flow: wrap` resolves to `flex-direction: column` with `flex-wrap: wrap`. Because a reset is still a declaration, a shorthand overrides an earlier longhand for the member it omits:
+An omitted member resets its longhand to its initial value rather than leaving it untouched. In AIUI the initial `flex-direction` is `column`, while browsers use `row`, so `flex-flow: wrap` is equivalent to `flex-direction: column` with `flex-wrap: wrap`. A shorthand overrides an earlier longhand for the member it omits:
 
 ```css
 .list {

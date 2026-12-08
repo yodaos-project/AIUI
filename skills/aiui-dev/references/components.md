@@ -1,6 +1,6 @@
 # AIUI Built-in Components
 
-This index is aligned with `ink/packages/ink-builtin-components/src/lib.rs`. It lists every authorable registered tag. Read the linked detail before generating component-specific attributes, events, methods, or behavior.
+This index lists every tag you can write in a template. Read the linked detail before generating component-specific attributes, events, methods, or behavior.
 
 ## View Containers
 
@@ -98,9 +98,9 @@ Built-in 3D geometry for building a simple scene on a page.
 | --- | --- | --- |
 | `<a2ui>` | A2UI command stream rendered as an interface surface. | [A2UI](./components/a2ui.md) |
 
-## Internal Registration
+## Not Authorable
 
-`#text` is also registered by the runtime but represents parsed text nodes. It must not be written directly in WXML or `.ink` templates and is therefore excluded from the 44 authorable tags above.
+`#text` represents text nodes inside a template. It must not be written directly in WXML or `.ink` templates and is therefore excluded from the 44 authorable tags above.
 
 ## Shared Rules
 
