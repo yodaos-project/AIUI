@@ -223,9 +223,56 @@ See the [Page API](/AIUI/api/framework-page) for more world-awareness methods an
 
 ## Handle controller gestures on a Page
 
-A focused, interactive Page receives primary gestures through `onRingEvent(event)`. Each gesture has `keydown` and `keyup` phases. Handle one phase to run your action once, and call `event.preventDefault()` synchronously to override the default. If the Page loses input ownership after `keydown`, it does not receive `keyup` for that gesture.
+A focused, interactive Page receives primary gestures through `onRingEvent(event)`. Each gesture has `keydown` and `keyup` phases, distinguished by `event.type`, and both phases carry the same `event.code` and `event.parameters`. Handle one phase to run your action once, and call `event.preventDefault()` synchronously to override the default; either phase works. If the Page loses input ownership after `keydown`, it does not receive `keyup` for that gesture.
 
-`event.code` can be `Swipe`, `Tap`, `DoubleTap`, `Snap`, `Fist`, `Pinch`, or `DrawCircle`. Swipe direction is in `event.parameters.direction`. Left and right swipes scroll, tap activates selection, and double tap leaves navigation, goes back, or requests close. An authorized [XR controller session](/AIUI/api/webxr) receives its own controller actions.
+Defaults are suspended while focus is in an editable control. An authorized [XR controller session](/AIUI/api/webxr) receives its own controller actions.
+
+| `event.code` | Gesture | `event.parameters` |
+| --- | --- | --- |
+| `Swipe` | Swipe | `direction` is `up`, `down`, `left`, or `right` |
+| `Tap` | Tap | — |
+| `DoubleTap` | Double tap | — |
+| `Snap` | Snap | — |
+| `Fist` | Fist | — |
+| `Pinch` | Pinch | `finger` is `thumb`, `index`, `middle`, `ring`, or `little` |
+| `DrawCircle` | Draw a circle | `direction` is `clockwise` or `counterclockwise` |
+
+When neither phase cancels the gesture, AIUI runs the default action:
+
+| Gesture | Page default |
+| --- | --- |
+| Swipe left | Scroll the Page root up one step, including in navigation mode |
+| Swipe right | Scroll the Page root down one step, including in navigation mode |
+| Tap | Enter navigation or activate the selected item |
+| Double tap | Exit navigation, go back one Page, or request close at the root |
+
+Swipe defaults scroll smoothly within the root's scroll limits, move about one third of the viewport height per step, and respect `disableScroll` and modal protection.
+
+```javascript
+export default {
+  data: { selection: 0, confirmed: -1 },
+
+  onRingEvent(event) {
+    if (event.type !== 'keyup') return;
+
+    const { selection } = this.data;
+    if (event.code === 'Swipe') {
+      const { direction } = event.parameters;
+      if (direction === 'left') {
+        event.preventDefault();
+        this.setData({ selection: Math.max(0, selection - 1) });
+      }
+      if (direction === 'right') {
+        event.preventDefault();
+        this.setData({ selection: Math.min(2, selection + 1) });
+      }
+    } else if (event.code === 'Tap') {
+      event.preventDefault();
+      this.setData({ confirmed: selection });
+    }
+  }
+}
+```
 
 ## Rokid Glasses
 
