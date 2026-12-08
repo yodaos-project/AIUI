@@ -546,7 +546,7 @@
       },
       {
         "id": "primitives",
-        "label": "Primitives",
+        "label": "3D Primitives",
         "expanded": true,
         "children": [
           { "id": "box", "label": "<box>", "docId": "box", "docPath": "2-components/box.en-US.md" },

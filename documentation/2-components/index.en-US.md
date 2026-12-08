@@ -51,7 +51,7 @@ AIUI provides built-in UI components for constructing interfaces with WXML.
 
 - Use [Model](/AIUI/components/model) to display an animated 3D model.
 
-## Primitives
+## 3D Primitives
 
 - [Box](/AIUI/components/box): Displays a cuboid as 3D geometry.
 - [Sphere](/AIUI/components/sphere): Displays a sphere or a section of its surface.
