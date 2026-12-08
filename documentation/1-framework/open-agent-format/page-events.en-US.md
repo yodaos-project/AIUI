@@ -325,7 +325,7 @@ Each gesture is dispatched twice: once with `event.type` set to `keydown` and on
 
 | `event.code` | Gesture | `event.parameters` |
 | --- | --- | --- |
-| `Swipe` | Swipe | `direction` is `up`, `down`, `left`, or `right` |
+| `Swipe` | Swipe | `direction` is `left` or `right`; up and down swipes are not supported yet |
 | `Tap` | Tap | — |
 | `DoubleTap` | Double tap | — |
 | `Snap` | Snap | — |

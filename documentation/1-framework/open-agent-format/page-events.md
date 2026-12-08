@@ -325,7 +325,7 @@ export default {
 
 | `event.code` | 手势 | `event.parameters` |
 | --- | --- | --- |
-| `Swipe` | 滑动 | `direction` 为 `up`、`down`、`left` 或 `right` |
+| `Swipe` | 滑动 | `direction` 为 `left` 或 `right`；上下滑动暂不支持 |
 | `Tap` | 点按 | — |
 | `DoubleTap` | 双击 | — |
 | `Snap` | 响指 | — |
