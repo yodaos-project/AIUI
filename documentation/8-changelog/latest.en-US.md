@@ -1,6 +1,6 @@
 # v0.22.0
 
-AIUI 0.22 adds 3D models and spatial mode. Agents can also show what's playing and run recognition models locally with WebNN. This release improves template reuse, event stream reconnection, and playback of packaged media fragments.
+AIUI 0.22 adds 3D models, primitive geometry, and spatial mode. Agents can also show what's playing and run recognition models locally with WebNN. This release improves template reuse, event stream reconnection, and playback of packaged media fragments, and expands WXSS selectors, gradients, filters, and media queries.
 
 ## Display and animate 3D models on a page
 
@@ -154,6 +154,75 @@ export default {
 
 Replace the example URL with your progress endpoint and display `progress` on the page. If the server assigned event IDs, the reconnect request sends `Last-Event-ID` so the server knows where to resume. For cross-origin Web connections, the server needs to allow that request header. Apps using `wx.createEventSource()` handle reconnection themselves. See [EventSource](/AIUI/api/network-event-source).
 
+## Build a scene with 3D primitives
+
+Use `<box>`, `<plane>`, `<sphere>`, `<line>`, and `<point>` to build a simple 3D scene on a page. Adjust the geometry with `geometry-width`, `geometry-height`, and `geometry-depth`, control subdivisions with `width-segments` and its siblings, and let users drag to orbit the view with `stagemode="orbit"`:
+
+```xml
+<box width="160" height="160" geometry-width="1.4" geometry-height="0.8"
+  geometry-depth="0.6" stagemode="orbit" style="color: #408cff">
+  <text>Preview unavailable</text>
+</box>
+```
+
+The component shows its child nodes when the geometry cannot render. Use CSS `color` for the base color, and `-ink-mesh-transform` to set the initial orientation or animate a rotation.
+
+Configure the scene lighting in WXSS. Set `scene-light-ambient-intensity`, `scene-light-sky-color`, `scene-light-ground-color`, `scene-light-hemisphere-intensity`, `scene-light-direction`, `scene-light-directional-color`, and `scene-light-directional-intensity` on `:root` to combine ambient, hemisphere, and directional lights. Intensities range from `0` to `16`, and `0` turns that light off. A spatial Page, its glTF models, and its primitives all share these lights.
+
+See [Box](/AIUI/components/box), [Sphere](/AIUI/components/sphere), [Plane](/AIUI/components/plane), [Line](/AIUI/components/line), and [Point](/AIUI/components/point) for the attributes, and [Properties](/AIUI/framework/wxss-property) and [Animation and transforms](/AIUI/framework/wxss-animation) for lighting and mesh animation.
+
+## Match elements with relational selectors
+
+`:has()` matches an element by a descendant condition, so `.card:has(.active)` matches a card that contains `.active`. The argument can start with a combinator: `:has(> .open)` matches a direct child, `:has(+ .next)` matches the immediately following sibling, and `:has(~ .later)` matches any later sibling.
+
+```css
+.card:has(> .open) {
+  border-color: #40ff5e;
+}
+.item + .item {
+  margin-top: 8px;
+}
+```
+
+The adjacent sibling combinator `+` reaches only the next element sibling, while the subsequent sibling combinator `~` reaches every following sibling. Filtered forms such as `:nth-child(2n of .active, [data-pinned])` count only the siblings that match. `:first-of-type`, `:last-of-type`, `:nth-of-type()`, and `:nth-last-of-type()` count by tag name, and `:focus-within` matches a focused element and its ancestors.
+
+When the element structure changes, the runtime re-evaluates only the affected `:has()` hosts. See [Selectors](/AIUI/framework/wxss-selector) and [Pseudo-classes](/AIUI/framework/wxss-pseudo-class).
+
+## Detect feature support in styles
+
+Use `CSS.supports()` to check whether the runtime supports a WXSS property value or selector. WXSS `@supports` rules use the same checks.
+
+```javascript
+if (CSS.supports('display', 'grid')) {
+  this.setData({ useGrid: true });
+}
+```
+
+```css
+@supports (display: grid) {
+  .layout { display: grid; }
+}
+```
+
+The single-argument form checks a declaration condition or a `selector()` query, and you can combine conditions with `not`, `and`, `or`, and parentheses. `CSS` and `window.CSS` are the same object. See [Window](/AIUI/api/window).
+
+## Enrich pages with gradients, filters, and layered backgrounds
+
+A gradient stop can take two positions, so `red 0% 40%` holds red between them, and two colors that share a position form a hard edge. A radial gradient can set its center with `at` and give an explicit circle or ellipse radius.
+
+```css
+.stripes {
+  background-image: linear-gradient(to right, red 0% 40%, blue 40% 100%);
+}
+.spotlight {
+  mask-image: radial-gradient(ellipse 40% 24px at 60% 50%, white 0% 60%, transparent 100%);
+}
+```
+
+`filter` supports `grayscale()`, `saturate()`, `sepia()`, `hue-rotate()`, `invert()`, `opacity()`, `contrast()`, `brightness()`, and `blur()`, and applies multiple filters in declaration order.
+
+`background` accepts comma-separated layers with the topmost layer first, and a `/` places the size right after the position. Position values accept an edge keyword with an offset, such as `right 10px bottom 5px`. See [Properties](/AIUI/framework/wxss-property) and [Functions](/AIUI/framework/wxss-function).
+
 ## Performance and experience
 
 - **More stable spatial content when turning.** In full-screen spatial mode, the runtime corrects the rendered frame with a more recent head orientation before displaying it. This reduces how far the image lags behind the user's movement.
@@ -161,6 +230,10 @@ Replace the example URL with your progress endpoint and display `progress` on th
 - **Earlier playback for fragmented media.** An AIX app packaged for 0.22 with a complete first playback fragment can play that fragment from the package and download the rest as needed. Packaging can also keep the full media file embedded.
 - **Playback and recording.** Audio keeps its volume setting when the source changes, and recording tolerates brief processing stalls.
 - **WebAssembly.** The native runtime reduces memory copying between WebAssembly and JavaScript. See [WebAssembly](/AIUI/api/webassembly).
+- **Remote audio starts sooner.** The runtime prefetches remote MP3 files, so an indexed seek does not have to read from the beginning.
+- **Style updates recompute only what changed.** Relational selectors invalidate styles along the combinator direction, so a structural change no longer rematches the whole component tree.
+- **Cheaper A2UI streaming input.** The same JSONL chunk is compacted once, which keeps long streaming updates smoother.
+- **Per-agent execution.** Each agent runs in its own execution environment, the Pages and Agent Workers of one Agent share a single OPFS file tree, and DevTools can observe runtime state across processes.
 
 ## More improvements
 
@@ -172,6 +245,15 @@ Replace the example URL with your progress endpoint and display `progress` on th
 - **Styles and components.** Added letter spacing, the `font` shorthand, font-size keywords, `hwb()` colors, and animation pause control. WXSS supports selectors such as `:is()`, `:where()`, `:nth-last-child()`, and attribute comparisons, plus comma-separated and viewport aspect-ratio media queries, `place-items`, and `place-self`. Fixed selector specificity, named slots, switch styling, and the formatting of pie chart labels outside the slices.
 - **Canvas and page interactions.** Invalid `setLineDash()` input leaves the existing dash pattern in place. Drawing calls after Canvas removal are handled safely. Event handlers keep their owning page context, and routing treats an empty query the same as an omitted query.
 - **Scripting and debugging.** Use `Entity.matches()` and `Entity.closest()` to match and find page elements. Added `CustomEvent`, mutable `DOMRect`, and `console.assert()`. Timers can pass arguments to callbacks, and `URLSearchParams.size` gives the number of parameters. Base64 handling and reporting of unhandled promise rejections also improved. Use `PerformanceObserver` to collect timing marks and measurements.
+- **Shorthands and values.** Added the `flex-flow`, `grid`, and `grid-template` shorthands, `thin`, `medium`, and `thick` for `outline-width`, two-value `overflow` for the x and y axes, and case-insensitive property names.
+- **Media queries and CSS math.** Added `width`, `height`, and `resolution` viewport conditions with range syntax such as `(400px < width <= 800px)`, `and`, `or`, and `not` in `@media`, plus `min()`, `max()`, and `clamp()` in styles, and multiplication, division, and nesting in `calc()`.
+- **Colors and units.** Space-separated `rgb()` and `hsl()` accept slash alpha, HSL saturation and lightness accept numbers or percentages, the `Q` absolute unit was added, and `opacity` accepts percentages.
+- **Animatable properties.** `min-width`, `max-width`, `gap`, `flex`, `grid`, `outline`, `box-shadow`, `filter`, and `clip-path` now interpolate.
+- **Easing and geometry.** The `linear()` easing function describes multi-segment animations, and scripts can use `DOMPoint` and `DOMQuad` to compute transformed points and quadrilateral bounds. See [Window](/AIUI/api/window).
+- **Queries and events.** `querySelector()` and `querySelectorAll()` accept `:scope` to refer to the current query root, `CustomEvent` gained `initCustomEvent()`, and `CloseEvent` can be constructed directly.
+- **A2UI data model.** `updateDataModel` deletes a field when `value` is omitted and keeps an explicit `null`. See [A2UI](/AIUI/components/a2ui).
+- **More robust style parsing.** Parsing continues past an unknown at-rule, and the `place-content` shorthand sets alignment on both axes.
+- **Models and preview.** `<model>` also renders inline on Web and iOS, and the Android live camera preview works again.
 
 # v0.21.0
 

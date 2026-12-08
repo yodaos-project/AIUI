@@ -104,7 +104,9 @@ socket.addEventListener('close', ({ code, reason, wasClean }) => {
 });
 ```
 
-Sending validates the buffer first. Views over shared or resizable buffers raise `TypeError`. Valid data sent while connecting raises `InvalidStateError`.
+Sending validates the buffer first. Views over shared or resizable buffers raise `TypeError`. Valid data sent while connecting raises `InvalidStateError`. A zero-length view, or a view over a detached fixed-length buffer, sends an empty binary frame.
+
+After closing begins, `send()` discards valid payloads but still immediately adds their byte lengths to `bufferedAmount`. As the transport queue drains, the discarded bytes remain in the total, including after the socket closes.
 
 ## API Reference
 
@@ -124,6 +126,23 @@ Creates a Web-standard WebSocket connection. `url` must use the `ws` or `wss` pr
 - `url`, `protocol`, and `extensions`: Current connection information.
 - `bufferedAmount`: Bytes handed to the connection but not yet fully sent.
 - `binaryType`: Fixed to `arraybuffer`; binary messages expose an `ArrayBuffer` in `event.data`.
+- `onopen` / `onmessage` / `onerror` / `onclose`: Event handler properties. `onopen` receives an object whose `type` is `open`; `onmessage` receives `data` as either a `string` or an `ArrayBuffer`; `onerror` receives an object containing `type` and `message`; `onclose` receives a `CloseEvent` whose `type` is `close`.
+
+`WebSocket` extends `EventTarget`, so event listeners work alongside the `on*` properties. After the socket reaches `CLOSED`, both `onclose` and `addEventListener('close', listener)` receive a `CloseEvent`.
+
+### `CloseEvent`
+
+`CloseEvent` extends `Event` and is available in a Page and an Agent Worker.
+
+#### `new CloseEvent(type, init?)`
+
+Creates a synthetic event. The optional `CloseEventInit` dictionary accepts `bubbles`, `cancelable`, and `composed` from `EventInit`, along with the fields below. The constructor converts `code` to a 16-bit unsigned integer and replaces each unpaired surrogate in `reason` with U+FFFD.
+
+| Member | Type | Description |
+| --- | --- | --- |
+| `code` | `number` | Read-only close code. Defaults to `0` in the constructor. |
+| `reason` | `string` | Read-only close reason. Defaults to an empty string. |
+| `wasClean` | `boolean` | Read-only flag indicating whether the connection closed cleanly. Defaults to `false`. |
 
 ### wx APIs
 

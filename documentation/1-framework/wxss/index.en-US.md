@@ -4,7 +4,7 @@ Use WXSS to style pages and components. In an `.ink` file, write CSS-style rules
 
 - [Introduction](./intro.en-US.md): Learn the basic concepts of WXSS, the `rpx` size unit, and style imports.
 - [Selectors](./selector.en-US.md): See the selector types supported by WXSS.
-- [Pseudo-classes](./pseudo-class.en-US.md): Learn the supported pseudo-classes such as `:active` and `:focus`.
+- [Pseudo-classes](./pseudo-class.en-US.md): Learn the supported pseudo-classes such as `:focus`, `:hover`, and `:nth-child`.
 - [Pseudo-elements](./pseudo-element.en-US.md): Learn the supported pseudo-elements such as `::before` and `::after`.
 - [Properties](./property.en-US.md): See the list of supported CSS properties.
 - [Value Types](./value-type.en-US.md): Learn the units and formats of property values.

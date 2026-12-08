@@ -97,6 +97,8 @@ Returns a `Promise<MemoryMeasurement>`. The result contains total bytes in `byte
 
 Available in a Page or Agent Worker. Calls `callback(list, observer, options)`. The initial delivery can report `options.droppedEntriesCount` for subscribed entries evicted by the timeline limit.
 
+The built-in `performance` module exports the same constructor as the global. Each observer subscribes to its realm's global timeline.
+
 #### `supportedEntryTypes`
 
 A frozen list containing `'mark'` and `'measure'`.
@@ -105,16 +107,19 @@ A frozen list containing `'mark'` and `'measure'`.
 
 Use `{ entryTypes }` for a list of types or `{ type, buffered? }` for one type. Invalid or conflicting options throw `TypeError`. Switching option forms on an observer throws `InvalidModificationError`, including after disconnecting.
 
+- `observe({ entryTypes })` replaces the subscription with the supported types in the iterable. An empty or entirely unsupported selection leaves the existing subscription in place.
+- `observe({ type, buffered? })` adds or updates a single supported type. Each call with `buffered: true` also queues that type's retained entries.
+
 #### `takeRecords()`
 
 Returns queued entries in order and clears that queue. It keeps the subscription active.
 
 #### `disconnect()`
 
-Stops the subscription and discards queued entries.
+Stops the subscription and discards queued entries. Use the same option form to subscribe again. Clearing the performance timeline leaves entries that were already queued for an observer available for delivery.
 
 ### `PerformanceObserverEntryList`
 
 #### `getEntries()`, `getEntriesByType(type)` and `getEntriesByName(name, type?)`
 
-Read the entries delivered in this callback, optionally filtering by type or name.
+Read the entries delivered in this callback, optionally filtering by type or name. The entries are the original objects returned by `performance.mark()` and `performance.measure()`, and are ordered by `startTime`.

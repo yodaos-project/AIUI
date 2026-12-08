@@ -126,6 +126,41 @@ text {
 }
 ```
 
+## 7. 兄弟选择器 (Sibling Combinators)
+
+`A + B` 选择紧跟在 `A` 之后的兄弟元素，`A ~ B` 选择 `A` 之后的任意兄弟元素。
+
+```html
+<!-- WXML -->
+<view class="item">第一项</view>
+<view class="item">第二项</view>
+<view class="item">第三项</view>
+```
+
+```css
+/* WXSS */
+.item + .item {
+  border-top: 1px solid #eee;
+}
+
+.item ~ .item {
+  padding-left: 12rpx;
+}
+```
+
+兄弟关系按 WXML 渲染顺序比较，并跳过文本节点。`+` 只匹配紧邻的下一个元素兄弟，`~` 匹配之后的每一个元素兄弟。后出现的兄弟组合器会把先前的 `+` 扩展为完整的“之后全部”范围，因此 `.a + .b + .c` 会匹配 `.a` 之后的每一个兄弟元素。
+
+## 8. 通用选择器 (Universal Selector)
+
+`*` 匹配任意元素，适合设置所有元素共用的样式。
+
+```css
+/* WXSS */
+* {
+  box-sizing: border-box;
+}
+```
+
 ---
 
 在实际开发中，推荐优先使用 **类选择器** 来控制样式，以保持较高的渲染性能和样式的可维护性。
@@ -134,6 +169,10 @@ text {
 
 ## 匹配属性并处理样式冲突
 
-用 `[disabled]` 判断属性是否存在，用 `[role="button"]` 精确匹配，用 `[data-kind^="icon-"]`、`[data-file$=".png"]` 或 `[data-label*="warn"]` 匹配前缀、后缀或子串。`[data-tags~=primary]` 匹配空白分隔的词，`[lang|=en]` 匹配 `en` 或以 `en-` 开头的值。`[lang|=en i]` 忽略 ASCII 大小写，`s` 显式区分大小写。
+用 `[disabled]` 判断属性是否存在，用 `[role="button"]` 精确匹配，用 `[data-kind^="icon-"]`、`[data-file$=".png"]` 或 `[data-label*="warn"]` 匹配前缀、后缀或子串。`[data-tags~=primary]` 匹配空白分隔的词，`[lang|=en]` 匹配 `en` 或以 `en-` 开头的值。`[lang|=en i]` 忽略 ASCII 大小写，`s` 显式区分大小写。属性名和属性值默认区分大小写，属性值可以是 CSS 标识符或带引号的字符串，也支持 CSS 转义。
+
+`~=` 按 CSS 空白（空格、制表符、换行、回车和换页符）拆分属性值。`^=`、`$=`、`*=` 和 `~=` 都不会匹配空的比较值；`[attr=""]` 匹配存在但取值为空的属性。
+
+逗号分隔的规则中只要有一个选择器无效或不支持，整条规则都会失效。`:is()` 和 `:where()` 内部的合法参数仍然参与匹配。
 
 两条规则的级联优先级相同时，先比较选择器优先级，优先级相同再按源码顺序决定。选择器分组和取反见[伪类](/AIUI/framework/wxss-pseudo-class)。

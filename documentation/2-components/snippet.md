@@ -16,3 +16,9 @@ console.log(ready);</snippet>
 ```
 
 设置 `display: block` 时使用代码块渲染；可编排行内子树时使用行内代码渲染，否则退回普通容器布局。
+
+## 属性
+
+| 属性 | 类型 | 说明 |
+| --- | --- | --- |
+| `language` | String | 块级 snippet 的可选语言元数据。 |

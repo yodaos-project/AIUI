@@ -680,6 +680,43 @@
         ]
       },
       {
+        "id": "primitives",
+        "label": "基础几何体",
+        "expanded": true,
+        "children": [
+          {
+            "id": "box",
+            "label": "<box>",
+            "docId": "box",
+            "docPath": "2-components/box.md"
+          },
+          {
+            "id": "sphere",
+            "label": "<sphere>",
+            "docId": "sphere",
+            "docPath": "2-components/sphere.md"
+          },
+          {
+            "id": "plane",
+            "label": "<plane>",
+            "docId": "plane",
+            "docPath": "2-components/plane.md"
+          },
+          {
+            "id": "line",
+            "label": "<line>",
+            "docId": "line",
+            "docPath": "2-components/line.md"
+          },
+          {
+            "id": "point",
+            "label": "<point>",
+            "docId": "point",
+            "docPath": "2-components/point.md"
+          }
+        ]
+      },
+      {
         "id": "location-components",
         "label": "位置组件",
         "expanded": true,

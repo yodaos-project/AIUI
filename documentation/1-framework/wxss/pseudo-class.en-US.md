@@ -4,22 +4,9 @@ A pseudo-class is a keyword added to a selector to specify a special state of th
 
 The following are common pseudo-classes in WXSS and their code examples:
 
+`:active` and `:disabled` are not supported; a rule that contains either one is invalid as a whole. Express pressed and disabled states with a component's own state property or with a custom class instead.
+
 ## 1. Interactive Pseudo-classes
-
-### `:active`
-Applied when an element is activated by the user, such as during a press or click.
-
-```css
-.button {
-  background-color: #40FF5E;
-  transition: background-color 0.2s;
-}
-
-/* 按下时背景变深 */
-.button:active {
-  background-color: #40FF5E;
-}
-```
 
 ### `:hover`
 Applied when the user hovers a pointer, such as a mouse or stylus, over an element.
@@ -45,9 +32,40 @@ Applied when an element receives focus, typically an `input` or `textarea`.
 }
 ```
 
+### `:focus-within`
+Matches the focused element and its ancestors. Use it to highlight a container while a control inside it has focus.
+
+```css
+.form {
+  border: 1px solid #ddd;
+}
+
+.form:focus-within {
+  border-color: #40FF5E;
+}
+```
+
+### `:host-focus`
+Matches the state where the whole host instance is focused. It differs from the element-level `:focus`; use it only when the condition depends on the focus state of the entire instance.
+
+```css
+.card:host-focus {
+  outline: 2px solid #3b82f6;
+}
+```
+
 ## 2. Structural Pseudo-classes
 
-### `:first-child` & `:last-child`
+### `:root`
+Matches the root element and is commonly used to declare page-level custom properties.
+
+```css
+:root {
+  --brand-color: #40FF5E;
+}
+```
+
+### `:first-child` and `:last-child`
 Select the first and last child element of the parent, respectively.
 
 ```css
@@ -61,8 +79,20 @@ Select the first and last child element of the parent, respectively.
 }
 ```
 
-### `:nth-child(n)`
-Selects the nth child element of its parent. Formulas and keywords such as `odd` and `even` are supported.
+### `:first-of-type` and `:last-of-type`
+Select the first or last element among siblings that share the same tag name.
+
+```css
+view:first-of-type {
+  margin-top: 0;
+}
+```
+
+### `:empty`, `:only-child`, and `:only-of-type`
+`:empty` matches an element with no child nodes at all, `:only-child` matches the only element child of its parent, and `:only-of-type` matches the only element among siblings that share the same tag name. Text nodes are skipped when counting.
+
+### `:nth-child(n)` and `:nth-last-child(n)`
+`:nth-child(n)` counts from the start and `:nth-last-child(n)` counts from the end. Both start at 1, skip text nodes, and follow the element order after WXML templates and loops expand. Formulas and keywords such as `odd` and `even`, a fixed index, and expressions like `-n+3` are supported.
 
 ```css
 /* 为奇数行添加浅灰色背景 */
@@ -71,30 +101,60 @@ Selects the nth child element of its parent. Formulas and keywords such as `odd`
 }
 ```
 
-### `:nth-last-child(n)`
+`.row:nth-last-child(2)` selects a row that is the second-to-last child of its parent.
 
-Counts from the end. For example, `.row:nth-last-child(2)` selects a row that is the second-to-last child of its parent.
+### `:nth-of-type(n)` and `:nth-last-of-type(n)`
+Count among siblings that share the same tag name. `:nth-of-type(An+B)` counts from the start and `:nth-last-of-type(An+B)` counts from the end.
 
-### `:is()`, `:where()`, and `:not()`
-
-`:is(.card, .panel)` and `:where(.card, .panel)` match either selector. `:where()` contributes zero specificity. `:not(.row.selected)` excludes an element that has both classes. `:is()` and `:not()` use the specificity of their most specific argument.
-
-## 3. State Pseudo-classes
-
-### `:disabled`
-Selects components that have the `disabled` attribute.
+### The `of S` filter
+Add `of S` to `:nth-child()` and `:nth-last-child()` to count only the siblings that match the filter:
 
 ```css
-.btn[disabled] {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* 或者直接使用伪类 */
-.btn:disabled {
-  background-color: #ccc;
+.row:nth-child(2n of .active, [data-pinned]) {
+  background-color: #eef;
 }
 ```
+
+Filters accept a comma-separated list of complex selectors, so a filter can use descendant, child, and sibling combinators. Each filter applies to the sibling itself. The pseudo-class adds its own specificity to that of the most specific filter.
+
+## 3. Selector-list Pseudo-classes
+
+### `:is()` and `:where()`
+`:is(.card, .panel)` and `:where(.card, .panel)` match either selector. `:where()` contributes zero specificity, so it works well for styles that are easy to override; `:is()` and `:not()` use the specificity of their most specific argument.
+
+`:is()` and `:where()` skip an argument that is invalid or unsupported. They match no elements when every argument is skipped.
+
+### `:not()`
+`:not(.row.selected)` excludes an element that has both classes. Arguments can use descendant and child combinators and nest these pseudo-classes:
+
+```css
+.card:not(.disabled > .card, [hidden]) {
+  opacity: 1;
+}
+```
+
+An invalid or unsupported argument invalidates `:not()` and the selector that contains it.
+
+## 4. Relational Pseudo-class `:has()`
+
+`:has()` matches an element when a relative selector matches from it. The argument takes an optional leading combinator that anchors the search:
+
+| Argument | Matches when |
+| --- | --- |
+| `:has(.active)` | a descendant matches `.active` |
+| `:has(> .open)` | a direct child matches `.open` |
+| `:has(+ .next)` | the next element sibling matches `.next` |
+| `:has(~ .later)` | a following element sibling matches `.later` |
+
+```css
+.card:has(.badge) {
+  padding-right: 32rpx;
+}
+```
+
+Arguments accept a comma-separated list of complex selectors and may nest `:has()`. Pseudo-elements are outside the argument syntax, and an empty argument list is invalid. `:has()` contributes the specificity of its most specific argument on top of the compound that hosts it.
+
+Style invalidation follows the relation backwards. Changing an attribute, class, id, or pseudo-state re-evaluates the `:has()` hosts among the changed element, its ancestors, and their preceding siblings. Inserting or removing a node re-evaluates the hosts around the changed parent.
 
 ---
 

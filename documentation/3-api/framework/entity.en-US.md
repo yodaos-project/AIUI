@@ -77,6 +77,8 @@ if (card?.matches('[selected]')) {
 | `entity.scrollBy(options?)` | `Promise<EntityScrollResult>` | Scrolls by a distance with coordinate and animation options |
 | `entity.querySelector(selector)` | `Entity \| null` | Continues querying within the current entity subtree |
 | `entity.querySelectorAll(selector)` | `EntityList` | Queries all matches within the current entity subtree |
+| `entity.matches(selector)` | `boolean` | Tests whether the entity itself matches the selector |
+| `entity.closest(selector)` | `Entity \| null` | Returns the first matching entity, starting with itself and going up the rendered tree |
 
 ### Scrolling Method Parameters
 
@@ -132,6 +134,15 @@ Current behavior:
 const container = page.querySelector('#container');
 const title = container.querySelector('.title');
 const items = container.querySelectorAll('[selected]');
+```
+
+### `:scope` and the query root
+
+In `querySelector()` and `querySelectorAll()`, `:scope` refers to the query root: the page root for a Page query, and the receiving Entity for an Entity query.
+
+```javascript
+const container = page.querySelector('#container');
+const directItems = container.querySelectorAll(':scope > .item');
 ```
 
 ### Selector checks

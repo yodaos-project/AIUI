@@ -23,7 +23,7 @@ export default {
 };
 ```
 
-These fields remain available while the current Agent Worker is running. A new instance is created after the task stops and starts again, so this is not permanent storage.
+The same `AgentWorker` instance is reused for every `open` trigger within one Worker generation, so later lifecycle calls can still reach these fields. Only a new generation creates a new instance, so this is not permanent storage. To keep files across generations, use `navigator.storage.getDirectory()` to write them into OPFS, which is shared with the Pages of the same Agent.
 
 ## Wait for Asynchronous Work
 
@@ -80,6 +80,7 @@ The `AgentWorker` instance is not an `EventTarget`; use `self` when you need `ad
 - `this.navigator` and the global `navigator` are the same object.
 - Global `self` and `globalThis` refer to the Agent Worker global object, not the `this` value used by `onOpen()`.
 - Every `open` trigger calls `onOpen()`; overlapping asynchronous work is not merged automatically.
+- Every `open` trigger within one Worker generation reuses the same `AgentWorker` instance; a new generation creates a new instance.
 - Agent Workers support `fetch` and `WebSocket`. Register asynchronous work in short-lived tasks with `event.waitUntil()` and release unused connections when stopping.
 
 For declarations and lifetime configuration, see [Agent Worker Development](/AIUI/framework/open-agent-format-agent-worker).

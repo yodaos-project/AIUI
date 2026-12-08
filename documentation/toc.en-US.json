@@ -545,6 +545,18 @@
         ]
       },
       {
+        "id": "primitives",
+        "label": "Primitives",
+        "expanded": true,
+        "children": [
+          { "id": "box", "label": "<box>", "docId": "box", "docPath": "2-components/box.en-US.md" },
+          { "id": "sphere", "label": "<sphere>", "docId": "sphere", "docPath": "2-components/sphere.en-US.md" },
+          { "id": "plane", "label": "<plane>", "docId": "plane", "docPath": "2-components/plane.en-US.md" },
+          { "id": "line", "label": "<line>", "docId": "line", "docPath": "2-components/line.en-US.md" },
+          { "id": "point", "label": "<point>", "docId": "point", "docPath": "2-components/point.en-US.md" }
+        ]
+      },
+      {
         "id": "location-components",
         "label": "Location Components",
         "expanded": true,

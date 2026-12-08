@@ -51,6 +51,16 @@ AIUI 提供一组内置 UI 组件，用于通过 WXML 构建界面。
 
 - 用[三维模型](/AIUI/components/model)展示模型和动画。
 
+## 基础几何体
+
+- [Box](/AIUI/components/box)：显示长方体的三维几何体。
+- [Sphere](/AIUI/components/sphere)：显示球体或部分球面。
+- [Plane](/AIUI/components/plane)：在 XY 平面上显示矩形。
+- [Line](/AIUI/components/line)：用带厚度的线段连接三维坐标点。
+- [Point](/AIUI/components/point)：在三维预览中显示球形标记。
+
+在 `usingComponents` 中注册同名自定义组件时，自定义组件优先于内置几何体。
+
 ## Location Components
 
 - [Map](/AIUI/components/map)：使用 MVT 瓦片绘制地图。

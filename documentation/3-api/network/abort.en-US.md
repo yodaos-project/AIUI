@@ -44,7 +44,7 @@ Returns a new signal that is already aborted. The original reason is preserved, 
 
 #### `AbortSignal.timeout(milliseconds)`
 
-Returns a signal that aborts with `TimeoutError` after the given time. Accepts 0 through 4,294,967,295 milliseconds and discards the fractional part.
+Returns a signal that aborts with `TimeoutError` after the given time. Accepts 0 through 4,294,967,295 milliseconds and discards the fractional part. A zero delay still aborts asynchronously.
 
 #### `AbortSignal.any(signals)`
 

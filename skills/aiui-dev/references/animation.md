@@ -36,8 +36,23 @@ effects retain their final values without continuously requesting frames.
 - Duration / delay use `ms` or `s`; delay may be negative, duration may not.
 - Iteration count accepts numbers or `infinite`; direction is `normal`, `reverse`, `alternate`, or `alternate-reverse`.
 - Fill mode is `none`, `forwards`, `backwards`, or `both`.
-- Timing supports `linear`, the `ease` family, `cubic-bezier()`, `step-start`, `step-end`, and `steps()`. `steps(n, jump-none)` requires `n >= 2`; other steps require positive integers.
+- `animation-play-state` accepts `running` (default) and `paused`. A comma-separated play-state list repeats to match `animation-name` in order, and each `animation` shorthand item can include `running` or `paused`. Pausing during a positive delay also holds the remaining delay.
+- Timing supports `linear`, `linear()`, the `ease` family, `cubic-bezier()`, `step-start`, `step-end`, and `steps()`. `steps(n, jump-none)` requires `n >= 2`; other steps require positive integers.
 - Zero duration or iteration count completes after delay without continuous playback.
+
+`linear()` gives piecewise interpolation between two or more easing stops. Each
+stop gives an output number and up to two input percentages; two percentages
+hold the output constant across that interval. Omitted endpoint positions default
+to `0%` and `100%`, and omitted interior positions are evenly spaced.
+
+```css
+.fade {
+  animation: fade-in 1s linear(0, 0.2, 1) both;
+}
+.panel {
+  transition: opacity 400ms linear(0, 0.4 25% 60%, 0.7 60%, 1);
+}
+```
 
 ```xml
 <view class="status" bindanimationstart="onAnimation"
@@ -135,6 +150,67 @@ radii, background-position, visibility, opacity, and 2D transform/origin can
 animate. Keep endpoint transform types and order compatible for continuous
 interpolation; incompatible values switch at the interval midpoint.
 
-3D transforms, perspective, a third transform-origin component, and
-`animation-play-state` are unsupported. Min/max sizes, flex/grid controls, gap,
-shadow, filter, clip, and outline do not interpolate.
+These properties also interpolate:
+
+- `min-width`, `min-height`, `max-width`, `max-height`
+- `gap`, `row-gap`, `column-gap`
+- `flex`, `flex-grow`, `flex-shrink`, `flex-basis`
+- `grid`, `grid-template`, `grid-template-columns`, `grid-template-rows`, `grid-auto-columns`, `grid-auto-rows`
+- `outline`, `outline-width`, `outline-color`, `outline-offset`
+- `box-shadow`
+- `filter`
+- `clip-path`
+
+Grid track lists interpolate only when the repetition kind or count and the
+track structure match. A shorter shadow list uses transparent zero-size shadows
+for its missing entries, and a shorter filter list uses neutral functions from
+the longer list; each present pair must use the same function. Otherwise the
+pair switches discretely at the interval midpoint.
+
+## 3D Primitives And Scene Lighting
+
+`rotateX()` and `rotateY()` in `-ink-mesh-transform` rotate a 3D primitive
+around its center. The ordinary 2D transforms move or scale the component on
+the page. Both kinds work with `@keyframes` and `transition`.
+
+```css
+.spin {
+  animation: spin 3s linear infinite;
+}
+@keyframes spin {
+  from { -ink-mesh-transform: rotateX(-18deg) rotateY(0deg); }
+  to { -ink-mesh-transform: rotateX(-18deg) rotateY(360deg); }
+}
+```
+
+The `scene-light-*` properties animate color, intensity, and direction over
+time. Declare the initial light with the same properties; see
+[wxss](./wxss.md#scene-lighting).
+
+```css
+:root {
+  scene-light-ambient-intensity: 0.25;
+  animation: sunlight 6s ease-in-out infinite alternate;
+}
+@keyframes sunlight {
+  from {
+    scene-light-directional-color: #fff3d9;
+    scene-light-directional-intensity: 1.6;
+    scene-light-direction: -1 1 2;
+  }
+  to {
+    scene-light-directional-color: #ff935d;
+    scene-light-directional-intensity: 0.7;
+    scene-light-direction: 1 0.2 2;
+  }
+}
+```
+
+Use `transition` to ease between lighting values when a style changes. On a
+spatial Page, declare the transition on `:root` so the change reaches the
+entire scene.
+
+3D transforms are otherwise unsupported: `perspective`, `translateZ`,
+`translate3d`, `rotate3d`, `scaleZ`, `scale3d`, and `matrix3d` are
+rejected, as is a third `transform-origin` component. `rotateZ()` is a
+supported 2D alias of `rotate()`.

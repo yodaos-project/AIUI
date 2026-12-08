@@ -97,6 +97,8 @@ observer.observe({ type: 'measure', buffered: true });
 
 可在 Page 或 Agent Worker 中使用，调用 `callback(list, observer, options)`。首次投递可能通过 `options.droppedEntriesCount` 报告因时间线达到上限而移除的已订阅类型条目数量。
 
+内置 `performance` 模块导出的构造器与全局构造器相同。每个观察器订阅所在 Realm 的全局时间线。
+
 #### `supportedEntryTypes`
 
 冻结的列表，包含 `'mark'` 和 `'measure'`。
@@ -105,16 +107,19 @@ observer.observe({ type: 'measure', buffered: true });
 
 用 `{ entryTypes }` 指定多种类型，或用 `{ type, buffered? }` 指定单一类型。选项无效或冲突会抛出 `TypeError`。同一观察器换用另一种选项形式时抛出 `InvalidModificationError`，断开后也一样。
 
+- `observe({ entryTypes })` 会把订阅替换为可迭代对象中的受支持类型。如果没有选中任何受支持的类型，则保留现有订阅。
+- `observe({ type, buffered? })` 添加或更新单个受支持类型。每次设置 `buffered: true` 时，也会将该类型仍保留的条目加入队列。
+
 #### `takeRecords()`
 
 按入队顺序返回记录并清空队列，保留订阅。
 
 #### `disconnect()`
 
-停止订阅并丢弃待投递条目。
+停止订阅并丢弃待投递条目。再次订阅时沿用原来的选项形式。清除性能时间线后，已加入观察器队列的条目仍可投递。
 
 ### `PerformanceObserverEntryList`
 
 #### `getEntries()`、`getEntriesByType(type)` 与 `getEntriesByName(name, type?)`
 
-读取本次回调中的条目，可按类型或名称筛选。
+读取本次回调中的条目，可按类型或名称筛选。条目与 `performance.mark()` 和 `performance.measure()` 返回的原对象相同，结果按 `startTime` 排序。

@@ -124,6 +124,10 @@ console.log(blob.type, blob.size);
 An omitted or unsupported `type` falls back to `image/png`; JPEG composites
 transparent pixels over black, while PNG preserves the alpha channel.
 
+On the Web, creating a Canvas or reading pixels can throw
+`MemoryBudgetExceeded`. Use a smaller canvas or read a smaller region if you
+hit the limit.
+
 ## Measure text and configure rounded corners
 
 ```javascript
@@ -263,7 +267,7 @@ This is the primary drawing context interface, providing a rich set of propertie
 
 - **`drawImage(image, ...args)`**: Draws an image or another canvas. Supports 3, 5, or 9 parameters.
 - **`createImageData(w, h)`**: Creates a new blank `ImageData`.
-- **`getImageData(x, y, w, h)`**: Gets pixel data for the specified area.
+- **`getImageData(x, y, w, h)`**: Gets pixel data for the specified area. On the Web this can throw `MemoryBudgetExceeded`; read a smaller region instead.
 - **`putImageData(data, x, y)`**: Puts pixel data back onto the canvas.
 
 #### Canvas

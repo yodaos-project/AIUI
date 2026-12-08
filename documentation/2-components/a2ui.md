@@ -77,6 +77,92 @@ if (context) {
 
 需要移除当前生成的界面时，调用 `context.clear()`。
 
+## 更新数据模型
+
+除了组件列表，v0.9 的 `updateDataModel` 指令可以按 JSON Pointer 语义修改某个 surface 的数据模型：
+
+```json
+{
+  "version": "v0.9",
+  "updateDataModel": {
+    "surfaceId": "main",
+    "path": "/profile/name",
+    "value": "Alex"
+  }
+}
+```
+
+`path` 的规则如下：
+
+- 省略 `path`、使用空字符串 `""` 或使用 `/` 时，整体替换目标 surface 的数据模型。
+- 其他取值必须是以 `/` 开头的 JSON Pointer，例如 `/profile/name` 或 `/items/0`。Pointer 片段遵循 JSON Pointer 转义规则，`~1` 还原为 `/`，`~0` 还原为 `~`。
+- 沿对象路径写入时，会按需自动补齐缺失的中间对象节点，因此 `/profile/location` 这样的写入可以初始化空数据模型。
+- 省略 `value` 表示删除目标字段或数组项，而不是写入 JSON `null`；显式传入 `"value": null` 时写入空值。根路径例外：省略 `value` 会把整个数据模型置为 `null`。
+- 无法解析的路径会被安全地忽略：数据模型保持不变，并记录一条警告日志。尤其是数组下标必须已经存在。
+
+下面的指令删除当前数据模型中的 `profile.name`：
+
+```json
+{
+  "version": "v0.9",
+  "updateDataModel": {
+    "surfaceId": "main",
+    "path": "/profile/name"
+  }
+}
+```
+
+下面的指令整体替换 `main` 的数据模型：
+
+```json
+{
+  "version": "v0.9",
+  "updateDataModel": {
+    "surfaceId": "main",
+    "path": "/",
+    "value": {
+      "profile": {
+        "name": "Alex"
+      }
+    }
+  }
+}
+```
+
+## 接收交互事件
+
+用 `bindaction` 绑定页面处理函数，接收 A2UI 组件发出的交互请求：
+
+```xml
+<a2ui id="answer" bindaction="onAction" />
+```
+
+```javascript
+export default {
+  onAction(event) {
+    // 将 event.detail 转发给 agent，或处理允许的本地函数。
+    this.postMessage(event.detail);
+  }
+};
+```
+
+`event.detail.action` 包含以下字段：
+
+| 字段 | 说明 |
+| --- | --- |
+| `name` | 交互名称。 |
+| `surfaceId` | 触发交互的 surface 标识。 |
+| `sourceComponentId` | 触发交互的组件标识。 |
+| `timestamp` | ISO 格式的时间戳。 |
+| `context` | 解析后的上下文数据。 |
+
+`context` 中的相对路径按模板条目的数据解析，以 `/` 开头的路径按 surface 的数据模型解析。
+
+`bindaction` 是组件事件绑定接口，不是 A2UI 协议字段。宿主通过它接收两类出站请求：
+
+- `Button.action.event` 发出标准的 `{ version, action }` 消息，`action` 即上面的 `event.detail.action`。
+- `Button.action.functionCall` 发出宿主请求消息，顶层字段是 `functionCall`，有意与标准的 `{ version, action }` 消息区分；消息还带有 `surfaceId` 和 `sourceComponentId`。这类消息只表达函数调用意图，不会执行任意 JavaScript。应用需要实现并放行对应的函数，遇到未实现的函数应报告错误，而不是求值执行。
+
 ## 属性
 
 | 属性 | 类型 | 默认值 | 说明 |

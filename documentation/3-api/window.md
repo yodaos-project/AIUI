@@ -74,6 +74,29 @@ AIUI 会将部分 Web API 显式挂载到 `window`，但不要据此推断每个
 
 Agent Worker 使用独立的全局作用域，不提供 `Window`。有关 Worker 全局对象和生命周期，请参阅 [AgentWorker](/AIUI/api/framework-agent-worker)。
 
+## Web API 兼容性
+
+Page 与 Agent Worker 各自可以使用的 Web API 如下。
+
+| API 分组 | Page | Agent Worker | 说明 |
+| --- | --- | --- | --- |
+| 几何（`DOMRect`、`DOMRectReadOnly`、`DOMPoint`、`DOMPointReadOnly`、`DOMQuad`） | 支持 | 支持 | `dom` 模块也导出这些构造器。 |
+| 媒体查询（`matchMedia`、`MediaQueryList`、`MediaQueryListEvent`） | 支持 | 不支持 | 仅 Page；支持 AIUI 的 WXSS 媒体查询子集。 |
+| CSS 特性查询（`CSS.supports()`） | 支持 | 不支持 | 与 WXSS `@supports` 使用相同的判断。 |
+
+## 检查 WXSS 特性支持
+
+使用 `CSS.supports()` 查询运行环境是否支持某个 WXSS 属性值或选择器。在 Page 中，`CSS` 与 `window.CSS` 指向同一个对象，WXSS 的 `@supports` 规则使用相同的判断。
+
+```javascript
+const gridSupported = CSS.supports('display', 'grid');
+const selectorSupported = CSS.supports('selector(view:first-of-type)');
+```
+
+单参数形式接受声明条件和 `selector()` 查询，也可以使用 `not`、`and`、`or` 以及括号组合。当前支持基于 WXSS 属性和值语法的查询。字体能力查询返回 `false`。
+
+`CSS.supports()` 仅在 Page 中可用，Agent Worker 不提供。
+
 ## 发送自定义事件
 
 在 Page 或 Agent Worker 中，可用 `CustomEvent` 向 `EventTarget` 上的监听器传递数据。
@@ -159,6 +182,10 @@ reject，编码队列已满时会以 `EncodingError` reject。
 
 只读，返回传入的原始值，对象身份保持一致。
 
+#### `initCustomEvent(type, bubbles?, cancelable?, detail?)`
+
+旧版方法，可在事件派发之外重新初始化事件。新代码应使用构造器。
+
 ### `DOMRect` 和 `DOMRectReadOnly`
 
 #### 构造函数
@@ -167,7 +194,54 @@ reject，编码队列已满时会以 `EncodingError` reject。
 
 #### 边界和快照
 
-`top`、`right`、`bottom` 和 `left` 根据坐标和尺寸计算，包含尺寸为负数的情况。`DOMRect.fromRect(value?)` 和 `DOMRectReadOnly.fromRect(value?)` 复制坐标和尺寸。`toJSON()` 返回坐标、尺寸及计算出的边界。
+`top`、`right`、`bottom` 和 `left` 根据坐标和尺寸计算，包含尺寸为负数的情况，并随 `DOMRect` 的坐标或尺寸变化而更新。坐标和尺寸使用 JavaScript 数值转换，可以保存 `NaN`、无穷值和带符号的零。
+
+`DOMRect.fromRect(value?)` 和 `DOMRectReadOnly.fromRect(value?)` 复制坐标和尺寸。`toJSON()` 返回坐标、尺寸及计算出的边界。
+
+`dom` 模块也导出 `DOMRect` 和 `DOMRectReadOnly` 构造器。
+
+### `DOMPoint` 和 `DOMPointReadOnly`
+
+#### 构造函数
+
+`new DOMPoint(x?, y?, z?, w?)` 与 `new DOMPointReadOnly(x?, y?, z?, w?)` 将省略或传入 `undefined` 的坐标按 `(0, 0, 0, 1)` 取默认值。坐标遵循 JavaScript 数值转换规则，保留双精度，包括 `NaN`、无穷值和带符号的零。
+
+#### 属性
+
+`DOMPoint` 继承自 `DOMPointReadOnly`。`x`、`y`、`z` 和齐次坐标 `w` 在 `DOMPoint` 上可写，在 `DOMPointReadOnly` 上只读。
+
+#### 方法
+
+- `DOMPoint.fromPoint(point?)` 和 `DOMPointReadOnly.fromPoint(point?)` 从点或坐标字典复制数据，创建对应类的新实例。
+- `matrixTransform(matrix?)` 返回新的 `DOMPoint`。可以传入 `DOMMatrix`、`DOMMatrixReadOnly`，或包含 `a` 到 `f` 的二维别名或 `m11` 到 `m44` 的 4×4 矩阵分量的字典。默认使用单位矩阵。
+- `toJSON()` 返回包含 `x`、`y`、`z` 和 `w` 的普通对象。
+
+### `DOMQuad`
+
+#### 构造函数
+
+`new DOMQuad(p1?, p2?, p3?, p4?)` 复制四个顶点。每个顶点可以是点或坐标字典，省略时使用 `(0, 0, 0, 1)`。
+
+#### 属性
+
+`p1` 到 `p4` 是对可变 `DOMPoint` 对象的只读引用。修改其中任意一个点会更新四边形。
+
+#### 方法
+
+- `DOMQuad.fromRect(rect?)` 从矩形或矩形字典创建四边形，顶点从 `(x, y)` 开始，依次沿宽度和高度排列。
+- `DOMQuad.fromQuad(quad?)` 复制四边形或包含 `p1` 到 `p4` 的字典。
+- `getBounds()` 根据四对 `x` 和 `y` 坐标返回新的轴对齐 `DOMRect`。
+- `toJSON()` 返回包含四个顶点坐标快照的普通对象。
+
+#### 示例
+
+```javascript
+const point = new DOMPointReadOnly(5, 4);
+const moved = point.matrixTransform({ m41: 10, m42: 20 });
+const quad = new DOMQuad(point, { x: 15, y: 4 }, moved, { x: 5, y: 24 });
+const bounds = quad.getBounds();
+console.log(bounds.width, bounds.height); // 10, 20
+```
 
 ### 定时器
 
@@ -187,4 +261,16 @@ reject，编码队列已满时会以 `EncodingError` reject。
 
 #### `new MediaQueryListEvent(type, init?)`
 
-创建带 `media` 和 `matches` 的事件，默认值为空字符串和 `false`。可选的 `bubbles`、`cancelable` 和 `composed` 均默认为 `false`。
+创建带 `media` 和 `matches` 的事件，默认值为空字符串和 `false`。可选的 `bubbles`、`cancelable` 和 `composed` 均默认为 `false`。当 `cancelable` 为 `true` 时，调用 `preventDefault()` 会将 `defaultPrevented` 设为 `true`。
+
+### `CSS.supports()`
+
+#### `CSS.supports(property, value)`
+
+两参数形式，检查运行环境是否支持某个 WXSS 属性值。两个参数都是 `string`。
+
+#### `CSS.supports(condition)`
+
+单参数形式，`condition` 是声明条件或 `selector()` 查询。
+
+**返回值**：`boolean`。

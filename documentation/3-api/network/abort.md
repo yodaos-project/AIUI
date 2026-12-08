@@ -44,7 +44,7 @@ try {
 
 #### `AbortSignal.timeout(milliseconds)`
 
-返回到时后以 `TimeoutError` 取消的信号。时间以毫秒计，有效范围为 0 到 4,294,967,295，小数部分舍去。
+返回到时后以 `TimeoutError` 取消的信号。时间以毫秒计，有效范围为 0 到 4,294,967,295，小数部分舍去。延迟为零时也会异步取消。
 
 #### `AbortSignal.any(signals)`
 

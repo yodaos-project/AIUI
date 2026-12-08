@@ -75,6 +75,29 @@ AIUI explicitly mounts a subset of Web APIs on `window`. Do not assume that ever
 
 Agent Workers use a separate global scope and do not provide `Window`. See [AgentWorker](/AIUI/api/framework-agent-worker) for its global object and lifecycle.
 
+## Web API Compatibility
+
+The table below lists the Web APIs available in a Page and in an Agent Worker.
+
+| API group | Page | Agent Worker | Notes |
+| --- | --- | --- | --- |
+| Geometry (`DOMRect`, `DOMRectReadOnly`, `DOMPoint`, `DOMPointReadOnly`, `DOMQuad`) | Yes | Yes | The `dom` module also exports these constructors. |
+| Media queries (`matchMedia`, `MediaQueryList`, `MediaQueryListEvent`) | Yes | No | Page only; supports AIUI's WXSS media query subset. |
+| CSS feature queries (`CSS.supports()`) | Yes | No | Shares checks with WXSS `@supports`. |
+
+## Check WXSS Feature Support
+
+Use `CSS.supports()` to query whether the runtime supports a WXSS property value or selector. In a Page, `CSS` and `window.CSS` refer to the same object, and WXSS `@supports` rules use the same checks.
+
+```javascript
+const gridSupported = CSS.supports('display', 'grid');
+const selectorSupported = CSS.supports('selector(view:first-of-type)');
+```
+
+The one-argument form accepts declaration conditions and `selector()` queries, and can combine them with `not`, `and`, `or`, and parentheses. The checks use the supported WXSS property and value syntax. Font capability queries return `false`.
+
+`CSS.supports()` is available in a Page only; Agent Workers do not provide it.
+
 ## Send a custom event
 
 In a Page or Agent Worker, use `CustomEvent` to send data to listeners on an `EventTarget`.
@@ -160,6 +183,10 @@ Creates an event of the given type. `init.detail` is the value received by liste
 
 Read-only. Returns the original value, preserving object identity.
 
+#### `initCustomEvent(type, bubbles?, cancelable?, detail?)`
+
+The legacy method reinitializes the event outside dispatch. Prefer the constructor for new code.
+
 ### `DOMRect` and `DOMRectReadOnly`
 
 #### Constructors
@@ -168,7 +195,54 @@ Read-only. Returns the original value, preserving object identity.
 
 #### Edges and snapshots
 
-`top`, `right`, `bottom`, and `left` are computed from position and size, including negative sizes. `DOMRect.fromRect(value?)` and `DOMRectReadOnly.fromRect(value?)` copy coordinates and dimensions. `toJSON()` returns the coordinates, dimensions, and computed edges.
+`top`, `right`, `bottom`, and `left` are computed from position and size, including negative sizes, and update when a `DOMRect` changes. The coordinates and dimensions use JavaScript numeric conversion and can hold `NaN`, infinities, and signed zero.
+
+`DOMRect.fromRect(value?)` and `DOMRectReadOnly.fromRect(value?)` copy coordinates and dimensions. `toJSON()` returns the coordinates, dimensions, and computed edges.
+
+The `dom` module also exports the `DOMRect` and `DOMRectReadOnly` constructors.
+
+### `DOMPoint` and `DOMPointReadOnly`
+
+#### Constructors
+
+`new DOMPoint(x?, y?, z?, w?)` and `new DOMPointReadOnly(x?, y?, z?, w?)` default omitted or `undefined` coordinates to `(0, 0, 0, 1)`. Coordinates use JavaScript numeric conversion and retain double precision, including `NaN`, infinities, and signed zero.
+
+#### Properties
+
+`DOMPoint` extends `DOMPointReadOnly`. Its `x`, `y`, `z`, and homogeneous `w` coordinates are writable. The same properties are read-only on `DOMPointReadOnly`.
+
+#### Methods
+
+- `DOMPoint.fromPoint(point?)` and `DOMPointReadOnly.fromPoint(point?)` copy a point or coordinate dictionary into a new instance of the corresponding class.
+- `matrixTransform(matrix?)` returns a new `DOMPoint`. Pass a `DOMMatrix`, a `DOMMatrixReadOnly`, or a dictionary with 2D aliases `a` through `f` or 4×4 components `m11` through `m44`. The default matrix is the identity.
+- `toJSON()` returns a plain object with `x`, `y`, `z`, and `w`.
+
+### `DOMQuad`
+
+#### Constructor
+
+`new DOMQuad(p1?, p2?, p3?, p4?)` copies its four corner inputs. Each input can be a point or a coordinate dictionary. An omitted corner uses `(0, 0, 0, 1)`.
+
+#### Properties
+
+`p1` through `p4` are read-only references to mutable `DOMPoint` objects. Editing one of those points updates the quadrilateral.
+
+#### Methods
+
+- `DOMQuad.fromRect(rect?)` creates a quad from a rectangle or rectangle dictionary, starting at `(x, y)` and following the width and height in order.
+- `DOMQuad.fromQuad(quad?)` copies a quad or a dictionary with `p1` through `p4`.
+- `getBounds()` returns a new axis-aligned `DOMRect` from the four `x` and `y` pairs.
+- `toJSON()` returns a plain object containing the four coordinate snapshots.
+
+#### Example
+
+```javascript
+const point = new DOMPointReadOnly(5, 4);
+const moved = point.matrixTransform({ m41: 10, m42: 20 });
+const quad = new DOMQuad(point, { x: 15, y: 4 }, moved, { x: 5, y: 24 });
+const bounds = quad.getBounds();
+console.log(bounds.width, bounds.height); // 10, 20
+```
 
 ### Timers
 
@@ -188,4 +262,16 @@ Evaluates a comma-separated query list. It matches if any entry matches. The ret
 
 #### `new MediaQueryListEvent(type, init?)`
 
-Creates an event with `media` and `matches`, which default to an empty string and `false`. The optional `bubbles`, `cancelable`, and `composed` flags default to `false`.
+Creates an event with `media` and `matches`, which default to an empty string and `false`. The optional `bubbles`, `cancelable`, and `composed` flags default to `false`. When `cancelable` is `true`, calling `preventDefault()` sets `defaultPrevented`.
+
+### `CSS.supports()`
+
+#### `CSS.supports(property, value)`
+
+The two-argument form checks whether the runtime supports a WXSS property value. Both arguments are `string`.
+
+#### `CSS.supports(condition)`
+
+The one-argument form takes a `condition` that is a declaration condition or a `selector()` query.
+
+**Return value**: `boolean`.

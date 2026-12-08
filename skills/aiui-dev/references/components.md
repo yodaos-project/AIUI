@@ -15,6 +15,7 @@ This index is aligned with `ink/packages/ink-builtin-components/src/lib.rs`. It 
 | `<fragment>` | View-compatible grouping container. | [View aliases](./components/view.md#aliases) |
 | `<slot>` | View-backed slot placeholder used in component composition. | [View aliases](./components/view.md#aliases) |
 | `<card>` | Cover, title, body, and footer composition. | [Card](./components/card.md) |
+| `<modal>` | Panel shown above the page with a translucent backdrop. | [Modal](./components/modal.md) |
 
 ## Date
 
@@ -63,6 +64,19 @@ This index is aligned with `ink/packages/ink-builtin-components/src/lib.rs`. It 
 | `<image>` | Local or remote image. | [Image](./components/image.md) |
 | `<video>` | Video playback and playback events. | [Video](./components/video.md) |
 | `<lottie-view>` | Lottie animation asset. | [Lottie View](./components/lottie-view.md) |
+| `<model>` | glTF 2.0 model with clip playback. | [Model](./components/model.md) |
+
+## Primitives
+
+Built-in 3D geometry for building a simple scene on a page.
+
+| Component | Purpose | Detail |
+| --- | --- | --- |
+| `<box>` | Cuboid with configurable dimensions and subdivisions. | [Box](./components/box.md) |
+| `<sphere>` | Sphere or spherical section. | [Sphere](./components/sphere.md) |
+| `<plane>` | Flat rectangle in the XY plane. | [Plane](./components/plane.md) |
+| `<line>` | Polyline through 3D points. | [Line](./components/line.md) |
+| `<point>` | Spherical marker at the scene center. | [Point](./components/point.md) |
 
 ## Location
 
@@ -86,7 +100,7 @@ This index is aligned with `ink/packages/ink-builtin-components/src/lib.rs`. It 
 
 ## Internal Registration
 
-`#text` is also registered by the runtime but represents parsed text nodes. It must not be written directly in WXML or `.ink` templates and is therefore excluded from the 37 authorable tags above.
+`#text` is also registered by the runtime but represents parsed text nodes. It must not be written directly in WXML or `.ink` templates and is therefore excluded from the 44 authorable tags above.
 
 ## Shared Rules
 
@@ -94,3 +108,4 @@ This index is aligned with `ink/packages/ink-builtin-components/src/lib.rs`. It 
 - Generic tap handling such as `bindtap` and `catchtap` is provided by the framework rather than each component.
 - Use WXSS for layout, size, spacing, borders, colors, and Flexbox behavior unless the component detail defines a dedicated property.
 - A registered familiar tag does not imply full browser or WeChat behavior. In particular, view-backed aliases add no behavior beyond their documented container role.
+- The primitive tags `<box>`, `<sphere>`, `<plane>`, `<line>`, and `<point>` are overridable. When a Page registers a custom component under one of those tags in `usingComponents`, the tag resolves to that custom component instead.

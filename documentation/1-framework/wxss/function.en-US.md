@@ -7,7 +7,7 @@ The following are the functions most commonly used in WXSS development and their
 ## 1. Calculation and Variables
 
 ### `calc()`
-Calculates sizes and spacing. Currently supports two operands joined by `+` or `-`, with spaces on both sides of the operator. Multiplication, division, and nested expressions are unsupported.
+Calculates sizes and spacing. The `+` and `-` operators require whitespace on both sides, and the operands must share one type: lengths with lengths, percentages with percentages, and numbers with numbers.
 
 ```css
 .container {
@@ -17,7 +17,21 @@ Calculates sizes and spacing. Currently supports two operands joined by `+` or `
 }
 ```
 
-Operands can be compatible lengths or two percentages. Ordinary sizes and spacing do not support mixed percentages and lengths such as `width: calc(100% - 20px)`. Use viewport lengths such as `calc(100vw - 20px)` or layout spacing instead.
+Lengths with different units can be combined. Division takes a nonzero unitless divisor, and multiplication accepts a unitless factor on either side, as in `calc((50vw - 1rem) * 2)`. `calc()` can nest. Ordinary size and spacing calculations must produce a length or a percentage, so mixed percentage-and-length expressions such as `width: calc(100% - 20px)` are invalid.
+
+### `min()`, `max()`, and `clamp()`
+`min()` and `max()` pick the smallest or largest of several values, and `clamp(min, value, max)` keeps a value within bounds. They nest as well:
+
+```css
+.panel {
+  width: clamp(200px, calc((50vw - 1rem) * 2), 600px);
+  margin-left: min(10%, calc(24% / 2));
+  padding: max(8px, 0.5em);
+  opacity: calc(0.4 + 0.3);
+}
+```
+
+A negative calculated `padding` or `gap` clamps to zero, while negative margins and offsets remain valid. Write addition with zero as `calc(0px + 5px)`; `width: 0` also stays valid.
 
 ### `var()`
 Used to reference the value of a custom property, also known as a CSS variable.
@@ -79,12 +93,24 @@ Cross-element sharing, `element-shared`, fixed random sources, and full browser 
 
 ## 2. Visual Effects
 
-### `linear-gradient()`
-Creates a linear gradient background.
+### `linear-gradient()` and `radial-gradient()`
+Create gradient backgrounds. Each stop accepts up to two positions, so `red 0% 40%` keeps the color red between those positions. Two colors that share a position form a hard edge.
 
 ```css
 .header {
   background: linear-gradient(180deg, #40FF5E 0%, #06a954 100%);
+}
+
+.stripes {
+  background-image: linear-gradient(to right, red 0% 40%, blue 40% 100%);
+}
+```
+
+A radial gradient can set an explicit circle or ellipse radius and uses `at` for the center. An explicit circle takes one positive length; an ellipse takes two positive lengths or percentages for the horizontal and vertical radii. A single radius implies a circle and two radii imply an ellipse. Calculated lengths work when they resolve to a finite, positive radius.
+
+```css
+.spotlight {
+  mask-image: radial-gradient(ellipse 40% 24px at 60% 50%, white 0% 60%, transparent 100%);
 }
 ```
 
@@ -94,6 +120,41 @@ Defines a color with transparency.
 ```css
 .mask {
   background-color: rgba(0, 0, 0, 0.6);
+}
+```
+
+### `filter` functions
+The `filter` property accepts a list of these functions. Use `filter: none` to clear all effects:
+
+- `drop-shadow()`
+- `blur()`
+- `grayscale()`
+- `saturate()`
+- `sepia()`
+- `hue-rotate()`
+- `invert()`
+- `opacity()`
+- `contrast()`
+- `brightness()`
+
+```css
+.card {
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.24)) saturate(120%);
+}
+```
+
+`grayscale()`, `saturate()`, `sepia()`, `invert()`, `opacity()`, `contrast()`, and `brightness()` accept nonnegative numbers or percentages and default to `1` (`100%`). `grayscale()`, `sepia()`, `invert()`, and `opacity()` are capped at `100%`. For `saturate()`, `0` removes color saturation and values above `100%` increase it.
+
+`hue-rotate()` accepts an angle in `deg`, `rad`, `grad`, or `turn`, or a unitless `0`, and defaults to `0deg`. Hue rotation, saturation, and sepia preserve alpha and run in declaration order with the other functions in the list.
+
+`blur()` accepts a nonnegative length and defaults to `0px`. `drop-shadow()` takes two offset lengths, an optional nonnegative blur length, and an optional color placed before or after the lengths; the blur defaults to `0px` and the color defaults to `currentColor`. In a filter list with `saturate()` or an active `sepia()` or `hue-rotate()`, the optional third drop-shadow length is the blur's standard deviation. `sepia(0)` and whole turns of `hue-rotate()` leave the other filters' behavior unchanged.
+
+### `linear()`
+A piecewise linear easing function for `animation-timing-function` and `transition-timing-function`. See [Animations and transforms](/AIUI/framework/wxss-animation) for the stop syntax and rules.
+
+```css
+.fade {
+  animation: fade-in 1s linear(0, 0.2, 1) both;
 }
 ```
 

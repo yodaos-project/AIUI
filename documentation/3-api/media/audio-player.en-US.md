@@ -238,7 +238,7 @@ AudioPlayer provides a set of listener methods to respond to playback state chan
 - **`onSeeked(callback)`**: Triggered when a seek operation completes and the audio is ready to continue playing.
 
 #### Error and Buffering Events
-- **`onError(callback)`**: Triggered when a decoding error, network error, or missing resource occurs during playback.
+- **`onError(callback)`**: Triggered when a decoding error, network error, or missing resource occurs during playback. The callback receives the playback error reason as a string; a host that denies a bulk audio transfer for memory reasons reports `MemoryBudgetExceeded`.
 - **`onWaiting(callback)`**: Triggered when network loading cannot keep up with playback speed, causing playback to pause and enter a buffering state.
 
 #### Remove Listeners

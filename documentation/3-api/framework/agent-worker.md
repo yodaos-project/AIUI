@@ -23,7 +23,7 @@ export default {
 };
 ```
 
-这些字段会在当前 Agent Worker 运行期间保留。任务停止后再次启动时会创建新实例，因此不能把它当作永久存储。
+同一个 Worker 代次（generation）内的每次 `open` 触发都会复用同一个 `AgentWorker` 实例，因此后续的生命周期调用仍然可以访问这些字段。只有进入新的代次才会创建新实例，因此不能把它当作永久存储；如果需要跨代次保留文件，请使用 `navigator.storage.getDirectory()` 写入 OPFS，它与同一 Agent 的 Page 共享。
 
 ## 等待异步任务完成
 
@@ -80,6 +80,7 @@ self.addEventListener('open', (event) => {
 - `this.navigator` 与全局 `navigator` 是同一个对象。
 - 全局 `self` 和 `globalThis` 指向 Agent Worker 的全局对象，不等于 `onOpen()` 中的 `this`。
 - `onOpen()` 每次触发都会调用，不会因为前一次异步操作仍在执行而自动合并。
+- 同一个 Worker 代次内的每次 `open` 触发复用同一个 `AgentWorker` 实例；新的代次会创建新实例。
 - Agent Worker 支持 `fetch` 和 `WebSocket`。短任务中的异步请求需要通过 `event.waitUntil()` 登记；关闭时释放不再需要的连接。
 
 Agent Worker 的声明方式和运行时长配置请参阅 [Agent Worker 开发](/AIUI/framework/open-agent-format-agent-worker)。

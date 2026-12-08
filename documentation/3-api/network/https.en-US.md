@@ -390,7 +390,9 @@ Returns a `ReadableStream<string>` of UTF-8 text chunks; a request with no body 
 - `new File(parts, name, options?)` adds `name` and `lastModified` to `Blob` data.
 - `new FormData()` manages form fields with `append()`, `set()`, `get()`, `getAll()`, `has()`, `delete()`, `entries()`, `keys()`, `values()`, and `forEach()`.
 
-When a `File` is appended without a filename override, `get()` and iteration return that same object. Supplying a different filename creates a new file for that entry. Iterators read entries as they advance.
+`append()` and `set()` accept a string, `Blob`, or `File`. When you omit `filename` or pass `undefined`, they store the original `File` object, and reads and iteration return that stored object.
+
+Supplying a filename creates a new `File` with that name, even when the filename matches the original name, and preserves the original bytes, type, and modification time. A plain `Blob` becomes a new `File` named `blob` by default. Iterators read entries as they advance.
 
 ### `Response`
 

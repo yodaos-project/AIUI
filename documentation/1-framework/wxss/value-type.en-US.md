@@ -12,6 +12,8 @@ In addition to standard web length units, WXSS also provides a responsive length
 - **`px`**: Page layout pixels. AIUI scales these values when the viewport uses a different design width.
 - **`vh` / `vw`**: A percentage of the viewport height or width.
 
+The remaining standard length units are also accepted: the absolute units `pt`, `pc`, `in`, `cm`, `mm`, and `Q` (quarter-millimeter, where `40Q` equals `1cm`), the relative units `%`, `rem`, `em`, `ex`, and `ch`, and the viewport units `vmin` and `vmax`.
+
 ```css
 .box {
   width: 375rpx; /* Half the viewport width */
@@ -22,7 +24,14 @@ In addition to standard web length units, WXSS also provides a responsive length
 
 ## 2. Color
 
-All standard CSS color definition formats are supported.
+The supported color forms are:
+
+- Hex literals: `#RGB`, `#RGBA`, `#RRGGBB`, `#RRGGBBAA`
+- `rgb()` / `rgba()`
+- `hsl()` / `hsla()`
+- `hwb()`
+- Named colors such as `red`, `white`, and `rebeccapurple`
+- `transparent`
 
 ```css
 .text {
@@ -33,7 +42,11 @@ All standard CSS color definition formats are supported.
 }
 ```
 
-`hwb(217 10% 85% / 95%)` sets hue, whiteness, blackness, and optional alpha. Separate the first three values with spaces.
+`rgb()` and `hsl()` accept the space-separated modern form with an optional slash alpha, and a `none` component resolves to zero. In this form HSL saturation and lightness take a number or a percentage, so `hsl(210 50 40)` and `hsl(210 50% 40%)` give the same color. The comma-separated forms also accept an optional alpha.
+
+`hwb(217 10% 85% / 95%)` sets hue, whiteness, blackness, and optional alpha. Separate the first three values with spaces. The hue accepts a number or a `deg`, `rad`, `grad`, or `turn` angle, `20` and `20%` are equivalent for whiteness and blackness, and negative values are treated as zero.
+
+`oklch()`, `lab()`, `lch()`, `color()`, and relative color syntax are not supported.
 
 ## 3. String
 
@@ -76,6 +89,8 @@ A pure number without a unit, used for ratios or opacity.
 }
 ```
 
+`opacity` also accepts a percentage, so `opacity: 50%` equals `opacity: 0.5`.
+
 ## 6. Functional
 
 A value generated dynamically through a function.
@@ -91,4 +106,4 @@ A value generated dynamically through a function.
 
 *For more details about value types, see [MDN CSS data types](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Types).*
 
-See [`random()` functions](/AIUI/framework/wxss-function) for supported random numbers, lengths, times, and percentages. `calc()` operands should be compatible lengths or two percentages; do not mix percentages and lengths in ordinary size or spacing declarations.
+See [`random()` functions](/AIUI/framework/wxss-function) for supported random numbers, lengths, times, and percentages. See [Functions](/AIUI/framework/wxss-function) for the syntax limits of `calc()`, `min()`, `max()`, and `clamp()`.

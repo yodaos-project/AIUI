@@ -77,6 +77,8 @@ if (card?.matches('[selected]')) {
 | `entity.scrollBy(options?)` | `Promise<EntityScrollResult>` | 使用坐标和动画方式滚动一段距离 |
 | `entity.querySelector(selector)` | `Entity \| null` | 在当前实体子树内继续查询 |
 | `entity.querySelectorAll(selector)` | `EntityList` | 在当前实体子树内查询全部匹配项 |
+| `entity.matches(selector)` | `boolean` | 检查当前实体是否匹配选择器 |
+| `entity.closest(selector)` | `Entity \| null` | 从当前实体开始沿渲染树向上查找，返回第一个匹配项 |
 
 ### 滚动方法参数
 
@@ -132,6 +134,15 @@ delete item.dataset.index;
 const container = page.querySelector('#container');
 const title = container.querySelector('.title');
 const items = container.querySelectorAll('[selected]');
+```
+
+### `:scope` 与查询根
+
+在 `querySelector()` 和 `querySelectorAll()` 中，`:scope` 表示查询根：Page 查询以页面根为准，Entity 查询以接收查询的当前实体为准。
+
+```javascript
+const container = page.querySelector('#container');
+const directItems = container.querySelectorAll(':scope > .item');
 ```
 
 ### 选择器匹配
