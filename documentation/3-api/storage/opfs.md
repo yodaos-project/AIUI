@@ -1,6 +1,6 @@
 # OPFS
 
-`navigator.storage` 提供当前 Agent 私有的 Origin Private File System（OPFS）。适合保存文件、二进制资源、离线缓存和体积超过简单键值数据的持久化内容。
+`navigator.storage` 提供当前 Agent 私有的 Origin Private File System（OPFS）。适合保存文件、二进制资源、离线缓存和体积超过简单键值数据的持久化内容。这棵文件树由同一 Agent 的 Page 和 Agent Worker 共享。
 
 ## 写入文件
 
@@ -40,9 +40,11 @@ await root.removeEntry('cache', { recursive: true });
 
 ## 可用性与当前行为
 
-- 每个 Agent 使用独立的 OPFS 文件树，与 `localStorage` 和 wx 存储相互独立。
-- 宿主未提供 OPFS 后端时，`navigator.storage` 方法会以 `NotSupportedError` 失败。
-- 当前提供实用型 OPFS 子集，并非完整浏览器 File System Access API。
+- 每个 Agent 拥有一棵私有的 OPFS 文件树，由它的 Page 和 Agent Worker 共享。
+- Worker 可以通过 `navigator.storage.getDirectory()` 打开这棵树；Page 关闭可写流并提交文件后，Worker 即可读到内容。
+- OPFS 数据与 `localStorage` 和 wx 存储数据相互独立。
+- 当前设备不支持持久文件存储时，`navigator.storage` 方法会以 `NotSupportedError` 失败。
+- 当前提供实用型 OPFS 子集。
 - `StorageManager` 与各种句柄不能通过构造函数直接创建。
 
 ## API Reference

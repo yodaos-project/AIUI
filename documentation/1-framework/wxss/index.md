@@ -4,7 +4,7 @@
 
 - [介绍](./intro.md)：了解 WXSS 的基本概念、rpx 尺寸单位以及样式导入。
 - [选择器](./selector.md)：查看 WXSS 支持的选择器类型。
-- [伪类](./pseudo-class.md)：了解支持的伪类（如 :active, :focus）。
+- [伪类](./pseudo-class.md)：了解支持的伪类（如 :focus, :hover, :nth-child）。
 - [伪元素](./pseudo-element.md)：了解支持的伪元素（如 ::before, ::after）。
 - [属性](./property.md)：查看支持的 CSS 属性列表。
 - [值类型](./value-type.md)：了解属性值的单位和格式。

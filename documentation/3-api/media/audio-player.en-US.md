@@ -3,7 +3,7 @@
 Audio playback is intended for background music, complete voice clips, local audio files, and audio data that arrives over time. AIUI provides regular file playback and streaming playback through `AudioPlayer`.
 
 > **When should you choose audio processing?**
-> [`AudioContext`](/AIUI/api/media-web-audio) is intended for generating sound, processing PCM, applying filters, and analysing audio. For ordinary file playback, `AudioPlayer` is simpler and can use the runtime's file playback path.
+> [`AudioContext`](/AIUI/api/media-web-audio) is intended for generating sound, processing PCM, applying filters, and analysing audio. For ordinary file playback, `AudioPlayer` is simpler.
 >
 > Use the audio playback capability described on this page for ordinary audio files. Choose [Audio Processing (Web Audio)](/AIUI/api/media-web-audio) when real-time processing is required.
 
@@ -122,7 +122,7 @@ session.addEventListener('statechange', () => {
 new AudioPlayer(options)
 ```
 
-- `options`: Optional configuration object forwarded to the underlying audio runtime, including parameters such as `audio_setting`.
+- `options`: Optional configuration object, including parameters such as `audio_setting`.
 - Streaming mode is enabled only when `options` is provided.
 - In streaming mode, you must explicitly declare `options.format`. The current documentation covers `pcm` and `ogg_opus`.
 
@@ -138,7 +138,7 @@ The current documentation explicitly covers these `AudioPlayer` format and input
 #### Streaming Format Notes
 
 - `append()` is currently documented only for `pcm` and `ogg_opus` streaming input.
-- When using `format: 'ogg_opus'`, the first appended bytes must include the standard Ogg headers such as `OpusHead` and `OpusTags` so the runtime can initialize the decoder.
+- When using `format: 'ogg_opus'`, the first appended bytes must include the standard Ogg headers such as `OpusHead` and `OpusTags`, otherwise decoding cannot start.
 - In streaming mode, you must explicitly declare `format`; do not rely on an implicit default.
 
 ### Properties
@@ -219,7 +219,7 @@ Assigning `currentTime` performs a real seek rather than only changing the repor
 - **Description**: Directly sets the player's audio data buffer. The current documentation explicitly covers local Ogg/Opus playback through `hint = "ogg"`.
 
 #### `destroy()`
-- **Description**: Destroys the player instance and releases the underlying decoder and related hardware resources. The instance is no longer usable after this call.
+- **Description**: Destroys the player instance and releases the resources it holds. The instance is no longer usable after this call.
 
 ### Event Listeners
 
@@ -238,7 +238,7 @@ AudioPlayer provides a set of listener methods to respond to playback state chan
 - **`onSeeked(callback)`**: Triggered when a seek operation completes and the audio is ready to continue playing.
 
 #### Error and Buffering Events
-- **`onError(callback)`**: Triggered when a decoding error, network error, or missing resource occurs during playback.
+- **`onError(callback)`**: Triggered when a decoding error, network error, or missing resource occurs during playback. The callback receives the playback error reason as a string; when the audio data exceeds the memory budget, the reason is `MemoryBudgetExceeded`.
 - **`onWaiting(callback)`**: Triggered when network loading cannot keep up with playback speed, causing playback to pause and enter a buffering state.
 
 #### Remove Listeners

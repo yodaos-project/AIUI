@@ -124,6 +124,9 @@ console.log(blob.type, blob.size);
 `type` 会回落为 `image/png`；JPEG 会把透明像素合成到黑色背景，PNG 会保留
 alpha 通道。
 
+创建 Canvas 或读取像素时可能抛出 `MemoryBudgetExceeded`。遇到这个
+错误时，可以缩小画布尺寸或缩小读取区域。
+
 ## 测量文字与设置圆角
 
 ```javascript
@@ -263,7 +266,7 @@ ctx.flush();
 
 - **`drawImage(image, ...args)`**: 绘制图像或另一个 Canvas。支持 3, 5, 或 9 个参数。
 - **`createImageData(w, h)`**: 创建新的空白 ImageData。
-- **`getImageData(x, y, w, h)`**: 获取指定区域的像素数据。
+- **`getImageData(x, y, w, h)`**: 获取指定区域的像素数据。可能抛出 `MemoryBudgetExceeded`，可缩小读取区域。
 - **`putImageData(data, x, y)`**: 将像素数据放回画布。
 
 #### Canvas

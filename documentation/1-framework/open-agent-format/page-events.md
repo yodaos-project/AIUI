@@ -223,9 +223,56 @@ export default {
 
 ## 处理页面控制器手势
 
-聚焦且可交互的 Page 通过 `onRingEvent(event)` 接收主要手势。每个手势有 `keydown` 和 `keyup` 两个阶段。选择一个阶段执行一次业务操作，并同步调用 `event.preventDefault()` 覆盖默认行为。页面在 `keydown` 后失去输入焦点时，该手势的 `keyup` 不再发送给它。
+聚焦且可交互的 Page 通过 `onRingEvent(event)` 接收主要手势。每个手势有 `keydown` 和 `keyup` 两个阶段，通过 `event.type` 区分，两个阶段的 `event.code` 和 `event.parameters` 相同。选择一个阶段执行一次业务操作，并同步调用 `event.preventDefault()` 覆盖默认行为，任一阶段调用都有效。页面在 `keydown` 后失去输入焦点时，该手势的 `keyup` 不再发送给它。
 
-`event.code` 可以是 `Swipe`、`Tap`、`DoubleTap`、`Snap`、`Fist`、`Pinch` 或 `DrawCircle`。滑动方向通过 `event.parameters.direction` 读取。默认左右滑动滚动，点按激活选择，双击退出导航、返回或请求关闭。获准使用控制器的 [XR 会话](/AIUI/api/webxr) 会接收自己的控制器操作。
+焦点在可编辑控件上时，默认操作会暂停。获准使用控制器的 [XR 会话](/AIUI/api/webxr) 会接收自己的控制器操作。
+
+| `event.code` | 手势 | `event.parameters` |
+| --- | --- | --- |
+| `Swipe` | 滑动 | `direction` 为 `up`、`down`、`left` 或 `right` |
+| `Tap` | 点按 | — |
+| `DoubleTap` | 双击 | — |
+| `Snap` | 响指 | — |
+| `Fist` | 握拳 | — |
+| `Pinch` | 捏合 | `finger` 为 `thumb`（拇指）、`index`（食指）、`middle`（中指）、`ring`（无名指）或 `little`（小指） |
+| `DrawCircle` | 画圈 | `direction` 为 `clockwise` 或 `counterclockwise` |
+
+两个阶段都没有取消手势时，AIUI 会执行默认操作：
+
+| 手势 | Page 默认操作 |
+| --- | --- |
+| 向左滑动 | 让 Page 根节点向上滚动一步，导航模式下也适用 |
+| 向右滑动 | 让 Page 根节点向下滚动一步，导航模式下也适用 |
+| 点按 | 进入导航模式或激活当前选中项 |
+| 双击 | 退出导航模式、返回上一页，或在根页面请求关闭 |
+
+滑动默认操作在根节点的滚动范围内平滑滚动，每步约为视口高度的三分之一，并遵循 `disableScroll` 和模态弹窗限制。
+
+```javascript
+export default {
+  data: { selection: 0, confirmed: -1 },
+
+  onRingEvent(event) {
+    if (event.type !== 'keyup') return;
+
+    const { selection } = this.data;
+    if (event.code === 'Swipe') {
+      const { direction } = event.parameters;
+      if (direction === 'left') {
+        event.preventDefault();
+        this.setData({ selection: Math.max(0, selection - 1) });
+      }
+      if (direction === 'right') {
+        event.preventDefault();
+        this.setData({ selection: Math.min(2, selection + 1) });
+      }
+    } else if (event.code === 'Tap') {
+      event.preventDefault();
+      this.setData({ confirmed: selection });
+    }
+  }
+}
+```
 
 ## Rokid Glasses
 

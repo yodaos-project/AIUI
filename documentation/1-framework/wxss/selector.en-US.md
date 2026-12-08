@@ -126,6 +126,41 @@ text {
 }
 ```
 
+## 7. Sibling Combinators
+
+`A + B` selects the element sibling that immediately follows `A`, and `A ~ B` selects any element sibling after `A`.
+
+```html
+<!-- WXML -->
+<view class="item">First</view>
+<view class="item">Second</view>
+<view class="item">Third</view>
+```
+
+```css
+/* WXSS */
+.item + .item {
+  border-top: 1px solid #eee;
+}
+
+.item ~ .item {
+  padding-left: 12rpx;
+}
+```
+
+Siblings are compared in the rendered WXML order, and text nodes are skipped. `+` reaches only the next element sibling, while `~` reaches every following element sibling. A later sibling combinator widens an earlier `+` into the full following range, so `.a + .b + .c` reaches every sibling after `.a`.
+
+## 8. Universal Selector
+
+`*` matches any element and is useful for styles shared by every element.
+
+```css
+/* WXSS */
+* {
+  box-sizing: border-box;
+}
+```
+
 ---
 
 In actual development, it is recommended to prioritize **class selectors** for style control so that rendering performance and style maintainability remain high.
@@ -134,6 +169,10 @@ In actual development, it is recommended to prioritize **class selectors** for s
 
 ## Match attributes and resolve competing rules
 
-Use `[disabled]` to test presence, `[role="button"]` for an exact value, and `[data-kind^="icon-"]`, `[data-file$=".png"]`, or `[data-label*="warn"]` for prefix, suffix, or substring comparisons. `[data-tags~=primary]` matches whitespace-separated tokens, and `[lang|=en]` matches `en` or `en-` followed by more text. Use `[lang|=en i]` for ASCII case-insensitive matching or `s` to enforce case-sensitive matching.
+Use `[disabled]` to test presence, `[role="button"]` for an exact value, and `[data-kind^="icon-"]`, `[data-file$=".png"]`, or `[data-label*="warn"]` for prefix, suffix, or substring comparisons. `[data-tags~=primary]` matches whitespace-separated tokens, and `[lang|=en]` matches `en` or `en-` followed by more text. Use `[lang|=en i]` for ASCII case-insensitive matching or `s` to enforce case-sensitive matching. Attribute names and values are case-sensitive by default; values can be CSS identifiers or quoted strings and can use CSS escapes.
+
+`~=` splits the attribute on CSS whitespace, which means space, tab, line feed, carriage return, and form feed. `^=`, `$=`, `*=`, and `~=` never match an empty comparison value, while `[attr=""]` matches a present, empty attribute.
+
+An invalid or unsupported selector in a comma-separated rule invalidates the whole rule. Inside `:is()` or `:where()`, valid arguments still participate in matching.
 
 For competing rules at the same cascade priority, selector specificity takes precedence over source order. Source order breaks ties. See [pseudo-classes](/AIUI/framework/wxss-pseudo-class) for grouping and negation.

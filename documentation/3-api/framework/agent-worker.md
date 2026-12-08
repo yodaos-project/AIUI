@@ -1,6 +1,6 @@
 # AgentWorker
 
-`AgentWorker` 表示由运行时创建的后台任务实例。入口脚本默认导出对象中的字段和方法会复制到该实例，并在调用 `onOpen(event)` 时作为 `this` 使用。
+`AgentWorker` 表示一个后台任务实例。入口脚本默认导出对象中的字段和方法会复制到该实例，并在调用 `onOpen(event)` 时作为 `this` 使用。
 
 ## 保存当前任务的共享状态
 
@@ -23,7 +23,7 @@ export default {
 };
 ```
 
-这些字段会在当前 Agent Worker 运行期间保留。任务停止后再次启动时会创建新实例，因此不能把它当作永久存储。
+同一个 Worker 代次（generation）内的每次 `open` 触发都会复用同一个 `AgentWorker` 实例，因此后续的生命周期调用仍然可以访问这些字段。只有进入新的代次才会创建新实例，因此不能把它当作永久存储；如果需要跨代次保留文件，请使用 `navigator.storage.getDirectory()` 写入 OPFS，它与同一 Agent 的 Page 共享。
 
 ## 等待异步任务完成
 
@@ -75,11 +75,12 @@ self.addEventListener('open', (event) => {
 
 ## 当前行为
 
-- `AgentWorker` 由运行时创建，不能使用 `new AgentWorker()`。
+- `AgentWorker` 不能使用 `new AgentWorker()` 创建。
 - `name`、`navigator` 和 `close` 是保留成员，默认导出中的同名字段不会覆盖它们。
 - `this.navigator` 与全局 `navigator` 是同一个对象。
 - 全局 `self` 和 `globalThis` 指向 Agent Worker 的全局对象，不等于 `onOpen()` 中的 `this`。
 - `onOpen()` 每次触发都会调用，不会因为前一次异步操作仍在执行而自动合并。
+- 同一个 Worker 代次内的每次 `open` 触发复用同一个 `AgentWorker` 实例；新的代次会创建新实例。
 - Agent Worker 支持 `fetch` 和 `WebSocket`。短任务中的异步请求需要通过 `event.waitUntil()` 登记；关闭时释放不再需要的连接。
 
 Agent Worker 的声明方式和运行时长配置请参阅 [Agent Worker 开发](/AIUI/framework/open-agent-format-agent-worker)。
@@ -121,7 +122,7 @@ Agent Worker 的声明方式和运行时长配置请参阅 [Agent Worker 开发]
 | :--- | :--- | :--- |
 | `id` | `string` | 当前智能体的内容标识 |
 | `renderingEnabled` | `boolean` | 启动当前任务的入口是否具备界面显示能力 |
-| `versions` | `NavigatorVersions` | AIUI 运行时版本信息 |
+| `versions` | `NavigatorVersions` | AIUI 版本信息 |
 | `userAgent` | `string` | 当前运行环境标识 |
 | `language` | `string` | 首选语言 |
 | `languages` | `string[]` | 按优先级排列的语言列表 |

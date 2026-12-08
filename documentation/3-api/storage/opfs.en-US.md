@@ -1,6 +1,6 @@
 # OPFS
 
-`navigator.storage` exposes an Origin Private File System (OPFS) private to the current Agent. Use it for files, binary assets, offline caches, and persistent content that does not fit simple key-value storage.
+`navigator.storage` exposes an Origin Private File System (OPFS) private to the current Agent. Use it for files, binary assets, offline caches, and persistent content that does not fit simple key-value storage. The tree is shared by the Pages and Agent Workers of the same Agent.
 
 ## Write a File
 
@@ -40,9 +40,11 @@ await root.removeEntry('cache', { recursive: true });
 
 ## Availability and Current Behavior
 
-- Each Agent has an isolated OPFS tree, separate from `localStorage` and wx storage.
-- When the host provides no OPFS backend, `navigator.storage` methods fail with `NotSupportedError`.
-- AIUI currently exposes a practical OPFS subset, not the complete browser File System Access API.
+- Each Agent gets one private OPFS tree, shared by its Pages and Agent Workers.
+- A Worker can open that tree with `navigator.storage.getDirectory()` and read files committed by a Page after its writable stream closes.
+- OPFS data is separate from `localStorage` and wx storage data.
+- When the current device does not support persistent file storage, `navigator.storage` methods fail with `NotSupportedError`.
+- AIUI currently exposes a practical OPFS subset.
 - `StorageManager` and the handle classes cannot be constructed directly.
 
 ## API Reference

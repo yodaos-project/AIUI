@@ -77,6 +77,92 @@ if (context) {
 
 Call `context.clear()` when the generated interface should be removed.
 
+## Update the Data Model
+
+Besides the component list, the v0.9 `updateDataModel` command changes the data model of a surface using JSON Pointer semantics:
+
+```json
+{
+  "version": "v0.9",
+  "updateDataModel": {
+    "surfaceId": "main",
+    "path": "/profile/name",
+    "value": "Alex"
+  }
+}
+```
+
+`path` follows these rules:
+
+- Omitting `path`, using an empty string `""`, or using `/` replaces the entire data model of the target surface.
+- Any other value must be a JSON Pointer that starts with `/`, such as `/profile/name` or `/items/0`. Pointer tokens follow JSON Pointer escaping rules, so `~1` decodes to `/` and `~0` decodes to `~`.
+- Writing through an object path creates missing intermediate object nodes as needed, so a write like `/profile/location` can initialize an empty data model.
+- Omitting `value` deletes the targeted field or array item instead of writing a JSON `null`; pass `"value": null` explicitly to write a null value. A root path is the exception: omitting `value` sets the entire data model to `null`.
+- An invalid path is ignored safely: the data model stays unchanged and a warning is logged. Array indices must already exist in particular.
+
+The following command deletes `profile.name` from the current data model:
+
+```json
+{
+  "version": "v0.9",
+  "updateDataModel": {
+    "surfaceId": "main",
+    "path": "/profile/name"
+  }
+}
+```
+
+The following command replaces the entire data model of `main`:
+
+```json
+{
+  "version": "v0.9",
+  "updateDataModel": {
+    "surfaceId": "main",
+    "path": "/",
+    "value": {
+      "profile": {
+        "name": "Alex"
+      }
+    }
+  }
+}
+```
+
+## Handle Interaction Events
+
+Bind `bindaction` to a page handler to receive the interaction requests that A2UI components emit:
+
+```xml
+<a2ui id="answer" bindaction="onAction" />
+```
+
+```javascript
+export default {
+  onAction(event) {
+    // Forward event.detail to your agent, or handle an allowed local function.
+    this.postMessage(event.detail);
+  }
+};
+```
+
+`event.detail.action` contains these fields:
+
+| Field | Description |
+| --- | --- |
+| `name` | Name of the interaction. |
+| `surfaceId` | Identifier of the surface that raised the interaction. |
+| `sourceComponentId` | Identifier of the component that raised the interaction. |
+| `timestamp` | Timestamp in ISO format. |
+| `context` | Resolved context data. |
+
+Relative paths in `context` resolve against the data of a template item, while paths that start with `/` resolve against the data model of the surface.
+
+`bindaction` is a component event binding interface, not an A2UI protocol field. Your app sends two kinds of outgoing requests through it:
+
+- `Button.action.event` emits the standard `{ version, action }` message, where `action` is the `event.detail.action` above.
+- `Button.action.functionCall` emits a message whose top-level field is `functionCall`, deliberately distinct from the standard `{ version, action }` message. It also carries `surfaceId` and `sourceComponentId`. These messages express a function call intent and never execute arbitrary JavaScript. Implement and allowlist the matching functions in your app, and report an unknown function instead of evaluating it.
+
 ## Properties
 
 | Property | Type | Default | Description |
@@ -100,9 +186,9 @@ Call `context.clear()` when the generated interface should be removed.
 
 ## Tint and Fit Generated Images
 
-A2UI `Image` / `image` props map to the native Image attributes below:
+A2UI `Image` / `image` props map to the `<image>` component attributes below:
 
-| A2UI prop | Native attribute | Behavior |
+| A2UI prop | Component attribute | Behavior |
 | --- | --- | --- |
 | `tintColor` | `tint-color` | Color string or data binding; explicit `tint-color` wins when both spellings occur. |
 | `fit: 'contain'` | `mode="aspectFit"` | Shows the entire image at its original aspect ratio. |

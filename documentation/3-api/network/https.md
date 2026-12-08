@@ -124,7 +124,7 @@ await fetch('https://example.com/upload', {
 });
 ```
 
-传入 `FormData` 时不需要手动设置 `content-type`；运行时会生成包含 boundary 的请求头。
+传入 `FormData` 时不需要手动设置 `content-type`；请求头会自动带上 boundary。
 
 ## 使用 `RequestTask` 监听响应头和分块
 
@@ -390,7 +390,9 @@ console.log(headers.get('content-type'));
 - `new File(parts, name, options?)` 在 `Blob` 基础上增加 `name` 和 `lastModified`。
 - `new FormData()` 管理表单字段，支持 `append()`、`set()`、`get()`、`getAll()`、`has()`、`delete()`、`entries()`、`keys()`、`values()` 和 `forEach()`。
 
-用 `append()` 添加 `File` 且不覆盖文件名时，`get()` 和遍历会返回同一个文件对象。传入不同文件名时，该条目使用新的文件对象。迭代器在前进时读取条目。
+`append()` 和 `set()` 接受字符串、`Blob` 或 `File`。省略 `filename` 或传入 `undefined` 时，会保存传入的原始 `File` 对象，读取和遍历返回保存的同一个对象。
+
+显式传入文件名时，即使与原名相同，也会用该名称创建新的 `File`，并保留原文件的字节、类型和修改时间。普通 `Blob` 会转换为新的 `File`，默认文件名为 `blob`。迭代器在前进时读取条目。
 
 ### `Response`
 
@@ -585,7 +587,7 @@ wx.request({
 
 #### `options.dataType`
 
-返回值解析模式，默认是 `json`。当设置为 `json` 时，运行时会尝试在赋值给 `res.data` 之前先做一次 JSON 解析。
+返回值解析模式，默认是 `json`。当设置为 `json` 时，会先尝试解析 JSON，再赋值给 `res.data`。
 
 #### `options.success`
 

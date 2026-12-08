@@ -31,13 +31,39 @@ console.log("主流程继续执行");
 ## Notes
 
 - **Object depth**: When printing deeply nested objects, the console shows up to 4 levels by default. Anything deeper is displayed as `[Object]`.
-- **Inspector support**: If Inspector is enabled, log messages are also sent to Chrome DevTools or other compatible debugging tools.
+- **Inspector support**: If Inspector is enabled, log messages are also sent to the debugging tools.
 
 ## Log an assertion failure
 
-`console.assert()` helps inspect unexpected state during debugging. For example, call `console.assert(items.length > 0, 'Expected an item')`. A falsey condition logs an error and execution continues.
+`console.assert()` helps inspect unexpected state during debugging. For example, call `console.assert(items.length > 0, 'Expected an item')`.
+
+The current formatting rules are:
+
+- A falsey or omitted condition logs an error whose message starts with `Assertion failed`.
+- If the first detail is a string, the console appends it after a colon and a space.
+- The console formats any remaining details as separate values.
+- A truthy condition skips logging.
+- The call returns `undefined` and execution continues.
+- You can save the global `console.assert` function and call it directly.
+
+```javascript
+console.assert(queue.length > 0, 'Expected a queued item', { length: queue.length });
+```
 
 ## API Reference
+
+### Entry Points
+
+The global `console` object is available in a Page and an Agent Worker. You can also import the `Console` constructor from the built-in `console` module:
+
+```javascript
+console.log('hello');
+```
+
+```javascript
+import { Console } from 'console';
+const logger = new Console();
+```
 
 ### API Description
 
@@ -60,4 +86,4 @@ Used to create hierarchical groups in console output.
 
 ### `console.assert(condition?, ...args)`
 
-Logs a message beginning with `Assertion failed` when the condition is falsey or omitted. Additional arguments provide details. Returns `undefined`.
+Logs an error whose message begins with `Assertion failed` when the condition is falsey or omitted. If the first detail is a string, the console appends it after a colon and space; any remaining details are formatted as separate values. A truthy condition skips logging. Returns `undefined`.

@@ -16,3 +16,9 @@ console.log(ready);</snippet>
 ```
 
 `display: block` selects code-block rendering. An inline-compatible subtree uses inline-code rendering; other content falls back to regular container layout.
+
+## Attributes
+
+| Attribute | Type | Description |
+| --- | --- | --- |
+| `language` | String | Optional language metadata for a block snippet. |

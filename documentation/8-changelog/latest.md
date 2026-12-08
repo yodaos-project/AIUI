@@ -1,6 +1,6 @@
 # v0.22.0
 
-AIUI 0.22 新增三维模型与空间模式。智能体还可以显示正在播放的曲目，并通过 WebNN 在本地运行识别模型。这次更新也改进了页面复用、断线重连和分段媒体播放。
+AIUI 0.22 新增三维模型、基础几何体与空间模式。智能体还可以显示正在播放的曲目，并通过 WebNN 在本地运行识别模型。这次更新也改进了页面复用、断线重连和分段媒体播放，并扩展了 WXSS 的选择器、渐变、滤镜和媒体查询。
 
 ## 在页面中展示和播放三维模型
 
@@ -133,7 +133,7 @@ try {
 
 ## 断线后继续接收进度更新
 
-如果服务器会主动推送任务进度，可以用 `EventSource` 接收。连接短暂中断时，运行时会尝试重连。下面的页面会在重连时显示提示，并在用户离开页面时关闭连接：
+如果服务器会主动推送任务进度，可以用 `EventSource` 接收。连接短暂中断时会自动尝试重连。下面的页面会在重连时显示提示，并在用户离开页面时关闭连接：
 
 ```javascript
 export default {
@@ -154,13 +154,86 @@ export default {
 
 将示例地址换成自己的进度接口，并在页面上显示 `progress`。如果服务器为更新分配了事件 ID，重连时会通过 `Last-Event-ID` 告诉服务器上次收到了哪条。Web 跨域连接时，服务器需要允许这个请求头。使用 `wx.createEventSource()` 时，应用需要自行处理重连。详见 [EventSource](/AIUI/api/network-event-source)。
 
+## 用三维图元搭建场景
+
+用 `<box>`、`<plane>`、`<sphere>`、`<line>` 和 `<point>` 可以在页面里搭出简单的三维场景。几何尺寸用 `geometry-width`、`geometry-height` 和 `geometry-depth` 调整，细分用 `width-segments` 等属性控制，`stagemode="orbit"` 让用户拖动旋转视角：
+
+```xml
+<box width="160" height="160" geometry-width="1.4" geometry-height="0.8"
+  geometry-depth="0.6" stagemode="orbit" style="color: #408cff">
+  <text>预览不可用</text>
+</box>
+```
+
+几何体无法渲染时，组件会显示内部的子节点。用 CSS `color` 设置底色，用 `-ink-mesh-transform` 设置初始朝向或做旋转动画。
+
+场景里的灯光用 WXSS 配置。在 `:root` 上设置 `-ink-scene-light-ambient-intensity`、`-ink-scene-light-sky-color`、`-ink-scene-light-ground-color`、`-ink-scene-light-hemisphere-intensity`、`-ink-scene-light-direction`、`-ink-scene-light-directional-color` 和 `-ink-scene-light-directional-intensity`，可以叠加环境光、半球光和平行光。强度范围为 `0` 到 `16`，设为 `0` 即关闭对应灯光。空间 Page、glTF 模型和基础几何体共用这些灯光。
+
+属性说明见[长方体](/AIUI/components/box)、[球体](/AIUI/components/sphere)、[平面](/AIUI/components/plane)、[线段](/AIUI/components/line)和[点标记](/AIUI/components/point)，灯光与网格动画见[属性](/AIUI/framework/wxss-property)和[动画与变换](/AIUI/framework/wxss-animation)。
+
+## 用关系选择器匹配元素
+
+`:has()` 可以按后代条件匹配元素，例如 `.card:has(.active)` 匹配内部含有 `.active` 的卡片。参数可以带前导组合器：`:has(> .open)` 匹配直接子元素，`:has(+ .next)` 匹配紧随其后的同级元素，`:has(~ .later)` 匹配其后的同级元素。
+
+```css
+.card:has(> .open) {
+  border-color: #40ff5e;
+}
+.item + .item {
+  margin-top: 8px;
+}
+```
+
+相邻兄弟组合器 `+` 只命中紧接着的下一个同级元素，通用兄弟组合器 `~` 命中其后所有同级元素。`:nth-child(2n of .active, [data-pinned])` 之类的写法只统计符合条件的同级元素。`:first-of-type`、`:last-of-type`、`:nth-of-type()` 和 `:nth-last-of-type()` 按标签名计数，`:focus-within` 匹配获得焦点的元素及其祖先。
+
+元素结构变化时，只有受影响的 `:has()` 规则会重新匹配。详见[选择器](/AIUI/framework/wxss-selector)和[伪类](/AIUI/framework/wxss-pseudo-class)。
+
+## 在样式中检测功能支持
+
+用 `CSS.supports()` 检查 AIUI 是否支持某个 WXSS 属性值或选择器，WXSS 的 `@supports` 规则使用相同的判断。
+
+```javascript
+if (CSS.supports('display', 'grid')) {
+  this.setData({ useGrid: true });
+}
+```
+
+```css
+@supports (display: grid) {
+  .layout { display: grid; }
+}
+```
+
+单参数写法可以检查声明条件或 `selector()` 查询，也可以用 `not`、`and`、`or` 和括号组合多个条件。`CSS` 与 `window.CSS` 是同一个对象。详见 [Window](/AIUI/api/window)。
+
+## 用渐变、滤镜和分层背景丰富画面
+
+渐变色标可以指定两个位置，`red 0% 40%` 会在两个位置之间保持红色，两种颜色共用同一位置时形成清晰的分界线。径向渐变可以用 `at` 指定中心，并显式指定圆形或椭圆形的半径。
+
+```css
+.stripes {
+  background-image: linear-gradient(to right, red 0% 40%, blue 40% 100%);
+}
+.spotlight {
+  mask-image: radial-gradient(ellipse 40% 24px at 60% 50%, white 0% 60%, transparent 100%);
+}
+```
+
+`filter` 支持 `grayscale()`、`saturate()`、`sepia()`、`hue-rotate()`、`invert()`、`opacity()`、`contrast()`、`brightness()` 和 `blur()`，多个滤镜按声明顺序应用。
+
+`background` 可以用逗号分隔多层背景，最上层写在最前面，用 `/` 把尺寸紧跟在位置之后。位置值支持贴边关键字加偏移量，例如 `right 10px bottom 5px`。详见[属性](/AIUI/framework/wxss-property)和[函数](/AIUI/framework/wxss-function)。
+
 ## 性能与体验
 
-- **转头时空间画面更稳定。**在全屏空间模式下，运行时在显示前用更新的头部朝向校正已渲染的画面，减少画面跟随头部动作的滞后。
+- **转头时空间画面更稳定。**全屏空间模式下，画面会在显示前按最新的头部朝向校正，减少跟随头部动作的滞后。
 - **长列表与缩略图。**滚动时每帧处理量更少，Web 页面也会复用文字排版结果，跳过屏幕外的文本行。缩略图解码占用更少内存。
 - **分段媒体更早开始播放。**面向 0.22 打包且包含首个完整播放片段的 AIX 应用，可以从包内首段开始播放，再按需下载后续片段。打包时仍可以选择把媒体完整保存在包内。
 - **播放与录音。**切换音频来源时保留音量设置。录音可以应对短暂的处理停顿。
-- **WebAssembly。**原生运行时减少了 WebAssembly 与 JavaScript 之间的内存复制。详见 [WebAssembly](/AIUI/api/webassembly)。
+- **WebAssembly。**WebAssembly 与 JavaScript 之间的内存复制更少。详见 [WebAssembly](/AIUI/api/webassembly)。
+- **远程音频更早开始播放。**远程 MP3 可以预取，按索引跳转时不必从头读取。
+- **样式更新只重算受影响的部分。**关系选择器按组合器方向做样式失效，页面结构变化后不必重新匹配整棵组件树。
+- **A2UI 流式输入更省开销。**同一段 JSONL 输入只做一次压缩，长时间流式更新更平稳。
+- **智能体独立执行。**每个智能体在独立执行环境中运行，同一 Agent 的 Page 和 Agent Worker 共享一棵 OPFS 文件树，调试器可以跨进程观察运行状态。
 
 ## 更多改进
 
@@ -172,6 +245,15 @@ export default {
 - **样式与组件。**新增字间距、`font` 简写、字号关键字、`hwb()` 颜色和动画暂停控制。WXSS 支持 `:is()`、`:where()`、`:nth-last-child()` 和属性比较等选择器、逗号分隔或按视口宽高比匹配的媒体查询，以及 `place-items` 和 `place-self`。修复了选择器优先级、命名插槽、开关样式和饼图外侧数值标签的格式。
 - **Canvas 和页面交互。**无效的 `setLineDash()` 参数会保留原有虚线样式，Canvas 卸载后的迟到绘制调用也能安全处理。页面事件回调保留所属页面的上下文，空查询参数与省略查询参数会按同一路由识别。
 - **脚本与调试。**`Entity.matches()` 和 `Entity.closest()` 可用于匹配和查找页面元素。新增 `CustomEvent`、可修改的 `DOMRect` 和 `console.assert()`。定时器可以向回调传参，`URLSearchParams.size` 可以查询参数条数。Base64 编解码和未处理的 Promise 拒绝报告也得到改进，用 `PerformanceObserver` 可以收集性能标记与耗时记录。
+- **简写与取值。**新增 `flex-flow`、`grid` 和 `grid-template` 简写，`outline-width` 支持 `thin`、`medium` 和 `thick`，`overflow` 可以用两个值分别作用于 x 轴和 y 轴，属性名不区分大小写。
+- **媒体查询与 CSS 数学。**新增 `width`、`height` 和 `resolution` 视口条件与范围写法，例如 `(400px < width <= 800px)`；`@media` 支持 `and`、`or` 和 `not`；样式中可以用 `min()`、`max()` 和 `clamp()`，`calc()` 支持乘除和嵌套。
+- **颜色与单位。**`rgb()` 和 `hsl()` 的空格分隔写法支持斜杠透明度，HSL 的饱和度和亮度可以写成数字或百分比；新增 `Q` 绝对单位，`opacity` 支持百分比。
+- **可动画属性。**`min-width`、`max-width`、`gap`、`flex`、`grid`、`outline`、`box-shadow`、`filter` 和 `clip-path` 现在可以插值动画。
+- **缓动与几何。**`linear()` 缓动函数可以写出多段线性动画；脚本中可以用 `DOMPoint` 和 `DOMQuad` 计算变换后的点和四边形边界。详见 [Window](/AIUI/api/window)。
+- **查询与事件。**`querySelector()` 和 `querySelectorAll()` 支持用 `:scope` 指向当前查询根；`CustomEvent` 增加 `initCustomEvent()`，`CloseEvent` 可以直接构造。
+- **A2UI 数据模型。**`updateDataModel` 省略 `value` 时会删除该字段，显式传入的 `null` 会被保留。详见 [A2UI](/AIUI/components/a2ui)。
+- **样式解析更稳健。**遇到不认识的 at-rule 时可以继续解析后面的规则，`place-content` 简写同时设置两个轴的对齐方式。
+- **模型与预览。**`<model>` 也可以在普通页面内显示，实时摄像头预览恢复可用。
 
 # v0.21.0
 
@@ -434,7 +516,7 @@ AIUI 0.19.0 新增网络状态感知，并完善流式数据处理、加密、�
 - **Web Crypto 能力补齐**：支持 SHA 摘要与 HMAC 密钥生成、导入、导出、签名和验证，并完善 `CryptoKey` 元数据、二进制切片与错误处理。
 - **感知网络变化**：新增 `navigator.onLine`、`navigator.connection` 以及 `online`、`offline` 和连接 `change` 事件，可读取网络状态并在连接变化时调整界面或重试请求。
 - **语音合成参数修复**：修复 `SpeechSynthesisUtterance` 构造参数的默认值。
-- **能力查询更准确**：`wx.canIUse()` 按运行时注册的函数判断能力，支持 `request` 等函数路径；未知路径、参数选项和应用自行添加的函数返回 `false`。查询结果不代表设备可用或已获得权限。
+- **能力查询更准确**：`wx.canIUse()` 按 AIUI 实际支持的函数判断能力，支持 `request` 等函数路径；未知路径、参数选项和应用自行添加的函数返回 `false`。查询结果不代表设备可用或已获得权限。
 
 ## 多媒体与绘图
 
@@ -603,7 +685,7 @@ AIUI 0.18.0 支持开发 Widget 和后台任务，并带来更多常用 Web API�
 
   完整用法请查看[音频处理](/AIUI/api/media-web-audio#分析麦克风输入)。
 
-- **持续识别音频内容**：可以把录制或已有的音频逐段写入 `SpeechRecognitionSession`，持续收到最新识别文字，并随时结束或取消任务。`segmentation` 支持对象形式；宿主通过 `vadSilenceDuration` 声明支持范围后，应用可以用 `silenceDurationMs` 配置 VAD 判定句段结束所需的连续静音毫秒数。语音播报也支持直接取消。
+- **持续识别音频内容**：可以把录制或已有的音频逐段写入 `SpeechRecognitionSession`，持续收到最新识别文字，并随时结束或取消任务。`segmentation` 支持对象形式；应用可以用 `silenceDurationMs` 配置 VAD 判定句段结束所需的连续静音毫秒数，取值需在 `vadSilenceDuration` 给出的支持范围内。语音播报也支持直接取消。
 
   ```js
   const recognition = new SpeechRecognitionSession({
@@ -671,7 +753,7 @@ AIUI 0.18.0 支持开发 Widget 和后台任务，并带来更多常用 Web API�
 
 # v0.17.0
 
-AIUI 0.17.0 带来了更丰富的智能体界面、媒体能力、持久化文件存储与更完善的渲染诊断。此次发布尤其适合结合可穿戴交互、流式内容与原生宿主能力的智能体。
+AIUI 0.17.0 带来了更丰富的智能体界面、媒体能力、持久化文件存储与更完善的渲染诊断。此次发布尤其适合结合可穿戴交互、流式内容与原生设备能力的智能体。
 
 ## 框架
 - **组件组合能力增强**：新增具名插槽，并扩展组件组合能力，使内置组件与自定义组件的布局更加灵活。
@@ -740,7 +822,7 @@ AIUI 0.17.0 带来了更丰富的智能体界面、媒体能力、持久化文�
 # v0.16.0
 
 ## 框架
-- **页面级环境感知**：引入页面级环境感知能力，作为运动感知与宿主驱动体验的基础。页面可通过显式调用 `enableWorldAwareness()` 开启能力，并直接接收更高层的交互信号，而无需手动拼装底层设备状态。
+- **页面级环境感知**：引入页面级环境感知能力，作为运动感知与设备状态驱动体验的基础。页面可通过显式调用 `enableWorldAwareness()` 开启能力，并直接接收更高层的交互信号，而无需手动处理设备状态。
 
   ```js
   export default {
@@ -867,7 +949,7 @@ AIUI 0.17.0 带来了更丰富的智能体界面、媒体能力、持久化文�
 
 ## UI 渲染与布局
 - **渲染性能**：基于 Skia 提供高性能渲染效果。
-- **布局能力**：集成 Taffy 布局引擎，提供完善的 Flexbox 布局支持。
+- **布局能力**：提供完善的 Flexbox 布局支持。
 - **样式动画**：支持 Transform、基础样式属性及动画效果。
 
 ## 组件库

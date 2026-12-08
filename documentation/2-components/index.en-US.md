@@ -51,6 +51,16 @@ AIUI provides built-in UI components for constructing interfaces with WXML.
 
 - Use [Model](/AIUI/components/model) to display an animated 3D model.
 
+## 3D Primitives
+
+- [Box](/AIUI/components/box): Displays a cuboid as 3D geometry.
+- [Sphere](/AIUI/components/sphere): Displays a sphere or a section of its surface.
+- [Plane](/AIUI/components/plane): Displays a flat rectangle in the XY plane.
+- [Line](/AIUI/components/line): Connects 3D points with segments that have a thickness.
+- [Point](/AIUI/components/point): Displays a spherical marker in a 3D preview.
+
+A custom component registered under the same tag in `usingComponents` takes precedence over the built-in primitive.
+
 ## Location Components
 
 - [Map](/AIUI/components/map): Draws maps from MVT tiles.

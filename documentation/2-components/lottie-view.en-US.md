@@ -7,7 +7,7 @@ The `lottie-view` component is used to render Lottie animations, a JSON-based an
 ```xml
 <lottie-view
   src="/assets/animation.json"
-  auto-play="true"
+  autoplay="true"
   loop="true"
   speed="1.0"
   width="200"
@@ -20,10 +20,10 @@ The `lottie-view` component is used to render Lottie animations, a JSON-based an
 | Property | Type | Description | Default |
 |-----------|------|-------------|---------|
 | `src` | String | Path or URL of a Lottie JSON file or `.lottie` archive. | `""` |
-| `auto-play` | Boolean | Whether to automatically start playback after loading is complete. | `true` |
+| `autoplay` | Boolean | Whether to automatically start playback after loading is complete. The `auto-play` alias is also accepted. | `true` |
 | `loop` | Boolean | Whether to loop the animation after it reaches the end. | `true` |
 | `speed` | Number | The animation playback speed multiplier (for example, `1.0` is normal speed). | `1.0` |
-| `progress` | Number | The value used to manually control animation progress (from `0.0` to `1.0`). | `None` |
+| `progress` | Number | The current progress to display, clamped to `0.0` through `1.0`. When set, the component shows that static frame instead of autoplaying. | `None` |
 
 ## Events
 

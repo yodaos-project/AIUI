@@ -104,7 +104,9 @@ socket.addEventListener('close', ({ code, reason, wasClean }) => {
 });
 ```
 
-发送时先校验缓冲区。共享或可调整大小的缓冲区视图会抛出 `TypeError`，连接建立前发送有效数据会抛出 `InvalidStateError`。
+发送时先校验缓冲区。共享或可调整大小的缓冲区视图会抛出 `TypeError`，连接建立前发送有效数据会抛出 `InvalidStateError`。零长度视图，以及缓冲区已分离的视图，会发送空二进制帧。
+
+连接开始关闭后，`send()` 会丢弃有效载荷，但仍然立即把相应的字节数计入 `bufferedAmount`。传输队列排空后，这些被丢弃的字节仍保留在总数中，连接关闭后也是如此。
 
 ## API Reference
 
@@ -124,6 +126,23 @@ socket.addEventListener('close', ({ code, reason, wasClean }) => {
 - `url`、`protocol`、`extensions`：当前连接信息。
 - `bufferedAmount`：已经交给连接但尚未发送完成的字节数。
 - `binaryType`：当前固定为 `arraybuffer`，收到二进制消息时 `event.data` 为 `ArrayBuffer`。
+- `onopen` / `onmessage` / `onerror` / `onclose`：事件处理函数属性。`onopen` 收到的对象 `type` 为 `open`；`onmessage` 收到的 `data` 为 `string` 或 `ArrayBuffer`；`onerror` 收到的对象包含 `type` 和 `message`；`onclose` 收到 `type` 为 `close` 的 `CloseEvent`。
+
+`WebSocket` 继承 `EventTarget`，事件监听器可以与 `on*` 属性同时使用。套接字进入 `CLOSED` 状态后，`onclose` 和 `addEventListener('close', listener)` 都会收到 `CloseEvent`。
+
+### `CloseEvent`
+
+`CloseEvent` 继承 `Event`，可在 Page 和 Agent Worker 中使用。
+
+#### `new CloseEvent(type, init?)`
+
+创建合成事件。可选的 `CloseEventInit` 字典接受 `EventInit` 的 `bubbles`、`cancelable` 和 `composed`，以及下列字段。构造函数会把 `code` 转换为 16 位无符号整数，并把 `reason` 中每个未配对的代理项替换为 U+FFFD。
+
+| 成员 | 类型 | 说明 |
+| --- | --- | --- |
+| `code` | `number` | 只读关闭代码，构造时默认值为 `0`。 |
+| `reason` | `string` | 只读关闭原因，默认值为空字符串。 |
+| `wasClean` | `boolean` | 只读标志，指示连接是否正常关闭，默认值为 `false`。 |
 
 ### wx APIs
 

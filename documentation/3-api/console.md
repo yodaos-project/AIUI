@@ -31,13 +31,39 @@ console.log("主流程继续执行");
 ## 注意事项
 
 - **对象深度**: 在打印深度嵌套的对象时，控制台默认支持展示最多 4 层深度的内容，超出部分会显示为 `[Object]`。
-- **Inspector 支持**: 如果开启了 Inspector 功能，日志信息会同步发送到 Chrome DevTools 或其他兼容的调试工具中。
+- **Inspector 支持**: 如果开启了 Inspector 功能，日志信息会同步发送到调试工具中。
 
 ## 记录断言失败
 
-用 `console.assert()` 排查意外的状态。例如 `console.assert(items.length > 0, 'Expected an item')`。条件为假值时输出错误日志，随后继续执行。
+用 `console.assert()` 排查意外的状态。例如 `console.assert(items.length > 0, 'Expected an item')`。
+
+当前的格式化规则：
+
+- 条件为假值或省略时，输出以 `Assertion failed` 开头的错误日志。
+- 第一项附加参数是字符串时，会在冒号和空格之后附上该字符串。
+- 其余附加参数会作为独立的值进行格式化。
+- 条件为真值时跳过日志记录。
+- 调用返回 `undefined`，脚本继续执行。
+- 可以保存全局 `console.assert` 函数并直接调用。
+
+```javascript
+console.assert(queue.length > 0, 'Expected a queued item', { length: queue.length });
+```
 
 ## API Reference
+
+### 入口
+
+全局 `console` 对象在 Page 和 Agent Worker 中都可用，也可以从内置 `console` 模块导入 `Console` 构造器：
+
+```javascript
+console.log('hello');
+```
+
+```javascript
+import { Console } from 'console';
+const logger = new Console();
+```
 
 ### 接口说明
 
@@ -60,4 +86,4 @@ console.log("主流程继续执行");
 
 ### `console.assert(condition?, ...args)`
 
-条件为假值或未传入时，输出以 `Assertion failed` 开头的日志，其余参数用于补充信息。返回 `undefined`。
+条件为假值或未传入时，输出以 `Assertion failed` 开头的错误日志。第一项附加参数是字符串时，会在冒号和空格之后附上该字符串；其余附加参数作为独立的值进行格式化。条件为真值时跳过日志记录。返回 `undefined`。

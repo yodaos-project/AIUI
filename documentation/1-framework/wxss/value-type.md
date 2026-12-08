@@ -12,6 +12,8 @@
 - **`px`**：页面布局像素。视口宽度与布局设计宽度不同时，AIUI 会缩放该值。
 - **`vh` / `vw`**：视口高度/宽度的百分比。
 
+此外还接受其余标准长度单位：绝对单位 `pt`、`pc`、`in`、`cm`、`mm` 和 `Q`（四分之一毫米，`40Q` 等于 `1cm`），相对单位 `%`、`rem`、`em`、`ex`、`ch`，以及视口单位 `vmin`、`vmax`。
+
 ```css
 .box {
   width: 375rpx; /* 视口宽度的一半 */
@@ -22,7 +24,14 @@
 
 ## 2. 颜色 (Color)
 
-支持所有标准的 CSS 颜色定义方式。
+支持的颜色写法包括：
+
+- 十六进制：`#RGB`、`#RGBA`、`#RRGGBB`、`#RRGGBBAA`
+- `rgb()` / `rgba()`
+- `hsl()` / `hsla()`
+- `hwb()`
+- 具名颜色，如 `red`、`white`、`rebeccapurple`
+- `transparent`
 
 ```css
 .text {
@@ -33,7 +42,11 @@
 }
 ```
 
-`hwb(217 10% 85% / 95%)` 依次设置色相、白度、黑度和可选透明度。前三个值用空格分隔。
+`rgb()` 和 `hsl()` 支持空格分隔的现代写法，可用斜杠附加透明度，`none` 分量按 0 计算。在这种写法中 HSL 的饱和度和亮度既可以写数字也可以写百分比，`hsl(210 50 40)` 与 `hsl(210 50% 40%)` 等价；逗号分隔的写法同样可以附带一个透明度参数。
+
+`hwb(217 10% 85% / 95%)` 依次设置色相、白度、黑度和可选透明度。前三个值用空格分隔，色相接受数字或 `deg`、`rad`、`grad`、`turn` 角度，白度和黑度中 `20` 与 `20%` 等价，负值按 0 处理。
+
+`oklch()`、`lab()`、`lch()`、`color()` 和相对颜色语法暂不支持。
 
 ## 3. 字符串 (String)
 
@@ -76,6 +89,8 @@
 }
 ```
 
+`opacity` 也接受百分比写法，`opacity: 50%` 与 `opacity: 0.5` 等价。
+
 ## 6. 函数调用 (Functional)
 
 通过函数动态生成的值。
@@ -91,4 +106,4 @@
 
 *更多关于值类型的详细说明，请参考 [MDN CSS 数据类型](https://developer.mozilla.org/zh-CN/docs/Web/CSS/CSS_Types)。*
 
-随机数字、长度、时间和百分比的支持范围见[函数 `random()`](/AIUI/framework/wxss-function)。`calc()` 的两个操作数应为可相加减的长度，或两个百分比；不要在普通尺寸与间距中混用百分比和长度。
+随机数字、长度、时间和百分比的支持范围见[函数 `random()`](/AIUI/framework/wxss-function)。`calc()`、`min()`、`max()` 和 `clamp()` 的语法边界见[函数](/AIUI/framework/wxss-function)。

@@ -2,24 +2,11 @@
 
 伪类是添加到选择器的关键字，用于指定所选元素的特殊状态。在 WXSS 中，你可以像使用普通 CSS 一样使用伪类来增强界面的交互反馈和结构化样式。
 
-以下是 WXSS 中常用的伪类及其代码示例：
+以下是在 WXSS 中常用的伪类及其代码示例：
+
+`:active` 和 `:disabled` 暂不支持，包含它们的规则整体失效。按下态和禁用态请改用组件自身的状态属性或自定义类表达。
 
 ## 1. 交互伪类
-
-### `:active`
-当元素被用户激活（如手指按下或鼠标点击）时应用。
-
-```css
-.button {
-  background-color: #40FF5E;
-  transition: background-color 0.2s;
-}
-
-/* 按下时背景变深 */
-.button:active {
-  background-color: #40FF5E;
-}
-```
 
 ### `:hover`
 当用户将指针（鼠标或触控笔）悬停在元素上时应用。
@@ -45,9 +32,40 @@
 }
 ```
 
+### `:focus-within`
+匹配获得焦点的元素及其祖先。用它可以在容器内的控件获得焦点时高亮整个容器。
+
+```css
+.form {
+  border: 1px solid #ddd;
+}
+
+.form:focus-within {
+  border-color: #40FF5E;
+}
+```
+
+### `:host-focus`
+匹配整个组件实例处于焦点状态的场景，与单个元素的 `:focus` 不同。只在条件依赖整个实例的焦点状态时使用它。
+
+```css
+.card:host-focus {
+  outline: 2px solid #3b82f6;
+}
+```
+
 ## 2. 结构伪类
 
-### `:first-child` & `:last-child`
+### `:root`
+匹配根节点，常用于定义页面级自定义属性。
+
+```css
+:root {
+  --brand-color: #40FF5E;
+}
+```
+
+### `:first-child` 与 `:last-child`
 分别选中作为其父级的第一个和最后一个子元素。
 
 ```css
@@ -61,8 +79,20 @@
 }
 ```
 
-### `:nth-child(n)`
-选中作为其父级的第 n 个子元素。支持公式或关键字（如 `odd`, `even`）。
+### `:first-of-type` 与 `:last-of-type`
+在同标签名的兄弟元素中选中第一个或最后一个。
+
+```css
+view:first-of-type {
+  margin-top: 0;
+}
+```
+
+### `:empty`、`:only-child` 与 `:only-of-type`
+`:empty` 匹配没有任何子节点的元素，`:only-child` 匹配父级下唯一的元素子节点，`:only-of-type` 匹配同标签名兄弟中唯一的元素。计数时跳过文本节点。
+
+### `:nth-child(n)` 与 `:nth-last-child(n)`
+`:nth-child(n)` 从头计数，`:nth-last-child(n)` 从末尾计数。两者都从 1 开始，跳过文本节点，并按 WXML 模板与循环展开后的元素顺序计算。支持公式或关键字（如 `odd`、`even`）、固定序号以及 `-n+3` 这样的公式。
 
 ```css
 /* 为奇数行添加浅灰色背景 */
@@ -71,30 +101,60 @@
 }
 ```
 
-### `:nth-last-child(n)`
+`.row:nth-last-child(2)` 匹配恰好是父级倒数第二个子元素的行。
 
-从末尾开始计数。`.row:nth-last-child(2)` 匹配恰好是父级倒数第二个子元素的行。
+### `:nth-of-type(n)` 与 `:nth-last-of-type(n)`
+在同标签名的兄弟元素中计数。`:nth-of-type(An+B)` 从头开始，`:nth-last-of-type(An+B)` 从末尾开始。
 
-### `:is()`、`:where()` 和 `:not()`
-
-`:is(.card, .panel)` 和 `:where(.card, .panel)` 匹配任一选择器。`:where()` 不增加选择器优先级。`:not(.row.selected)` 排除同时具有这两个类名的元素。`:is()` 和 `:not()` 取参数中最高的选择器优先级。
-
-## 3. 状态伪类
-
-### `:disabled`
-选中具有 `disabled` 属性的组件。
+### `of S` 过滤
+在 `:nth-child()` 和 `:nth-last-child()` 中加上 `of S`，只统计匹配过滤条件的兄弟元素：
 
 ```css
-.btn[disabled] {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* 或者直接使用伪类 */
-.btn:disabled {
-  background-color: #ccc;
+.row:nth-child(2n of .active, [data-pinned]) {
+  background-color: #eef;
 }
 ```
+
+过滤条件是逗号分隔的复杂选择器列表，可以使用后代、子元素和兄弟组合器，过滤条件作用于兄弟元素自身。伪类会叠加过滤条件中最高的选择器优先级。
+
+## 3. 选择器列表伪类
+
+### `:is()` 与 `:where()`
+`:is(.card, .panel)` 和 `:where(.card, .panel)` 匹配任一选择器。`:where()` 不增加选择器优先级，适合写容易被覆盖的样式；`:is()` 和 `:not()` 取参数中最高的选择器优先级。
+
+参数中包含无效或不支持的选择器时，`:is()` 和 `:where()` 会跳过该参数；所有参数都被跳过时不匹配任何元素。
+
+### `:not()`
+`:not(.row.selected)` 排除同时具有这两个类名的元素。参数可以使用后代和子元素组合器，也可以嵌套这些伪类：
+
+```css
+.card:not(.disabled > .card, [hidden]) {
+  opacity: 1;
+}
+```
+
+参数无效或不支持时，`:not()` 以及包含它的整条选择器都会失效。
+
+## 4. 关系伪类 `:has()`
+
+`:has()` 在相对选择器匹配时选中当前元素。参数可以带前导组合器，用来限定搜索方向：
+
+| 参数 | 匹配条件 |
+| --- | --- |
+| `:has(.active)` | 有后代匹配 `.active` |
+| `:has(> .open)` | 有直接子元素匹配 `.open` |
+| `:has(+ .next)` | 紧邻的下一个兄弟元素匹配 `.next` |
+| `:has(~ .later)` | 之后的兄弟元素匹配 `.later` |
+
+```css
+.card:has(.badge) {
+  padding-right: 32rpx;
+}
+```
+
+参数接受逗号分隔的复杂选择器，也可以嵌套 `:has()`。参数不能包含伪元素，空参数列表非法。`:has()` 在它所在复合选择器的基础上，叠加其参数中最高的选择器优先级。
+
+属性、类、id、伪状态或节点结构变化时，只有受影响的 `:has()` 规则会重新匹配，无需手动刷新样式。
 
 ---
 
