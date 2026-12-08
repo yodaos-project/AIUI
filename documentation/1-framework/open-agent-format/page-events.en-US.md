@@ -319,53 +319,143 @@ export default {
 
 ## Rokid Ring
 
-Declare `onRingEvent(event)` in the Page's default export to listen for Rokid Ring gestures. A Page that is in the foreground, focused, and interactive receives them without opening an XR session.
+Declare `onRingEvent(event)` in the Page's default export to listen for Rokid Ring gestures. A Page that is in the foreground, focused, and interactive receives them without opening an XR session. Common `code` values are `Swipe`, `Tap`, `DoubleTap`, `Snap`, `Fist`, `Pinch`, and `DrawCircle`.
 
-Each gesture is dispatched twice: once with `event.type` set to `keydown` and once to `keyup`, and both phases carry the same `event.code` and `event.parameters`. Handle only one phase to run your action once per gesture. Call `event.preventDefault()` synchronously in `onRingEvent` to take over the gesture; either phase works. If the Page loses input ownership after `keydown`, it does not receive `keyup` for that gesture.
+Each gesture is dispatched twice: once with `event.type` set to `keydown` and once to `keyup`, and both phases carry the same `event.code` and `event.parameters`. Handle only one phase to run your action once per gesture. Call `event.preventDefault()` synchronously in `onRingEvent` to take over the gesture; either phase works, and AIUI runs the default action only when neither phase cancels it. If the Page loses input ownership after `keydown`, it does not receive `keyup` for that gesture. Defaults are suspended while focus is in an editable control. An authorized [XR controller session](/AIUI/api/webxr) receives its own controller actions.
 
-| `event.code` | Gesture | `event.parameters` |
-| --- | --- | --- |
-| `Swipe` | Swipe | `direction` is `left` or `right`; up and down swipes are not supported yet |
-| `Tap` | Tap | — |
-| `DoubleTap` | Double tap | — |
-| `Snap` | Snap | — |
-| `Fist` | Fist | — |
-| `Pinch` | Pinch | `finger` is `thumb`, `index`, `middle`, `ring`, or `little` |
-| `DrawCircle` | Draw a circle | `direction` is `clockwise` or `counterclockwise` |
+### `Swipe`
 
-When neither phase cancels the gesture, AIUI runs the default action:
+Swipe. `event.parameters.direction` is `left` or `right`; up and down swipes are not supported yet.
 
-| Gesture | Page default |
-| --- | --- |
-| Swipe left | Scroll the Page root up one step, including in navigation mode |
-| Swipe right | Scroll the Page root down one step, including in navigation mode |
-| Tap | Enter navigation or activate the selected item |
-| Double tap | Exit navigation, go back one Page, or request close at the root |
+- Both `keydown` and `keyup` deliver the same `direction`
+- Without interception, a swipe left scrolls the Page root up one step and a swipe right scrolls it down one step, including in navigation mode
+- Scrolling is smooth within the root's scroll limits, moves about one third of the viewport height per step, and respects `disableScroll` and modal protection
+- Call `event.preventDefault()` synchronously in either phase when the Page handles the swipe itself
 
-Swipe defaults scroll smoothly within the root's scroll limits, move about one third of the viewport height per step, and respect `disableScroll` and modal protection. Defaults are suspended while focus is in an editable control. An authorized [XR controller session](/AIUI/api/webxr) receives its own controller actions.
+```javascript
+export default {
+  data: { selection: 0 },
+
+  onRingEvent(event) {
+    if (event.type !== 'keyup' || event.code !== 'Swipe') return;
+
+    const { direction } = event.parameters;
+    if (direction === 'left') {
+      event.preventDefault();
+      this.setData({ selection: Math.max(0, this.data.selection - 1) });
+    }
+    if (direction === 'right') {
+      event.preventDefault();
+      this.setData({ selection: Math.min(2, this.data.selection + 1) });
+    }
+  }
+}
+```
+
+### `Tap`
+
+Tap. There is no `event.parameters`.
+
+- Without interception, the default enters navigation or activates the selected item
+- Call `event.preventDefault()` synchronously in either phase when the Page handles the tap itself
 
 ```javascript
 export default {
   data: { selection: 0, confirmed: -1 },
 
   onRingEvent(event) {
-    if (event.type !== 'keyup') return;
+    if (event.type !== 'keyup' || event.code !== 'Tap') return;
 
-    const { selection } = this.data;
-    if (event.code === 'Swipe') {
-      const { direction } = event.parameters;
-      if (direction === 'left') {
-        event.preventDefault();
-        this.setData({ selection: Math.max(0, selection - 1) });
-      }
-      if (direction === 'right') {
-        event.preventDefault();
-        this.setData({ selection: Math.min(2, selection + 1) });
-      }
-    } else if (event.code === 'Tap') {
-      event.preventDefault();
-      this.setData({ confirmed: selection });
-    }
+    event.preventDefault();
+    this.setData({ confirmed: this.data.selection });
+  }
+}
+```
+
+### `DoubleTap`
+
+Double tap. There is no `event.parameters`.
+
+- Without interception, the default exits navigation, goes back one Page, or requests close at the root
+- Call `event.preventDefault()` synchronously in either phase when the Page handles the double tap itself
+
+```javascript
+export default {
+  onRingEvent(event) {
+    if (event.type !== 'keyup' || event.code !== 'DoubleTap') return;
+
+    event.preventDefault();
+    this.setData({ status: 'double tap handled' });
+  }
+}
+```
+
+### `Snap`
+
+Snap. There is no `event.parameters` and no default action.
+
+- To respond, check `event.code === 'Snap'` in `onRingEvent` and call `event.preventDefault()` synchronously in either phase
+
+```javascript
+export default {
+  onRingEvent(event) {
+    if (event.type !== 'keyup' || event.code !== 'Snap') return;
+
+    event.preventDefault();
+    this.setData({ status: 'snap handled' });
+  }
+}
+```
+
+### `Fist`
+
+Fist. There is no `event.parameters` and no default action.
+
+- To respond, check `event.code === 'Fist'` in `onRingEvent` and call `event.preventDefault()` synchronously in either phase
+
+```javascript
+export default {
+  onRingEvent(event) {
+    if (event.type !== 'keyup' || event.code !== 'Fist') return;
+
+    event.preventDefault();
+    this.setData({ status: 'fist handled' });
+  }
+}
+```
+
+### `Pinch`
+
+Pinch. `event.parameters.finger` is `thumb`, `index`, `middle`, `ring`, or `little`. There is no default action.
+
+- Both phases deliver the same `finger`
+- Call `event.preventDefault()` synchronously in either phase when the Page handles the pinch itself
+
+```javascript
+export default {
+  onRingEvent(event) {
+    if (event.type !== 'keyup' || event.code !== 'Pinch') return;
+
+    event.preventDefault();
+    this.setData({ finger: event.parameters.finger });
+  }
+}
+```
+
+### `DrawCircle`
+
+Draw a circle. `event.parameters.direction` is `clockwise` or `counterclockwise`. There is no default action.
+
+- Both phases deliver the same `direction`
+- Call `event.preventDefault()` synchronously in either phase when the Page handles the circle itself
+
+```javascript
+export default {
+  onRingEvent(event) {
+    if (event.type !== 'keyup' || event.code !== 'DrawCircle') return;
+
+    event.preventDefault();
+    this.setData({ direction: event.parameters.direction });
   }
 }
 ```
