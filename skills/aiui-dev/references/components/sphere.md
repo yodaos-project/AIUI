@@ -29,4 +29,4 @@ The preview fits the geometry using a uniform scale. CSS `width` and `height` ta
 
 ## Styling
 
-Set CSS `color` to change the base color. The preview fits the geometry using a uniform scale. Animate the `scene-light-*` properties to change the lighting; see [WXSS](../wxss.md#scene-lighting).
+Set CSS `color` to change the base color. The preview fits the geometry using a uniform scale. Animate the `-ink-scene-light-*` properties to change the lighting; see [WXSS](../wxss.md#scene-lighting).

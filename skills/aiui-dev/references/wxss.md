@@ -224,7 +224,7 @@ Confirmed transition and animation properties:
 - `transition-delay`
 - `animation`, `animation-name`, `animation-duration`, `animation-timing-function`, `animation-delay`, `animation-iteration-count`, `animation-direction`, `animation-fill-mode`, and `animation-play-state`
 - `-ink-mesh-transform` for `rotateX()` and `rotateY()` on 3D primitives
-- `scene-light-ambient-color`, `scene-light-ambient-intensity`, `scene-light-sky-color`, `scene-light-ground-color`, `scene-light-hemisphere-intensity`, `scene-light-direction`, `scene-light-directional-color`, and `scene-light-directional-intensity`
+- `-ink-scene-light-ambient-color`, `-ink-scene-light-ambient-intensity`, `-ink-scene-light-sky-color`, `-ink-scene-light-ground-color`, `-ink-scene-light-hemisphere-intensity`, `-ink-scene-light-direction`, `-ink-scene-light-directional-color`, and `-ink-scene-light-directional-intensity`
 
 `animation-play-state` accepts `running` and `paused`; a comma-separated list repeats to match `animation-name` in order. See [animation.md](./animation.md) for the full timing, event, and transform reference.
 
@@ -241,19 +241,19 @@ glTF models, and primitives all receive the same lights.
 
 ```css
 :root {
-  scene-light-ambient-intensity: 0.2;
-  scene-light-sky-color: #90cbff;
-  scene-light-ground-color: #ae7657;
-  scene-light-hemisphere-intensity: 0.8;
-  scene-light-direction: -1 1 2;
-  scene-light-directional-color: #fff2d9;
-  scene-light-directional-intensity: 1.2;
+  -ink-scene-light-ambient-intensity: 0.2;
+  -ink-scene-light-sky-color: #90cbff;
+  -ink-scene-light-ground-color: #ae7657;
+  -ink-scene-light-hemisphere-intensity: 0.8;
+  -ink-scene-light-direction: -1 1 2;
+  -ink-scene-light-directional-color: #fff2d9;
+  -ink-scene-light-directional-intensity: 1.2;
 }
 ```
 
-- Ambient (`scene-light-ambient-color`, `scene-light-ambient-intensity`) is even fill on every face; it defaults to white at intensity `0`.
-- Hemisphere (`scene-light-sky-color`, `scene-light-ground-color`, `scene-light-hemisphere-intensity`) blends sky and ground colors by surface orientation; it defaults to a neutral fill at intensity `1`.
-- Directional (`scene-light-direction`, `scene-light-directional-color`, `scene-light-directional-intensity`) is light along parallel rays; `scene-light-direction` gives three numbers pointing toward the light in X, Y-up, Z order and defaults to `-0.45 0.65 1`.
+- Ambient (`-ink-scene-light-ambient-color`, `-ink-scene-light-ambient-intensity`) is even fill on every face; it defaults to white at intensity `0`.
+- Hemisphere (`-ink-scene-light-sky-color`, `-ink-scene-light-ground-color`, `-ink-scene-light-hemisphere-intensity`) blends sky and ground colors by surface orientation; it defaults to a neutral fill at intensity `1`.
+- Directional (`-ink-scene-light-direction`, `-ink-scene-light-directional-color`, `-ink-scene-light-directional-intensity`) is light along parallel rays; `-ink-scene-light-direction` gives three numbers pointing toward the light in X, Y-up, Z order and defaults to `-0.45 0.65 1`.
 
 Intensities range from `0` to `16`; `0` turns a light off. With no lighting
 properties, meshes use the built-in studio lighting and GUI panels display

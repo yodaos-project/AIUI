@@ -27,4 +27,4 @@ CSS `width` and `height` take precedence over the numeric attributes. Geometry d
 
 ## Styling
 
-Set CSS `color` to change the base color. Animate `-ink-mesh-transform` to tilt the plane around its center, and animate the `scene-light-*` properties to change the lighting. See [WXSS](../wxss.md#scene-lighting).
+Set CSS `color` to change the base color. Animate `-ink-mesh-transform` to tilt the plane around its center, and animate the `-ink-scene-light-*` properties to change the lighting. See [WXSS](../wxss.md#scene-lighting).

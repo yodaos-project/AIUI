@@ -185,24 +185,24 @@ export default {
 
 ## 场景光照动画
 
-用 `scene-light-*` 属性在 `@keyframes` 中改变颜色、强度或方向，初始灯光在[属性](/AIUI/framework/wxss-property)中配置：
+用 `-ink-scene-light-*` 属性在 `@keyframes` 中改变颜色、强度或方向，初始灯光在[属性](/AIUI/framework/wxss-property)中配置：
 
 ```css
 :root {
-  scene-light-ambient-intensity: 0.25;
+  -ink-scene-light-ambient-intensity: 0.25;
   animation: sunlight 6s ease-in-out infinite alternate;
 }
 
 @keyframes sunlight {
   from {
-    scene-light-directional-color: #fff3d9;
-    scene-light-directional-intensity: 1.6;
-    scene-light-direction: -1 1 2;
+    -ink-scene-light-directional-color: #fff3d9;
+    -ink-scene-light-directional-intensity: 1.6;
+    -ink-scene-light-direction: -1 1 2;
   }
   to {
-    scene-light-directional-color: #ff935d;
-    scene-light-directional-intensity: 0.7;
-    scene-light-direction: 1 0.2 2;
+    -ink-scene-light-directional-color: #ff935d;
+    -ink-scene-light-directional-intensity: 0.7;
+    -ink-scene-light-direction: 1 0.2 2;
   }
 }
 ```
@@ -211,14 +211,14 @@ export default {
 
 ```css
 .preview {
-  scene-light-ambient-color: #b8d5ff;
-  scene-light-ambient-intensity: 0.25;
-  transition: scene-light-ambient-color 400ms ease,
-    scene-light-ambient-intensity 400ms ease;
+  -ink-scene-light-ambient-color: #b8d5ff;
+  -ink-scene-light-ambient-intensity: 0.25;
+  transition: -ink-scene-light-ambient-color 400ms ease,
+    -ink-scene-light-ambient-intensity 400ms ease;
 }
 
 .preview.warm {
-  scene-light-ambient-color: #ffc48c;
-  scene-light-ambient-intensity: 0.6;
+  -ink-scene-light-ambient-color: #ffc48c;
+  -ink-scene-light-ambient-intensity: 0.6;
 }
 ```

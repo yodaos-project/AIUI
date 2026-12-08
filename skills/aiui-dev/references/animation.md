@@ -183,25 +183,25 @@ the page. Both kinds work with `@keyframes` and `transition`.
 }
 ```
 
-The `scene-light-*` properties animate color, intensity, and direction over
+The `-ink-scene-light-*` properties animate color, intensity, and direction over
 time. Declare the initial light with the same properties; see
 [wxss](./wxss.md#scene-lighting).
 
 ```css
 :root {
-  scene-light-ambient-intensity: 0.25;
+  -ink-scene-light-ambient-intensity: 0.25;
   animation: sunlight 6s ease-in-out infinite alternate;
 }
 @keyframes sunlight {
   from {
-    scene-light-directional-color: #fff3d9;
-    scene-light-directional-intensity: 1.6;
-    scene-light-direction: -1 1 2;
+    -ink-scene-light-directional-color: #fff3d9;
+    -ink-scene-light-directional-intensity: 1.6;
+    -ink-scene-light-direction: -1 1 2;
   }
   to {
-    scene-light-directional-color: #ff935d;
-    scene-light-directional-intensity: 0.7;
-    scene-light-direction: 1 0.2 2;
+    -ink-scene-light-directional-color: #ff935d;
+    -ink-scene-light-directional-intensity: 0.7;
+    -ink-scene-light-direction: 1 0.2 2;
   }
 }
 ```

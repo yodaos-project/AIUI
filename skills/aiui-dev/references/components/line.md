@@ -24,4 +24,4 @@ Coordinates use scene units, with Y pointing up, and range from -10000 to 10000.
 
 ## Styling
 
-Set CSS `color` to change the line's base color. Use `transform: rotateZ(...)` to turn it in the page plane, and animate the `scene-light-*` properties to change the lighting. See [WXSS](../wxss.md#scene-lighting).
+Set CSS `color` to change the line's base color. Use `transform: rotateZ(...)` to turn it in the page plane, and animate the `-ink-scene-light-*` properties to change the lighting. See [WXSS](../wxss.md#scene-lighting).

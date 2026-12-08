@@ -29,4 +29,4 @@ The preview fits the entire cuboid. CSS `width` and `height` take precedence ove
 
 ## Styling
 
-Set CSS `color` to change the color of the cuboid. Use `-ink-mesh-transform: rotateY(30deg)` to set its starting orientation, and animate the `scene-light-*` properties to change the lighting. See [WXSS](../wxss.md#scene-lighting).
+Set CSS `color` to change the color of the cuboid. Use `-ink-mesh-transform: rotateY(30deg)` to set its starting orientation, and animate the `-ink-scene-light-*` properties to change the lighting. See [WXSS](../wxss.md#scene-lighting).

@@ -257,19 +257,19 @@ Scene lighting properties light a spatial scene. Declared on `:root`, they light
 
 | Light | Properties | Defaults |
 | --- | --- | --- |
-| Ambient | `scene-light-ambient-color`, `scene-light-ambient-intensity` | White at intensity `0` |
-| Hemisphere | `scene-light-sky-color`, `scene-light-ground-color`, `scene-light-hemisphere-intensity` | Neutral fill at intensity `1` |
-| Directional | `scene-light-direction`, `scene-light-directional-color`, `scene-light-directional-intensity` | Direction `-0.45 0.65 1`, white at intensity `2.2` |
+| Ambient | `-ink-scene-light-ambient-color`, `-ink-scene-light-ambient-intensity` | White at intensity `0` |
+| Hemisphere | `-ink-scene-light-sky-color`, `-ink-scene-light-ground-color`, `-ink-scene-light-hemisphere-intensity` | Neutral fill at intensity `1` |
+| Directional | `-ink-scene-light-direction`, `-ink-scene-light-directional-color`, `-ink-scene-light-directional-intensity` | Direction `-0.45 0.65 1`, white at intensity `2.2` |
 
 ```css
 :root {
-  scene-light-ambient-intensity: 0.2;
-  scene-light-sky-color: #90cbff;
-  scene-light-ground-color: #ae7657;
-  scene-light-hemisphere-intensity: 0.8;
-  scene-light-direction: -1 1 2;
-  scene-light-directional-color: #fff2d9;
-  scene-light-directional-intensity: 1.2;
+  -ink-scene-light-ambient-intensity: 0.2;
+  -ink-scene-light-sky-color: #90cbff;
+  -ink-scene-light-ground-color: #ae7657;
+  -ink-scene-light-hemisphere-intensity: 0.8;
+  -ink-scene-light-direction: -1 1 2;
+  -ink-scene-light-directional-color: #fff2d9;
+  -ink-scene-light-directional-intensity: 1.2;
 }
 ```
 

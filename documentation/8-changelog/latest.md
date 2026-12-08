@@ -167,7 +167,7 @@ export default {
 
 几何体无法渲染时，组件会显示内部的子节点。用 CSS `color` 设置底色，用 `-ink-mesh-transform` 设置初始朝向或做旋转动画。
 
-场景里的灯光用 WXSS 配置。在 `:root` 上设置 `scene-light-ambient-intensity`、`scene-light-sky-color`、`scene-light-ground-color`、`scene-light-hemisphere-intensity`、`scene-light-direction`、`scene-light-directional-color` 和 `scene-light-directional-intensity`，可以叠加环境光、半球光和平行光。强度范围为 `0` 到 `16`，设为 `0` 即关闭对应灯光。空间 Page、glTF 模型和基础几何体共用这些灯光。
+场景里的灯光用 WXSS 配置。在 `:root` 上设置 `-ink-scene-light-ambient-intensity`、`-ink-scene-light-sky-color`、`-ink-scene-light-ground-color`、`-ink-scene-light-hemisphere-intensity`、`-ink-scene-light-direction`、`-ink-scene-light-directional-color` 和 `-ink-scene-light-directional-intensity`，可以叠加环境光、半球光和平行光。强度范围为 `0` 到 `16`，设为 `0` 即关闭对应灯光。空间 Page、glTF 模型和基础几何体共用这些灯光。
 
 属性说明见[长方体](/AIUI/components/box)、[球体](/AIUI/components/sphere)、[平面](/AIUI/components/plane)、[线段](/AIUI/components/line)和[点标记](/AIUI/components/point)，灯光与网格动画见[属性](/AIUI/framework/wxss-property)和[动画与变换](/AIUI/framework/wxss-animation)。
 

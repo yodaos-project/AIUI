@@ -257,19 +257,19 @@ Flex 是智能体界面开发的首选布局方式。
 
 | 灯光 | 属性 | 默认值 |
 | --- | --- | --- |
-| 环境光 | `scene-light-ambient-color`、`scene-light-ambient-intensity` | 白色，强度 `0` |
-| 半球光 | `scene-light-sky-color`、`scene-light-ground-color`、`scene-light-hemisphere-intensity` | 中性补光，强度 `1` |
-| 平行光 | `scene-light-direction`、`scene-light-directional-color`、`scene-light-directional-intensity` | 方向 `-0.45 0.65 1`，白色，强度 `2.2` |
+| 环境光 | `-ink-scene-light-ambient-color`、`-ink-scene-light-ambient-intensity` | 白色，强度 `0` |
+| 半球光 | `-ink-scene-light-sky-color`、`-ink-scene-light-ground-color`、`-ink-scene-light-hemisphere-intensity` | 中性补光，强度 `1` |
+| 平行光 | `-ink-scene-light-direction`、`-ink-scene-light-directional-color`、`-ink-scene-light-directional-intensity` | 方向 `-0.45 0.65 1`，白色，强度 `2.2` |
 
 ```css
 :root {
-  scene-light-ambient-intensity: 0.2;
-  scene-light-sky-color: #90cbff;
-  scene-light-ground-color: #ae7657;
-  scene-light-hemisphere-intensity: 0.8;
-  scene-light-direction: -1 1 2;
-  scene-light-directional-color: #fff2d9;
-  scene-light-directional-intensity: 1.2;
+  -ink-scene-light-ambient-intensity: 0.2;
+  -ink-scene-light-sky-color: #90cbff;
+  -ink-scene-light-ground-color: #ae7657;
+  -ink-scene-light-hemisphere-intensity: 0.8;
+  -ink-scene-light-direction: -1 1 2;
+  -ink-scene-light-directional-color: #fff2d9;
+  -ink-scene-light-directional-intensity: 1.2;
 }
 ```
 

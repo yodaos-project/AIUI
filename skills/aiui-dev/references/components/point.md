@@ -24,4 +24,4 @@ The marker grows with its diameter until the entire geometry fills the preview. 
 
 ## Styling
 
-Set CSS `color` to change the marker's base color. Use `scale()` to animate its size on the page, and animate the `scene-light-*` properties to change the lighting. See [WXSS](../wxss.md#scene-lighting).
+Set CSS `color` to change the marker's base color. Use `scale()` to animate its size on the page, and animate the `-ink-scene-light-*` properties to change the lighting. See [WXSS](../wxss.md#scene-lighting).

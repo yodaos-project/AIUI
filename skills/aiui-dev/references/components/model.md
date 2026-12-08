@@ -52,7 +52,7 @@ With `stagemode="orbit"`, drag horizontally to turn the model or vertically to t
 
 ## Styling
 
-Use WXSS to set the light colors, intensities, and direction for the model. Animate the `scene-light-*` properties to change the lighting over time; see [WXSS](../wxss.md#scene-lighting).
+Use WXSS to set the light colors, intensities, and direction for the model. Animate the `-ink-scene-light-*` properties to change the lighting over time; see [WXSS](../wxss.md#scene-lighting).
 
 ## Renderer Limits
 

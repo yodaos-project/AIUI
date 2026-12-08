@@ -167,7 +167,7 @@ Use `<box>`, `<plane>`, `<sphere>`, `<line>`, and `<point>` to build a simple 3D
 
 The component shows its child nodes when the geometry cannot render. Use CSS `color` for the base color, and `-ink-mesh-transform` to set the initial orientation or animate a rotation.
 
-Configure the scene lighting in WXSS. Set `scene-light-ambient-intensity`, `scene-light-sky-color`, `scene-light-ground-color`, `scene-light-hemisphere-intensity`, `scene-light-direction`, `scene-light-directional-color`, and `scene-light-directional-intensity` on `:root` to combine ambient, hemisphere, and directional lights. Intensities range from `0` to `16`, and `0` turns that light off. A spatial Page, its glTF models, and its primitives all share these lights.
+Configure the scene lighting in WXSS. Set `-ink-scene-light-ambient-intensity`, `-ink-scene-light-sky-color`, `-ink-scene-light-ground-color`, `-ink-scene-light-hemisphere-intensity`, `-ink-scene-light-direction`, `-ink-scene-light-directional-color`, and `-ink-scene-light-directional-intensity` on `:root` to combine ambient, hemisphere, and directional lights. Intensities range from `0` to `16`, and `0` turns that light off. A spatial Page, its glTF models, and its primitives all share these lights.
 
 See [Box](/AIUI/components/box), [Sphere](/AIUI/components/sphere), [Plane](/AIUI/components/plane), [Line](/AIUI/components/line), and [Point](/AIUI/components/point) for the attributes, and [Properties](/AIUI/framework/wxss-property) and [Animation and transforms](/AIUI/framework/wxss-animation) for lighting and mesh animation.
 
