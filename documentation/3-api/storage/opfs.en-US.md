@@ -44,7 +44,7 @@ await root.removeEntry('cache', { recursive: true });
 - A Worker can open that tree with `navigator.storage.getDirectory()` and read files committed by a Page after its writable stream closes.
 - OPFS data is separate from `localStorage` and wx storage data.
 - When the current device does not support persistent file storage, `navigator.storage` methods fail with `NotSupportedError`.
-- AIUI currently exposes a practical OPFS subset, not the complete browser File System Access API.
+- AIUI currently exposes a practical OPFS subset.
 - `StorageManager` and the handle classes cannot be constructed directly.
 
 ## API Reference

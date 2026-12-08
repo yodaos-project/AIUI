@@ -1,6 +1,6 @@
 # Properties
 
-WXSS supports the common properties below; its scope differs from browser CSS.
+WXSS supports the common properties below.
 
 Property names are matched ASCII case-insensitively, so `WIDTH` and `width` are equivalent. Custom property names (`--name`) stay case-sensitive. `word-wrap` is an alias for `overflow-wrap`.
 
@@ -29,7 +29,7 @@ Use `place-items: start end` to set `align-items` and `justify-items` together. 
 
 `flex-flow` sets `flex-direction` and `flex-wrap` in one declaration. Both members are optional and may appear in either order, so `flex-flow: row wrap`, `flex-flow: wrap row`, `flex-flow: row`, and `flex-flow: wrap` are all valid. Each member may appear at most once, so `flex-flow: row column` is invalid.
 
-An omitted member resets its longhand to its initial value rather than leaving it untouched. In AIUI the initial `flex-direction` is `column`, while browsers use `row`, so `flex-flow: wrap` is equivalent to `flex-direction: column` with `flex-wrap: wrap`. A shorthand overrides an earlier longhand for the member it omits:
+An omitted member resets its longhand to its initial value rather than leaving it untouched. In AIUI the initial `flex-direction` is `column`, so `flex-flow: wrap` is equivalent to `flex-direction: column` with `flex-wrap: wrap`. A shorthand overrides an earlier longhand for the member it omits:
 
 ```css
 .list {

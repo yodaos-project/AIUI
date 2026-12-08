@@ -186,9 +186,9 @@ Relative paths in `context` resolve against the data of a template item, while p
 
 ## Tint and Fit Generated Images
 
-A2UI `Image` / `image` props map to the native Image attributes below:
+A2UI `Image` / `image` props map to the `<image>` component attributes below:
 
-| A2UI prop | Native attribute | Behavior |
+| A2UI prop | Component attribute | Behavior |
 | --- | --- | --- |
 | `tintColor` | `tint-color` | Color string or data binding; explicit `tint-color` wins when both spellings occur. |
 | `fit: 'contain'` | `mode="aspectFit"` | Shows the entire image at its original aspect ratio. |

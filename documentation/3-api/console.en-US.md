@@ -31,7 +31,7 @@ console.log("主流程继续执行");
 ## Notes
 
 - **Object depth**: When printing deeply nested objects, the console shows up to 4 levels by default. Anything deeper is displayed as `[Object]`.
-- **Inspector support**: If Inspector is enabled, log messages are also sent to Chrome DevTools or other compatible debugging tools.
+- **Inspector support**: If Inspector is enabled, log messages are also sent to the debugging tools.
 
 ## Log an assertion failure
 

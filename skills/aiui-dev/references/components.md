@@ -107,5 +107,5 @@ Built-in 3D geometry for building a simple scene on a page.
 - Most components accept common WXML attributes such as `id`, `class`, and inline `style`.
 - Generic tap handling such as `bindtap` and `catchtap` is provided by the framework rather than each component.
 - Use WXSS for layout, size, spacing, borders, colors, and Flexbox behavior unless the component detail defines a dedicated property.
-- A registered familiar tag does not imply full browser or WeChat behavior. In particular, view-backed aliases add no behavior beyond their documented container role.
+- A familiar tag name does not imply behavior beyond what this file documents. In particular, view-backed aliases add no behavior beyond their documented container role.
 - The primitive tags `<box>`, `<sphere>`, `<plane>`, `<line>`, and `<point>` are overridable. When a Page registers a custom component under one of those tags in `usingComponents`, the tag resolves to that custom component instead.

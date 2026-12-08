@@ -253,7 +253,7 @@ if (CSS.supports('display', 'grid')) {
 - **查询与事件。**`querySelector()` 和 `querySelectorAll()` 支持用 `:scope` 指向当前查询根；`CustomEvent` 增加 `initCustomEvent()`，`CloseEvent` 可以直接构造。
 - **A2UI 数据模型。**`updateDataModel` 省略 `value` 时会删除该字段，显式传入的 `null` 会被保留。详见 [A2UI](/AIUI/components/a2ui)。
 - **样式解析更稳健。**遇到不认识的 at-rule 时可以继续解析后面的规则，`place-content` 简写同时设置两个轴的对齐方式。
-- **模型与预览。**`<model>` 在 Web 和 iOS 上也可以在普通页面内显示，Android 的实时摄像头预览恢复可用。
+- **模型与预览。**`<model>` 也可以在普通页面内显示，实时摄像头预览恢复可用。
 
 # v0.21.0
 

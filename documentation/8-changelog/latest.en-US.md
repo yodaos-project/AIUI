@@ -253,7 +253,7 @@ A gradient stop can take two positions, so `red 0% 40%` holds red between them, 
 - **Queries and events.** `querySelector()` and `querySelectorAll()` accept `:scope` to refer to the current query root, `CustomEvent` gained `initCustomEvent()`, and `CloseEvent` can be constructed directly.
 - **A2UI data model.** `updateDataModel` deletes a field when `value` is omitted and keeps an explicit `null`. See [A2UI](/AIUI/components/a2ui).
 - **More robust style parsing.** Parsing continues past an unknown at-rule, and the `place-content` shorthand sets alignment on both axes.
-- **Models and preview.** `<model>` also renders inline on Web and iOS, and the Android live camera preview works again.
+- **Models and preview.** `<model>` also renders inline in an ordinary page, and the live camera preview works again.
 
 # v0.21.0
 

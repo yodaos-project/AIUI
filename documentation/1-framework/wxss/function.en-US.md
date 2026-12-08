@@ -89,7 +89,7 @@ A `--key` shares the random base within one element. Equal ranges and steps prod
 
 Random animation endpoints are resolved before interpolation and stay stable during that playback. Each event-triggered replay gets its own random context without changing retained older instances. Expressions in custom properties are resolved at the consuming property.
 
-Cross-element sharing, `element-shared`, fixed random sources, and full browser random-cache semantics are not supported. See [Animations and transforms](/AIUI/framework/wxss-animation) for replay examples.
+Cross-element sharing, `element-shared`, fixed random sources, and full random-cache semantics are not supported. See [Animations and transforms](/AIUI/framework/wxss-animation) for replay examples.
 
 ## 2. Visual Effects
 

@@ -186,9 +186,9 @@ export default {
 
 ## 为生成的图片着色和适配
 
-A2UI `Image` / `image` 的属性映射到原生图片属性：
+A2UI `Image` / `image` 的属性映射到 `<image>` 组件属性：
 
-| A2UI 属性 | 原生属性 | 行为 |
+| A2UI 属性 | 组件属性 | 行为 |
 | --- | --- | --- |
 | `tintColor` | `tint-color` | 颜色字符串或数据绑定；同时提供两种拼写时，显式 `tint-color` 优先。 |
 | `fit: 'contain'` | `mode="aspectFit"` | 保持比例，完整显示图片。 |

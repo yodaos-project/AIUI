@@ -1,6 +1,6 @@
 # 3D models
 
-Use `<model>` to display a 3D model and play its animations in a Page. Lay it out alongside text and buttons or move the whole Page into [spatial mode](/AIUI/api/webxr). The model renders inline on Android phones and glasses, and equally on Web and iOS.
+Use `<model>` to display a 3D model and play its animations in a Page. Lay it out alongside text and buttons or move the whole Page into [spatial mode](/AIUI/api/webxr). The model renders inline on glasses.
 
 ## Play a model animation
 
