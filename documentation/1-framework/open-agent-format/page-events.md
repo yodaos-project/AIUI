@@ -319,53 +319,143 @@ export default {
 
 ## Rokid Ring
 
-在 Page 的默认导出中声明 `onRingEvent(event)`，即可监听 Rokid Ring 的手势事件。处于前台、获得焦点且可交互的 Page 无需打开 XR 会话就能收到这些事件。
+在 Page 的默认导出中声明 `onRingEvent(event)`，即可监听 Rokid Ring 的手势事件。处于前台、获得焦点且可交互的 Page 无需打开 XR 会话就能收到这些事件。常见的 `code` 包括 `Swipe`、`Tap`、`DoubleTap`、`Snap`、`Fist`、`Pinch` 和 `DrawCircle`。
 
-每个手势会派发两次：`event.type` 为 `keydown` 和 `keyup` 各一次，两个阶段的 `event.code` 和 `event.parameters` 相同。只处理其中一个阶段，就能让一个手势只触发一次操作。在 `onRingEvent` 中同步调用 `event.preventDefault()` 表示页面接管该手势，任一阶段调用都有效。页面在 `keydown` 之后失去输入焦点时，不会再收到这次手势的 `keyup`。
+每个手势会派发两次：`event.type` 为 `keydown` 和 `keyup` 各一次，两个阶段的 `event.code` 和 `event.parameters` 相同。只处理其中一个阶段，就能让一个手势只触发一次操作。在 `onRingEvent` 中同步调用 `event.preventDefault()` 表示页面接管该手势，任一阶段调用都有效；两个阶段都没有取消时，AIUI 才执行默认操作。页面在 `keydown` 之后失去输入焦点时，不会再收到这次手势的 `keyup`。焦点在可编辑控件上时，默认操作会暂停。获准使用控制器的 [XR 会话](/AIUI/api/webxr) 会接收自己的控制器操作。
 
-| `event.code` | 手势 | `event.parameters` |
-| --- | --- | --- |
-| `Swipe` | 滑动 | `direction` 为 `left` 或 `right`；上下滑动暂不支持 |
-| `Tap` | 点按 | — |
-| `DoubleTap` | 双击 | — |
-| `Snap` | 响指 | — |
-| `Fist` | 握拳 | — |
-| `Pinch` | 捏合 | `finger` 为 `thumb`（拇指）、`index`（食指）、`middle`（中指）、`ring`（无名指）或 `little`（小指） |
-| `DrawCircle` | 画圈 | `direction` 为 `clockwise` 或 `counterclockwise` |
+### `Swipe`
 
-两个阶段都没有取消手势时，AIUI 会执行默认操作：
+滑动。`event.parameters.direction` 为 `left` 或 `right`；上下滑动暂不支持。
 
-| 手势 | Page 默认操作 |
-| --- | --- |
-| 向左滑动 | 让 Page 根节点向上滚动一步，导航模式下也适用 |
-| 向右滑动 | 让 Page 根节点向下滚动一步，导航模式下也适用 |
-| 点按 | 进入导航模式或激活当前选中项 |
-| 双击 | 退出导航模式、返回上一页，或在根页面请求关闭 |
+- `keydown` 和 `keyup` 两个阶段都会收到这次滑动，`direction` 相同
+- 不拦截时，向左滑动让 Page 根节点向上滚动一步，向右滑动让根节点向下滚动一步，导航模式下也适用
+- 滚动在根节点的滚动范围内平滑进行，每步约为视口高度的三分之一，并遵循 `disableScroll` 和模态弹窗限制
+- 页面自己处理滑动时，在任一阶段同步调用 `event.preventDefault()`
 
-滑动默认操作在根节点的滚动范围内平滑滚动，每步约为视口高度的三分之一，并遵循 `disableScroll` 和模态弹窗限制。焦点在可编辑控件上时，默认操作会暂停。获准使用控制器的 [XR 会话](/AIUI/api/webxr) 会接收自己的控制器操作。
+```javascript
+export default {
+  data: { selection: 0 },
+
+  onRingEvent(event) {
+    if (event.type !== 'keyup' || event.code !== 'Swipe') return;
+
+    const { direction } = event.parameters;
+    if (direction === 'left') {
+      event.preventDefault();
+      this.setData({ selection: Math.max(0, this.data.selection - 1) });
+    }
+    if (direction === 'right') {
+      event.preventDefault();
+      this.setData({ selection: Math.min(2, this.data.selection + 1) });
+    }
+  }
+}
+```
+
+### `Tap`
+
+点按。没有 `event.parameters`。
+
+- 不拦截时，默认进入导航模式或激活当前选中项
+- 页面自己处理点按时，在任一阶段同步调用 `event.preventDefault()`
 
 ```javascript
 export default {
   data: { selection: 0, confirmed: -1 },
 
   onRingEvent(event) {
-    if (event.type !== 'keyup') return;
+    if (event.type !== 'keyup' || event.code !== 'Tap') return;
 
-    const { selection } = this.data;
-    if (event.code === 'Swipe') {
-      const { direction } = event.parameters;
-      if (direction === 'left') {
-        event.preventDefault();
-        this.setData({ selection: Math.max(0, selection - 1) });
-      }
-      if (direction === 'right') {
-        event.preventDefault();
-        this.setData({ selection: Math.min(2, selection + 1) });
-      }
-    } else if (event.code === 'Tap') {
-      event.preventDefault();
-      this.setData({ confirmed: selection });
-    }
+    event.preventDefault();
+    this.setData({ confirmed: this.data.selection });
+  }
+}
+```
+
+### `DoubleTap`
+
+双击。没有 `event.parameters`。
+
+- 不拦截时，默认退出导航模式、返回上一页，或在根页面请求关闭
+- 页面自己处理双击时，在任一阶段同步调用 `event.preventDefault()`
+
+```javascript
+export default {
+  onRingEvent(event) {
+    if (event.type !== 'keyup' || event.code !== 'DoubleTap') return;
+
+    event.preventDefault();
+    this.setData({ status: 'double tap handled' });
+  }
+}
+```
+
+### `Snap`
+
+响指。没有 `event.parameters`，也没有默认操作。
+
+- 需要响应时，在 `onRingEvent` 中判断 `event.code === 'Snap'`，并在任一阶段同步调用 `event.preventDefault()`
+
+```javascript
+export default {
+  onRingEvent(event) {
+    if (event.type !== 'keyup' || event.code !== 'Snap') return;
+
+    event.preventDefault();
+    this.setData({ status: 'snap handled' });
+  }
+}
+```
+
+### `Fist`
+
+握拳。没有 `event.parameters`，也没有默认操作。
+
+- 需要响应时，在 `onRingEvent` 中判断 `event.code === 'Fist'`，并在任一阶段同步调用 `event.preventDefault()`
+
+```javascript
+export default {
+  onRingEvent(event) {
+    if (event.type !== 'keyup' || event.code !== 'Fist') return;
+
+    event.preventDefault();
+    this.setData({ status: 'fist handled' });
+  }
+}
+```
+
+### `Pinch`
+
+捏合。`event.parameters.finger` 为 `thumb`（拇指）、`index`（食指）、`middle`（中指）、`ring`（无名指）或 `little`（小指）。没有默认操作。
+
+- 两个阶段都会收到这次捏合，`finger` 相同
+- 页面自己处理捏合时，在任一阶段同步调用 `event.preventDefault()`
+
+```javascript
+export default {
+  onRingEvent(event) {
+    if (event.type !== 'keyup' || event.code !== 'Pinch') return;
+
+    event.preventDefault();
+    this.setData({ finger: event.parameters.finger });
+  }
+}
+```
+
+### `DrawCircle`
+
+画圈。`event.parameters.direction` 为 `clockwise` 或 `counterclockwise`。没有默认操作。
+
+- 两个阶段都会收到这次画圈，`direction` 相同
+- 页面自己处理画圈时，在任一阶段同步调用 `event.preventDefault()`
+
+```javascript
+export default {
+  onRingEvent(event) {
+    if (event.type !== 'keyup' || event.code !== 'DrawCircle') return;
+
+    event.preventDefault();
+    this.setData({ direction: event.parameters.direction });
   }
 }
 ```
