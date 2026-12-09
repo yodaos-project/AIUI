@@ -1,89 +1,48 @@
 # IMU
 
-IMU（惯性测量单元）能力让你的智能体可以感知设备的运动状态和空间姿态，包括加速度、旋转速度和绝对方向。
+惯性测量单元（IMU）提供运动和朝向数据。例如，加速度计可以帮助判断设备是否晃动，陀螺仪可以判断转动速度，绝对方向传感器可以提供空间朝向。
 
-在 AR 眼镜等穿戴式设备上，这些能力是实现头部追踪、空间交互和运动检测的基础。
+| 需要读取的数据 | 使用的传感器 |
+| --- | --- |
+| 三个轴上的加速度 | [Accelerometer](/AIUI/api/device/accelerometer) |
+| 三个轴上的旋转角速度 | [Gyroscope](/AIUI/api/device/gyroscope) |
+| 空间朝向，以 `[x, y, z, w]` 四元数表示 | [AbsoluteOrientationSensor](/AIUI/api/device/absolute-orientation-sensor) |
 
-## 适用场景
+## 在页面显示加速度
 
-- 检测设备晃动、倾斜或移动
-- 感知头部朝向与转动
-- 实现基于姿态的交互（点头、转头等）
-- 运动类应用的步数或活动检测
-
-## 核心传感器
-
-AIUI 提供三种主要传感器：
-
-| 传感器 | 用途 | 典型场景 |
-|:--|:--|:--|
-| **加速度计 (Accelerometer)** | 感知设备的加速度变化 | 晃动检测、移动判断 |
-| **陀螺仪 (Gyroscope)** | 感知设备的旋转角速度 | 头动交互、转动识别 |
-| **绝对方向传感器 (AbsoluteOrientationSensor)** | 感知设备在空间中的绝对朝向 | 姿态感知、3D 对齐 |
-
-## 基本用法
-
-以加速度计为例，创建一个传感器实例并开始读取数据：
+在模板中添加 `<text>{{reading}}</text>`。把下面的代码放入页面脚本，打开页面后移动或轻晃设备，确认三轴读数随之变化。页面隐藏时暂停采样，返回时恢复。
 
 ```javascript
-const sensor = new Accelerometer({ frequency: 60 });
+export default {
+  data: { reading: '等待读数…' },
 
-sensor.addEventListener('reading', () => {
-  console.log('加速度:', sensor.x, sensor.y, sensor.z);
-});
+  onLoad() {
+    const sensor = new Accelerometer({ frequency: 30 });
+    this.sensor = sensor;
 
-sensor.addEventListener('error', (event) => {
-  console.error('传感器错误:', event.error);
-});
+    sensor.addEventListener('reading', () => {
+      const { x, y, z } = sensor;
+      this.setData({ reading: [x, y, z].map((value) => value.toFixed(2)).join(', ') });
+    });
 
-sensor.start();
+    sensor.addEventListener('error', (event) => {
+      console.error(event.error, event.message);
+      this.setData({ reading: '无法取得传感器读数' });
+    });
+  },
+
+  onShow() {
+    this.sensor?.start();
+  },
+
+  onHide() {
+    this.sensor?.stop();
+  },
+
+  onUnload() {
+    this.sensor?.stop();
+  },
+};
 ```
 
-## 使用陀螺仪
-
-检测设备旋转速度：
-
-```javascript
-const gyro = new Gyroscope({ frequency: 60 });
-
-gyro.addEventListener('reading', () => {
-  console.log('角速度:', gyro.x, gyro.y, gyro.z);
-});
-
-gyro.start();
-```
-
-## 使用绝对方向传感器
-
-获取设备在空间中的朝向（以四元数表示）：
-
-```javascript
-const sensor = new AbsoluteOrientationSensor({ frequency: 60 });
-
-sensor.addEventListener('reading', () => {
-  const [x, y, z, w] = sensor.quaternion;
-  console.log('方向四元数:', x, y, z, w);
-});
-
-sensor.start();
-```
-
-## 使用建议
-
-- 从较低频率（如 30-60Hz）开始，按需调高，避免无谓的性能开销。
-- 在 `reading` 事件内读取传感器值，不要通过定时器轮询。
-- 不需要传感器数据时及时调用 `stop()`，减少功耗。
-- 可组合多种传感器数据做更准确的姿态或运动估计。
-
-## 注意事项
-
-- 在 DevTools 模拟器中，传感器数据通常返回模拟值，建议在真机上验证实际表现。
-- 不同设备的采样频率和精度可能存在差异。
-- 绝对方向传感器的可用性取决于设备硬件支持。
-
-## 继续阅读
-
-- **[蓝牙](/AIUI/guide/basic-device-bluetooth)**：查看如何连接 BLE 外设。
-- **[加速度计 (API 参考)](/AIUI/api/device-accelerometer)**：查看加速度计 API 完整参考。
-- **[陀螺仪 (API 参考)](/AIUI/api/device-gyroscope)**：查看陀螺仪 API 完整参考。
-- **[绝对方向传感器 (API 参考)](/AIUI/api/device-absolute-orientation-sensor)**：查看方向传感器 API 完整参考。
+采样前可能没有读数。在 `reading` 回调中取值。采样频率是期望值，显示读数时可以按需降低界面更新频率。需要角速度时，将示例中的传感器换成 `Gyroscope`。需要朝向时，使用 `AbsoluteOrientationSensor` 并在回调中读取 `sensor.quaternion`。四元数适合计算旋转和对齐三维内容。如果页面需要摆放整个空间面板，参见[空间模式（WebXR）](/AIUI/api/webxr)。

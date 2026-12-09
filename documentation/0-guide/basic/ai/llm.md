@@ -1,127 +1,70 @@
 # 大语言模型
 
-大语言模型 (LLM) 是智能体的核心理解和生成能力，用于完成问答、总结、提取、改写、生成和推理等任务。
+用 `LanguageModel` 在智能体中问答、总结内容或理解图片。通过 `prompt()` 获取完整回答，或通过 `promptStreaming()` 在生成时逐段显示。
 
-在 AIUI 中，`LanguageModel` 让你可以直接从 JavaScript 发起模型请求，接收文本回复或流式增量输出。
+## 获取一条回答
 
-## 适用场景
-
-- 对话式问答
-- 内容总结与改写
-- 信息提取与结构化输出
-- 流式生成回复（边生成边展示）
-- 带上下文的多轮交互
-
-## 基本用法
-
-### 1. 检查可用性
+从页面的异步方法调用下面的函数。在控制台检查是否输出一条短回答。如果模型不可用或请求失败，可以把错误提示显示在页面上，并提供重试入口。
 
 ```javascript
-const status = await LanguageModel.availability();
+async function askModel(question) {
+  if (await LanguageModel.availability() !== 'available') {
+    throw new Error('大语言模型当前不可用');
+  }
 
-if (status !== 'available') {
-  throw new Error('LanguageModel 当前不可用');
+  const session = await LanguageModel.create({
+    initialPrompts: [{ role: 'system', content: '请用简洁中文回答。' }],
+  });
+  try {
+    return await session.prompt(question);
+  } finally {
+    session.destroy();
+  }
 }
+
+console.log(await askModel('请用一句话解释什么是 AIUI'));
 ```
 
-### 2. 创建会话
+省略 `model` 时使用 AIUI 的默认模型。需要使用指定模型时，传入[模型列表](/AIUI/api/ai/language-model#可用模型)里的模型 ID。多轮问答可以复用会话，每次等当前请求结束后再发送下一条。对话结束时调用 `destroy()`。
+
+## 边生成边更新页面
+
+在已创建的会话上调用 `promptStreaming()`。将收到的文本增量拼接起来，再更新页面。流还没收到文本时，`read()` 可能返回没有值的结果，此时短暂等待再读。
 
 ```javascript
-const session = await LanguageModel.create({
-  initialPrompts: [
-    { role: 'system', content: '请用简洁中文回答。' },
-  ],
-});
-```
+async function streamReply(session, question, update) {
+  const stream = session.promptStreaming(question);
+  let text = '';
 
-### 3. 发起一次请求
+  while (true) {
+    const { done, value } = await stream.read();
+    if (done) return text;
+    if (value === undefined) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      continue;
+    }
 
-```javascript
-const text = await session.prompt('请用一句话介绍 AIUI');
-console.log(text);
-```
-
-### 4. 流式输出
-
-适合需要边生成边展示的场景：
-
-```javascript
-const stream = session.promptStreaming('请分点总结这段内容');
-
-while (true) {
-  const { done, value } = await stream.read();
-  if (done) break;
-  if (value !== undefined) {
-    console.log(value);
+    text += value;
+    update(text);
   }
 }
 ```
 
-## 使用工具 (tools)
+例如，用 `await streamReply(session, question, (reply) => this.setData({ reply }))` 更新页面上的回答。保留页面上的会话，在请求结束且不再需要会话时释放它。
 
-如果你的模型需要声明可用工具，可以在创建会话时通过 `tools` 传入函数声明。当模型认为需要调用工具时，会触发 `toolcall` 事件。
+## 针对图片提问
+
+选择支持图像输入的模型，把问题和图片一起放入一条用户消息。把示例地址换成模型可以访问的 HTTPS 图片地址。
 
 ```javascript
-const session = await LanguageModel.create({
-  initialPrompts: [
-    { role: 'system', content: '你是一个天气助手，请优先使用已声明的工具。' },
+const answer = await session.prompt([{
+  role: 'user',
+  content: [
+    { type: 'text', text: '这张图片里有什么？' },
+    { type: 'image_url', image_url: { url: 'https://example.com/photo.jpg' } },
   ],
-  tools: [
-    {
-      type: 'function',
-      function: {
-        name: 'get_weather',
-        description: '查询某个城市的天气',
-        parameters: {
-          type: 'object',
-          properties: {
-            city: { type: 'string' },
-          },
-          required: ['city'],
-        },
-      },
-    },
-  ],
-});
-
-// 监听工具调用事件
-session.addEventListener('toolcall', (event) => {
-  if (event.functionName === 'get_weather') {
-    const { city } = event.arguments;
-    console.log(`正在查询 ${city} 的天气...`);
-  }
-});
-
-const result = await session.prompt('帮我查询一下杭州今天天气');
+}]);
+console.log(answer);
 ```
 
-## 常用方法
-
-| 方法 | 说明 |
-|:--|:--|
-| `availability()` | 检查当前环境是否可提供大语言模型能力 |
-| `create(options?)` | 创建一个新的模型会话 |
-| `prompt(input)` | 发送一次请求并返回完整结果 |
-| `promptStreaming(input)` | 发起流式请求，逐步读取增量输出 |
-| `clone()` | 复制当前会话上下文 |
-| `destroy()` | 销毁会话并释放资源 |
-
-## 使用建议
-
-- 把会话视为一次有上下文的交互单元，而不是全局单例。
-- 对长文本输出优先使用 `promptStreaming()`，更适合增量展示 and 播报联动。
-- 同一会话在同一时间只应运行一个活跃请求。
-- `initialPrompts` 适合放系统约束和初始上下文，不建议每次用户输入都塞进去。
-- 页面离开或会话结束时及时调用 `destroy()`。
-
-## 注意事项
-
-- 如果没有显式传入 `model`，运行环境需要提供默认模型配置。
-- 流式输出返回轮询式读取对象，适合逐段消费文本增量。
-- [x] 当前 `tools` 支持通过 `toolcall` 事件在 JavaScript 中接收结构化调用请求。
-
-## 继续阅读
-
-- **[语音识别](/AIUI/guide/basic-ai-asr)**：查看如何把用户语音输入转为文本交给模型。
-- **[语音播报](/AIUI/guide/basic-ai-tts)**：查看如何把模型回复播报给用户。
-- **[大语言模型 (API 参考)](/AIUI/api/ai-language-model)**：查看完整 API 参考文档。
+本地图片可以转成 Data URL 再传入。模型选择、图片转换、工具声明和 `toolcall` 事件见[大语言模型 API](/AIUI/api/ai/language-model)。

@@ -1,89 +1,48 @@
 # IMU
 
-IMU (Inertial Measurement Unit) capabilities allow your agent to perceive device motion and spatial posture, including acceleration, rotational velocity, and absolute orientation.
+The inertial measurement unit (IMU) provides motion and orientation data. Use the accelerometer to detect a shake, the gyroscope to measure how fast the device turns, and the absolute orientation sensor to read its orientation in space.
 
-On wearable devices such as AR glasses, these capabilities are the foundation for head tracking, spatial interaction, and motion detection.
+| Data | Sensor |
+| --- | --- |
+| Acceleration along three axes | [Accelerometer](/AIUI/api/device/accelerometer) |
+| Angular velocity around three axes | [Gyroscope](/AIUI/api/device/gyroscope) |
+| Spatial orientation as an `[x, y, z, w]` quaternion | [AbsoluteOrientationSensor](/AIUI/api/device/absolute-orientation-sensor) |
 
-## Use Cases
+## Display acceleration on a page
 
-- Detect device shaking, tilting, or movement
-- Sense head direction and rotation
-- Implement posture-based interactions such as nodding or turning the head
-- Step counting or activity detection in fitness applications
-
-## Core Sensors
-
-AIUI provides three main sensors:
-
-| Sensor | Purpose | Typical Scenario |
-|:--|:--|:--|
-| **Accelerometer** | Detects changes in device acceleration | Shake detection, movement detection |
-| **Gyroscope** | Detects rotational angular velocity of the device | Head-motion interaction, rotation detection |
-| **AbsoluteOrientationSensor** | Detects the device's absolute orientation in space | Posture awareness, 3D alignment |
-
-## Basic Usage
-
-Take the accelerometer as an example. Create a sensor instance and start reading data:
+Add `<text>{{reading}}</text>` to the template. Put this code in the page script, then open the page and move or gently shake the device. The three readings should change. Sampling pauses when the page hides and resumes when it returns.
 
 ```javascript
-const sensor = new Accelerometer({ frequency: 60 });
+export default {
+  data: { reading: 'Waiting for a reading…' },
 
-sensor.addEventListener('reading', () => {
-  console.log('加速度:', sensor.x, sensor.y, sensor.z);
-});
+  onLoad() {
+    const sensor = new Accelerometer({ frequency: 30 });
+    this.sensor = sensor;
 
-sensor.addEventListener('error', (event) => {
-  console.error('传感器错误:', event.error);
-});
+    sensor.addEventListener('reading', () => {
+      const { x, y, z } = sensor;
+      this.setData({ reading: [x, y, z].map((value) => value.toFixed(2)).join(', ') });
+    });
 
-sensor.start();
+    sensor.addEventListener('error', (event) => {
+      console.error(event.error, event.message);
+      this.setData({ reading: 'Could not read the sensor' });
+    });
+  },
+
+  onShow() {
+    this.sensor?.start();
+  },
+
+  onHide() {
+    this.sensor?.stop();
+  },
+
+  onUnload() {
+    this.sensor?.stop();
+  },
+};
 ```
 
-## Using the Gyroscope
-
-Detect device rotation speed:
-
-```javascript
-const gyro = new Gyroscope({ frequency: 60 });
-
-gyro.addEventListener('reading', () => {
-  console.log('角速度:', gyro.x, gyro.y, gyro.z);
-});
-
-gyro.start();
-```
-
-## Using the Absolute Orientation Sensor
-
-Get the device orientation in space as a quaternion:
-
-```javascript
-const sensor = new AbsoluteOrientationSensor({ frequency: 60 });
-
-sensor.addEventListener('reading', () => {
-  const [x, y, z, w] = sensor.quaternion;
-  console.log('方向四元数:', x, y, z, w);
-});
-
-sensor.start();
-```
-
-## Best Practices
-
-- Start with a lower frequency such as 30-60Hz and increase it only when needed to avoid unnecessary performance overhead.
-- Read sensor values inside the `reading` event instead of polling them with a timer.
-- Call `stop()` promptly when sensor data is no longer needed to reduce power consumption.
-- You can combine multiple sensor data sources for more accurate posture or motion estimation.
-
-## Notes
-
-- In the DevTools simulator, sensor data usually returns simulated values. It is recommended to verify actual behavior on a real device.
-- Sampling frequency and precision may vary across devices.
-- The availability of the absolute orientation sensor depends on hardware support on the device.
-
-## Continue Reading
-
-- **[Bluetooth](/AIUI/guide/basic-device-bluetooth)**: See how to connect BLE peripherals.
-- **[Accelerometer (API Reference)](/AIUI/api/device-accelerometer)**: See the complete accelerometer API reference.
-- **[Gyroscope (API Reference)](/AIUI/api/device-gyroscope)**: See the complete gyroscope API reference.
-- **[Absolute Orientation Sensor (API Reference)](/AIUI/api/device-absolute-orientation-sensor)**: See the complete orientation sensor API reference.
+Read values in the `reading` callback, once sampling has produced a result. Sampling frequency is a hint. Update the display less often if needed. For angular velocity, substitute `Gyroscope` in the example. For orientation, use `AbsoluteOrientationSensor` and read `sensor.quaternion` in the callback. A quaternion is useful for calculating rotations and aligning 3D content. For placing a whole panel in space, see [spatial mode (WebXR)](/AIUI/api/webxr).

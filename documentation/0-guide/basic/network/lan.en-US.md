@@ -1,19 +1,8 @@
-# LAN
+# Local network communication
 
-AIUI does not currently expose a stable public LAN communication capability. This page keeps the structure declared in `toc.json` and explains the current status together with practical alternatives.
+AIUI currently has no public API for general local-network device discovery, broadcasting, or peer-to-peer communication. Choose a method based on what you need to connect to.
 
-## Current Status
+- **Reach a known service** with a [network request](./usage.en-US.md) to an HTTPS address your agent can reach. Use [WebSocket](/AIUI/api/network/websocket) for two-way messages.
+- **Connect to a nearby Bluetooth Low Energy peripheral** with [Bluetooth](../device/bluetooth.en-US.md) to read a sensor or receive notifications.
 
-- This capability is marked as `unsupported` in `toc.json`
-- It should not be treated as a public API that production apps can depend on today
-
-## Recommended Alternatives
-
-- For standard networking guidance, start with [Usage](/AIUI/guide/basic-network-usage)
-- For server communication, prefer [HTTPS](/AIUI/api/network-https)
-- For real-time bidirectional messaging, prefer [WebSocket](/AIUI/api/network-websocket)
-- For nearby device interaction, consider [Bluetooth](/AIUI/guide/basic-device-bluetooth)
-
-## Guidance
-
-If your product depends on peer discovery, broadcast, or direct LAN transport, keep the protocol layer abstract in your app so you can integrate an official AIUI capability later.
+If the service is reachable only on a home or office network, test the address in your actual runtime environment. If the request fails, guide the user to check the connection or provide a reachable service address.

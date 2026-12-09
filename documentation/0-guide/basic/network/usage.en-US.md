@@ -1,79 +1,49 @@
-# Network Usage Guide
+# Make a request and handle failures
 
-In AIUI, network capability is the foundation for building agents. Since agents usually need to interact with cloud AI services in real time, AIUI provides a set of high-performance, low-latency network APIs.
-
-## 1. Supported APIs
-
-AIUI supports both the modern Web-standard `fetch` API and the WeChat Mini Program-compatible `wx.request` API.
-
-The following example sends the same POST request in both API styles. The Web API is recommended for modern development; use `wx` when migrating existing mini-program code.
+Request JSON from an HTTPS endpoint in an async page method. Replace the example URL with your own, then check the response in the console. Both versions load a list with a five-second timeout.
 
 <!-- aiui-api-style default=web -->
 
 **Web**
 
 ```javascript api-style=web
-const response = await fetch('https://api.rokid.com/v1/chat', {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json'
-  },
-  body: JSON.stringify({
-    query: 'Hello'
-  })
-});
+try {
+  const response = await fetch('https://api.example.com/items', {
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-if (!response.ok) {
-  throw new Error(`Request failed: ${response.status}`);
+  console.log(await response.json());
+} catch (error) {
+  console.error('Could not load items', error);
 }
-
-console.log(await response.json());
 ```
 
 **wx**
 
 ```javascript api-style=wx
 wx.request({
-  url: 'https://api.rokid.com/v1/chat',
-  method: 'POST',
-  header: {
-    'Content-Type': 'application/json'
+  url: 'https://api.example.com/items',
+  timeout: 5000,
+  success({ statusCode, data }) {
+    if (statusCode < 200 || statusCode >= 300) {
+      console.error('Could not load items', `HTTP ${statusCode}`);
+      return;
+    }
+    console.log(data);
   },
-  data: {
-    query: 'Hello'
+  fail(error) {
+    console.error('Could not load items', error);
   },
-  success(res) {
-    console.log(res.data);
-  },
-  fail(err) {
-    console.error('Request failed:', err);
-  }
 });
 ```
 
 <!-- /aiui-api-style -->
 
-## 2. Network Communication on AI Glasses
+## Handle slow or interrupted connections
 
-This is a question developers often ask: **on AI glasses, if Wi-Fi is not enabled, how does the agent get online?**
+- Show a loading state when the request starts. Update the message and offer a retry when the server returns an error, the request times out, or the connection drops.
+- When the user leaves the page or cancels the load, use [AbortController](/AIUI/api/network-abort) with `fetch()` or call `abort()` on the `RequestTask` returned by `wx.request()`.
+- HTTPS requests on the glasses may travel over the Bluetooth connection to the phone. Use the same request code and test what the page shows when the connection slows or drops.
 
-### Mobile App Proxy Mode
-
-When Rokid glasses are connected to a mobile app such as Rokid AI App or Hi Rokid through Bluetooth, the glasses can use the phone's data connection to access the internet.
-
-1.  **Automatic routing**: When the glasses detect that Wi-Fi is disconnected but the mobile app is online, all network requests (`fetch` / `wx.request`) are automatically forwarded through the link between the glasses and the phone.
-2.  **No extra configuration required**: This process is transparent to developers. You can simply call `fetch` as usual, and the system handles the underlying proxy logic.
-3.  **Advantages**:
-    *   **Power saving**: Turning off the Wi-Fi chip on the glasses can significantly extend battery life.
-    *   **Convenience**: You can use the phone's existing network connection, such as 5G or 4G, without entering Wi-Fi passwords on the glasses.
-
-## 3. Notes
-
-*   **HTTPS is required**: For security reasons, all network requests in production environments must use HTTPS.
-*   **Domain allowlist**: Before publishing to the agent store, make sure your request domains are registered in the developer console, similar to the mini-program workflow.
-*   **Timeout control**: Because network conditions in spatial computing scenarios may be unstable, it is recommended to set reasonable timeouts for all requests.
-
-## 4. LAN Communication
-
-> [!NOTE]
-> Direct LAN communication is currently under development. In the future, the glasses will support discovering and accessing other smart devices on the local network, such as a NAS or a smart home controller.
+See the [HTTPS API](/AIUI/api/network-https) for uploads, chunked responses, and request options.

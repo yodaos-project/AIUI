@@ -1,29 +1,12 @@
-# AI Capabilities
+# AI capabilities
 
-AIUI includes core AI capabilities that allow your agent to understand users, speak responses, and perform comprehension and reasoning.
+For spoken Q&A, transcribe what the user says, send the text to a language model, then read the reply aloud. You can also use each step on its own.
 
-These three capability types are often combined to form a complete voice agent pipeline:
+| Task | Where to start |
+| --- | --- |
+| Turn the user's speech into text | [Speech recognition](./asr.en-US.md) |
+| Ask about text or an image and get a complete or streamed answer | [Language models](./llm.en-US.md) |
+| Read text aloud or generate audio with captions | [Speech synthesis](./tts.en-US.md) |
+| Run a model in an agent, such as recognizing a digit bitmap | [Neural network inference](./neural-network-inference.en-US.md) |
 
-- **Speech Recognition (ASR)**: Converts what the user says into text.
-- **Large Language Model (LLM)**: Understands context and generates replies.
-- **Speech Synthesis (TTS)**: Reads the generated result back to the user.
-
-## How To Choose
-
-- If you want your app to "hear and understand" user input: use **Speech Recognition**
-- If you want your app to "speak out" text: use **Speech Synthesis**
-- If you want your app to handle Q&A, summarization, generation, or reasoning: use **Large Language Model**
-
-## Typical Flow
-
-A complete voice agent interaction flow usually looks like this:
-
-```
-User speaks → Speech recognition → Text input → Large language model → Text output → Speech synthesis → User hears the reply
-```
-
-## Continue Reading
-
-- **[Speech Recognition](/AIUI/guide/basic-ai-asr)**: Learn how to capture user speech and receive recognition results.
-- **[Speech Synthesis](/AIUI/guide/basic-ai-tts)**: Learn how to synthesize text into spoken audio.
-- **[Large Language Model](/AIUI/guide/basic-ai-llm)**: Learn how to create model sessions, request replies, and read streaming output.
+Use [Agent sessions](/AIUI/api/ai-agent-session) to share page information with the current conversation, send a card, or call a remote tool.

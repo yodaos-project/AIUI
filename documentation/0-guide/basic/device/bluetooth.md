@@ -1,66 +1,51 @@
 # 蓝牙
 
-蓝牙能力可以让智能体搜索、连接和读写附近的 BLE（低功耗蓝牙）设备。
+通过 `navigator.bluetooth` 连接低功耗蓝牙（BLE）外设，例如心率带或环境传感器。连接后，可以读取外设公开的数据，或订阅数据更新。
 
-如果你的智能体需要连接心率带、遥控器、外设传感器或其他 BLE 硬件，可以从这里开始。
+## 连接心率带并接收通知
 
-## 适用场景
-
-- 搜索附近的 BLE 设备
-- 连接外设并读写 GATT 服务与特征值
-- 订阅设备通知，持续接收状态更新
-
-## 基本用法
-
-通过 `navigator.bluetooth` 发起设备请求，连接到设备后读取服务：
+让心率带处于广播状态，从页面上的「连接」按钮调用 `connectHeartRate()`。GATT 服务组织外设的数据，特征值是其中可读取或订阅的具体项目。示例订阅心率测量特征值，并在控制台打印每次通知的字节数。
 
 ```javascript
-const device = await navigator.bluetooth.requestDevice({
-  filters: [{ services: ['0000180d-0000-1000-8000-00805f9b34fb'] }],
-  optionalServices: ['0000180f-0000-1000-8000-00805f9b34fb'],
-});
+async function connectHeartRate() {
+  const bluetooth = navigator.bluetooth;
+  if (!await bluetooth.getAvailability()) {
+    throw new Error('蓝牙当前不可用');
+  }
 
-const server = await device.gatt.connect();
-const service = await server.getPrimaryService('0000180d-0000-1000-8000-00805f9b34fb');
-const characteristic = await service.getCharacteristic('00002a37-0000-1000-8000-00805f9b34fb');
+  const device = await bluetooth.requestDevice({
+    filters: [{ services: ['0000180d-0000-1000-8000-00805f9b34fb'] }],
+  });
+  const server = await device.gatt.connect();
 
-await characteristic.startNotifications();
-characteristic.addEventListener('characteristicvaluechanged', () => {
-  console.log(characteristic.value);
-});
+  try {
+    const service = await server.getPrimaryService('0000180d-0000-1000-8000-00805f9b34fb');
+    const measurement = await service.getCharacteristic('00002a37-0000-1000-8000-00805f9b34fb');
+    const onMeasurement = () => console.log(measurement.value?.byteLength);
+
+    measurement.addEventListener('characteristicvaluechanged', onMeasurement);
+    await measurement.startNotifications();
+
+    return async () => {
+      measurement.removeEventListener('characteristicvaluechanged', onMeasurement);
+      try {
+        await measurement.stopNotifications();
+      } finally {
+        await server.disconnect();
+      }
+    };
+  } catch (error) {
+    await server.disconnect().catch(console.error);
+    throw error;
+  }
+}
 ```
 
-## 扫描设备
+保存返回的断开函数，在用户主动断开或离开页面时调用。连接失败时，提示用户检查蓝牙状态、外设是否正在广播，以及页面是否允许交互。
 
-如果需要持续发现附近设备，可以使用扫描模式：
+## 重新连接或扫描外设
 
-```javascript
-const scan = await navigator.bluetooth.scanDevices({
-  filters: [{ services: ['heart_rate'] }],
-});
+- 已经选过的外设可通过 `getDevices()` 查找。这个列表只包含当前智能体已获授权的外设。用设备 ID 找到对应项后，可再次调用 `device.gatt.connect()`。
+- 需要持续发现时，使用 `scanDevices()` 和 `scan.onDeviceFound()` 更新列表，结束时调用 `await scan.stop()`。扫描结果只用于本次发现。用户明确选择记住某台外设时，调用 `grantDevice(deviceId)` 保存授权。
 
-scan.onDeviceFound((event) => {
-  console.log('发现设备:', event.device.id, event.device.name);
-});
-
-// 不再需要时停止扫描
-scan.stop();
-```
-
-## 使用建议
-
-- 优先用服务 UUID 或设备名称过滤，减少无关扫描结果。
-- 连接后先确认服务和特征值是否存在，再进入读写流程。
-- 对持续更新的数据优先使用通知而非轮询。
-- 页面离开或不再需要时及时断开连接。
-
-## 注意事项
-
-- 搜索、选择或首次连接附近设备时，当前界面需要允许用户交互。
-- `connect()`、`requestDevice()` 等调用失败时，应当区分"不可用""无权限""连接失败"等不同状态。
-- 通知事件触发后 `characteristic.value` 会更新为最新缓存值。
-
-## 继续阅读
-
-- **[IMU](/AIUI/guide/basic-device-imu)**：查看设备运动与姿态传感器能力。
-- **[蓝牙 (API 参考)](/AIUI/api/device-bluetooth)**：查看蓝牙 API 的完整参考文档。
+其他读取、写入和通知接口见[蓝牙 API](/AIUI/api/device/bluetooth)。

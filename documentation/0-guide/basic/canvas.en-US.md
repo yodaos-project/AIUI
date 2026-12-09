@@ -1,52 +1,53 @@
 # Canvas
 
-AIUI provides a standard `<canvas>` component and currently supports the 2D context. You can use it to draw dynamic charts, complex 2D animations, and more.
+Draw charts, text, and animated graphics in a page with `<canvas>`. Create an offscreen canvas to generate a thumbnail or save your drawing as an image.
 
-## 1. 2D Drawing
+## Draw on a page
 
-2D drawing is mainly implemented through the `CanvasRenderingContext2D` interface, and the API is largely consistent with the Web standard.
+Add this component to your page template. Identify it with `id` and set the drawing dimensions with `width` and `height`.
 
-### Basic Usage
-
-Define a canvas component in `.wxml` and specify `canvas-id`:
-
-```html
-<canvas canvas-id="myCanvas" style="width: 300px; height: 150px;"></canvas>
+```xml
+<canvas id="chart" width="240" height="120"></canvas>
 ```
 
-Get the context in `.js` with `wx.createCanvasContext` and draw on it:
+Get the mounted canvas in the page script's `onReady()` method. This example draws a green bar. Check the page after calling `flush()`.
 
 ```javascript
 export default {
-  onLoad() {
-    // 使用 wx.createCanvasContext 获取绘图上下文
-    const ctx = wx.createCanvasContext('myCanvas', this);
+  onReady() {
+    const ctx = wx.createCanvasContext('chart');
+    if (!ctx) {
+      console.error('Canvas chart was not found');
+      return;
+    }
 
-    // 设置绘图样式
-    ctx.setFillStyle('#07c160');
-    ctx.fillRect(10, 10, 100, 100);
-
-    ctx.setStrokeStyle('#ffffff');
-    ctx.setLineWidth(2);
-    ctx.strokeRect(30, 30, 100, 100);
-
-    // 调用 draw 方法将绘图操作渲染到画布上
-    ctx.draw();
-  }
-}
+    ctx.fillStyle = '#07c160';
+    ctx.fillRect(16, 28, 160, 40);
+    ctx.flush();
+  },
+};
 ```
 
-## 2. Special Considerations in AR Scenarios
+If the console reports a missing canvas, check the element's `id` and confirm it has mounted. For a conditionally rendered canvas, wait for it to mount before drawing. For continuous drawing, call `flush()` once per frame and stop the drawing loop when the page hides or unloads.
 
-When using Canvas on AR glasses, keep the following suggestions in mind:
+## Generate an image file
 
-*   **Layered rendering**: Since AR overlays content on top of the real world, it is recommended to keep the canvas background transparent so the real scene remains visible.
-*   **Performance optimization**: Canvas redraws consume GPU resources. For static or low-frequency content, reduce how often `ctx.draw()` is called.
-*   **Resolution adaptation**: AIUI automatically handles the conversion between logical pixels and physical pixels, but when drawing very thin lines or text, consider the device's `devicePixelRatio`.
+Create an offscreen `Canvas` in an async page method and use `convertToBlob()` to get the image. This example generates a green PNG and logs its type and size.
 
-## 3. Notes
+```javascript
+const canvas = new Canvas(240, 120);
+const ctx = canvas.getContext('2d');
+ctx.fillStyle = '#07c160';
+ctx.fillRect(0, 0, 240, 120);
 
-*   **Timing**: It is recommended to call `wx.createCanvasContext` in the `onLoad` lifecycle callback.
-*   **`draw` method**: Unlike standard Web Canvas, all drawing commands in `wx.createCanvasContext` are first stored in a command queue. You must call `ctx.draw()` to actually render them.
-*   **Coming soon**: AIUI is currently developing support for **WebGL** and **OffscreenCanvas**. Stay tuned.
-*   **Resource cleanup**: When the page unloads (`onUnload`), if you have enabled a complex rendering loop, be sure to stop timers or destroy related resources manually to save battery on the glasses.
+const image = await canvas.convertToBlob({ type: 'image/png' });
+console.log(image.type, image.size);
+```
+
+To crop, rotate, or resize an existing image, use [image processing](/AIUI/api/image-processing).
+
+## Show a canvas in spatial mode
+
+When the page enters [spatial mode](./spatial-mode.en-US.md), a spatial panel can display 2D canvas content, such as a trend chart beside a 3D model. Use the same 2D drawing API and call `flush()` after updating the chart.
+
+See the [Canvas API](/AIUI/api/canvas) for more drawing and export methods.

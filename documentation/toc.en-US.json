@@ -102,7 +102,7 @@
             "children": [
               {
                 "id": "usage",
-                "label": "Usage"
+                "label": "Requests and error handling"
               },
               {
                 "id": "lan",
@@ -151,6 +151,10 @@
               {
                 "id": "llm",
                 "label": "Large Language Model"
+              },
+              {
+                "id": "neural-network-inference",
+                "label": "Neural Network Inference"
               }
             ]
           },
@@ -159,9 +163,12 @@
             "label": "Canvas"
           },
           {
+            "id": "spatial-mode",
+            "label": "Spatial Mode"
+          },
+          {
             "id": "prefetch",
-            "label": "Data Prefetch",
-            "status": "unsupported"
+            "label": "Initial Data Loading"
           }
         ],
         "hasIndex": true

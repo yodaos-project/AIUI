@@ -1,50 +1,55 @@
 # 语音识别
 
-语音识别 (ASR) 用于把用户实时说出的内容转换成文本，适合语音输入、语音命令和对话式交互等场景。
+用 `SpeechRecognition` 把用户说的话转成文字。适合语音输入、语音指令和问答。
 
-在 AIUI 中，语音识别通常是语音交互链路的第一步：先识别用户说了什么，再把文本交给业务逻辑或大语言模型处理。
+## 从页面按钮开始识别
 
-## 适用场景
-
-- 语音输入框
-- 语音问答
-- 语音控制命令
-- 需要边听边处理的交互流程
-
-## 基本用法
-
-通过 `SpeechRecognition` 创建识别实例：
+在 `app.json` 的 `permissions` 中加入 `RECORD_AUDIO`。在页面模板中放一个绑定 `bindtap="startListening"` 的按钮，以及一个显示 `{{transcript}}` 的文本组件。把下面的代码放入页面脚本。
 
 ```javascript
-const recognition = new SpeechRecognition();
+export default {
+  data: { transcript: '' },
 
-recognition.onresult = (event) => {
-  const best = event.results[0][0];
-  console.log('识别结果:', best.transcript);
-  console.log('置信度:', best.confidence);
+  onLoad() {
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'zh-CN';
+    recognition.onresult = (event) => {
+      const result = event.results[event.resultIndex];
+      this.setData({ transcript: result[0].transcript });
+    };
+    recognition.onerror = (event) => {
+      if (event.error === 'aborted') return;
+      console.error(event.error, event.message);
+      const transcript = event.error === 'not-allowed'
+        ? '请允许麦克风访问后重试'
+        : '识别失败，请重新说一遍';
+      this.setData({ transcript });
+    };
+    this.recognition = recognition;
+  },
+
+  startListening() {
+    try {
+      this.recognition.start();
+    } catch (error) {
+      console.error(error);
+    }
+  },
+
+  onHide() {
+    this.recognition?.abort();
+  },
+
+  onUnload() {
+    this.recognition?.abort();
+  },
 };
-
-recognition.onerror = (event) => {
-  console.error('识别错误:', event.error, event.message);
-};
-
-recognition.start();
 ```
 
-## 常用方法
+点击按钮，按提示允许麦克风访问，说一句短句，然后确认页面显示识别文本。页面需要「结束录音」按钮时，调用 `stop()` 以等待最终结果。用户取消时调用 `abort()`。如果启用 `interimResults`，中间文本可能更新，可以用 `result.isFinal` 判断何时把文本提交给业务逻辑。
 
-- **`start()`**：开始一轮识别。
-- **`stop()`**：请求结束识别并产出最终结果。
-- **`abort()`**：立即中止识别。
+## 使用已有音频输入
 
-## 使用建议
+需要识别录音片段或自行控制录音时，使用 `SpeechRecognitionSession`，把音频写入它的 `audio` 流。通过 `getCapabilities()` 检查可用格式。录音和识别都支持时，可用 Ogg/Opus 减少上传数据量。写完音频后关闭 writer，识别服务随后生成最终结果。
 
-- 开始识别前，确保界面处于可交互状态。
-- 把"正在聆听""识别中""识别完成"等状态明确展示给用户。
-- 如果自行录音并通过 `SpeechRecognitionSession` 识别，在录音和识别服务都支持时优先使用 Opus，以减少音频数据量和传输带宽。格式选择和完整示例参见[语音识别 API 参考](/AIUI/api/ai-speech-recognition)。
-
-## 继续阅读
-
-- **[语音播报](/AIUI/guide/basic-ai-tts)**：查看如何把结果播报给用户。
-- **[大语言模型](/AIUI/guide/basic-ai-llm)**：查看如何把识别结果交给模型处理。
-- **[语音识别 (API 参考)](/AIUI/api/ai-speech-recognition)**：查看完整 API 参考文档。
+完整的外部音频和 wx 示例见[语音识别 API](/AIUI/api/ai/speech-recognition)。可以把识别结果交给[大语言模型](./llm.md)，再用[语音播报](./tts.md)读出回答。

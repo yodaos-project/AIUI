@@ -102,7 +102,7 @@
             "children": [
               {
                 "id": "usage",
-                "label": "使用说明"
+                "label": "发起请求与处理失败"
               },
               {
                 "id": "lan",
@@ -151,6 +151,10 @@
               {
                 "id": "llm",
                 "label": "大语言模型"
+              },
+              {
+                "id": "neural-network-inference",
+                "label": "神经网络推理"
               }
             ]
           },
@@ -159,9 +163,12 @@
             "label": "画布"
           },
           {
+            "id": "spatial-mode",
+            "label": "空间模式"
+          },
+          {
             "id": "prefetch",
-            "label": "数据预拉取",
-            "status": "unsupported"
+            "label": "首屏数据加载"
           }
         ],
         "hasIndex": true
