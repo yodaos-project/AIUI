@@ -1,18 +1,12 @@
-# Network
+# Networking
 
-Use `fetch()` when a page needs one response from an HTTPS endpoint. In a page handler, replace the example URL with your service URL and check the HTTP status before reading the JSON.
+Choose an API based on how your service sends data.
 
-```javascript
-const response = await fetch('https://api.example.com/message');
-if (!response.ok) {
-  throw new Error(`Request failed: ${response.status}`);
-}
-const data = await response.json();
-console.log(data);
-```
+| Task | API |
+| --- | --- |
+| Read settings, load a list, or submit a form | [HTTPS](/AIUI/api/network-https) with `fetch()` or `wx.request()` |
+| Display parts of one response as they arrive | [Streams](/AIUI/api/network-streams) with `response.body` |
+| Subscribe to server-pushed progress or text updates | [Server-sent events (SSE)](/AIUI/api/network-event-source) with `EventSource` |
+| Let both the page and the server send messages | [WebSocket](/AIUI/api/network/websocket) for a two-way connection |
 
-Call this code from an async handler. Check that the console prints the expected JSON. Handle a rejected request in the page and show an error the user can act on. See [Load and display remote data](../../../4-tutorials/data/load-remote-data.en-US.md) for a full page example.
-
-- [Choose a network API](../../../3-api/network.en-US.md) for HTTPS, server-sent events, or bidirectional communication.
-- [Look up `fetch` and `wx.request`](../../../3-api/network/https.en-US.md) for parameters, return values, and streaming behavior.
-- [Check how glasses connect to the internet](./usage.en-US.md) before testing or publishing your agent.
+Start with [make a request and handle failures](./usage.en-US.md). To display the result, loading state, and errors, build a page with the [load and display remote data tutorial](../../../4-tutorials/data/load-remote-data.en-US.md). For local communication, see [local network communication](./lan.en-US.md).

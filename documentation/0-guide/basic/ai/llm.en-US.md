@@ -1,127 +1,70 @@
-# Large Language Model
+# Language models
 
-A large language model (LLM) provides the core understanding and generation capabilities of an agent. It is used for tasks such as question answering, summarization, extraction, rewriting, generation, and reasoning.
+Use `LanguageModel` to answer questions, summarize content, or understand an image in your agent. Use `prompt()` for a complete answer or `promptStreaming()` to display it as it arrives.
 
-In AIUI, `LanguageModel` lets you send model requests directly from JavaScript and receive either full text responses or streamed incremental output.
+## Get an answer
 
-## Use Cases
-
-- Conversational question answering
-- Content summarization and rewriting
-- Information extraction and structured output
-- Streaming responses (display while generating)
-- Multi-turn interactions with context
-
-## Basic Usage
-
-### 1. Check Availability
+Call this function from an async page method. Check the console for a short answer. If the model is unavailable or the request fails, show a message and give the user a way to retry.
 
 ```javascript
-const status = await LanguageModel.availability();
+async function askModel(question) {
+  if (await LanguageModel.availability() !== 'available') {
+    throw new Error('The language model is unavailable');
+  }
 
-if (status !== 'available') {
-  throw new Error('LanguageModel 当前不可用');
+  const session = await LanguageModel.create({
+    initialPrompts: [{ role: 'system', content: 'Answer briefly in English.' }],
+  });
+  try {
+    return await session.prompt(question);
+  } finally {
+    session.destroy();
+  }
 }
+
+console.log(await askModel('Explain AIUI in one sentence'));
 ```
 
-### 2. Create a Session
+Omitting `model` selects the AIUI default. To choose a specific model, use its ID from the [model list](/AIUI/api/ai/language-model#available-models). For a multi-turn conversation, reuse the session and wait for each request to finish before sending the next one. Call `destroy()` when the conversation ends.
+
+## Update the page as text arrives
+
+Call `promptStreaming()` on an existing session. Append each text chunk and update the page. If a read has no value yet, wait briefly before reading again.
 
 ```javascript
-const session = await LanguageModel.create({
-  initialPrompts: [
-    { role: 'system', content: '请用简洁中文回答。' },
-  ],
-});
-```
+async function streamReply(session, question, update) {
+  const stream = session.promptStreaming(question);
+  let text = '';
 
-### 3. Send a Request
+  while (true) {
+    const { done, value } = await stream.read();
+    if (done) return text;
+    if (value === undefined) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      continue;
+    }
 
-```javascript
-const text = await session.prompt('请用一句话介绍 AIUI');
-console.log(text);
-```
-
-### 4. Stream Output
-
-Suitable for scenarios where content needs to be displayed while it is being generated:
-
-```javascript
-const stream = session.promptStreaming('请分点总结这段内容');
-
-while (true) {
-  const { done, value } = await stream.read();
-  if (done) break;
-  if (value !== undefined) {
-    console.log(value);
+    text += value;
+    update(text);
   }
 }
 ```
 
-## Using Tools
+For example, use `await streamReply(session, question, (reply) => this.setData({ reply }))` to update the answer on the page. Keep the session while the page needs it and release it after the final request.
 
-If your model needs to declare available tools, you can pass function declarations through `tools` when creating the session. When the model decides that a tool should be called, it triggers a `toolcall` event.
+## Ask about an image
+
+Choose a model that accepts images. Put the question and the image in one user message, replacing the example address with an HTTPS image URL that the model can reach.
 
 ```javascript
-const session = await LanguageModel.create({
-  initialPrompts: [
-    { role: 'system', content: '你是一个天气助手，请优先使用已声明的工具。' },
+const answer = await session.prompt([{
+  role: 'user',
+  content: [
+    { type: 'text', text: 'What is in this image?' },
+    { type: 'image_url', image_url: { url: 'https://example.com/photo.jpg' } },
   ],
-  tools: [
-    {
-      type: 'function',
-      function: {
-        name: 'get_weather',
-        description: '查询某个城市的天气',
-        parameters: {
-          type: 'object',
-          properties: {
-            city: { type: 'string' },
-          },
-          required: ['city'],
-        },
-      },
-    },
-  ],
-});
-
-// 监听工具调用事件
-session.addEventListener('toolcall', (event) => {
-  if (event.functionName === 'get_weather') {
-    const { city } = event.arguments;
-    console.log(`正在查询 ${city} 的天气...`);
-  }
-});
-
-const result = await session.prompt('帮我查询一下杭州今天天气');
+}]);
+console.log(answer);
 ```
 
-## Common Methods
-
-| Method | Description |
-|:--|:--|
-| `availability()` | Checks whether the current environment can provide large language model capabilities |
-| `create(options?)` | Creates a new model session |
-| `prompt(input)` | Sends one request and returns the complete result |
-| `promptStreaming(input)` | Starts a streaming request and reads incremental output step by step |
-| `clone()` | Copies the current session context |
-| `destroy()` | Destroys the session and releases resources |
-
-## Best Practices
-
-- Treat a session as a context-aware interaction unit rather than a global singleton.
-- Prefer `promptStreaming()` for long text output. It is better suited to incremental rendering and speech playback coordination.
-- Only one active request should run in the same session at a time.
-- `initialPrompts` is suitable for system constraints and initial context. It is not recommended to stuff every user input into it.
-- Call `destroy()` promptly when leaving the page or ending the session.
-
-## Notes
-
-- If `model` is not explicitly passed in, the runtime environment must provide a default model configuration.
-- Streaming output returns a poll-based reader object, which is suitable for consuming text increments chunk by chunk.
-- [x] `tools` currently supports receiving structured tool call requests in JavaScript through the `toolcall` event.
-
-## Continue Reading
-
-- **[Speech Recognition](/AIUI/guide/basic-ai-asr)**: See how to convert the user's voice input into text for the model.
-- **[Speech Synthesis](/AIUI/guide/basic-ai-tts)**: See how to speak the model's reply back to the user.
-- **[Large Language Model (API Reference)](/AIUI/api/ai-language-model)**: See the complete API reference.
+You can convert a local image to a Data URL. See the [language model API](/AIUI/api/ai/language-model) for model selection, image conversion, tool declarations, and the `toolcall` event.

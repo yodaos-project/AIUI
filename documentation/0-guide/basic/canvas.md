@@ -1,52 +1,53 @@
 # 画布 (Canvas)
 
-AIUI 提供了标准的 `<canvas>` 组件，目前支持 2D 上下文。你可以利用它来绘制动态图表、复杂的 2D 动画等。
+用页面中的 `<canvas>` 绘制图表、文字和动态图形。需要在后台生成缩略图或把绘制结果保存为图片时，可以创建离屏画布。
 
-## 1. 2D 绘图
+## 在页面上绘制图形
 
-2D 绘图主要通过 `CanvasRenderingContext2D` 接口实现，API 与 Web 标准基本保持一致。
+在页面模板中添加以下组件。用 `id` 标识画布，用 `width` 和 `height` 指定绘图尺寸。
 
-### 基础用法
-
-在 `.wxml` 中定义 canvas 组件，并指定 `canvas-id`：
-
-```html
-<canvas canvas-id="myCanvas" style="width: 300px; height: 150px;"></canvas>
+```xml
+<canvas id="chart" width="240" height="120"></canvas>
 ```
 
-在 `.js` 中使用 `wx.createCanvasContext` 获取上下文并绘图：
+在页面脚本的 `onReady()` 中获取已挂载的画布。下面会画一个绿色条形，调用 `flush()` 后在页面上检查结果。
 
 ```javascript
 export default {
-  onLoad() {
-    // 使用 wx.createCanvasContext 获取绘图上下文
-    const ctx = wx.createCanvasContext('myCanvas', this);
+  onReady() {
+    const ctx = wx.createCanvasContext('chart');
+    if (!ctx) {
+      console.error('找不到画布 chart');
+      return;
+    }
 
-    // 设置绘图样式
-    ctx.setFillStyle('#07c160');
-    ctx.fillRect(10, 10, 100, 100);
-
-    ctx.setStrokeStyle('#ffffff');
-    ctx.setLineWidth(2);
-    ctx.strokeRect(30, 30, 100, 100);
-
-    // 调用 draw 方法将绘图操作渲染到画布上
-    ctx.draw();
-  }
-}
+    ctx.fillStyle = '#07c160';
+    ctx.fillRect(16, 28, 160, 40);
+    ctx.flush();
+  },
+};
 ```
 
-## 2. AR 场景下的特殊考量
+如果控制台提示找不到画布，确认传入的是组件的 `id`，并检查画布是否已挂载。条件渲染的画布应在实际挂载后再绘制。持续绘图时每帧集中调用一次 `flush()`，在页面隐藏或卸载时停止绘图循环。
 
-在 AR 眼镜端使用 Canvas 时，有以下几点建议：
+## 生成图片文件
 
-*   **分层渲染**：由于 AR 是在现实空间上叠加内容，建议 canvas 背景保持透明，以便能够看到现实场景。
-*   **性能优化**：Canvas 的重绘会消耗 GPU 资源。对于静态或低频更新的内容，建议减少 `ctx.draw()` 的调用频率。
-*   **分辨率适配**：AIUI 会自动处理逻辑像素与物理像素的转换，但在绘制极细线条或文字时，建议考虑设备的 `devicePixelRatio`。
+在异步页面方法中创建离屏 `Canvas`，然后通过 `convertToBlob()` 取得图片。下面会生成一张绿色 PNG，控制台会输出它的格式和大小。
 
-## 3. 注意事项
+```javascript
+const canvas = new Canvas(240, 120);
+const ctx = canvas.getContext('2d');
+ctx.fillStyle = '#07c160';
+ctx.fillRect(0, 0, 240, 120);
 
-*   **获取时机**：建议在 `onLoad` 生命周期回调中调用 `wx.createCanvasContext`。
-*   **draw 方法**：与标准的 Web Canvas 不同，`wx.createCanvasContext` 所有的绘图命令都会先存入命令队列，必须调用 `ctx.draw()` 才会真正执行渲染。
-*   **即将支持**：目前 AIUI 正在开发 **WebGL** 以及 **离屏 Canvas (OffscreenCanvas)** 支持，敬请期待。
-*   **资源回收**：当页面卸载（`onUnload`）时，如果开启了复杂的渲染循环，请务必手动停止计时器或销毁相关资源，以节省眼镜电量。
+const image = await canvas.convertToBlob({ type: 'image/png' });
+console.log(image.type, image.size);
+```
+
+如果任务是裁剪、旋转或缩放现有图片，可以直接使用[图像处理](/AIUI/api/image-processing)。
+
+## 在空间模式中显示画布
+
+页面进入[空间模式（WebXR）](/AIUI/api/webxr)后，可以在空间面板中显示画布绘制的二维内容，例如在三维模型旁放一块趋势图。画布仍使用相同的 2D 绘图接口。更新图表后调用 `flush()` 提交。
+
+更多绘制和导出方法见 [Canvas API](/AIUI/api/canvas)。

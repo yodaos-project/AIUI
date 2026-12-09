@@ -102,7 +102,7 @@
             "children": [
               {
                 "id": "usage",
-                "label": "使用说明"
+                "label": "发起请求与处理失败"
               },
               {
                 "id": "lan",
@@ -160,8 +160,7 @@
           },
           {
             "id": "prefetch",
-            "label": "数据预拉取",
-            "status": "unsupported"
+            "label": "首屏数据加载"
           }
         ],
         "hasIndex": true

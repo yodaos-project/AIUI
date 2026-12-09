@@ -1,76 +1,48 @@
 # 模块化
 
-AIUI 深度拥抱现代 JavaScript 生态，全面支持 **ES Modules (ESM)** 作为标准的模块化方案。
+用 ES Modules（ESM）在页面、组件和 Agent Worker 之间复用函数。把公共逻辑放在独立的 `.js` 或 `.ts` 文件中，通过 `export` 导出，再在使用它的文件中通过 `import` 引入。
 
-## 1. ESM 支持情况
+## 在两个文件之间复用函数
 
-AIUI 运行时原生支持 ESM，你可以在智能体（Agent）开发中使用 `import` 和 `export` 关键字。
-
-> [!IMPORTANT]
-> `.ink` 文件（单文件组件）可以作为页面或组件入口。要在多个页面或组件中复用代码，可以将它放在独立的 `.js` 或 `.ts` 模块中，通过 `export` 导出，再在入口中通过 `import` 引入。
-
-### 导出模块 (Export)
-
-你可以在任何 `.js` 文件中导出变量、函数或类：
+在页面目录新建 `format.js`。
 
 ```javascript
-// utils.js
-export const VERSION = '1.0.0';
-
-export function formatTime(date) {
-  return date.toLocaleTimeString();
-}
-
-export default class Calculator {
-  add(a, b) {
-    return a + b;
-  }
+export function formatCount(count) {
+  return `Count: ${count}`;
 }
 ```
 
-### 引入模块 (Import)
-
-使用标准语法引入本地文件或第三方包：
+在同一目录的页面脚本中导入它。打开页面后，控制台应输出 `Count: 3`。
 
 ```javascript
-// pages/index/index.js
-import Calculator, { VERSION, formatTime } from '../../utils.js';
+import { formatCount } from './format.js';
 
-console.log('Current Version:', VERSION);
+export default {
+  onLoad() {
+    console.log(formatCount(3));
+  },
+};
 ```
 
-## 2. 动态引入 (Dynamic Import)
+如果省略扩展名，`./format` 会依次查找 `format.js`、`format.ts`、`format/index.js`、`format/index.ts`。显式指定扩展名时会查找对应文件。遇到找不到模块的错误，先检查相对路径和扩展名。
 
-AIUI 支持使用 `import()` 进行代码拆分和按需加载，这对于优化大型智能体的启动速度非常有用：
+## 在需要时加载模块
+
+把导入放进用户触发的异步方法，可以将模块加载推迟到实际使用时。
 
 ```javascript
-async function loadChart() {
-  const { Chart } = await import('../../libs/chart.js');
-  const chart = new Chart();
-  // ...
-}
+export default {
+  async showCount() {
+    const { formatCount } = await import('./format.js');
+    console.log(formatCount(3));
+  },
+};
 ```
 
-## 3. 第三方库使用
+## 使用 TypeScript 或 npm 包
 
-在应用根目录安装提供 ESM 入口的 npm 包后，AIUI 会从应用的 `node_modules` 解析包名。假设已安装 [Package 指南](/AIUI/framework/open-agent-format-packages)中的示例包 `@demo/ui`，可以这样导入：
+可以直接导入 `.ts` 模块。运行时支持可擦除的 TypeScript 类型语法，类型检查由开发工具完成。类型和运行时值分别用 `import type` 和 `import` 导入。具体支持范围见[模块参考](/AIUI/framework/open-agent-format-module)。
 
-```javascript
-import { formatMessage } from '@demo/ui';
+在项目根目录安装带 ESM 入口的 npm 包后，可以用包名导入，例如 `import { formatMessage } from '@demo/ui'`。包的入口、子路径和安装示例见 [Package 指南](/AIUI/framework/open-agent-format-packages)。
 
-console.log(formatMessage('AIUI'));
-```
-
-如果包在 `package.json` 的 `exports` 中声明了 `./utils`，也可以通过 `@demo/ui/utils` 导入该子路径。
-
-## 4. 与传统 CommonJS 的区别
-
-与旧的小程序框架不同，AIUI **不支持** `module.exports` 和 `require()`，请统一使用 ESM。
-
-*   **原生性能**：ESM 是由 JS 引擎原生解析的，比 CommonJS 模拟层具有更高的加载性能。
-*   **规范统一**：与现代 Web 开发体验完全一致。
-
-## 5. 注意事项
-
-*   **路径后缀**：导入本地 JavaScript 或 TypeScript 模块时，显式写出 `.js` 或 `.ts` 会查找指定文件。省略扩展名时，例如 `import './utils'`，会先查找 `./utils.js`，再查找 `./utils.ts`。
-*   **顶级 await**：目前 AIUI **不支持** 顶级 `await` (Top-level await)，请在异步函数中使用 `await`。
+包内图片和 `.wasm` 文件也可通过 `import` 加载。例如，将 `.wasm` 文件作为 `Blob` 导入后，可以交给 `WebAssembly.instantiate()`。支持的资源类型见[资源](/AIUI/framework/open-agent-format-assets)。

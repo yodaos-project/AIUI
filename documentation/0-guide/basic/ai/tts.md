@@ -1,50 +1,31 @@
 # 语音播报
 
-语音播报 (TTS) 用于把文本内容转换成语音输出，适合欢迎语、回复播报、导航提示和状态提醒等场景。
+用语音播报读出欢迎语、提示或问答结果。直接播报用 `speechSynthesis.speak()`，需要字幕或暂停、跳转时，用 `synthesize()` 生成音频，再用 `SpeechAudioPlayer` 播放。
 
-在 AIUI 中，语音播报通常是语音交互链路的最后一步：当模型或业务逻辑生成文本结果后，把它读给用户听。
+## 读出一条提示
 
-## 适用场景
-
-- 智能体回复播报
-- 系统提示音后的文字播报
-- 导航与状态提醒
-- 免手查看场景下的语音输出
-
-## 基本用法
-
-通过全局 `speechSynthesis` 和 `SpeechSynthesisUtterance` 发起播报：
+把代码放进页面按钮的方法中，点击后应听到一句提示。多条普通提示可以用 `'enqueue'` 依次播报。需要让当前提示立即播放时，传入 `'immediate'`。
 
 ```javascript
-const utterance = new SpeechSynthesisUtterance('欢迎使用 AIUI');
-utterance.lang = 'zh-CN';
-utterance.rate = 1.0;
-utterance.pitch = 1.0;
-utterance.volume = 1.0;
-
-speechSynthesis.speak(utterance);
+const utterance = new SpeechSynthesisUtterance('任务已完成');
+speechSynthesis.speak(utterance, 'enqueue');
 ```
 
-## 关键配置
+## 在播放时显示字幕
 
-| 属性 | 说明 |
-|:--|:--|
-| `text` | 要播报的文本内容 |
-| `lang` | 播报语言，例如 `zh-CN`、`en-US` |
-| `rate` | 播报语速 |
-| `pitch` | 播报音高 |
-| `volume` | 播报音量，范围 `0.0` ~ `1.0` |
-| `voice` | 指定要使用的声音名称 |
+在异步页面方法中运行下面的代码。把 `console.log()` 换成页面数据更新，即可显示正在播报的字幕。加入错误处理后，可以在生成失败时保留原文供用户阅读。
 
-## 使用建议
+```javascript
+const utterance = new SpeechSynthesisUtterance('任务已完成');
+const task = await speechSynthesis.synthesize(utterance, { subtitles: 'word' });
+const player = new SpeechAudioPlayer(task);
 
-- 控制单次播报的文字长度，避免整段长文本直接朗读。
-- 根据场景调整 `rate` 和 `pitch`，不同场景适合不同语速和语气。
-- 多条连续回复时，在业务层控制播报节奏，避免用户同时收到过多语音输出。
-- 对重要提示使用简短有力的文案，普通信息可以用更自然的表达。
+task.addEventListener('error', (event) => console.error(event));
+player.textTrack.addEventListener('cuechange', () => {
+  const cue = player.textTrack.activeCues.item(0);
+  console.log(cue?.text ?? '');
+});
+player.play();
+```
 
-## 继续阅读
-
-- **[语音识别](/AIUI/guide/basic-ai-asr)**：查看如何把用户语音转为文本。
-- **[大语言模型](/AIUI/guide/basic-ai-llm)**：查看如何生成可播报的回复内容。
-- **[语音播报 (API 参考)](/AIUI/api/ai-speech-synthesis)**：查看完整 API 参考文档。
+保留播放器和任务，在结束时调用 `player.destroy()`。如果需要取消仍在运行的生成任务，另行调用 `task.abort()`。音色通过 `utterance.voice` 选择，可用音色和播放控制见[语音播报 API](/AIUI/api/ai/speech-synthesis)。

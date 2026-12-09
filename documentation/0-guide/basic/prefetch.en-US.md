@@ -1,20 +1,45 @@
-# Data Prefetch
+# Initial data loading
 
-Data prefetch prepares request results, caches, or key assets before a page is fully presented, helping reduce perceived first-screen latency. AIUI does not yet publish a formal public API for this capability, so this page keeps the documented structure and outlines the recommended approach.
+A page can display the last successful result while requesting a fresh copy. Use the page lifecycle and local storage to implement this flow. AIUI currently has no general page-data prefetch API.
 
-## Current Status
+## Show cached data, then refresh it
 
-- This capability is marked as `unsupported` in `toc.json`
-- There is no stable public page-level prefetch API yet
+Put this code in your page script and replace the URL with an HTTPS endpoint that returns `{ title: "..." }`. Display `{{title}}` and the `{{status}}` message in the template.
 
-## Recommended Approach Today
+```javascript
+export default {
+  data: { title: '', status: '' },
 
-- Start critical requests early in `onLoad` or `onShow`
-- Use [Storage](/AIUI/guide/basic-storage) or [localStorage](/AIUI/api/storage-api) for short-lived cached data
-- Split first-screen data from secondary data so only immediately visible content is fetched first
+  async onLoad() {
+    const key = 'home:title';
+    const cached = localStorage.getItem(key);
+    this.setData({
+      title: cached ?? '',
+      status: cached === null ? 'Loading…' : 'Refreshing…',
+    });
 
-## Design Notes
+    try {
+      const response = await fetch('https://api.example.com/home', {
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!response.ok) throw new Error(String(response.status));
 
-- Treat prefetch as an optimization, not as a correctness requirement
-- Prepare loading fallbacks for slow networks and expired caches
-- Avoid prefetching too much unrelated data during startup
+      const { title } = await response.json();
+      this.setData({ title, status: '' });
+
+      try {
+        localStorage.setItem(key, title);
+      } catch (error) {
+        console.warn('Could not save the cached title', error);
+      }
+    } catch (error) {
+      console.error(error);
+      this.setData({ status: cached === null ? 'Could not load' : 'Showing the previous result' });
+    }
+  },
+};
+```
+
+After a successful load, disconnect from the network and reopen the page. The last title should appear immediately, followed by a status message if the refresh fails. For time-sensitive data, also record when it was saved and display an appropriate status when it expires.
+
+For related steps, see [load and display remote data](../../4-tutorials/data/load-remote-data.en-US.md) and [storage](./storage.en-US.md).

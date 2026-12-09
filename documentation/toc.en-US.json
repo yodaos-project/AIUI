@@ -102,7 +102,7 @@
             "children": [
               {
                 "id": "usage",
-                "label": "Usage"
+                "label": "Requests and error handling"
               },
               {
                 "id": "lan",
@@ -160,8 +160,7 @@
           },
           {
             "id": "prefetch",
-            "label": "Data Prefetch",
-            "status": "unsupported"
+            "label": "Initial Data Loading"
           }
         ],
         "hasIndex": true

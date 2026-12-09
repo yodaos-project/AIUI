@@ -1,50 +1,55 @@
-# Speech Recognition
+# Speech recognition
 
-Speech recognition (ASR) converts what the user says in real time into text. It is suitable for scenarios such as voice input, voice commands, and conversational interactions.
+Use `SpeechRecognition` to turn spoken words into text for voice input, commands, or Q&A.
 
-In AIUI, speech recognition is usually the first step in the voice interaction pipeline: first recognize what the user said, then pass the text to your business logic or a large language model for processing.
+## Start recognition from a page button
 
-## Use Cases
-
-- Voice input fields
-- Voice Q&A
-- Voice control commands
-- Interaction flows that need to listen and process at the same time
-
-## Basic Usage
-
-Create a recognition instance with `SpeechRecognition`:
+Add `RECORD_AUDIO` to `permissions` in `app.json`. In your page template, add a button with `bindtap="startListening"` and a text component that displays `{{transcript}}`. Put the following code in the page script.
 
 ```javascript
-const recognition = new SpeechRecognition();
+export default {
+  data: { transcript: '' },
 
-recognition.onresult = (event) => {
-  const best = event.results[0][0];
-  console.log('识别结果:', best.transcript);
-  console.log('置信度:', best.confidence);
+  onLoad() {
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.onresult = (event) => {
+      const result = event.results[event.resultIndex];
+      this.setData({ transcript: result[0].transcript });
+    };
+    recognition.onerror = (event) => {
+      if (event.error === 'aborted') return;
+      console.error(event.error, event.message);
+      const transcript = event.error === 'not-allowed'
+        ? 'Allow microphone access and try again'
+        : 'Recognition failed. Try speaking again.';
+      this.setData({ transcript });
+    };
+    this.recognition = recognition;
+  },
+
+  startListening() {
+    try {
+      this.recognition.start();
+    } catch (error) {
+      console.error(error);
+    }
+  },
+
+  onHide() {
+    this.recognition?.abort();
+  },
+
+  onUnload() {
+    this.recognition?.abort();
+  },
 };
-
-recognition.onerror = (event) => {
-  console.error('识别错误:', event.error, event.message);
-};
-
-recognition.start();
 ```
 
-## Common Methods
+Tap the button, allow microphone access when prompted, and speak a short sentence. Check that the page shows the transcript. To add a Finish Recording button, call `stop()` and wait for the final transcript. Call `abort()` to cancel. When you enable `interimResults`, intermediate text can change. Use `result.isFinal` to decide when to submit the text to your application logic.
 
-- **`start()`**: Starts one recognition session.
-- **`stop()`**: Requests to end recognition and produce the final result.
-- **`abort()`**: Immediately aborts recognition.
+## Recognize audio you already have
 
-## Best Practices
+To recognize recorded chunks or manage recording yourself, use `SpeechRecognitionSession` and write audio to its `audio` stream. Check available formats with `getCapabilities()`. If both recording and recognition support Ogg/Opus, use it to reduce the amount of data sent. Close the writer after the last chunk so recognition can finish.
 
-- Before starting recognition, make sure the UI is in an interactive state.
-- Clearly show states such as "listening", "recognizing", and "completed" to the user.
-- When recording audio for `SpeechRecognitionSession`, prefer Opus if both recording and recognition support it to reduce audio data size and transmission bandwidth. See the [Speech Recognition API reference](/AIUI/api/ai-speech-recognition) for format selection and a complete example.
-
-## Continue Reading
-
-- **[Speech Synthesis](/AIUI/guide/basic-ai-tts)**: See how to speak the result back to the user.
-- **[Large Language Model](/AIUI/guide/basic-ai-llm)**: See how to pass the recognition result to a model for processing.
-- **[Speech Recognition (API Reference)](/AIUI/api/ai-speech-recognition)**: See the complete API reference.
+See the [speech recognition API](/AIUI/api/ai/speech-recognition) for external-audio and wx examples. Send a transcript to a [language model](./llm.en-US.md) and read its reply with [speech synthesis](./tts.en-US.md).

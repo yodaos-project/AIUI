@@ -1,50 +1,31 @@
-# Speech Synthesis
+# Speech synthesis
 
-Speech synthesis (TTS) converts text into spoken audio output. It is suitable for scenarios such as welcome messages, spoken replies, navigation prompts, and status reminders.
+Read a greeting, notification, or answer aloud. Use `speechSynthesis.speak()` for direct playback. For captions, pause, or seek, generate audio with `synthesize()` and play it with `SpeechAudioPlayer`.
 
-In AIUI, speech synthesis is usually the last step in the voice interaction pipeline: when the model or your business logic generates a text result, it reads it aloud to the user.
+## Read a notification aloud
 
-## Use Cases
-
-- Spoken agent replies
-- Spoken text after system prompt sounds
-- Navigation and status reminders
-- Voice output in hands-free scenarios
-
-## Basic Usage
-
-Start speech playback with the global `speechSynthesis` and `SpeechSynthesisUtterance`:
+Put this code in a page button handler. Tap the button to hear the message. Use `'enqueue'` to read ordinary notifications in order. Pass `'immediate'` when the message needs to play right away.
 
 ```javascript
-const utterance = new SpeechSynthesisUtterance('欢迎使用 AIUI');
-utterance.lang = 'zh-CN';
-utterance.rate = 1.0;
-utterance.pitch = 1.0;
-utterance.volume = 1.0;
-
-speechSynthesis.speak(utterance);
+const utterance = new SpeechSynthesisUtterance('The task is complete');
+speechSynthesis.speak(utterance, 'enqueue');
 ```
 
-## Key Settings
+## Display captions during playback
 
-| Property | Description |
-|:--|:--|
-| `text` | The text content to speak |
-| `lang` | The speech language, for example `zh-CN` or `en-US` |
-| `rate` | The speech rate |
-| `pitch` | The speech pitch |
-| `volume` | The speech volume, ranging from `0.0` to `1.0` |
-| `voice` | The name of the voice to use |
+Run this code in an async page method. Replace `console.log()` with an update to the page data to display the current caption. If generation fails, keep the original text visible so the user can still read it.
 
-## Best Practices
+```javascript
+const utterance = new SpeechSynthesisUtterance('The task is complete');
+const task = await speechSynthesis.synthesize(utterance, { subtitles: 'word' });
+const player = new SpeechAudioPlayer(task);
 
-- Keep each utterance reasonably short instead of reading an entire long paragraph at once.
-- Adjust `rate` and `pitch` based on the scenario, since different contexts suit different speaking speeds and tones.
-- When multiple replies are spoken in sequence, control the playback rhythm in the business layer to avoid overwhelming the user with too much audio at once.
-- Use short and direct copy for important prompts, and more natural wording for ordinary information.
+task.addEventListener('error', (event) => console.error(event));
+player.textTrack.addEventListener('cuechange', () => {
+  const cue = player.textTrack.activeCues.item(0);
+  console.log(cue?.text ?? '');
+});
+player.play();
+```
 
-## Continue Reading
-
-- **[Speech Recognition](/AIUI/guide/basic-ai-asr)**: See how to convert the user's voice into text.
-- **[Large Language Model](/AIUI/guide/basic-ai-llm)**: See how to generate reply content that can be spoken.
-- **[Speech Synthesis (API Reference)](/AIUI/api/ai-speech-synthesis)**: See the complete API reference.
+Keep the task and player, and call `player.destroy()` when finished. To cancel a synthesis task that is still running, also call `task.abort()`. Set `utterance.voice` to select a voice. See the [speech synthesis API](/AIUI/api/ai/speech-synthesis) for voice IDs and playback controls.

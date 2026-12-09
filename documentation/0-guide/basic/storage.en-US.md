@@ -1,46 +1,46 @@
 # Storage
 
-Provides local data caching capabilities, with both asynchronous and synchronous APIs. It is suitable for storing JSON-serializable data such as user preferences, page state, and business caches.
+Use `localStorage` for small settings and page state. Use the Origin Private File System (OPFS) for drafts, media, and other files. Both forms of storage are scoped to the agent.
 
-## Supported APIs
+## Save and restore a preference
 
-- Asynchronous APIs: `wx.setStorage`, `wx.getStorage`, `wx.removeStorage`, `wx.clearStorage`
-- Synchronous APIs: `wx.setStorageSync`, `wx.getStorageSync`, `wx.removeStorageSync`, `wx.clearStorageSync`
+Run this code from the page method that saves settings. Read the same key the next time the page opens. This example saves and logs the theme, with a fallback for a missing key.
 
-## Usage Example
+<!-- aiui-api-style default=web -->
 
-```javascript
-// 异步写入
-wx.setStorage({
-  key: "user_info",
-  data: { name: "AIUI User", role: "developer" },
-  success() {
-    console.log("storage saved");
-  },
-  fail(res) {
-    console.error(res.errMsg);
-  }
-});
+**Web**
 
-// 异步读取
-wx.getStorage({
-  key: "user_info",
-  success(res) {
-    console.log(res.data);
-  },
-  fail(res) {
-    console.error(res.errMsg);
-  }
-});
-
-// 同步写入与读取
-wx.setStorageSync("theme", { mode: "dark" });
-const theme = wx.getStorageSync("theme");
+```javascript api-style=web
+localStorage.setItem('theme', 'dark');
+const theme = localStorage.getItem('theme') ?? 'light';
+console.log(theme);
 ```
 
-## Behavior
+**wx**
 
-- `wx.getStorage` returns `{ data }` through `success` when the read succeeds
-- `wx.getStorageSync` returns `undefined` when the key does not exist
-- To delete a single key, use `wx.removeStorage` or `wx.removeStorageSync`
-- To clear all local cache, use `wx.clearStorage` or `wx.clearStorageSync`
+```javascript api-style=wx
+wx.setStorageSync('theme', 'dark');
+const theme = wx.getStorageSync('theme') ?? 'light';
+console.log(theme);
+```
+
+<!-- /aiui-api-style -->
+
+`localStorage` stores strings. Use `JSON.stringify()` and `JSON.parse()` to store and restore objects. wx storage accepts JSON-serializable objects directly and also offers callback-based `wx.setStorage()` and `wx.getStorage()` methods. See the [localStorage API](/AIUI/api/storage-api) for details.
+
+## Save a draft file
+
+Run this example in an async page method. Call `close()` to commit the write, then read the file back and check the console for the draft contents.
+
+```javascript
+const root = await navigator.storage.getDirectory();
+const handle = await root.getFileHandle('draft.txt', { create: true });
+const writer = await handle.createWritable();
+await writer.write(new Blob(['AIUI draft'], { type: 'text/plain' }));
+await writer.close();
+
+const file = await handle.getFile();
+console.log(await file.text());
+```
+
+Pages and Agent Workers in the same agent share its OPFS tree. If a write fails, keep the edits on the page and give the user a way to retry. See the [OPFS API](/AIUI/api/storage-opfs) for directory traversal, file removal, and quota checks.

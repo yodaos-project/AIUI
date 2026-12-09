@@ -1,18 +1,12 @@
-# 网络
+# 网络开发
 
-页面需要从 HTTPS 接口取得一次响应时，使用 `fetch()`。在页面的事件处理函数里，把示例地址换成自己的接口，并在读取 JSON 之前检查 HTTP 状态。
+根据服务怎样返回数据来选择接口。
 
-```javascript
-const response = await fetch('https://api.example.com/message');
-if (!response.ok) {
-  throw new Error(`Request failed: ${response.status}`);
-}
-const data = await response.json();
-console.log(data);
-```
+| 需求 | 接口 |
+| --- | --- |
+| 读取配置、加载列表、提交表单 | [HTTPS](/AIUI/api/network-https)，用 `fetch()` 或 `wx.request()` 发起请求 |
+| 边接收边显示同一次响应的内容 | [数据流](/AIUI/api/network-streams)，用 `response.body` 读取分块 |
+| 持续接收服务端推送的任务进度或文本 | [服务端发送事件（SSE）](/AIUI/api/network-event-source)，用 `EventSource` 订阅 |
+| 页面和服务端都需要主动发送消息 | [WebSocket](/AIUI/api/network/websocket)，建立双向连接 |
 
-在异步处理函数中运行这段代码，并确认控制台输出预期的 JSON。如果请求失败，在页面上显示能帮助用户继续操作的错误提示。完整页面示例见[加载并显示远程数据](../../../4-tutorials/data/load-remote-data.md)。
-
-- [选择网络 API](../../../3-api/network.md)，了解 HTTPS、服务端事件和双向通信分别适用于哪些场景。
-- [查询 `fetch` 和 `wx.request`](../../../3-api/network/https.md) 的参数、返回值和流式读取方式。
-- 调试或发布智能体前，先[了解眼镜如何联网](./usage.md)。
+第一次接入时，从[发起请求与处理失败](./usage.md)开始。要把请求结果、加载状态和错误都显示在页面上，可以跟着[加载并显示远程数据](../../../4-tutorials/data/load-remote-data.md)完成一个页面。有本地通信需求时，先查看[局域网通信](./lan.md)。

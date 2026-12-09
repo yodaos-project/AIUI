@@ -1,19 +1,12 @@
-# Device
+# Device capabilities
 
-AIUI provides capabilities for connecting peripherals and reading device sensors, allowing your agent to interact directly with hardware.
+Start with Bluetooth to connect to nearby peripherals. Start with the IMU to read motion data from the glasses.
 
-At present, device capabilities mainly fall into two categories:
+| Task | Guide |
+| --- | --- |
+| Connect a heart-rate monitor or BLE sensor and read its state or subscribe to notifications | [Bluetooth](./bluetooth.en-US.md) |
+| Detect shakes, turns, tilts, or spatial orientation | [IMU](./imu.en-US.md) |
+| Read the charge level and charging state | [Battery status](/AIUI/api/device-battery-manager) |
+| Detect a QR code or barcode in an image | [Barcode detection](/AIUI/api/device-barcode) |
 
-- **Bluetooth**: Connect to and read from or write to BLE peripherals.
-- **IMU**: Read motion and posture data such as from the accelerometer, gyroscope, and absolute orientation sensor.
-
-## How To Choose
-
-- If you want to connect to heart-rate straps, controllers, or other BLE peripherals: use **Bluetooth**
-- If you want to detect device movement, shaking, or rotation: use **IMU**
-- If you want to combine multiple sensors for posture estimation or motion analysis: use Bluetooth + IMU
-
-## Continue Reading
-
-- **[Bluetooth](/AIUI/guide/basic-device-bluetooth)**: Learn how to connect to and exchange data with BLE peripherals.
-- **[IMU](/AIUI/guide/basic-device-imu)**: Learn how to read acceleration, rotational velocity, and spatial orientation data.
+To read track details and playback state for current Bluetooth audio, see [system playback info](/AIUI/api/media-system-media-session).
