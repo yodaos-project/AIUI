@@ -51,6 +51,5 @@ AIUI's Web API implementation follows these principles:
 ## Additional references
 
 - [Spatial mode and controller input](/AIUI/api/webxr)
-- [Neural Networks](/AIUI/api/ai-webnn)
 - [Image processing](/AIUI/api/image-processing)
 - [Cancellation and timeouts](/AIUI/api/network-abort)

@@ -1,6 +1,6 @@
 # v0.22.0
 
-AIUI 0.22 新增三维模型、基础几何体与空间模式。智能体还可以显示正在播放的曲目，并通过 WebNN 在本地运行识别模型。这次更新也改进了页面复用、断线重连和分段媒体播放，并扩展了 WXSS 的选择器、渐变、滤镜和媒体查询。
+AIUI 0.22 新增三维模型、基础几何体与空间模式。智能体还可以显示正在播放的曲目。这次更新也改进了页面复用、断线重连和分段媒体播放，并扩展了 WXSS 的选择器、渐变、滤镜和媒体查询。
 
 ## 在页面中展示和播放三维模型
 
@@ -75,25 +75,6 @@ async function readNowPlaying() {
 没有可读取的媒体会话时，`getActiveSession()` 返回 `null`。如果页面需要在切歌或暂停时自动刷新，可以保留访问句柄，在收到 `change` 事件后重新读取播放信息，离开页面时再调用 `close()`。
 
 授权与完整示例见[系统播放信息](/AIUI/api/media-system-media-session)。
-
-## 在本地运行神经网络
-
-页面或 Agent Worker 可以用 WebNN 在本地运行神经网络。例如，把一张手写数字图片交给识别模型，再根据模型给出的分数判断它最像哪个数字。
-
-`navigator.ml.createContext()` 创建推理上下文。可以先用下面的代码查看支持哪些运算、数据类型和输入形状：
-
-```javascript
-const context = await navigator.ml.createContext();
-try {
-  console.log(context.opSupportLimits());
-} finally {
-  context.destroy();
-}
-```
-
-实际运行模型时，用 `MLGraphBuilder` 定义模型的输入和计算步骤，再通过 `build()` 生成计算图。用 `dispatch()` 提交计算，再用 `await context.readTensor(output)` 等待并读取输出。处理多张图片时，可以复用同一张计算图。
-
-构建并执行计算图的示例见[神经网络](/AIUI/api/ai-webnn)。
 
 ## 在多个页面复用同一段界面
 

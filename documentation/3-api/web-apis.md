@@ -51,6 +51,5 @@ AIUI 的 Web API 实现遵循以下原则：
 ## 相关接口
 
 - [空间模式与控制器输入](/AIUI/api/webxr)
-- [神经网络](/AIUI/api/ai-webnn)
 - [图像处理](/AIUI/api/image-processing)
 - [取消操作与超时](/AIUI/api/network-abort)

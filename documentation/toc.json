@@ -151,10 +151,6 @@
               {
                 "id": "llm",
                 "label": "大语言模型"
-              },
-              {
-                "id": "neural-network-inference",
-                "label": "神经网络推理"
               }
             ]
           },
@@ -1008,12 +1004,6 @@
             "label": "Agent 会话",
             "docId": "ai-agent-session",
             "docPath": "3-api/ai/agent-session.md"
-          },
-          {
-            "id": "webnn",
-            "label": "神经网络",
-            "docId": "ai-webnn",
-            "docPath": "3-api/ai/webnn.md"
           }
         ]
       },
