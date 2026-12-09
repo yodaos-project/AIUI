@@ -151,10 +151,6 @@
               {
                 "id": "llm",
                 "label": "Large Language Model"
-              },
-              {
-                "id": "neural-network-inference",
-                "label": "Neural Network Inference"
               }
             ]
           },
@@ -829,12 +825,6 @@
             "label": "Agent Sessions",
             "docId": "ai-agent-session",
             "docPath": "3-api/ai/agent-session.en-US.md"
-          },
-          {
-            "id": "webnn",
-            "label": "Neural Networks",
-            "docId": "ai-webnn",
-            "docPath": "3-api/ai/webnn.en-US.md"
           }
         ]
       },

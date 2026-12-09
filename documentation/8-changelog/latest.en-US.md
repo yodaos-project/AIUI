@@ -1,6 +1,6 @@
 # v0.22.0
 
-AIUI 0.22 adds 3D models, primitive geometry, and spatial mode. Agents can also show what's playing and run recognition models locally with WebNN. This release improves template reuse, event stream reconnection, and playback of packaged media fragments, and expands WXSS selectors, gradients, filters, and media queries.
+AIUI 0.22 adds 3D models, primitive geometry, and spatial mode. Agents can also show what's playing. This release improves template reuse, event stream reconnection, and playback of packaged media fragments, and expands WXSS selectors, gradients, filters, and media queries.
 
 ## Display and animate 3D models on a page
 
@@ -75,25 +75,6 @@ async function readNowPlaying() {
 `getActiveSession()` returns `null` when there is no media session to read. To refresh the page when the track changes or playback pauses, keep the access handle and read the playback information again on each `change` event. Call `close()` when leaving the page.
 
 See [System playback info](/AIUI/api/media-system-media-session) for authorization and the full example.
-
-## Run a neural network locally
-
-A page or Agent Worker can use WebNN to run a neural network locally. For example, pass an image of a handwritten digit to a recognition model and use its scores to determine which digit the image most likely shows.
-
-Use `navigator.ml.createContext()` to create an inference context. This example shows how to check the supported operations, data types, and input shapes:
-
-```javascript
-const context = await navigator.ml.createContext();
-try {
-  console.log(context.opSupportLimits());
-} finally {
-  context.destroy();
-}
-```
-
-To run a model, use `MLGraphBuilder` to define its inputs and operations, then call `build()` to create a computation graph. Submit the work with `dispatch()` and use `await context.readTensor(output)` to read the output. You can reuse the same graph for multiple images.
-
-See [Neural Networks](/AIUI/api/ai-webnn) for an example that builds and runs a graph.
 
 ## Reuse an interface fragment across pages
 
