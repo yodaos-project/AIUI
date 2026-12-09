@@ -151,12 +151,20 @@
               {
                 "id": "llm",
                 "label": "Large Language Model"
+              },
+              {
+                "id": "neural-network-inference",
+                "label": "Neural Network Inference"
               }
             ]
           },
           {
             "id": "canvas",
             "label": "Canvas"
+          },
+          {
+            "id": "spatial-mode",
+            "label": "Spatial Mode"
           },
           {
             "id": "prefetch",

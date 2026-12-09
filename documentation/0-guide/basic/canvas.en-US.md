@@ -48,6 +48,6 @@ To crop, rotate, or resize an existing image, use [image processing](/AIUI/api/i
 
 ## Show a canvas in spatial mode
 
-When the page enters [spatial mode (WebXR)](/AIUI/api/webxr), a spatial panel can display 2D canvas content, such as a trend chart beside a 3D model. Use the same 2D drawing API and call `flush()` after updating the chart.
+When the page enters [spatial mode](./spatial-mode.en-US.md), a spatial panel can display 2D canvas content, such as a trend chart beside a 3D model. Use the same 2D drawing API and call `flush()` after updating the chart.
 
 See the [Canvas API](/AIUI/api/canvas) for more drawing and export methods.

@@ -151,12 +151,20 @@
               {
                 "id": "llm",
                 "label": "大语言模型"
+              },
+              {
+                "id": "neural-network-inference",
+                "label": "神经网络推理"
               }
             ]
           },
           {
             "id": "canvas",
             "label": "画布"
+          },
+          {
+            "id": "spatial-mode",
+            "label": "空间模式"
           },
           {
             "id": "prefetch",

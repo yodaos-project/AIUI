@@ -7,5 +7,6 @@
 | 把用户说的话转成文本 | [语音识别](./asr.md) |
 | 用文本或图片提问，得到完整回答或逐段输出 | [大语言模型](./llm.md) |
 | 直接读出文字，或生成带字幕的音频 | [语音播报](./tts.md) |
+| 在智能体中运行模型，例如识别数字像素图 | [神经网络推理](./neural-network-inference.md) |
 
-如果要把页面里的信息交给当前对话、发送卡片或调用远端工具，使用 [Agent 会话](/AIUI/api/ai-agent-session)。如果要在 Page 或 Agent Worker 中执行本地推理，例如识别手写数字，使用[神经网络](/AIUI/api/ai-webnn)。
+如果要把页面里的信息交给当前对话、发送卡片或调用远端工具，使用 [Agent 会话](/AIUI/api/ai-agent-session)。
