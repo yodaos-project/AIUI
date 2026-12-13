@@ -410,6 +410,135 @@ recorder.start(1000);
 
 `wx.media.getRecorderManager()` 当前用于录制音频流；录制视频流请使用 Web `MediaRecorder`。
 
+### 在 Page 中预览和回放录像
+
+录制时，用 `URL.createObjectURL(stream)` 为相机和麦克风的 `MediaStream` 生成对象 URL，并将它绑定到 `<video>` 的 `src`。把同一条流交给 `MediaRecorder` 即可边预览边录制。预览组件的 `muted` 只关闭页面播放的声音，录制仍会保留麦克风音频。
+
+在 `app.json` 的 `permissions` 中声明 `CAMERA` 和 `RECORD_AUDIO`，然后将示例用作项目中的一个 Page（例如 `pages/index/index.ink`）。示例使用 `video/mp4` 录制，以便通过 [视频播放](/AIUI/api/media-video) API 回放。
+
+```html
+<script setup>
+export default {
+  data: { phase: 'idle', previewSrc: '', playbackSrc: '', error: '' },
+
+  startRecording() {
+    if (this.data.phase !== 'idle') return;
+    this.releaseMedia();
+    const session = {};
+    this.session = session;
+    this.setData({ phase: 'starting', playbackSrc: '', error: '' });
+    this.openRecording(session);
+  },
+
+  async openRecording(session) {
+    try {
+      const mimeType = 'video/mp4';
+      if (!MediaRecorder.isTypeSupported(mimeType)) {
+        throw new Error('当前环境不支持 MP4 录制');
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      if (this.session !== session) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+
+      session.stream = stream;
+      session.previewUrl = URL.createObjectURL(stream);
+
+      const recorder = new MediaRecorder(stream, { mimeType });
+      session.recorder = recorder;
+      const chunks = [];
+
+      recorder.addEventListener('dataavailable', ({ data }) => {
+        if (this.session === session && data.size > 0) chunks.push(data);
+      });
+      recorder.addEventListener('stop', () => {
+        if (this.session !== session) return;
+        this.releaseMedia();
+
+        try {
+          const video = new Blob(chunks, { type: recorder.mimeType });
+          if (!video.size) throw new Error('录制结果为空');
+          this.playbackUrl = URL.createObjectURL(video);
+          this.setData({ phase: 'idle', previewSrc: '', playbackSrc: this.playbackUrl });
+        } catch (error) {
+          this.showRecordingError(error);
+        }
+      });
+      recorder.addEventListener('error', (event) => {
+        if (this.session === session) {
+          this.showRecordingError(event.message || '视频录制失败');
+        }
+      });
+
+      recorder.start();
+      this.setData({ phase: 'recording', previewSrc: session.previewUrl });
+    } catch (error) {
+      if (this.session === session) this.showRecordingError(error);
+    }
+  },
+
+  stopRecording() {
+    if (this.data.phase !== 'recording') return;
+    this.setData({ phase: 'stopping' });
+    try {
+      this.session.recorder.stop();
+    } catch (error) {
+      this.showRecordingError(error);
+    }
+  },
+
+  playRecording() {
+    wx.createVideoContext('recorded-video')?.play();
+  },
+
+  showRecordingError(error) {
+    this.releaseMedia();
+    this.setData({ phase: 'idle', previewSrc: '', playbackSrc: '', error: String(error) });
+  },
+
+  releaseMedia() {
+    const session = this.session;
+    this.session = null;
+    try {
+      if (session?.recorder && session.recorder.state !== 'inactive') {
+        session.recorder.stop();
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      session?.stream?.getTracks().forEach((track) => track.stop());
+      if (session?.previewUrl) URL.revokeObjectURL(session.previewUrl);
+      if (this.playbackUrl) URL.revokeObjectURL(this.playbackUrl);
+      this.playbackUrl = '';
+    }
+  },
+
+  onHide() {
+    this.releaseMedia();
+    this.setData({ phase: 'idle', previewSrc: '', playbackSrc: '', error: '' });
+  },
+
+  onUnload() {
+    this.releaseMedia();
+  }
+};
+</script>
+
+<page>
+  <view>
+    <video ink:if="{{previewSrc}}" src="{{previewSrc}}" autoplay muted style="width: 240px; height: 135px" />
+    <video ink:if="{{playbackSrc}}" id="recorded-video" src="{{playbackSrc}}" style="width: 240px; height: 135px" />
+    <button bindtap="startRecording" disabled="{{phase !== 'idle'}}">开始录制</button>
+    <button bindtap="stopRecording" disabled="{{phase !== 'recording'}}">停止录制</button>
+    <button ink:if="{{playbackSrc}}" bindtap="playRecording">播放录像</button>
+    <text ink:if="{{error}}">{{error}}</text>
+  </view>
+</page>
+```
+
+点击 **开始录制** 后，页面会显示实时画面。点击 **停止录制** 后，`stop` 事件会在最后一个分片送达后触发。示例将所有分片合并为 MP4 `Blob`，再为它生成回放用的对象 URL。点击 **播放录像** 即可回放。页面隐藏或卸载时，示例会结束采集并撤销对象 URL。
+
 ## 权限与当前限制
 
 - 进入 `_blank` target 后即可调用媒体采集 API，无需额外的用户交互或窗口焦点条件。
