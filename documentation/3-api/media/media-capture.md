@@ -410,6 +410,203 @@ recorder.start(1000);
 
 `wx.media.getRecorderManager()` 当前用于录制音频流；录制视频流请使用 Web `MediaRecorder`。
 
+### 在 Page 中实时预览
+
+将 `MediaStream` 传给 `URL.createObjectURL(stream)`，再将生成的对象 URL 绑定到 `<video>` 的 `src`。在 `app.json` 的 `permissions` 中声明 `CAMERA`，然后将下面的相机预览示例用作一个 Page，例如 `pages/index/index.ink`。
+
+```html
+<script setup>
+export default {
+  data: { opening: false, previewSrc: '', error: '' },
+
+  startPreview() {
+    if (this.preview) return;
+    const preview = {};
+    this.preview = preview;
+    this.setData({ opening: true, error: '' });
+    this.openCamera(preview);
+  },
+
+  async openCamera(preview) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      if (this.preview !== preview) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+
+      preview.stream = stream;
+      preview.url = URL.createObjectURL(stream);
+      this.setData({ opening: false, previewSrc: preview.url });
+    } catch (error) {
+      if (this.preview !== preview) return;
+      this.releasePreview();
+      this.setData({ opening: false, error: String(error) });
+    }
+  },
+
+  stopPreview() {
+    this.releasePreview();
+    this.setData({ opening: false, previewSrc: '', error: '' });
+  },
+
+  releasePreview() {
+    const preview = this.preview;
+    this.preview = null;
+    preview?.stream?.getTracks().forEach((track) => track.stop());
+    if (preview?.url) URL.revokeObjectURL(preview.url);
+  },
+
+  onHide() {
+    this.stopPreview();
+  },
+
+  onUnload() {
+    this.releasePreview();
+  }
+};
+</script>
+
+<page>
+  <view>
+    <video ink:if="{{previewSrc}}" src="{{previewSrc}}" autoplay muted style="width: 240px; height: 135px" />
+    <button bindtap="startPreview" disabled="{{opening || previewSrc !== ''}}">开始预览</button>
+    <button bindtap="stopPreview" disabled="{{!previewSrc}}">停止预览</button>
+    <text ink:if="{{error}}">{{error}}</text>
+  </view>
+</page>
+```
+
+点击 **开始预览** 可查看相机画面。停止预览、隐藏 Page 或卸载 Page 时，示例会停止相机轨道并撤销对象 URL。
+
+如果需要边录边预览，在录制页面中对已传给 `MediaRecorder` 的同一条 `stream` 调用 `URL.createObjectURL(stream)`，将返回值设为 `previewSrc`。预览组件的 `muted` 只关闭页面播放的声音。录制仍会保留麦克风音频。录制期间可以清空 `previewSrc` 并撤销预览 URL，等录制结束后再停止共享轨道。
+
+### 在 Page 中回放录像
+
+收到 `stop` 事件时，最后一个录制分片已经送达。将分片合并为完整的 MP4 `Blob`，通过 `URL.createObjectURL(video)` 生成回放地址，再绑定到 `<video>` 的 `src`。
+
+在 `app.json` 的 `permissions` 中声明 `CAMERA` 和 `RECORD_AUDIO`，然后将下面的录制和回放示例用作一个 Page。示例使用 `video/mp4`，并通过 [视频播放 API](/AIUI/api/media-video) 控制回放。
+
+```html
+<script setup>
+export default {
+  data: { phase: 'idle', playbackSrc: '', error: '' },
+
+  startRecording() {
+    if (this.data.phase !== 'idle') return;
+    this.releaseMedia();
+    const session = {};
+    this.session = session;
+    this.setData({ phase: 'starting', playbackSrc: '', error: '' });
+    this.openRecording(session);
+  },
+
+  async openRecording(session) {
+    try {
+      const mimeType = 'video/mp4';
+      if (!MediaRecorder.isTypeSupported(mimeType)) {
+        throw new Error('当前环境不支持 MP4 录制');
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      if (this.session !== session) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+
+      session.stream = stream;
+
+      const recorder = new MediaRecorder(stream, { mimeType });
+      session.recorder = recorder;
+      const chunks = [];
+
+      recorder.addEventListener('dataavailable', ({ data }) => {
+        if (this.session === session && data.size > 0) chunks.push(data);
+      });
+      recorder.addEventListener('stop', () => {
+        if (this.session !== session) return;
+        this.releaseMedia();
+
+        try {
+          const video = new Blob(chunks, { type: recorder.mimeType });
+          if (!video.size) throw new Error('录制结果为空');
+          this.playbackUrl = URL.createObjectURL(video);
+          this.setData({ phase: 'idle', playbackSrc: this.playbackUrl });
+        } catch (error) {
+          this.showRecordingError(error);
+        }
+      });
+      recorder.addEventListener('error', (event) => {
+        if (this.session === session) {
+          this.showRecordingError(event.message || '视频录制失败');
+        }
+      });
+
+      recorder.start();
+      this.setData({ phase: 'recording' });
+    } catch (error) {
+      if (this.session === session) this.showRecordingError(error);
+    }
+  },
+
+  stopRecording() {
+    if (this.data.phase !== 'recording') return;
+    this.setData({ phase: 'stopping' });
+    try {
+      this.session.recorder.stop();
+    } catch (error) {
+      this.showRecordingError(error);
+    }
+  },
+
+  playRecording() {
+    wx.createVideoContext('recorded-video')?.play();
+  },
+
+  showRecordingError(error) {
+    this.releaseMedia();
+    this.setData({ phase: 'idle', playbackSrc: '', error: String(error) });
+  },
+
+  releaseMedia() {
+    const session = this.session;
+    this.session = null;
+    try {
+      if (session?.recorder && session.recorder.state !== 'inactive') {
+        session.recorder.stop();
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      session?.stream?.getTracks().forEach((track) => track.stop());
+      if (this.playbackUrl) URL.revokeObjectURL(this.playbackUrl);
+      this.playbackUrl = '';
+    }
+  },
+
+  onHide() {
+    this.releaseMedia();
+    this.setData({ phase: 'idle', playbackSrc: '', error: '' });
+  },
+
+  onUnload() {
+    this.releaseMedia();
+  }
+};
+</script>
+
+<page>
+  <view>
+    <video ink:if="{{playbackSrc}}" id="recorded-video" src="{{playbackSrc}}" style="width: 240px; height: 135px" />
+    <button bindtap="startRecording" disabled="{{phase !== 'idle'}}">开始录制</button>
+    <button bindtap="stopRecording" disabled="{{phase !== 'recording'}}">停止录制</button>
+    <button ink:if="{{playbackSrc}}" bindtap="playRecording">播放录像</button>
+    <text ink:if="{{error}}">{{error}}</text>
+  </view>
+</page>
+```
+
+依次点击 **开始录制**、**停止录制**。录制结果准备好后，页面会显示 **播放录像**。页面隐藏或卸载时，示例会结束采集并撤销回放 URL。
+
 ## 权限与当前限制
 
 - 进入 `_blank` target 后即可调用媒体采集 API，无需额外的用户交互或窗口焦点条件。

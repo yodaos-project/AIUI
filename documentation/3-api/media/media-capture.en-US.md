@@ -410,6 +410,203 @@ Each `dataavailable` event provides an encoded video chunk. Combine the complete
 
 `wx.media.getRecorderManager()` currently records audio streams. Use the Web `MediaRecorder` API to record a video stream.
 
+### Show a live preview on a Page
+
+Pass the `MediaStream` to `URL.createObjectURL(stream)` and bind the resulting object URL to the `<video>` component’s `src`. Declare `CAMERA` in the `permissions` array in `app.json`, then use this camera preview example as a Page, such as `pages/index/index.ink`.
+
+```html
+<script setup>
+export default {
+  data: { opening: false, previewSrc: '', error: '' },
+
+  startPreview() {
+    if (this.preview) return;
+    const preview = {};
+    this.preview = preview;
+    this.setData({ opening: true, error: '' });
+    this.openCamera(preview);
+  },
+
+  async openCamera(preview) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      if (this.preview !== preview) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+
+      preview.stream = stream;
+      preview.url = URL.createObjectURL(stream);
+      this.setData({ opening: false, previewSrc: preview.url });
+    } catch (error) {
+      if (this.preview !== preview) return;
+      this.releasePreview();
+      this.setData({ opening: false, error: String(error) });
+    }
+  },
+
+  stopPreview() {
+    this.releasePreview();
+    this.setData({ opening: false, previewSrc: '', error: '' });
+  },
+
+  releasePreview() {
+    const preview = this.preview;
+    this.preview = null;
+    preview?.stream?.getTracks().forEach((track) => track.stop());
+    if (preview?.url) URL.revokeObjectURL(preview.url);
+  },
+
+  onHide() {
+    this.stopPreview();
+  },
+
+  onUnload() {
+    this.releasePreview();
+  }
+};
+</script>
+
+<page>
+  <view>
+    <video ink:if="{{previewSrc}}" src="{{previewSrc}}" autoplay muted style="width: 240px; height: 135px" />
+    <button bindtap="startPreview" disabled="{{opening || previewSrc !== ''}}">Start preview</button>
+    <button bindtap="stopPreview" disabled="{{!previewSrc}}">Stop preview</button>
+    <text ink:if="{{error}}">{{error}}</text>
+  </view>
+</page>
+```
+
+Select **Start preview** to see the camera feed. The example stops the camera tracks and revokes the object URL when you stop the preview or when the Page is hidden or unloaded.
+
+To preview while recording, call `URL.createObjectURL(stream)` with the same stream you passed to `MediaRecorder` and set `previewSrc` to the result on your recording Page. The preview’s `muted` attribute silences playback on the Page while the recorder continues to capture microphone audio. You can clear `previewSrc` and revoke the preview URL during recording. Stop the shared tracks after the recording finishes.
+
+### Play a recording on a Page
+
+By the time the `stop` event fires, the final recording chunk has arrived. Combine the chunks into a complete MP4 `Blob`, create a playback URL with `URL.createObjectURL(video)`, and bind it to the `<video>` component’s `src`.
+
+Declare `CAMERA` and `RECORD_AUDIO` in the `permissions` array in `app.json`, then use this recording and playback example as a Page. The example records as `video/mp4` and controls playback with the [video playback API](/AIUI/api/media-video).
+
+```html
+<script setup>
+export default {
+  data: { phase: 'idle', playbackSrc: '', error: '' },
+
+  startRecording() {
+    if (this.data.phase !== 'idle') return;
+    this.releaseMedia();
+    const session = {};
+    this.session = session;
+    this.setData({ phase: 'starting', playbackSrc: '', error: '' });
+    this.openRecording(session);
+  },
+
+  async openRecording(session) {
+    try {
+      const mimeType = 'video/mp4';
+      if (!MediaRecorder.isTypeSupported(mimeType)) {
+        throw new Error('MP4 recording is unavailable');
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      if (this.session !== session) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+
+      session.stream = stream;
+
+      const recorder = new MediaRecorder(stream, { mimeType });
+      session.recorder = recorder;
+      const chunks = [];
+
+      recorder.addEventListener('dataavailable', ({ data }) => {
+        if (this.session === session && data.size > 0) chunks.push(data);
+      });
+      recorder.addEventListener('stop', () => {
+        if (this.session !== session) return;
+        this.releaseMedia();
+
+        try {
+          const video = new Blob(chunks, { type: recorder.mimeType });
+          if (!video.size) throw new Error('The recording is empty');
+          this.playbackUrl = URL.createObjectURL(video);
+          this.setData({ phase: 'idle', playbackSrc: this.playbackUrl });
+        } catch (error) {
+          this.showRecordingError(error);
+        }
+      });
+      recorder.addEventListener('error', (event) => {
+        if (this.session === session) {
+          this.showRecordingError(event.message || 'Video recording failed');
+        }
+      });
+
+      recorder.start();
+      this.setData({ phase: 'recording' });
+    } catch (error) {
+      if (this.session === session) this.showRecordingError(error);
+    }
+  },
+
+  stopRecording() {
+    if (this.data.phase !== 'recording') return;
+    this.setData({ phase: 'stopping' });
+    try {
+      this.session.recorder.stop();
+    } catch (error) {
+      this.showRecordingError(error);
+    }
+  },
+
+  playRecording() {
+    wx.createVideoContext('recorded-video')?.play();
+  },
+
+  showRecordingError(error) {
+    this.releaseMedia();
+    this.setData({ phase: 'idle', playbackSrc: '', error: String(error) });
+  },
+
+  releaseMedia() {
+    const session = this.session;
+    this.session = null;
+    try {
+      if (session?.recorder && session.recorder.state !== 'inactive') {
+        session.recorder.stop();
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      session?.stream?.getTracks().forEach((track) => track.stop());
+      if (this.playbackUrl) URL.revokeObjectURL(this.playbackUrl);
+      this.playbackUrl = '';
+    }
+  },
+
+  onHide() {
+    this.releaseMedia();
+    this.setData({ phase: 'idle', playbackSrc: '', error: '' });
+  },
+
+  onUnload() {
+    this.releaseMedia();
+  }
+};
+</script>
+
+<page>
+  <view>
+    <video ink:if="{{playbackSrc}}" id="recorded-video" src="{{playbackSrc}}" style="width: 240px; height: 135px" />
+    <button bindtap="startRecording" disabled="{{phase !== 'idle'}}">Start recording</button>
+    <button bindtap="stopRecording" disabled="{{phase !== 'recording'}}">Stop recording</button>
+    <button ink:if="{{playbackSrc}}" bindtap="playRecording">Play recording</button>
+    <text ink:if="{{error}}">{{error}}</text>
+  </view>
+</page>
+```
+
+Select **Start recording**, then **Stop recording**. When the recording is ready, the Page shows **Play recording**. The example ends capture and revokes the playback URL when the Page is hidden or unloaded.
+
 ## Permissions and Current Limits
 
 - Media capture APIs are available after entering the `_blank` target; no additional user-interaction or window-focus condition applies.
