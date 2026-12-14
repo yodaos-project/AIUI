@@ -7,7 +7,7 @@ AIUI Skills 为编码助手提供开发指引、API 参考和示例，帮助你�
 | Skill | 适用任务 |
 | --- | --- |
 | [`aiui-dev`](https://github.com/yodaos-project/AIUI/blob/main/skills/aiui-dev/SKILL.md) | 创建或修改 AIUI 工程，编写 Page、Widget 或 Agent Worker，查阅组件、WXSS、运行时 API 及单色和全彩眼镜的设计规范。 |
-| [`aiui-debug`](https://github.com/yodaos-project/AIUI/blob/main/skills/aiui-debug/SKILL.md) | 结合日志、工程源码、运行时版本和设备信息，排查页面、交互、存储、网络或媒体问题。 |
+| [`aiui-debug`](https://github.com/yodaos-project/AIUI/blob/main/skills/aiui-debug/SKILL.md) | 检查 AIX 包、智能体名称和入口页面，排查语音打开失败、打开旧版本以及页面、交互、存储、网络或媒体问题。 |
 | [`aiui-optimize`](https://github.com/yodaos-project/AIUI/blob/main/skills/aiui-optimize/SKILL.md) | 检查 `.aix` 包的实际体积和文件构成，优化发布内容及图片、音频资源，并验证重新打包后的大小。 |
 | [`aiui-cloud-apis`](https://github.com/yodaos-project/AIUI/blob/main/skills/aiui-cloud-apis/SKILL.md) | 在 AIUI 应用内通过内置 `open` 模块的 `createOpenAPI()` 调用云 API，例如读取账号资料、调用灵珠智能体或读取缓存消息。 |
 | [`aiui-cloud-integration`](https://github.com/yodaos-project/AIUI/blob/main/skills/aiui-cloud-integration/SKILL.md) | 在服务端通过 `@yodaos-pkg/cloud-integration` 或 HTTP 缓存一次性消息、发送 Rokid 眼镜通知，或配置点击通知后打开的 AIUI 页面。 |
@@ -27,3 +27,5 @@ npx skills add https://github.com/yodaos-project/AIUI --skill aiui-dev
 开始任务时，在提示词里写明 Skill 名称，附上相关材料，并说明你希望助手确认什么。
 
 > 使用 `aiui-debug` 排查为什么这个页面在眼镜上打开后没有响应。根据附件里的日志和页面代码还原事件顺序，并说明还需要在设备上验证什么。
+
+> 使用 `aiui-debug` 检查附件中的 `weather.aix`。我在眼镜上说“打开天气助手”后没有看到天气页。请核对包内入口和安装时生效的名称，分别说明直接启动和语音打开的验证结果。

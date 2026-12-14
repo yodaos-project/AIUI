@@ -1,11 +1,11 @@
 ---
 name: aiui-debug
-description: Diagnose AIUI agent failures using logs, project code, runtime versions, and device evidence. Use for page, interaction, storage, network, media, and capability troubleshooting; use aiui-optimize for package size audits.
+description: Check AIUI .aix packages, Agent Definitions, installation, and voice launch on Rokid glasses (AIX 包检查、语音打开失败). Use when an agent fails to open by name or shows the wrong page or version. Diagnose page, interaction, storage, network, media, and capability failures from logs, code, and device evidence. Use aiui-optimize for package size audits.
 ---
 
 # AIUI Debugging
 
-Trace the reported symptom to the earliest supported failure and a practical verification. Analyze the evidence the user supplied first; an attached log or source tree is enough to begin. Adapt to the user's scope: diagnose when asked to analyze, and implement and validate a fix when requested. Preserve unrelated work.
+Trace the reported symptom to the earliest supported failure and a practical verification. Analyze the evidence the user supplied first; an attached .aix file, log, or source tree is enough to begin. Adapt to the user's scope: diagnose when asked to analyze, and implement and validate a fix when requested. Preserve unrelated work.
 
 ## Investigation
 
@@ -17,6 +17,7 @@ Trace the reported symptom to the earliest supported failure and a practical ver
 
 ## Load when needed
 
+- For AIX correctness, installation, or voice launch, follow [aix-and-voice.md](references/aix-and-voice.md). Check the delivered artifact and effective name. Report package checks, direct launch, and spoken launch separately, even when only the archive is available.
 - For logcat, device capture, missing logs, and evidence limitations, read [device-and-logs.md](references/device-and-logs.md).
 - For common AIUI failure paths and relevant source checks, read [diagnostic-paths.md](references/diagnostic-paths.md).
 - Use the project's actual documentation and source as the authority for the deployed version. If available, consult the relevant `aiui-dev` references for API and event contracts; do not assume that sibling skills or an Ink checkout are installed.
