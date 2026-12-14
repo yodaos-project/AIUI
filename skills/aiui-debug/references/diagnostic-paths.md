@@ -4,7 +4,7 @@ Use these as leads, not a checklist of presumed causes. Follow the observed path
 
 ## Startup and page navigation
 
-Check app manifest and route registration, package extraction, script errors, initial route, and Page lifecycle. Distinguish a request to open, `onLoad` / `onShow`, a first presented frame, and visible usable content. An existing Page can be shown again without another `onLoad`. For Widgets use their own lifecycle. A host Activity remaining in front does not rule out internal page navigation.
+For packaged builds or voice launch, start with [AIX and voice launch](aix-and-voice.md). Check app manifest and route registration, package extraction, script errors, initial route, and Page lifecycle. Distinguish a request to open, `onLoad` / `onShow`, a first presented frame, and visible usable content. An existing Page can be shown again without another `onLoad`. For Widgets use their own lifecycle. A host Activity remaining in front does not rule out internal page navigation.
 
 ## Input and no visible response
 
