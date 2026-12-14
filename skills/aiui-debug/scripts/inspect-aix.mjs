@@ -43,6 +43,32 @@ function checkManifest(manifest, files, version) {
   return errors
 }
 
+// Descriptions are optional. Surface evidence for review without treating
+// wording as a format error or predicting which tool a model will choose.
+function reviewPages({ pages, tools }, paths) {
+  const normalize = value => (value ?? '').trim().replace(/\s+/g, ' ').toLowerCase()
+  const descriptions = new Map()
+  for (const tool of tools) {
+    const key = normalize(tool.function.description)
+    if (!key) continue
+    if (!descriptions.has(key)) descriptions.set(key, [])
+    descriptions.get(key).push(tool.function.name)
+  }
+  const reviews = pages.map(({ name, title, description }) => {
+    const source = paths.has(name + '.ink') ? name + '.ink' : name + '.json'
+    const notes = []
+    if (!normalize(description)) {
+      if (description == null && normalize(title)) notes.push('Tool uses the Page title as its description.')
+      else notes.push('No usable tool description.')
+    } else if (normalize(description) === normalize(title)) {
+      notes.push('Description repeats the Page title.')
+    }
+    return { name, source, title, description, notes }
+  })
+  const sharedDescriptions = [...descriptions.values()].filter(routes => routes.length > 1)
+  return { pages: reviews, sharedDescriptions }
+}
+
 export async function inspectAix(bytes, runtime) {
   const pkg = await AIX.From(bytes, limits)
   const names = pkg.list().map(entry => entry.name)
@@ -78,7 +104,7 @@ export async function inspectAix(bytes, runtime) {
   const entry = app?.entryPagePath ?? app?.pages?.[0] ?? null
   if (!entry) warnings.push('No default Page for a direct Page launch')
   if (![app?.agentName, app?.name].some(name => typeof name === 'string' && name.trim())) {
-    warnings.push('No name in app.json. Check the effective agentName in aix show or Studio before testing voice launch.')
+    warnings.push('No name in app.json. Check the generated agentName with aix show.')
   }
   const entryTool = resolved.tools.find(tool => tool.function.name === entry)
   const required = entryTool?.function.parameters?.required
@@ -97,6 +123,7 @@ export async function inspectAix(bytes, runtime) {
     entry,
     // Installation overrides and Studio may use a different name.
     packagedNames: { agentName: app?.agentName, name: app?.name },
+    pageReview: reviewPages(resolved, new Set(names)),
     tools: resolved.tools,
     errors,
     warnings,

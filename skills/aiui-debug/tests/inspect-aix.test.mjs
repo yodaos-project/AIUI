@@ -85,3 +85,38 @@ test('flags name-only launch risks without failing a valid conversational card',
   assert.ok(report.warnings.some(w => w.includes('agentName')))
   assert.ok(report.warnings.some(w => w.includes('requires arguments')))
 })
+
+test('distinguishes a missing Page description from a generated title fallback', async () => {
+  const bytes = await pack({ pages: ['home', 'forecast'] }, {
+    'forecast.json': JSON.stringify({ navigationBarTitleText: '天气' }),
+    'forecast.wxml': '<view>天气</view>',
+    'forecast.js': 'export default {}',
+    'forecast.wxss': ''
+  })
+  const { staticChecks, pageReview, tools } = await inspectAix(bytes)
+  assert.equal(staticChecks, 'passed')
+  const [home, forecast] = pageReview.pages
+  assert.equal(home.source, 'home.ink')
+  assert.match(home.notes.join(), /No usable/)
+  assert.equal(forecast.source, 'forecast.json')
+  assert.equal(forecast.description, null)
+  assert.match(forecast.notes.join(), /title/)
+  assert.equal(tools[1].function.description, '天气')
+})
+
+test('flags blank, title-only and shared descriptions for review without failing the package', async () => {
+  const ink = (title, description) => `<script def>${JSON.stringify({ navigationBarTitleText: title, description })}</script>
+    <page><view>Forecast</view></page>`
+  const bytes = await pack({ pages: ['home', 'today', 'week', 'city'] }, {
+    'home.ink': ink('天气', '天气'),
+    'today.ink': ink('Today', 'Show forecast'),
+    'week.ink': ink('Next week', ' show  FORECAST '),
+    'city.ink': ink('City', '  ')
+  })
+  const { staticChecks, pageReview } = await inspectAix(bytes)
+  assert.equal(staticChecks, 'passed')
+  assert.match(pageReview.pages[0].notes.join(), /repeats/)
+  assert.deepEqual(pageReview.pages[1].notes, [])
+  assert.deepEqual(pageReview.sharedDescriptions, [['today', 'week']])
+  assert.match(pageReview.pages[3].notes.join(), /No usable/)
+})
