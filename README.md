@@ -1,51 +1,49 @@
 # AIUI
 
-**Build interactive agents for display-equipped AI glasses.**
+**Build interactive agents for Rokid Glasses with JavaScript.**
 
-AIUI brings together documentation, a starter project, design guidance, examples, and developer skills for building agents on Rokid Glasses.
+Use AIUI to show a [weather card in a conversation](./documentation/0-guide/quickstart/first-chat.en-US.md) or open an [immersive page](./documentation/0-guide/quickstart/first-immersive.en-US.md) for a multi-step task.
 
-[简体中文](./README.zh-CN.md) · [Quick start](./documentation/0-guide/quickstart/index.en-US.md) · [Benchmark](./bench/README.md) · [Documentation](./documentation/) · [Examples](./samples/) · [Awesome AIUI](https://github.com/yodaos-project/awesome-aiui)
+[简体中文](./README.zh-CN.md) · [Quick start](#start-building) · [Benchmark results](#aiui-coding-benchmark) · [Documentation](./documentation/) · [Samples](./samples/) · [Awesome AIUI](https://github.com/yodaos-project/awesome-aiui)
 
 ## Start building
 
-With Node.js 20 or later and npm, run this in the directory where you want to create the project.
+With Node.js 20 or later and npm, run these commands in the directory where you keep your projects.
 
 ```bash
 npm create @yodaos-pkg/aiui-agent@latest my-agent
+cd my-agent
+npm install -g @yodaos-pkg/aix-cli
+aix preview .
 ```
 
-The command creates the `my-agent` directory with a home page at `pages/index/index.ink`. Follow the [quick start](./documentation/0-guide/quickstart/index.en-US.md) to preview your first page and add an interaction.
+Open the URL printed in the terminal. Click **点击我** to see `Hello AIUI!` briefly change to `你好，世界！`. Press `Ctrl+C` to stop the preview. To customize the greeting, edit `pages/index/index.ink` and run `aix preview .` again.
+
+[Quick start guide](./documentation/0-guide/quickstart/index.en-US.md) · [Build in AIUI Studio](./documentation/0-guide/quickstart/quickstart.en-US.md) · [Build an interactive counter](./documentation/4-tutorials/interface/build-interactive-counter.en-US.md)
 
 ## AIUI Coding Benchmark
 
-The [AIUI Coding Benchmark](./bench/README.md) measures how well an AI coding agent can **create, modify, fix, and migrate AIUI projects and align them with design specifications**. Its 80 tasks cover page state and events, Widgets, Workers, geolocation, media library, storage, overlays, voice events, migration, platform boundaries, design selection, multi-stage user flows, asynchronous races, lifecycle cleanup, recovery paths, and multi-file regressions. It also works as a regression suite for the [`aiui-dev` skill](./skills/aiui-dev/SKILL.md).
+The benchmark tests how well coding agents create, modify, fix, and migrate AIUI projects while following platform and design guidelines.
 
-Each task provides a description and a starting workspace. The grader checks the resulting source, manifest, and selected handler behavior: a task counts as **resolved** only when all required and regression checks pass with no constraint violations. The headline score is resolved tasks divided by graded tasks. The benchmark does not verify rendering or behavior on real glasses.
+**Results for December 7, 2026** · Five models each attempted the same 80 tasks with access to the [`aiui-dev` skill](./skills/aiui-dev/SKILL.md).
 
-With Node.js 20 or later, explore the task catalog from the repository root without installing dependencies:
+| Model | Tasks resolved | Pass rate |
+| --- | ---: | ---: |
+| **GPT-6.1 Sol** | **73/80** | **91.25%** |
+| GPT-6.1 Terra | 72/80 | 90.00% |
+| GPT-6 Luna | 71/80 | 88.75% |
+| DeepSeek Flash | 69/80 | 86.25% |
+| DeepSeek V4 Flash | 65/80 | 81.25% |
 
-```bash
-npm run bench:test
-npm run --silent bench -- list
-npm run --silent bench -- inspect 002-create-counter
-```
+GPT-6.1 Sol passed all 21 feature modification tasks and all 22 bug-fix tasks. [Design tasks](./bench/tasks/design/) had the lowest pass rate, with 7 passes in 35 attempts across the five models.
 
-See the [benchmark guide](./bench/README.md) to prepare a workspace, grade an agent's output, run the full suite, and compare model results.
+The grader checks source files, configuration, and selected interactions. A solution must pass every required and regression check without violating any constraints. Rendering and interaction on glasses still need device testing.
 
-## Explore
-
-| Resource | What it offers |
-| --- | --- |
-| [Documentation](./documentation/) | Guides, components, APIs, tutorials, tools, and release notes in English and Chinese. |
-| [Samples](./samples/) | Runnable UI, device API, games, audio, scanner, and Bluetooth projects. |
-| [Design system](./design/) | Monochrome display guidance and a [green display preview](./design/monochrome/preview-green.html). |
-| [Developer skill](./skills/aiui-dev/SKILL.md) | AI coding guidance for Ink, components, APIs, and project structure. |
-| [Cloud integration](./packages/cloud-integration/) | A Node.js package for third-party agents and Rokid Glasses notifications. |
-| [Coding benchmark](./bench/README.md) | 80 tasks, grading tools, and workflows for evaluating AIUI coding agents. |
-
-Start with the [capabilities showcase](./samples/capabilities/), or explore focused [gyroscope](./samples/gyroscope-test/), [device info](./samples/navigator-info/), [scanner](./samples/scanner/), [text-to-speech](./samples/tts/), [realtime voice intelligence](./samples/realtime-voice-intelligence/), and [WebAssembly NES emulator](./samples/nes/) examples.
+[Live leaderboard](https://open.rokid.com/aiui/dashboard/coding/?lang=en-US) · [Per-task results](https://open.rokid.com/aiui/dashboard/coding/runs/52dd8eb0-d5af-4d1d-9707-c6e52aa5cd91?lang=en-US) · [Run the benchmark locally](./bench/README.md#run-locally)
 
 ## Develop with an AI coding assistant
+
+From your project directory, install the skills you need for [development](./skills/aiui-dev/SKILL.md), [debugging](./skills/aiui-debug/SKILL.md), or [package size optimization](./skills/aiui-optimize/SKILL.md).
 
 ```bash
 npx skills add https://github.com/yodaos-project/AIUI/tree/main/skills/aiui-dev
@@ -53,19 +51,23 @@ npx skills add https://github.com/yodaos-project/AIUI/tree/main/skills/aiui-debu
 npx skills add https://github.com/yodaos-project/AIUI/tree/main/skills/aiui-optimize
 ```
 
-The [debugging skill](./skills/aiui-debug/SKILL.md) checks AIX packages, investigates voice launch failures, and diagnoses runtime issues from logs, source, and device evidence. The [optimization skill](./skills/aiui-optimize/SKILL.md) audits and reduces AIUI package size; the [cloud integration skill](./skills/aiui-cloud-integration/SKILL.md) covers notification workflows; the [cloud APIs skill](./skills/aiui-cloud-apis/SKILL.md) covers cloud API usage.
+Try the [counter task](./bench/tasks/create/002-create-counter/) in your starter project with this prompt.
 
-## Repository map
+> Turn the home page into a counter. Start at zero. Add an Increment button and a Reset button. Show the current count after each tap.
 
-| Directory | Purpose |
+For cloud features, use [`aiui-cloud-apis`](./skills/aiui-cloud-apis/SKILL.md) to call APIs from your agent and [`aiui-cloud-integration`](./skills/aiui-cloud-integration/SKILL.md) to send notifications from your server.
+
+## Explore
+
+| Resource | Where to start |
 | --- | --- |
-| [`documentation/`](./documentation/) | Product and developer documentation |
-| [`samples/`](./samples/) | Runnable example agents |
-| [`design/`](./design/) | Display design guidance |
-| [`packages/create-aiui-agent/`](./packages/create-aiui-agent/) | Project scaffolding CLI |
-| [`packages/cloud-integration/`](./packages/cloud-integration/) | Server-side cloud integration |
-| [`skills/`](./skills/) | AI coding instructions and references |
-| [`bench/`](./bench/) | AIUI coding benchmark |
+| [Documentation](./documentation/) | [Project structure](./documentation/0-guide/structure.en-US.md), [components](./documentation/2-components/), [APIs](./documentation/3-api/), and [tutorials](./documentation/4-tutorials/). |
+| [Samples](./samples/) | [Capabilities showcase](./samples/capabilities/), [gyroscope](./samples/gyroscope-test/), [device info](./samples/navigator-info/), [scanner](./samples/scanner/), [text-to-speech](./samples/tts/), [realtime voice](./samples/realtime-voice-intelligence/), and [WebAssembly NES emulator](./samples/nes/). |
+| [Design system](./design/) | Compare the [monochrome](./design/monochrome/preview-green.html) and [full-color](./design/fullcolor/preview-color.html) previews. |
+| [Project scaffolding](./packages/create-aiui-agent/) | Explore the [starter template](./packages/create-aiui-agent/template/) used by `npm create`. |
+| [Cloud integration](./packages/cloud-integration/) | Send notifications to Rokid Glasses from a Node.js server. |
+| [Coding skills](./skills/) | Find instructions and references for your AI coding assistant. |
+| [Benchmark](./bench/README.md) | Browse the [task catalog](./bench/README.md#current-tasks), grade a solution, or compare models. |
 
 ## Help and feedback
 

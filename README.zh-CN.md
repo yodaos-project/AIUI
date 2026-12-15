@@ -1,51 +1,49 @@
 # AIUI
 
-**为带显示屏的 AI 眼镜构建可交互的智能体。**
+**用 JavaScript 为 Rokid 眼镜开发可交互的智能体。**
 
-这里汇集了 Rokid Glasses AIUI 开发所需的文档、项目模板、设计规范、示例和 AI 编码技能。
+用 AIUI，你可以在[对话中展示天气卡片](./documentation/0-guide/quickstart/first-chat.md)，也可以打开[沉浸式页面](./documentation/0-guide/quickstart/first-immersive.md)，让用户分步完成任务。
 
-[English](./README.md) · [快速开始](./documentation/0-guide/quickstart/index.md) · [Benchmark](./bench/README.zh-CN.md) · [开发文档](./documentation/) · [示例项目](./samples/) · [Awesome AIUI](https://github.com/yodaos-project/awesome-aiui)
+[English](./README.md) · [快速开始](#快速开始) · [评测结果](#aiui-编码基准测试) · [开发文档](./documentation/) · [示例项目](./samples/) · [Awesome AIUI](https://github.com/yodaos-project/awesome-aiui)
 
 ## 快速开始
 
-准备 Node.js 20 或更高版本及 npm，在准备存放项目的目录中运行以下命令。
+准备好 Node.js 20 或更高版本和 npm，在存放项目的目录中运行以下命令。
 
 ```bash
 npm create @yodaos-pkg/aiui-agent@latest my-agent
+cd my-agent
+npm install -g @yodaos-pkg/aix-cli
+aix preview .
 ```
 
-命令会创建 `my-agent` 目录，首页位于 `pages/index/index.ink`。按照[快速开始指南](./documentation/0-guide/quickstart/index.md)预览第一个页面并添加交互。
+打开终端打印的地址，按下「点击我」按钮，`Hello AIUI!` 会短暂变成 `你好，世界！`。按 `Ctrl+C` 停止预览。要修改问候语，编辑 `pages/index/index.ink`，再运行 `aix preview .` 查看效果。
+
+[快速开始指南](./documentation/0-guide/quickstart/index.md) · [使用 AIUI Studio 开发](./documentation/0-guide/quickstart/quickstart.md) · [构建交互计数器](./documentation/4-tutorials/interface/build-interactive-counter.md)
 
 ## AIUI 编码基准测试
 
-[AIUI Coding Benchmark](./bench/README.zh-CN.md) 用于衡量 AI 编码智能体**创建、修改、修复、迁移 AIUI 项目，以及对齐设计规范**的能力。当前 80 道任务覆盖页面状态与事件、Widget、Worker、定位、媒体库、存储、Overlay、语音事件、迁移、平台边界、设计选择、多阶段流程、异步竞态、生命周期清理、失败恢复及多文件回归，也可作为 [`aiui-dev` 技能](./skills/aiui-dev/SKILL.md)的回归测试集。
+AIUI Coding Benchmark 评估编码智能体创建、修改、修复和迁移 AIUI 项目的能力，同时检查代码是否符合平台约束和设计规范。
 
-每道任务提供需求描述和初始工作区。评分器检查完成后的源码、清单及部分事件处理行为：只有必需项与回归项全部通过、且没有违反约束时，任务才算**解决**。总分是解决任务数占已评分任务数的比例。基准测试不验证真实眼镜上的渲染和运行效果。
+**2026 年 12 月 7 日评测结果** · 五个模型参加了同一套 80 道题的评测，均可使用 [`aiui-dev` 技能](./skills/aiui-dev/SKILL.md)。
 
-使用 Node.js 20 或更新版本，在仓库根目录无需安装依赖即可查看任务：
+| 模型 | 通过题数 | 通过率 |
+| --- | ---: | ---: |
+| **GPT-6.1 Sol** | **73/80** | **91.25%** |
+| GPT-6.1 Terra | 72/80 | 90.00% |
+| GPT-6 Luna | 71/80 | 88.75% |
+| DeepSeek Flash | 69/80 | 86.25% |
+| DeepSeek V4 Flash | 65/80 | 81.25% |
 
-```bash
-npm run bench:test
-npm run --silent bench -- list
-npm run --silent bench -- inspect 002-create-counter
-```
+GPT-6.1 Sol 通过了全部 21 道功能修改题和 22 道缺陷修复题。[设计规范题](./bench/tasks/design/)的通过率最低，五个模型合计尝试 35 次，通过 7 次。
 
-工作区准备、结果评分、全量运行及模型对比方法详见 [Benchmark 指南](./bench/README.zh-CN.md)。
+评分器检查源码、配置和部分交互逻辑。代码必须通过全部需求检查和回归检查，并符合所有约束，才算通过该题。渲染效果和眼镜上的交互体验仍需真机验证。
 
-## 探索平台
-
-| 入口 | 内容 |
-| --- | --- |
-| [开发文档](./documentation/) | 中英文入门指南、组件、API、教程、工具和版本记录。 |
-| [示例项目](./samples/) | 可运行的界面、设备 API、游戏、音频、扫码和蓝牙等项目。 |
-| [设计系统](./design/) | 单色显示设备的视觉规范和[绿色显示预览](./design/monochrome/preview-green.html)。 |
-| [开发技能](./skills/aiui-dev/SKILL.md) | Ink、组件、API 和项目结构的 AI 编码指引。 |
-| [云端集成](./packages/cloud-integration/) | 对接第三方智能体与 Rokid Glasses 通知的 Node.js 包。 |
-| [编码基准测试](./bench/README.zh-CN.md) | 80 道任务、评分工具及 AIUI 编码智能体评估流程。 |
-
-可以从[能力展示示例](./samples/capabilities/)开始，再按需查看[陀螺仪诊断](./samples/gyroscope-test/)、[设备信息](./samples/navigator-info/)、[扫码](./samples/scanner/)、[语音合成](./samples/tts/)、[实时语音智能](./samples/realtime-voice-intelligence/)和[WebAssembly NES 模拟器](./samples/nes/)示例。
+[最新榜单](https://open.rokid.com/aiui/dashboard/coding/?lang=zh-CN) · [本轮逐题报告](https://open.rokid.com/aiui/dashboard/coding/runs/52dd8eb0-d5af-4d1d-9707-c6e52aa5cd91?lang=zh-CN) · [在本地运行评测](./bench/README.zh-CN.md#本地运行)
 
 ## 用 AI 编码助手开发
+
+在项目目录中按需安装[开发](./skills/aiui-dev/SKILL.md)、[调试](./skills/aiui-debug/SKILL.md)或[包体优化](./skills/aiui-optimize/SKILL.md)技能。
 
 ```bash
 npx skills add https://github.com/yodaos-project/AIUI/tree/main/skills/aiui-dev
@@ -53,19 +51,23 @@ npx skills add https://github.com/yodaos-project/AIUI/tree/main/skills/aiui-debu
 npx skills add https://github.com/yodaos-project/AIUI/tree/main/skills/aiui-optimize
 ```
 
-[调试技能](./skills/aiui-debug/SKILL.md)检查 AIX 包，排查语音打开失败及其他运行时问题。[包体优化技能](./skills/aiui-optimize/SKILL.md)用于检查和优化 AIUI 包体；[云端集成技能](./skills/aiui-cloud-integration/SKILL.md)介绍通知流程；[云 API 技能](./skills/aiui-cloud-apis/SKILL.md)提供云端 API 使用指引。
+可以在刚创建的项目里试试基准测试中的[计数器任务](./bench/tasks/create/002-create-counter/)。把下面的提示词交给编码助手。
 
-## 仓库导航
+> 把首页改成一个从 0 开始的计数器，添加「加一」和「重置」两个按钮，每次点击后显示当前计数。
 
-| 目录 | 用途 |
+需要使用云服务时，可用 [`aiui-cloud-apis`](./skills/aiui-cloud-apis/SKILL.md) 在智能体中调用云 API，用 [`aiui-cloud-integration`](./skills/aiui-cloud-integration/SKILL.md) 从服务端发送通知。
+
+## 探索平台
+
+| 资源 | 推荐入口 |
 | --- | --- |
-| [`documentation/`](./documentation/) | 产品与开发文档 |
-| [`samples/`](./samples/) | 可运行的示例智能体 |
-| [`design/`](./design/) | 显示设备设计规范 |
-| [`packages/create-aiui-agent/`](./packages/create-aiui-agent/) | 项目脚手架 CLI |
-| [`packages/cloud-integration/`](./packages/cloud-integration/) | 服务端云端集成 |
-| [`skills/`](./skills/) | AI 编码指引与参考资料 |
-| [`bench/`](./bench/) | AIUI 编码基准测试 |
+| [开发文档](./documentation/) | [项目结构](./documentation/0-guide/structure.md)、[组件](./documentation/2-components/)、[API](./documentation/3-api/) 和[开发教程](./documentation/4-tutorials/)。 |
+| [示例项目](./samples/) | [能力展示](./samples/capabilities/)、[陀螺仪诊断](./samples/gyroscope-test/)、[设备信息](./samples/navigator-info/)、[扫码](./samples/scanner/)、[语音合成](./samples/tts/)、[实时语音](./samples/realtime-voice-intelligence/)和 [WebAssembly NES 模拟器](./samples/nes/)。 |
+| [设计系统](./design/) | 对比[单色绿显](./design/monochrome/preview-green.html)和[全彩显示](./design/fullcolor/preview-color.html)的预览效果。 |
+| [项目脚手架](./packages/create-aiui-agent/) | 查看 `npm create` 使用的[项目模板](./packages/create-aiui-agent/template/)。 |
+| [云端集成](./packages/cloud-integration/) | 从 Node.js 服务端向 Rokid 眼镜发送通知。 |
+| [编码技能](./skills/) | 查看 AI 编码助手使用的开发指引和参考资料。 |
+| [编码基准测试](./bench/README.zh-CN.md) | 浏览[题库](./bench/README.zh-CN.md#当前任务)、为代码评分或对比模型表现。 |
 
 ## 参与和反馈
 
