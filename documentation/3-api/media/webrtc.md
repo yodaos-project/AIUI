@@ -2,6 +2,8 @@
 
 用 `RTCPeerConnection` 在两个端点之间传输实时音频，用 `RTCDataChannel` 收发文本和二进制消息。AIUI 0.22 的 WebRTC 只支持音频轨道，不能发送或接收视频轨道。
 
+要在 AI 眼镜上开发实时语音助手，可以从 [Agora AIUI SDK](https://github.com/yodaos-project/agora-aiui-sdk) 的示例开始。SDK 通过 WHIP 和 WebRTC 与声网或 Agora Cloud 建立双向音频连接。仓库还演示了如何让用户打断语音回复，以及如何让助手调用本地工具更新界面。
+
 ## 建立数据通道
 
 在同一个 Page 中创建两个端点，发送一条 `hello` 消息。这个例子在本地交换连接信息，可以直接验证数据通道。先将下面两个函数放入 Page 脚本，后面的音频示例也会用到它们。

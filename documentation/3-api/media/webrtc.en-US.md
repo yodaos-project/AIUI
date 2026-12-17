@@ -2,6 +2,8 @@
 
 Use `RTCPeerConnection` to transmit live audio between two peers and `RTCDataChannel` to exchange text and binary messages. WebRTC in AIUI 0.22 supports audio tracks only. It cannot send or receive video tracks.
 
+To build a real-time voice assistant for AI glasses, start with the example in the [Agora AIUI SDK](https://github.com/yodaos-project/agora-aiui-sdk) repository. The SDK uses WHIP and WebRTC for two-way audio with Agora Cloud or Shengwang Cloud. The example also shows how to let users interrupt spoken replies and how the assistant can call local tools to update the interface.
+
 ## Establish a data channel
 
 Create two peers on the same Page and send `hello` between them. This example exchanges connection information locally so you can test the channel without a signaling server. Put these two functions in your Page script. The audio example uses them too.
