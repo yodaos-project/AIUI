@@ -863,6 +863,12 @@
             "docPath": "3-api/media/media-capture.md"
           },
           {
+            "id": "webrtc",
+            "label": "WebRTC",
+            "docId": "media-webrtc",
+            "docPath": "3-api/media/webrtc.md"
+          },
+          {
             "id": "media-library",
             "label": "媒体库",
             "docId": "media-media-library",

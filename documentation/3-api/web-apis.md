@@ -17,6 +17,7 @@ AIUI 积极拥护并主要支持 **WinterCG (Web-interoperable Runtimes Communit
 - **[画布](/AIUI/api/canvas)**：查看 Canvas 2D 绘图接口与图像处理能力。
 - **[窗口](/AIUI/api/window)**：查看智能体窗口、窗口尺寸、打开 Widget 以及关闭智能体的能力。
 - **[Web Audio](/AIUI/api/media-web-audio)**：生成声音、处理 PCM、调节音量和分析音频。
+- **[WebRTC](/AIUI/api/media-webrtc)** 可用于实时语音通话和数据传输。
 - **[AI](/AIUI/api/ai)**：查看 Web Speech 相关能力与 AI 语音能力的关系。
 - **[设备](/AIUI/api/device)**：查看 `BarcodeDetector` 等感知类能力。
 - **[网络](/AIUI/api/network)**：查看 `fetch`、`URL`、WebSocket 和 Streams 等能力。
