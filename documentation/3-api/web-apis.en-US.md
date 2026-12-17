@@ -17,6 +17,7 @@ To help developers find documentation faster by usage scenario, Web-standard cap
 - **[Canvas](/AIUI/api/canvas)**: See Canvas 2D drawing APIs and image-processing capabilities.
 - **[Window](/AIUI/api/window)**: Work with the Agent window, its dimensions, Widget opening, and Agent closing.
 - **[Web Audio](/AIUI/api/media-web-audio)**: Generate sound, process PCM, adjust volume, and analyse audio.
+- Use **[WebRTC](/AIUI/api/media-webrtc)** for audio calls and real-time text or binary messages.
 - **[AI](/AIUI/api/ai)**: See the relationship between Web Speech capabilities and AI speech capabilities.
 - **[Device](/AIUI/api/device)**: See perception-related capabilities such as `BarcodeDetector`.
 - **[Network](/AIUI/api/network)**: See `fetch`, `URL`, WebSocket, and Streams capabilities.
