@@ -58,7 +58,7 @@ export default {
 
 智能体可以用 `MediaSessionAccess` 读取蓝牙音频的曲目标题、艺人、专辑和播放状态。例如，可以在页面上显示当前曲目，并告诉用户它正在播放还是已暂停。
 
-先将 `MEDIA_CONTENT_CONTROL` 加入 `app.json` 的 `permissions`。用户点击「查看当前曲目」时，调用 `navigator.requestMediaSessionAccess()` 请求授权。授权后会得到一个 `MediaSessionAccess` 对象。下面的函数读取一次播放信息，然后释放访问句柄：
+本例在 `app.json` 的 `permissions` 中声明 `MEDIA_CONTENT_CONTROL`。用户点击「查看当前曲目」时，调用下面的函数，通过 `navigator.requestMediaSessionAccess()` 获取 `MediaSessionAccess` 对象，读取一次播放信息后释放访问句柄。
 
 ```javascript
 async function readNowPlaying() {

@@ -1,10 +1,12 @@
 # System playback info (MediaSessionAccess)
 
-Use `MediaSessionAccess` to display the title, artist, album, and playback state for the current Bluetooth audio on a page. Access is scoped to the current agent session.
+Use `MediaSessionAccess` to display the title, artist, album, and playback state for the current Bluetooth audio on a page. Access is scoped to the current Agent session.
+
+The permission rules below apply only to host builds that include the system media session permission update (runtime change `#1095`, commit `6a8b6d1b9`). For bundled Agents, `permissionChecks` controls whether the runtime checks the manifest declaration. `permissionRequests` controls whether the Agent needs host approval.
 
 ## Show what is playing
 
-Add `MEDIA_CONTENT_CONTROL` to `permissions` in `app.json`. Bind a page button to `connectNowPlaying` to request access from a tap. Bind the `nowPlaying` data to the interface. It is `null` when there is no track to read.
+This example assumes the host enables both options. Add `MEDIA_CONTENT_CONTROL` to `permissions` in `app.json`. Bind a page button to `connectNowPlaying` to request access when the user taps it in the foreground. Bind `nowPlaying` to the interface. It is `null` when there is no eligible session.
 
 ```javascript
 export default {
@@ -54,13 +56,34 @@ export default {
 };
 ```
 
-After authorization, `change` signals new state. If the user revokes access, a read can reject with `NotAllowedError`. Use `navigator.permissions.query({ name: 'system-media-session' })` to observe permission changes and clear the display when the state leaves `granted`. A query opens no prompt. See [Permissions](/AIUI/api/permissions).
+When `change` fires, call `getActiveSession()` to read the latest state. Use `navigator.permissions.query({ name: 'system-media-session' })` to observe [permission state](/AIUI/api/permissions) and clear the display when the state leaves `granted`. A query never requests access. A `granted` result covers only the current Agent's permission.
+
+## System media session access requirements
+
+All configurations require the host to register a system media session provider and obtain the necessary native permissions, such as media session and Bluetooth access on Android.
+
+Both options default to off for bundled Agents. The table shows how the first access request in a new session depends on whether `app.json` declares `MEDIA_CONTENT_CONTROL`.
+
+| `permissionChecks` | `permissionRequests` | Undeclared | Declared |
+| --- | --- | --- | --- |
+| Off | Off | Direct access | Direct access |
+| On | Off | Denied | Direct access |
+| Off | On | Host approval required | Host approval required |
+| On | On | Denied before asking for consent | Host approval required |
+
+Direct access still uses `navigator.requestMediaSessionAccess()` and requires no Agent-specific consent. Single-file content skips declaration checks and always requires host approval.
+
+When host approval is required, request access from the foreground. The host can approve or deny access without showing a dialog.
 
 ## API Reference
 
 ### `navigator.requestMediaSessionAccess()`
 
-Returns a `Promise<MediaSessionAccess>`. Call it from a foreground user action. It rejects with `NotAllowedError` when the declaration or authorization is missing or revoked, and with `NotSupportedError` when the service is unavailable.
+Returns a `Promise<MediaSessionAccess>`.
+
+- It rejects with `NotSupportedError` if the host has no system media session provider.
+- For bundled Agents, a missing `MEDIA_CONTENT_CONTROL` declaration causes `NotAllowedError` only when the host enables `permissionChecks`.
+- It also rejects with `NotAllowedError` if required host approval or native permissions are missing, access has been revoked, or the Agent requests host approval from the background.
 
 ### `MediaSessionAccess`
 
