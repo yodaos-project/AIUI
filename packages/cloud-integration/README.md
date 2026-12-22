@@ -1,7 +1,7 @@
 # @yodaos-pkg/cloud-integration
 
-Use server-side AIUI account services and send agent notifications to Rokid
-Glasses users through Rokid cloud APIs.
+Use AIUI account services, store temporary messages, send and receive real-time
+updates, and deliver notifications to Rokid Glasses users from your server.
 
 ## Installation
 
@@ -11,9 +11,10 @@ npm install @yodaos-pkg/cloud-integration
 
 ## Usage
 
-The package requires Node.js 20 or later and uses the built-in `fetch` API.
+Use Node.js 20 or later. The SDK uses built-in `fetch` for HTTPS and `ws` for WebSocket connections.
 
 ```js
+import { randomUUID } from 'node:crypto'
 import { CloudIntegration } from '@yodaos-pkg/cloud-integration'
 
 const client = new CloudIntegration({
@@ -21,10 +22,10 @@ const client = new CloudIntegration({
 })
 
 const response = await client.sendNotification({
-  messageId: '1776425100446',
-  accountId: 'B5EC1E268B134EBEA857BBA35CFC7C5C',
+  messageId: randomUUID().replaceAll('-', ''),
+  accountId: process.env.ROKID_ACCOUNT_ID,
   message: {
-    agentId: 'c57ea6a751af4610b64251c9cb367b44',
+    agentId: process.env.AIUI_AGENT_ID,
     content: '咋说？',
   },
 })
@@ -32,9 +33,33 @@ const response = await client.sendNotification({
 console.log(response.data.success)
 ```
 
-The notification SK and the AIUI account access token are separate
-credentials. Configure only the credentials and endpoints needed by the
-methods your service calls.
+Configure only the credentials needed by your service. Use `token` for
+notifications, `accessToken` for account services and temporary storage, and
+`realtimeSk` for signed real-time messaging.
+
+## Real-time messaging
+
+Available from version 1.2.0. On the sending server, generate an ID for
+each new update and keep it for retries.
+
+```js
+import { randomUUID } from 'node:crypto'
+import { CloudIntegration } from '@yodaos-pkg/cloud-integration'
+
+const messages = new CloudIntegration({ realtimeSk: process.env.AIUI_REALTIME_SK })
+const target = { accountId: process.env.ROKID_ACCOUNT_ID, agentId: process.env.AIUI_AGENT_ID }
+const update = {
+  ...target,
+  messageId: randomUUID().replaceAll('-', ''),
+  message: 'Task complete',
+}
+await messages.sendMessage(update)
+```
+
+For live delivery, open the receiver before sending. For offline recovery,
+send a separate update with all receivers disconnected. See the
+[Node.js walkthrough and wire formats](https://github.com/yodaos-project/AIUI/blob/main/documentation/5-cloud/realtime-messaging.en-US.md)
+for both examples.
 
 ## Account token
 
@@ -51,7 +76,7 @@ const aiui = new CloudIntegration({
 const accountInformation = await aiui.getToken()
 ```
 
-## AIUI message cache
+## Temporary message storage
 
 ```js
 await aiui.saveTemporaryMessage('agent-id', '/pages/agent/message', {
@@ -71,10 +96,10 @@ the user selects the notification:
 
 ```js
 await client.sendNotification({
-  messageId: '1776425100446',
-  accountId: 'B5EC1E268B134EBEA857BBA35CFC7C5C',
+  messageId: randomUUID().replaceAll('-', ''),
+  accountId: process.env.ROKID_ACCOUNT_ID,
   message: {
-    agentId: 'c57ea6a751af4610b64251c9cb367b44',
+    agentId: process.env.AIUI_AGENT_ID,
     content: '查看穿搭建议',
     tool: {
       name: 'pages/cloth/index',
@@ -96,14 +121,55 @@ await client.sendNotification({
 - `options.token` (`string`, optional): Rokid account SK used as the Bearer
   token by `sendNotification()`.
 - `options.accessToken` (`string`, optional): Account-center credential sent in
-  the `access_token` header by `getToken()` and `saveTemporaryMessage()`.
-- `options.endpoint` (`string`, optional): Custom API endpoint. Defaults to
+  the `access_token` header by `getToken()`, `saveTemporaryMessage()` and
+  explicitly selected token-based `sendMessage()` requests.
+- `options.realtimeSk` (optional string) is the developer SK for the sending
+  agent. The SDK never falls back to the notification credential.
+- `options.WebSocket` (optional constructor) accepts a Node `ws`-compatible
+  client for tests. It must support custom handshake headers.
+- `options.endpoint` (`string`, optional): Custom notification endpoint. Defaults to
   `https://rcs.rokid.com/metis/callback/message`.
 - `options.aiuiEndpoint` (`string`, optional): AIUI service origin, such as
   `https://<aiui-host>`. Required by the account and cache methods because the
   protocol does not define one universal host.
 - `options.fetch` (`Function`, optional): Fetch implementation, primarily
   useful for tests or custom runtimes.
+
+### `client.sendMessage(options)`
+
+Pass nonempty strings for `accountId`, `agentId`, `messageId` (up to 32
+characters), and `message` (up to 1024 characters of plain text). Optional
+`expiration` is an integer from 1 to 7 days and defaults to 1 on the service.
+The default `auth: 'sign'` uses `realtimeSk`. To explicitly use the account
+credential for this operation alone, set `accessToken` on the client and pass
+`auth: 'access_token'` to this method.
+
+Resolves with the full response on `code === 0` and `data === true`. Acceptance
+includes duplicates. The service permanently deduplicates by agent and message
+ID, even across recipients. Check delivery on the receiving side.
+
+### `client.connectMessages({ accountId, agentId, client, onMessage, onError })`
+
+Requires `realtimeSk`, three nonempty strings and both callbacks. The SDK
+sends `sign` as a WSS handshake header. A connection with the same three
+values replaces the previous one. A failed handshake rejects the promise.
+On open, the promise resolves to a receive-only handle. Await `handle.closed`
+for the close code or `await handle.close()` to disconnect.
+
+`onMessage(frame)` receives `{ messageId, accountId, agentId, timestamp, message }`
+with a millisecond timestamp. After opening, transport errors and malformed
+frames go to `onError(error)`. Reconnect explicitly as needed.
+
+### `client.pullUnread({ accountId, agentId })`
+
+Requires `realtimeSk` and both IDs. Returns the full response on `code === 0`
+with an array of message frames in `data`. Delivery to any connected receiver
+marks a message read. The service keeps at most five unread messages per
+account, dropping the oldest first. Pulling consumes the entire returned batch.
+
+For messaging requests, invalid input raises `CloudIntegrationValidationError`.
+Transport, parsing, HTTP or business failures raise `CloudIntegrationError`.
+Check `error.response?.status` and `error.payload?.code` when available.
 
 ### `client.sendNotification(options)`
 
@@ -135,5 +201,5 @@ The endpoint is available only to system agents. It requires
 Calls `POST /metis/openApi/v1/cacheAIUIMessage` and resolves with the common
 response only when `code === 1`. It requires `accessToken` and `aiuiEndpoint`.
 
-Keep both credentials private and provide them through a secret manager or
-server-side environment variables. Never log either credential.
+Use a secret manager or server-side environment variables. Never expose
+credentials in client code or log credentials, signatures, or message content.

@@ -1,6 +1,8 @@
-# 消息服务
+# 消息暂存
 
 暂存消息接口让服务端按当前账号和指定智能体暂存一条消息，供后续页面或进程通过 `getAIUICacheMessage` 一次性消费。它不属于 AIUI 侧 OpenAPI。
+
+如需在线推送文本并在离线后补收，请使用[实时消息推送](./realtime-messaging.md)。
 
 ## 使用 npm 包
 

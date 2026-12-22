@@ -4,7 +4,7 @@ This file defines rules shared by the six app-facing Rokid OpenAPI operations. `
 
 ## Scope and operation map
 
-The agent-facing operations are `getProfile`, `invokeAgentApi`, `checkUserAuth`, `saveThirdToken`, `getThirdToken`, and `getAIUICacheMessage`. Server-side `cacheAIUIMessage`, `getToken`, and `sendNotification` are documented separately under `pr_resource/cloud_integration_docs/`.
+The agent-facing operations are `getProfile`, `invokeAgentApi`, `checkUserAuth`, `saveThirdToken`, `getThirdToken`, and `getAIUICacheMessage`. For server-side account lookup, temporary storage, real-time messaging and Glasses notifications, see [AIUI Cloud Integration](../aiui-cloud-integration/SKILL.md).
 
 | Namespace | Operation | HTTP path | Request body | Detailed reference |
 |---|---|---|---|---|

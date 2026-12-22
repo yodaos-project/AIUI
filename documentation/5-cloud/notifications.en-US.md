@@ -2,6 +2,8 @@
 
 The notification API lets third-party systems send agent messages to a specific user's Rokid Glasses. A notification can display text only or open a registered AIUI page with parameters when selected.
 
+To deliver text to a connected service and retrieve unread messages, use [real-time messaging](./realtime-messaging.en-US.md).
+
 ## Prerequisites
 
 Prepare the following information before calling the API:

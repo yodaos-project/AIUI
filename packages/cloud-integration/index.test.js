@@ -65,13 +65,13 @@ test('preserves tool parameters and supports a custom endpoint', async () => {
   })
 })
 
-test('validates required fields', () => {
+test('validates required fields', async () => {
   assert.throws(() => new CloudIntegration(), CloudIntegrationValidationError)
   const notificationClient = new CloudIntegration({ token: 'secret', fetch: mockFetch() })
   const accountClient = new CloudIntegration({ accessToken: 'secret', fetch: mockFetch() })
-  assert.rejects(notificationClient.sendNotification(), CloudIntegrationValidationError)
-  assert.rejects(accountClient.getToken(), CloudIntegrationValidationError)
-  assert.rejects(accountClient.saveTemporaryMessage(), CloudIntegrationValidationError)
+  await assert.rejects(notificationClient.sendNotification(), CloudIntegrationValidationError)
+  await assert.rejects(accountClient.getToken(), CloudIntegrationValidationError)
+  await assert.rejects(accountClient.saveTemporaryMessage(), CloudIntegrationValidationError)
 })
 
 test('gets the account token as an opaque string', async () => {

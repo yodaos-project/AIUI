@@ -1,4 +1,4 @@
-# Temporary Messaging
+# Temporary message storage
 
 Use this capability when a server needs to temporarily store one message for a
 specific agent and a later page or process will consume it once. It uses an

@@ -55,7 +55,7 @@ npx skills add https://github.com/yodaos-project/AIUI/tree/main/skills/aiui-opti
 
 > 把首页改成一个从 0 开始的计数器，添加「加一」和「重置」两个按钮，每次点击后显示当前计数。
 
-需要使用云服务时，可用 [`aiui-cloud-apis`](./skills/aiui-cloud-apis/SKILL.md) 在智能体中调用云 API，用 [`aiui-cloud-integration`](./skills/aiui-cloud-integration/SKILL.md) 从服务端发送通知。
+需要使用云服务时，可用 [`aiui-cloud-apis`](./skills/aiui-cloud-apis/SKILL.md) 在智能体中调用云 API，用 [`aiui-cloud-integration`](./skills/aiui-cloud-integration/SKILL.md) 在服务端收发消息和下发通知。
 
 ## 探索平台
 
@@ -65,7 +65,7 @@ npx skills add https://github.com/yodaos-project/AIUI/tree/main/skills/aiui-opti
 | [示例项目](./samples/) | [能力展示](./samples/capabilities/)、[陀螺仪诊断](./samples/gyroscope-test/)、[设备信息](./samples/navigator-info/)、[扫码](./samples/scanner/)、[语音合成](./samples/tts/)、[实时语音](./samples/realtime-voice-intelligence/)和 [WebAssembly NES 模拟器](./samples/nes/)。 |
 | [设计系统](./design/) | 对比[单色绿显](./design/monochrome/preview-green.html)和[全彩显示](./design/fullcolor/preview-color.html)的预览效果。 |
 | [项目脚手架](./packages/create-aiui-agent/) | 查看 `npm create` 使用的[项目模板](./packages/create-aiui-agent/template/)。 |
-| [云端集成](./packages/cloud-integration/) | 从 Node.js 服务端向 Rokid 眼镜发送通知。 |
+| [云端集成](./packages/cloud-integration/) | 在 Node.js 服务端[实时推送和补收消息](./documentation/5-cloud/realtime-messaging.md)、暂存消息和下发眼镜通知。 |
 | [编码技能](./skills/) | 查看 AI 编码助手使用的开发指引和参考资料。 |
 | [编码基准测试](./bench/README.zh-CN.md) | 浏览[题库](./bench/README.zh-CN.md#当前任务)、为代码评分或对比模型表现。 |
 
