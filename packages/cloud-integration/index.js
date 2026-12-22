@@ -155,7 +155,7 @@ export class CloudIntegration {
    * @param {string} options.agentId Sending agent.
    * @param {string} [options.client] Client ID required for live delivery.
    * @param {(error: CloudIntegrationError) => void} [options.onError] Required for live delivery.
-   * @returns {Messages}
+   * @returns {MessageClient}
    */
   connectMessages({ accountId, agentId, client, onError } = {}) {
     validateString(accountId, 'accountId')
@@ -164,7 +164,7 @@ export class CloudIntegration {
     if (onError !== undefined && typeof onError !== 'function') {
       throw new CloudIntegrationValidationError('onError must be a function')
     }
-    return new Messages({ accountId, agentId }, {
+    return new MessageClient({ accountId, agentId }, {
       client, onError, realtimeSk: this.#realtimeSk, accessToken: this.accessToken,
       WebSocket: this.#WebSocket, fetch: this.fetch,
     })
@@ -371,7 +371,7 @@ export class CloudIntegration {
 }
 
 /** One HTTP destination with an optional, single-use WebSocket receiver. */
-class Messages {
+class MessageClient {
   #target
   #options
   #handlers = new Map()
