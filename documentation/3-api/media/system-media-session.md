@@ -2,88 +2,94 @@
 
 用 `MediaSessionAccess` 在页面显示当前蓝牙音频的曲目标题、艺人、专辑和播放状态。访问权限仅在当前 Agent 会话内有效。
 
-以下权限规则仅适用于包含系统媒体会话权限更新（运行时变更 `#1095`，提交 `6a8b6d1b9`）的宿主版本。对于打包的 Agent，`permissionChecks` 控制是否检查权限声明，`permissionRequests` 控制是否需要宿主批准。
-
 ## 显示正在播放的曲目
 
-本例假设宿主同时启用了两个选项。在 `app.json` 的 `permissions` 中加入 `MEDIA_CONTENT_CONTROL`，并将页面按钮绑定到 `connectNowPlaying`。用户在前台点击按钮时，页面发起访问请求。将页面数据 `nowPlaying` 绑定到界面。没有可读取的会话时，其值为 `null`。
+本例在 `app.json` 中声明 `MEDIA_CONTENT_CONTROL`。如果已有项目，请将它加入 `permissions` 数组并保留其他配置。声明权限并不保证能读取播放信息。
+
+```json
+{
+  "pages": ["pages/index/index"],
+  "permissions": ["MEDIA_CONTENT_CONTROL"]
+}
+```
+
+将「查看当前曲目」按钮绑定到 `connectNowPlaying`。用户在前台点击按钮时，页面发起访问请求。用 `nowPlaying` 显示曲目。请求或读取失败时，`mediaError` 保存错误名称。
 
 ```javascript
 export default {
-  data: { nowPlaying: null },
+  data: { nowPlaying: null, mediaError: null },
 
   async connectNowPlaying() {
-    if (this.mediaAccess || this.mediaRequest) return;
-    const request = {};
-    this.mediaRequest = request;
-    let access;
+    if (this.playback) return;
+    const playback = {};
+    this.playback = playback;
+    const clear = (mediaError = null) => {
+      if (this.playback !== playback) return;
+      this.disconnectNowPlaying();
+      this.setData({ nowPlaying: null, mediaError });
+    };
+
     try {
-      access = await navigator.requestMediaSessionAccess();
-      if (this.mediaRequest !== request) {
+      const access = await navigator.requestMediaSessionAccess();
+      if (this.playback !== playback) {
         access.close();
         return;
       }
-      this.mediaAccess = access;
+      playback.access = access;
+
+      const status = await navigator.permissions.query({ name: 'system-media-session' });
+      if (this.playback !== playback) return;
+      playback.status = status;
+      status.onchange = () => {
+        if (status.state !== 'granted') clear();
+      };
+
       const refresh = async () => {
         try {
           const snapshot = await access.getActiveSession();
-          if (this.mediaAccess === access) this.setData({ nowPlaying: snapshot });
-        } catch (error) {
-          if (this.mediaAccess !== access) return;
-          if (error.name === 'NotAllowedError') {
-            access.close();
-            this.mediaAccess = null;
-            this.setData({ nowPlaying: null });
-          } else {
-            console.error(error);
+          if (this.playback === playback) {
+            this.setData({ nowPlaying: snapshot, mediaError: null });
           }
+        } catch (error) {
+          clear(error.name);
         }
       };
       access.addEventListener('change', refresh);
       await refresh();
     } catch (error) {
-      if (this.mediaRequest === request) console.error(error);
-    } finally {
-      if (this.mediaRequest === request) this.mediaRequest = null;
+      clear(error.name);
     }
   },
 
+  disconnectNowPlaying() {
+    const playback = this.playback;
+    this.playback = null;
+    if (playback?.status) playback.status.onchange = null;
+    playback?.access?.close();
+  },
+
   onUnload() {
-    this.mediaRequest = null;
-    this.mediaAccess?.close();
-    this.mediaAccess = null;
+    this.disconnectNowPlaying();
   },
 };
 ```
 
-收到 `change` 事件后，调用 `getActiveSession()` 读取最新状态。通过 `navigator.permissions.query({ name: 'system-media-session' })` 监听[权限状态](/AIUI/api/permissions)变化，在状态离开 `granted` 时清除显示。查询不会触发授权请求，`granted` 只表示当前 Agent 已获准访问。
+没有可读取的会话时，`nowPlaying` 和 `mediaError` 均为 `null`。每次访问句柄触发 `change` 事件，页面都会重新读取播放信息。
 
-## 系统媒体会话的访问条件
+## 监听权限变化
 
-无论两个选项如何设置，宿主都需要注册系统媒体会话提供方，并取得平台要求的原生权限，例如 Android 上的媒体会话和蓝牙访问权限。
+调用 `navigator.permissions.query({ name: 'system-media-session' })` 查询[权限状态](/AIUI/api/permissions)。查询不会发起访问请求。即使状态为 `granted`，也要处理功能不可用的情况。
 
-对于打包的 Agent，两个选项默认均关闭。下表按 `app.json` 是否声明 `MEDIA_CONTENT_CONTROL` 列出新会话中首次请求访问的结果。
-
-| `permissionChecks` | `permissionRequests` | 未声明 | 已声明 |
-| --- | --- | --- | --- |
-| 关 | 关 | 直接访问 | 直接访问 |
-| 开 | 关 | 拒绝 | 直接访问 |
-| 关 | 开 | 需宿主批准 | 需宿主批准 |
-| 开 | 开 | 在征求同意前拒绝 | 需宿主批准 |
-
-直接访问时，仍需调用 `navigator.requestMediaSessionAccess()`，但无需为该 Agent 单独征求同意。单文件内容跳过声明检查，始终需要宿主批准。
-
-需要宿主批准时，请在前台发起请求。宿主可以按策略批准或拒绝，不一定显示授权弹窗。
+示例通过返回的 `PermissionStatus` 对象监听 `change` 事件。当 `state` 不再是 `granted` 时，页面会关闭句柄并清除曲目信息。
 
 ## API Reference
 
 ### `navigator.requestMediaSessionAccess()`
 
-返回 `Promise<MediaSessionAccess>`。
+请在前台响应用户操作时调用。返回 `Promise<MediaSessionAccess>`。如果 Promise 被拒绝，可根据错误名称更新界面。
 
-- 宿主未注册系统媒体会话提供方时，以 `NotSupportedError` 拒绝。
-- 对于打包的 Agent，只有在宿主启用 `permissionChecks` 时，缺少 `MEDIA_CONTENT_CONTROL` 声明才会导致 `NotAllowedError`。
-- 缺少必要的宿主批准或原生权限、授权被撤销，或在后台请求宿主批准时，也会以 `NotAllowedError` 拒绝。
+- `NotSupportedError` 表示当前环境不支持读取系统播放信息。可以隐藏或禁用查看曲目的按钮。
+- `NotAllowedError` 表示访问被拒绝或授权已撤销。清除页面上的曲目信息。用户再次请求访问时，获取新句柄。
 
 ### `MediaSessionAccess`
 

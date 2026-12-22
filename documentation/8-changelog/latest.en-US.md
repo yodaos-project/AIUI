@@ -58,7 +58,7 @@ See [Spatial mode](/AIUI/api/webxr) for the API reference.
 
 Use `MediaSessionAccess` to read the title, artist, album, and playback state of Bluetooth audio. For example, a page can display the current track and show whether it is playing or paused.
 
-This example declares `MEDIA_CONTENT_CONTROL` in the `permissions` array in `app.json`. When the user taps **Show current track**, call the function below. It calls `navigator.requestMediaSessionAccess()` to get a `MediaSessionAccess` handle, reads the playback information once, and releases the handle.
+This example declares `MEDIA_CONTENT_CONTROL` in the `permissions` array of `app.json`. Call `readNowPlaying()` when the user taps **Show current track** in the foreground. The function requests access with `navigator.requestMediaSessionAccess()`. If the request succeeds, it reads the playback information once and releases the handle.
 
 ```javascript
 async function readNowPlaying() {
@@ -74,7 +74,7 @@ async function readNowPlaying() {
 
 `getActiveSession()` returns `null` when there is no media session to read. To refresh the page when the track changes or playback pauses, keep the access handle and read the playback information again on each `change` event. Call `close()` when leaving the page.
 
-See [System playback info](/AIUI/api/media-system-media-session) for authorization and the full example.
+See [System playback info](/AIUI/api/media-system-media-session) for permission states, error handling, and the full example.
 
 ## Reuse an interface fragment across pages
 

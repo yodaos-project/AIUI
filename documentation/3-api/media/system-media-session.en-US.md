@@ -2,88 +2,94 @@
 
 Use `MediaSessionAccess` to display the title, artist, album, and playback state for the current Bluetooth audio on a page. Access is scoped to the current Agent session.
 
-The permission rules below apply only to host builds that include the system media session permission update (runtime change `#1095`, commit `6a8b6d1b9`). For bundled Agents, `permissionChecks` controls whether the runtime checks the manifest declaration. `permissionRequests` controls whether the Agent needs host approval.
-
 ## Show what is playing
 
-This example assumes the host enables both options. Add `MEDIA_CONTENT_CONTROL` to `permissions` in `app.json`. Bind a page button to `connectNowPlaying` to request access when the user taps it in the foreground. Bind `nowPlaying` to the interface. It is `null` when there is no eligible session.
+This example declares `MEDIA_CONTENT_CONTROL` in `app.json`. In an existing project, add it to the `permissions` array and keep your other settings. The declaration alone does not grant access.
+
+```json
+{
+  "pages": ["pages/index/index"],
+  "permissions": ["MEDIA_CONTENT_CONTROL"]
+}
+```
+
+Bind the **Show current track** button to `connectNowPlaying` to request access when the user taps it in the foreground. Display the track from `nowPlaying`. If the request or a read fails, `mediaError` holds the error name.
 
 ```javascript
 export default {
-  data: { nowPlaying: null },
+  data: { nowPlaying: null, mediaError: null },
 
   async connectNowPlaying() {
-    if (this.mediaAccess || this.mediaRequest) return;
-    const request = {};
-    this.mediaRequest = request;
-    let access;
+    if (this.playback) return;
+    const playback = {};
+    this.playback = playback;
+    const clear = (mediaError = null) => {
+      if (this.playback !== playback) return;
+      this.disconnectNowPlaying();
+      this.setData({ nowPlaying: null, mediaError });
+    };
+
     try {
-      access = await navigator.requestMediaSessionAccess();
-      if (this.mediaRequest !== request) {
+      const access = await navigator.requestMediaSessionAccess();
+      if (this.playback !== playback) {
         access.close();
         return;
       }
-      this.mediaAccess = access;
+      playback.access = access;
+
+      const status = await navigator.permissions.query({ name: 'system-media-session' });
+      if (this.playback !== playback) return;
+      playback.status = status;
+      status.onchange = () => {
+        if (status.state !== 'granted') clear();
+      };
+
       const refresh = async () => {
         try {
           const snapshot = await access.getActiveSession();
-          if (this.mediaAccess === access) this.setData({ nowPlaying: snapshot });
-        } catch (error) {
-          if (this.mediaAccess !== access) return;
-          if (error.name === 'NotAllowedError') {
-            access.close();
-            this.mediaAccess = null;
-            this.setData({ nowPlaying: null });
-          } else {
-            console.error(error);
+          if (this.playback === playback) {
+            this.setData({ nowPlaying: snapshot, mediaError: null });
           }
+        } catch (error) {
+          clear(error.name);
         }
       };
       access.addEventListener('change', refresh);
       await refresh();
     } catch (error) {
-      if (this.mediaRequest === request) console.error(error);
-    } finally {
-      if (this.mediaRequest === request) this.mediaRequest = null;
+      clear(error.name);
     }
   },
 
+  disconnectNowPlaying() {
+    const playback = this.playback;
+    this.playback = null;
+    if (playback?.status) playback.status.onchange = null;
+    playback?.access?.close();
+  },
+
   onUnload() {
-    this.mediaRequest = null;
-    this.mediaAccess?.close();
-    this.mediaAccess = null;
+    this.disconnectNowPlaying();
   },
 };
 ```
 
-When `change` fires, call `getActiveSession()` to read the latest state. Use `navigator.permissions.query({ name: 'system-media-session' })` to observe [permission state](/AIUI/api/permissions) and clear the display when the state leaves `granted`. A query never requests access. A `granted` result covers only the current Agent's permission.
+If there is no eligible session, both `nowPlaying` and `mediaError` are `null`. The example reads the latest snapshot each time the handle fires a `change` event.
 
-## System media session access requirements
+## Track permission changes
 
-All configurations require the host to register a system media session provider and obtain the necessary native permissions, such as media session and Bluetooth access on Android.
+Call `navigator.permissions.query({ name: 'system-media-session' })` to check the [permission state](/AIUI/api/permissions) without requesting access. Even if the state is `granted`, the API can still be unavailable.
 
-Both options default to off for bundled Agents. The table shows how the first access request in a new session depends on whether `app.json` declares `MEDIA_CONTENT_CONTROL`.
-
-| `permissionChecks` | `permissionRequests` | Undeclared | Declared |
-| --- | --- | --- | --- |
-| Off | Off | Direct access | Direct access |
-| On | Off | Denied | Direct access |
-| Off | On | Host approval required | Host approval required |
-| On | On | Denied before asking for consent | Host approval required |
-
-Direct access still uses `navigator.requestMediaSessionAccess()` and requires no Agent-specific consent. Single-file content skips declaration checks and always requires host approval.
-
-When host approval is required, request access from the foreground. The host can approve or deny access without showing a dialog.
+The example listens for `change` on the returned `PermissionStatus`. When `state` leaves `granted`, it closes the handle and clears the displayed track.
 
 ## API Reference
 
 ### `navigator.requestMediaSessionAccess()`
 
-Returns a `Promise<MediaSessionAccess>`.
+Call this method in response to a user action in the foreground. It returns a `Promise<MediaSessionAccess>`. If the promise rejects, use the error name to update the interface.
 
-- It rejects with `NotSupportedError` if the host has no system media session provider.
-- For bundled Agents, a missing `MEDIA_CONTENT_CONTROL` declaration causes `NotAllowedError` only when the host enables `permissionChecks`.
-- It also rejects with `NotAllowedError` if required host approval or native permissions are missing, access has been revoked, or the Agent requests host approval from the background.
+- `NotSupportedError` means the current environment does not support reading system playback information. Hide or disable the **Show current track** button.
+- `NotAllowedError` means access was denied or revoked. Clear the displayed track. If the user requests access again, obtain a new handle.
 
 ### `MediaSessionAccess`
 

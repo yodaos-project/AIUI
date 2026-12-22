@@ -122,7 +122,7 @@ Widget 和 Agent Worker 是可选的。需要小尺寸独立界面或后台任�
 
 可以通过[权限状态](/AIUI/api/permissions)查询定位、相机和麦克风状态，不会弹出授权界面；申请访问时调用对应敏感 API，不存在通用的 `navigator.permissions.request()`。权限声明在应用启动时读取，修改文件不会更新正在运行的会话。相关能力可参考[地理定位](/AIUI/api/geo-data-geolocation)和[媒体采集](/AIUI/api/media-media-capture)。
 
-读取系统播放信息对应的权限声明是 `MEDIA_CONTENT_CONTROL`。何时需要声明和宿主批准，详见 [MediaSessionAccess](/AIUI/api/media-system-media-session)。
+用 `MEDIA_CONTENT_CONTROL` 声明 Agent 需要读取系统播放信息。请求访问和处理权限错误的示例见 [MediaSessionAccess](/AIUI/api/media-system-media-session)。
 
 ## `app.json`、`app.js` 和 `AGENTS.md` 有什么区别？
 

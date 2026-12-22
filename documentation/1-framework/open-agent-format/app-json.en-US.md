@@ -122,7 +122,7 @@ Declare `INTERNET` for network features. Not every network API currently checks 
 
 Use [Permission State](/AIUI/api/permissions) to query location, camera, and microphone status without prompting. Request access through the relevant sensitive API; there is no general `navigator.permissions.request()`. Declarations are read at application startup, so editing the file does not update a running session. See [Geolocation](/AIUI/api/geo-data-geolocation) and [Media Capture](/AIUI/api/media-media-capture) for the related capabilities.
 
-Use `MEDIA_CONTENT_CONTROL` to declare access to system playback information. See [MediaSessionAccess](/AIUI/api/media-system-media-session) for when the declaration and host approval are required.
+Use `MEDIA_CONTENT_CONTROL` to declare that your Agent needs to read system playback information. See [MediaSessionAccess](/AIUI/api/media-system-media-session) for an example of requesting access and handling permission errors.
 
 ## How Do `app.json`, `app.js`, and `AGENTS.md` Differ?
 
