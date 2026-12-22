@@ -50,7 +50,7 @@ For other server environments, use the HTTPS and WebSocket contracts in
 the relevant reference. Preserve the documented header and field names.
 
 Use `token` only for notifications, `accessToken` for account services and
-temporary storage, and `realtimeSk` for signed messaging. Only `sendMessage`
+temporary storage, and `realtimeSk` for signed messaging. Only `messages.send()`
 supports explicitly selecting `accessToken` instead of a signature. Keep all
 credentials server-side. Never log credentials, signatures, or message content.
 

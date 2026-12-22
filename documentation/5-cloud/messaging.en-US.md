@@ -58,7 +58,7 @@ Validate the length, format, and business route of `path`, `customData`, and `co
 
 ## Real-time messaging
 
-Call `sendMessage()` from your server when an event occurs. Success confirms that the service accepted the request. To verify live delivery, open a connection with `connectMessages()` before sending and match the incoming `messageId`. Use `pullUnread()` to recover messages that arrived while all receivers were offline.
+Use `const messages = cloud.connectMessages({ accountId, agentId })` to create a message object for one recipient and agent. The method returns immediately without connecting. `messages.send()` and `messages.pullUnread()` use HTTPS with the bound IDs. A successful send confirms acceptance. To verify live delivery, register a receiver, open the WebSocket, then send and match the incoming `messageId`.
 
 ### Test delivery from a Node.js server
 
@@ -85,8 +85,9 @@ async function run() {
   const messageId = randomUUID().replaceAll('-', '')
 
   if (process.argv[2] === 'offline') {
-    await cloud.sendMessage({ ...target, messageId, message: 'Offline update', expiration: 2 })
-    const { data } = await cloud.pullUnread(target)
+    const messages = cloud.connectMessages(target)
+    await messages.send({ messageId, message: 'Offline update', expiration: 2 })
+    const { data } = await messages.pullUnread()
     if (!data.some(item => item.messageId === messageId)) throw new Error('Missing update')
     console.log('Offline update retrieved')
     return
@@ -94,26 +95,28 @@ async function run() {
 
   let finish
   const result = new Promise(resolve => { finish = resolve })
-  const stream = await cloud.connectMessages({
+  const messages = cloud.connectMessages({
     ...target,
     client: 'node-demo',
-    onMessage(frame) {
-      if (frame.messageId === messageId) finish('received')
-    },
     onError() { finish('error') },
+  })
+  const unsubscribe = messages.onMessage(frame => {
+    if (frame.messageId === messageId) finish('received')
   })
 
   try {
-    await cloud.sendMessage({ ...target, messageId, message: 'Live update' })
+    await messages.open()
+    await messages.send({ messageId, message: 'Live update' })
     const outcome = await Promise.race([
       result,
-      stream.closed.then(() => 'closed'),
+      messages.closed.then(() => 'closed'),
       delay(10000, 'timeout', { ref: false }),
     ])
     if (outcome !== 'received') throw new Error('No live update')
     console.log('Live update received')
   } finally {
-    await stream.close()
+    unsubscribe()
+    await messages.close()
   }
 }
 
@@ -126,12 +129,12 @@ run().catch(error => {
 })
 ```
 
-1. Run `node messages.mjs`. The example registers the receiver and waits for the connection to open before sending. It prints `Live update received` when it receives the matching `messageId`, then closes the connection.
-2. Disconnect all receivers for the account and agent, then run `node messages.mjs offline`. This sends a different message with a new ID and fetches unread messages. It prints `Offline update retrieved` on a match. This operation consumes the entire returned batch.
+1. Run `node messages.mjs`. The example registers a handler with `messages.onMessage()` and awaits `messages.open()` before sending. It prints `Live update received` when it receives the matching `messageId`, then closes the connection.
+2. Disconnect all receivers for the account and agent, then run `node messages.mjs offline`. This sends a different message with a new ID and fetches unread messages without calling `open()`. It prints `Offline update retrieved` on a match. This operation consumes the entire returned batch.
 
 ### Send text from your server
 
-`sendMessage()` makes the following HTTPS request. Replace the values in angle brackets.
+`messages.send({ messageId, message, expiration })` makes the following HTTPS request. The SDK supplies `accountId` and `agentId`. You can omit `expiration`. For direct requests, replace the values in angle brackets.
 
 ```http
 POST https://rcs.rokid.com/metis/openservice/ws/sendMessage
@@ -153,7 +156,9 @@ On success, the SDK returns the full response with `code: 0`, `msg`, a milliseco
 
 ### Receive updates over WebSocket
 
-`connectMessages()` uses the following address. URL-encode each of the three query values. Supply `sign` in the handshake request header and keep it out of the URL.
+Pass `client` and `onError` when creating the message object. Register a listener with `messages.onMessage(handler)`, then call `await messages.open()` to connect to the address below. Concurrent calls to `open()` share one handshake.
+
+For direct connections, URL-encode each of the three query values. Supply `sign` in the handshake request header and keep it out of the URL.
 
 ```text
 wss://rcs.rokid.com/metis/openservice/ws/message?accountId=<account ID>&agentId=<agent ID>&client=<client ID>
@@ -161,7 +166,7 @@ wss://rcs.rokid.com/metis/openservice/ws/message?accountId=<account ID>&agentId=
 
 `accountId` and `agentId` select the recipient and agent. Supply a nonempty client identifier in `client`. A new connection with the same three values replaces the previous one. Different client IDs can coexist. The connection is receive-only. Heartbeat and close control frames are allowed. Sending application data closes the connection.
 
-The SDK returns a connection object when the socket opens. `onMessage` receives each valid JSON frame. The `timestamp` field is Unix time in milliseconds.
+The SDK passes each valid JSON frame to your handler as an object. Registering the same function twice still invokes it once per frame. The `timestamp` field is Unix time in milliseconds.
 
 ```json
 {
@@ -173,11 +178,13 @@ The SDK returns a connection object when the socket opens. `onMessage` receives 
 }
 ```
 
-A failed handshake rejects the promise returned by `connectMessages()`. After opening, transport errors and invalid frames trigger `onError`. Await `stream.closed` for the close code or call `await stream.close()` to disconnect. The SDK leaves reconnection and unread retrieval to your service.
+- A failed handshake rejects `messages.open()`. After opening, transport errors, invalid frames and handler failures trigger `onError`. If `onError` itself fails, the SDK closes the connection.
+- Call the function returned by `messages.onMessage(handler)` to unsubscribe. Removing the last listener closes a pending or active connection. You can also call `await messages.close()`. Await `messages.closed` for the close code.
+- Closing or failing the handshake clears the listeners. To reconnect, create a new message object, register a handler and call `open()`. The original object can still send and fetch unread messages over HTTPS.
 
 ### Retrieve offline messages
 
-Delivery to any online receiver marks the message as read. When no receiver is online, the service retains up to five unread messages per account, dropping the oldest on overflow. After reconnecting, call `pullUnread()` to recover messages from the outage.
+Delivery to any online receiver marks the message as read. When no receiver is online, the service retains up to five unread messages per account, dropping the oldest on overflow. Call `messages.pullUnread()` to recover messages from the outage. You can do this without opening a WebSocket.
 
 ```http
 POST https://rcs.rokid.com/metis/openservice/ws/pullUnread
@@ -187,7 +194,7 @@ sign: <computed value>
 {"accountId":"<account ID>","agentId":"<agent ID>"}
 ```
 
-Both IDs are required nonempty strings. Success returns `code: 0` and a `data` array of objects matching the WebSocket frame above. An empty inbox returns `[]`. Retrieval marks the returned messages as read. Messages delivered over WebSocket are already read and will not appear here. Process or save the whole batch promptly. If the response is lost, a retry may not recover it.
+The SDK supplies both required nonempty ID strings in the request body. Success returns `code: 0` and a `data` array of objects matching the WebSocket frame above. An empty inbox returns `[]`. Retrieval marks the returned messages as read. Messages delivered over WebSocket are already read and will not appear here. Process or save the whole batch promptly. If the response is lost, a retry may not recover it.
 
 ### Authenticate HTTPS requests and WebSocket handshakes
 
@@ -197,7 +204,7 @@ Use HTTPS and WebSocket clients that support custom headers. By default, the SDK
 2. Sort by ascending field name and concatenate the values without separators, using decimal strings for numbers. For sends, the order is `accountId`, `agentId`, optional `expiration`, `message`, and `messageId`.
 3. Append the developer SK. Use a standard library to compute MD5 over the UTF-8 bytes of the combined string. Put the 32 lowercase hexadecimal digits in the `sign` request header. Never transmit the SK or log signatures or message content.
 
-Only the send operation accepts an `access_token` header in place of `sign`. To select this mode, configure `accessToken` and pass `auth: 'access_token'` to `sendMessage()`. The SDK omits this option from the JSON body. Retrieval and WebSocket connections always require a signature.
+Only the send operation accepts an `access_token` header in place of `sign`. To select this mode, configure `accessToken` and pass `auth: 'access_token'` to `messages.send()`. The SDK omits this option from the JSON body. Retrieval and WebSocket connections always require a signature.
 
 ### Handle real-time messaging errors
 

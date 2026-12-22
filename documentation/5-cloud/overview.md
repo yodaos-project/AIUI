@@ -45,5 +45,7 @@ Skill 用于辅助开发和生成集成代码，不会代替 SK，也不会自�
 | --- | --- |
 | 系统智能体[获取账号 Token](./account-token.md) | `getToken()` 返回不透明字符串。 |
 | 按账号和智能体进行[消息暂存](./messaging.md#消息暂存) | `saveTemporaryMessage()` 返回 `code: 1`。新值覆盖旧值，10 分钟内可消费一次。 |
-| [实时消息推送](./messaging.md#实时消息推送)与离线补收 | `sendMessage()` 返回 `code: 0` 和 `data: true`。[`connectMessages()`](./messaging.md#通过-websocket-实时接收) 接收实时消息帧。[`pullUnread()`](./messaging.md#补收离线消息) 返回 `code: 0` 和 `data` 数组并消费该批消息。 |
+| [实时消息推送](./messaging.md#实时消息推送) | `cloud.connectMessages()` 返回绑定账号和智能体的 `messages` 对象。`messages.send()` 返回 `code: 0` 和 `data: true`。 |
+| [通过 WebSocket 实时接收](./messaging.md#通过-websocket-实时接收) | 先用 `messages.onMessage(handler)` 注册回调，再调用 `await messages.open()` 等待连接就绪。 |
+| [补收离线消息](./messaging.md#补收离线消息) | `messages.pullUnread()` 返回 `code: 0` 和 `data` 数组并消费该批消息，无需打开 WebSocket。 |
 | 向眼镜[下发通知](./notifications.md)，可在点击后打开页面 | `sendNotification()` 返回 `code: 1` 和 `data.success: true`。 |

@@ -58,7 +58,7 @@ curl --location 'https://<aiui-host>/metis/openApi/v1/cacheAIUIMessage' \
 
 ## 实时消息推送
 
-业务事件发生时，服务端调用 `sendMessage()` 发送文本。发送成功只表示服务已接受请求。要验证实时投递，请先调用 `connectMessages()` 建立连接，再发送消息并核对收到的 `messageId`。所有接收端离线期间的未读消息可以通过 `pullUnread()` 补收。
+用 `const messages = cloud.connectMessages({ accountId, agentId })` 创建绑定接收账号和智能体的消息对象。这个方法同步返回，不建立网络连接。`messages.send()` 和 `messages.pullUnread()` 通过 HTTPS 使用已绑定的两个 ID。发送成功只表示服务已接受请求。要验证实时投递，请先注册接收回调并打开 WebSocket，再发送消息并核对收到的 `messageId`。
 
 ### 在 Node.js 服务端验证收发
 
@@ -85,8 +85,9 @@ async function run() {
   const messageId = randomUUID().replaceAll('-', '')
 
   if (process.argv[2] === 'offline') {
-    await cloud.sendMessage({ ...target, messageId, message: 'Offline update', expiration: 2 })
-    const { data } = await cloud.pullUnread(target)
+    const messages = cloud.connectMessages(target)
+    await messages.send({ messageId, message: 'Offline update', expiration: 2 })
+    const { data } = await messages.pullUnread()
     if (!data.some(item => item.messageId === messageId)) throw new Error('Missing update')
     console.log('Offline update retrieved')
     return
@@ -94,26 +95,28 @@ async function run() {
 
   let finish
   const result = new Promise(resolve => { finish = resolve })
-  const stream = await cloud.connectMessages({
+  const messages = cloud.connectMessages({
     ...target,
     client: 'node-demo',
-    onMessage(frame) {
-      if (frame.messageId === messageId) finish('received')
-    },
     onError() { finish('error') },
+  })
+  const unsubscribe = messages.onMessage(frame => {
+    if (frame.messageId === messageId) finish('received')
   })
 
   try {
-    await cloud.sendMessage({ ...target, messageId, message: 'Live update' })
+    await messages.open()
+    await messages.send({ messageId, message: 'Live update' })
     const outcome = await Promise.race([
       result,
-      stream.closed.then(() => 'closed'),
+      messages.closed.then(() => 'closed'),
       delay(10000, 'timeout', { ref: false }),
     ])
     if (outcome !== 'received') throw new Error('No live update')
     console.log('Live update received')
   } finally {
-    await stream.close()
+    unsubscribe()
+    await messages.close()
   }
 }
 
@@ -126,12 +129,12 @@ run().catch(error => {
 })
 ```
 
-1. 运行 `node messages.mjs`。示例先注册接收回调并等待连接打开，再发送消息。收到匹配的 `messageId` 后输出 `Live update received`，随后关闭连接。
-2. 确认同一账号和智能体的所有接收端都已断开，再运行 `node messages.mjs offline`。示例用新 ID 发送另一条消息并拉取未读，匹配成功后输出 `Offline update retrieved`。这次拉取会消费返回的整批消息。
+1. 运行 `node messages.mjs`。示例先通过 `messages.onMessage()` 注册回调，等待 `messages.open()` 完成后再发送。收到匹配的 `messageId` 后输出 `Live update received`，随后关闭连接。
+2. 确认同一账号和智能体的所有接收端都已断开，再运行 `node messages.mjs offline`。示例不调用 `open()`，用新 ID 发送另一条消息并拉取未读，匹配成功后输出 `Offline update retrieved`。这次拉取会消费返回的整批消息。
 
 ### 从服务端发送文本
 
-`sendMessage()` 使用以下 HTTPS 请求。尖括号表示需要替换的值。
+`messages.send({ messageId, message, expiration })` 调用以下 HTTPS 接口。SDK 自动填入 `accountId` 和 `agentId`，`expiration` 可以省略。直接调用时请替换尖括号中的值。
 
 ```http
 POST https://rcs.rokid.com/metis/openservice/ws/sendMessage
@@ -153,7 +156,9 @@ sign: <computed value>
 
 ### 通过 WebSocket 实时接收
 
-`connectMessages()` 使用以下地址。对三个查询参数的值分别进行 URL 编码，在握手请求头中传递 `sign`，不要把签名放进 URL。
+创建消息对象时传入 `client` 和 `onError`。先用 `messages.onMessage(handler)` 注册回调，再调用 `await messages.open()` 连接以下地址。并发调用 `open()` 共用一次握手。
+
+直接接入时，对三个查询参数的值分别进行 URL 编码，在握手请求头中传递 `sign`，不要把签名放进 URL。
 
 ```text
 wss://rcs.rokid.com/metis/openservice/ws/message?accountId=<account ID>&agentId=<agent ID>&client=<client ID>
@@ -161,7 +166,7 @@ wss://rcs.rokid.com/metis/openservice/ws/message?accountId=<account ID>&agentId=
 
 `accountId` 和 `agentId` 指定接收范围，`client` 是非空客户端标识。三者相同的新连接会替换旧连接。不同的 `client` 可以同时在线。连接仅用于接收消息，允许心跳和关闭控制帧，上行业务消息会导致断开。
 
-连接打开时，SDK 返回连接对象。每条有效的 JSON 消息由 `onMessage` 接收，`timestamp` 为 Unix 毫秒时间戳。
+SDK 把每条有效的 JSON 消息解析为对象并传给回调。重复注册同一个函数只会收到一次通知。`timestamp` 为 Unix 毫秒时间戳。
 
 ```json
 {
@@ -173,11 +178,13 @@ wss://rcs.rokid.com/metis/openservice/ws/message?accountId=<account ID>&agentId=
 }
 ```
 
-握手失败时 `connectMessages()` 返回的 Promise 会被拒绝。连接打开后的传输错误或无效消息会触发 `onError`。等待 `stream.closed` 可获取关闭码，主动关闭时使用 `await stream.close()`。SDK 不自动重连或拉取未读。
+- 握手失败时，`messages.open()` 返回的 Promise 会被拒绝。连接打开后，传输错误、无效消息和消息回调失败会触发 `onError`。如果 `onError` 本身失败，SDK 会关闭连接。
+- 调用 `messages.onMessage(handler)` 返回的函数可取消注册。移除最后一个回调会关闭正在建立或已打开的连接。也可以主动调用 `await messages.close()`。通过 `await messages.closed` 获取关闭码。
+- 关闭或握手失败后，SDK 会清理监听器。要重新接收，请创建新消息对象、注册回调并调用 `open()`。原对象仍可通过 HTTPS 发送和补收消息。
 
 ### 补收离线消息
 
-只要有一个在线接收端成功收到消息，服务就会将它标为已读。无人在线时保留未读，每个账号最多保留 5 条，超出时丢弃最早的一条。恢复连接后，可调用 `pullUnread()` 补收离线期间的消息。
+只要有一个在线接收端成功收到消息，服务就会将它标为已读。无人在线时保留未读，每个账号最多保留 5 条，超出时丢弃最早的一条。调用 `messages.pullUnread()` 补收离线期间的消息，无需打开 WebSocket。
 
 ```http
 POST https://rcs.rokid.com/metis/openservice/ws/pullUnread
@@ -187,7 +194,7 @@ sign: <computed value>
 {"accountId":"<account ID>","agentId":"<agent ID>"}
 ```
 
-两个 ID 均为必填非空字符串。成功时返回 `code: 0`，`data` 是与实时消息结构相同的数组，没有未读时为 `[]`。返回的消息随即标为已读，已通过 WebSocket 投递的消息也不会再次返回。请及时处理或保存整批结果，拉取响应丢失时无法保证能再次取回。
+请求体中的两个 ID 均为必填非空字符串，由 SDK 自动填入。成功时返回 `code: 0`，`data` 是与实时消息结构相同的数组，没有未读时为 `[]`。返回的消息随即标为已读，已通过 WebSocket 投递的消息也不会再次返回。请及时处理或保存整批结果，拉取响应丢失时无法保证能再次取回。
 
 ### 为 HTTPS 请求和 WebSocket 握手鉴权
 
@@ -197,7 +204,7 @@ sign: <computed value>
 2. 按字段名字典序升序排列，无分隔符地拼接各字段的值，数字用十进制字符串表示。发送时的顺序是 `accountId`、`agentId`、可选的 `expiration`、`message`、`messageId`。
 3. 在末尾追加开发者 SK，使用标准库对整个字符串的 UTF-8 字节计算 MD5，将 32 位小写十六进制结果放入 `sign` 请求头。不要传输 SK，也不要记录签名或消息内容。
 
-仅发送接口还可使用 `access_token` 请求头代替 `sign`。在 SDK 中配置 `accessToken` 并在调用 `sendMessage()` 时显式指定 `auth: 'access_token'`。该选项不会进入 JSON 请求体。拉取和连接始终要求签名。
+仅发送接口还可使用 `access_token` 请求头代替 `sign`。在 SDK 中配置 `accessToken` 并在调用 `messages.send()` 时显式指定 `auth: 'access_token'`。该选项不会进入 JSON 请求体。拉取和连接始终要求签名。
 
 ### 处理实时消息错误
 

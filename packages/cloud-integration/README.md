@@ -46,18 +46,23 @@ each new update and keep it for retries.
 import { randomUUID } from 'node:crypto'
 import { CloudIntegration } from '@yodaos-pkg/cloud-integration'
 
-const messages = new CloudIntegration({ realtimeSk: process.env.AIUI_REALTIME_SK })
-const target = { accountId: process.env.ROKID_ACCOUNT_ID, agentId: process.env.AIUI_AGENT_ID }
+const cloud = new CloudIntegration({ realtimeSk: process.env.AIUI_REALTIME_SK })
+const messages = cloud.connectMessages({
+  accountId: process.env.ROKID_ACCOUNT_ID,
+  agentId: process.env.AIUI_AGENT_ID,
+})
 const update = {
-  ...target,
   messageId: randomUUID().replaceAll('-', ''),
   message: 'Task complete',
 }
-await messages.sendMessage(update)
+await messages.send(update)
 ```
 
-For live delivery, open the receiver before sending. For offline recovery,
-send a separate update with all receivers disconnected. See the
+This sender uses HTTPS only. For live delivery, provide `client` and
+`onError` when calling `cloud.connectMessages()`. Register a handler with
+`messages.onMessage(handler)`, then `await messages.open()` before sending.
+For offline recovery, send a separate update with all receivers disconnected
+and call `messages.pullUnread()` without opening a socket. See the
 [Node.js walkthrough and wire formats](https://github.com/yodaos-project/AIUI/blob/main/documentation/5-cloud/messaging.en-US.md#real-time-messaging)
 for both examples.
 
@@ -122,7 +127,7 @@ await client.sendNotification({
   token by `sendNotification()`.
 - `options.accessToken` (`string`, optional): Account-center credential sent in
   the `access_token` header by `getToken()`, `saveTemporaryMessage()` and
-  explicitly selected token-based `sendMessage()` requests.
+  explicitly selected token-based `messages.send()` requests.
 - `options.realtimeSk` (optional string) is the developer SK for the sending
   agent. The SDK never falls back to the notification credential.
 - `options.WebSocket` (optional constructor) accepts a Node `ws`-compatible
@@ -135,34 +140,51 @@ await client.sendNotification({
 - `options.fetch` (`Function`, optional): Fetch implementation, primarily
   useful for tests or custom runtimes.
 
-### `client.sendMessage(options)`
+### `cloud.connectMessages({ accountId, agentId, client, onError })`
 
-Pass nonempty strings for `accountId`, `agentId`, `messageId` (up to 32
-characters), and `message` (up to 1024 characters of plain text). Optional
-`expiration` is an integer from 1 to 7 days and defaults to 1 on the service.
-The default `auth: 'sign'` uses `realtimeSk`. To explicitly use the account
-credential for this operation alone, set `accessToken` on the client and pass
-`auth: 'access_token'` to this method.
+Returns a message object synchronously. Pass nonempty strings for the
+recipient `accountId` and sending `agentId` once. The object uses those IDs
+for every operation. Creation, sending and unread retrieval never open a
+WebSocket. For live reception, also pass a nonempty client identifier
+`client` and an error callback `onError(error)`.
 
-Resolves with the full response on `code === 0` and `data === true`. Acceptance
-includes duplicates. The service permanently deduplicates by agent and message
-ID, even across recipients. Check delivery on the receiving side.
+### `messages.send({ messageId, message, expiration, auth })`
 
-### `client.connectMessages({ accountId, agentId, client, onMessage, onError })`
+Pass a unique `messageId` (up to 32 characters) and nonempty plain text in
+`message` (up to 1024 characters). Optional `expiration` is an integer from
+1 to 7 days and defaults to 1 on the service. The default `auth: 'sign'`
+uses `realtimeSk`. To use the account credential for this operation alone,
+configure `accessToken` and pass `auth: 'access_token'` to this method.
 
-Requires `realtimeSk`, three nonempty strings and both callbacks. The SDK
-sends `sign` as a WSS handshake header. A connection with the same three
-values replaces the previous one. A failed handshake rejects the promise.
-On open, the promise resolves to a receive-only handle. Await `handle.closed`
-for the close code or `await handle.close()` to disconnect.
+The HTTPS request resolves with the full response on `code === 0` and
+`data === true`. This confirms acceptance, including duplicates. The service
+permanently deduplicates by agent and message ID, even across recipients.
 
-`onMessage(frame)` receives `{ messageId, accountId, agentId, timestamp, message }`
-with a millisecond timestamp. After opening, transport errors and malformed
-frames go to `onError(error)`. Reconnect explicitly as needed.
+### `messages.onMessage(handler)` and `messages.open()`
 
-### `client.pullUnread({ accountId, agentId })`
+Register a handler before calling `await messages.open()`. The handler receives
+`{ messageId, accountId, agentId, timestamp, message }` with a millisecond
+timestamp. Registering the same function again returns the same unsubscribe
+function. Calling it removes the handler. Removing the last handler closes
+a pending or active connection to avoid consuming messages without a listener.
 
-Requires `realtimeSk` and both IDs. Returns the full response on `code === 0`
+`open()` requires `realtimeSk`, `client`, `onError` and at least one handler.
+It sends `sign` as a WSS handshake header and resolves when the receiver is
+ready. Repeated calls share the same connection. A separate connection with
+the same account, agent and client replaces the previous one. A failed
+handshake rejects `open()`. After opening, transport errors, invalid frames
+and handler failures go to `onError`. If `onError` fails, the receiver closes.
+
+### `messages.close()` and `messages.closed`
+
+`await messages.close()` stops live reception and clears handlers. The
+`messages.closed` promise resolves with the close code or `undefined` if no
+socket was created. After closing or a failed handshake, use a new object
+to reconnect. HTTPS operations remain available on the original object.
+
+### `messages.pullUnread()`
+
+Requires `realtimeSk`. Returns the full HTTPS response on `code === 0`
 with an array of message frames in `data`. Delivery to any connected receiver
 marks a message read. The service keeps at most five unread messages per
 account, dropping the oldest first. Pulling consumes the entire returned batch.

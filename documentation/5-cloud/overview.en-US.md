@@ -45,5 +45,7 @@ The Skill assists development and code generation. It does not replace the SK or
 | --- | --- |
 | [Get an account token](./account-token.en-US.md) for a system agent | `getToken()` returns an opaque string. |
 | [Store a temporary message](./messaging.en-US.md#temporary-message-storage) for one account and agent | `saveTemporaryMessage()` returns `code: 1`. The latest value replaces the previous one and can be consumed once within 10 minutes. |
-| [Send and receive real-time messages](./messaging.en-US.md#real-time-messaging) | `sendMessage()` returns `code: 0` and `data: true`. [`connectMessages()`](./messaging.en-US.md#receive-updates-over-websocket) delivers live frames. [`pullUnread()`](./messaging.en-US.md#retrieve-offline-messages) returns `code: 0` and the `data` array, marking those messages as read. |
+| [Send real-time messages](./messaging.en-US.md#real-time-messaging) | `cloud.connectMessages()` returns a `messages` object bound to an account and agent. `messages.send()` returns `code: 0` and `data: true`. |
+| [Receive updates over WebSocket](./messaging.en-US.md#receive-updates-over-websocket) | Register `messages.onMessage(handler)`, then `await messages.open()` to wait for the connection. |
+| [Retrieve offline messages](./messaging.en-US.md#retrieve-offline-messages) | `messages.pullUnread()` returns `code: 0` and a `data` array, marking those messages as read without opening a WebSocket. |
 | [Send a Glasses notification](./notifications.en-US.md) with optional page navigation | `sendNotification()` returns `code: 1` and `data.success: true`. |
