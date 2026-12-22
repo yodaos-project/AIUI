@@ -1482,11 +1482,7 @@
       },
       {
         "id": "messaging",
-        "label": "消息暂存"
-      },
-      {
-        "id": "realtime-messaging",
-        "label": "实时消息推送"
+        "label": "消息服务"
       },
       {
         "id": "notifications",

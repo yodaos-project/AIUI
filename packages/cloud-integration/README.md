@@ -58,7 +58,7 @@ await messages.sendMessage(update)
 
 For live delivery, open the receiver before sending. For offline recovery,
 send a separate update with all receivers disconnected. See the
-[Node.js walkthrough and wire formats](https://github.com/yodaos-project/AIUI/blob/main/documentation/5-cloud/realtime-messaging.en-US.md)
+[Node.js walkthrough and wire formats](https://github.com/yodaos-project/AIUI/blob/main/documentation/5-cloud/messaging.en-US.md#real-time-messaging)
 for both examples.
 
 ## Account token

@@ -10,7 +10,7 @@ AIUI Skills give your coding assistant development guidance, API references, and
 | [`aiui-debug`](https://github.com/yodaos-project/AIUI/blob/main/skills/aiui-debug/SKILL.md) | Check AIX structure, agent names, Page descriptions, and inputs without a device. Investigate voice launch failures, stale builds, and page, interaction, storage, network, or media problems. |
 | [`aiui-optimize`](https://github.com/yodaos-project/AIUI/blob/main/skills/aiui-optimize/SKILL.md) | Measure an actual `.aix` package, inspect its contents, optimize release files and image or audio assets, and verify the rebuilt package size. |
 | [`aiui-cloud-apis`](https://github.com/yodaos-project/AIUI/blob/main/skills/aiui-cloud-apis/SKILL.md) | Call cloud APIs from an AIUI app with `createOpenAPI()` from the built-in `open` module. For example, read a user profile, invoke a Lingzhu agent, or retrieve a cached message. |
-| [`aiui-cloud-integration`](https://github.com/yodaos-project/AIUI/blob/main/skills/aiui-cloud-integration/SKILL.md) | Use `@yodaos-pkg/cloud-integration` on your server to cache temporary messages, [deliver live updates and retrieve unread messages](../5-cloud/realtime-messaging.en-US.md), or send Glasses notifications with optional page navigation. |
+| [`aiui-cloud-integration`](https://github.com/yodaos-project/AIUI/blob/main/skills/aiui-cloud-integration/SKILL.md) | Use `@yodaos-pkg/cloud-integration` on your server to cache temporary messages, [deliver live updates and retrieve unread messages](../5-cloud/messaging.en-US.md#real-time-messaging), or send Glasses notifications with optional page navigation. |
 
 ## Install and Use a Skill
 

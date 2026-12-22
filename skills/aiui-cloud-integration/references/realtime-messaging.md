@@ -30,5 +30,5 @@ cannot supply the required handshake header.
   to any online receiver marks the item read.
 
 For direct HTTPS requests and WSS, follow the
-[public messaging contract and executable example](https://github.com/yodaos-project/AIUI/blob/main/documentation/5-cloud/realtime-messaging.en-US.md).
+[public messaging contract and executable example](https://github.com/yodaos-project/AIUI/blob/main/documentation/5-cloud/messaging.en-US.md#real-time-messaging).
 Send `sign` only in a header. Do not include credentials in URLs.

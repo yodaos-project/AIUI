@@ -1303,11 +1303,7 @@
       },
       {
         "id": "messaging",
-        "label": "Temporary Message Storage"
-      },
-      {
-        "id": "realtime-messaging",
-        "label": "Real-Time Messaging"
+        "label": "Messaging"
       },
       {
         "id": "notifications",
