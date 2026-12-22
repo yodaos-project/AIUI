@@ -10,10 +10,10 @@ reference instead of loading every API contract:
 
 - For the system-agent-only account token endpoint, read
   [references/account-services.md](references/account-services.md).
-- For temporarily storing a message for an agent to consume once, read
-  [references/messaging.md](references/messaging.md).
+- For a value an agent will consume once, read
+  [Temporary message storage](references/messaging.md#temporary-message-storage).
 - For server-side text delivery, WebSocket reception and offline retrieval,
-  read [references/realtime-messaging.md](references/realtime-messaging.md).
+  read [Real-time messaging](references/messaging.md#real-time-messaging).
 - For Rokid Glasses notification delivery and notification-triggered page
   navigation, read [references/notifications.md](references/notifications.md).
 
