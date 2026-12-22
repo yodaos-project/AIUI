@@ -1,66 +1,95 @@
 # System playback info (MediaSessionAccess)
 
-Use `MediaSessionAccess` to display the title, artist, album, and playback state for the current Bluetooth audio on a page. Access is scoped to the current agent session.
+Use `MediaSessionAccess` to display the title, artist, album, and playback state for the current Bluetooth audio on a page. Access is scoped to the current Agent session.
 
 ## Show what is playing
 
-Add `MEDIA_CONTENT_CONTROL` to `permissions` in `app.json`. Bind a page button to `connectNowPlaying` to request access from a tap. Bind the `nowPlaying` data to the interface. It is `null` when there is no track to read.
+This example declares `MEDIA_CONTENT_CONTROL` in `app.json`. In an existing project, add it to the `permissions` array and keep your other settings. The declaration alone does not grant access.
+
+```json
+{
+  "pages": ["pages/index/index"],
+  "permissions": ["MEDIA_CONTENT_CONTROL"]
+}
+```
+
+Bind the **Show current track** button to `connectNowPlaying` to request access when the user taps it in the foreground. Display the track from `nowPlaying`. If the request or a read fails, `mediaError` holds the error name.
 
 ```javascript
 export default {
-  data: { nowPlaying: null },
+  data: { nowPlaying: null, mediaError: null },
 
   async connectNowPlaying() {
-    if (this.mediaAccess || this.mediaRequest) return;
-    const request = {};
-    this.mediaRequest = request;
-    let access;
+    if (this.playback) return;
+    const playback = {};
+    this.playback = playback;
+    const clear = (mediaError = null) => {
+      if (this.playback !== playback) return;
+      this.disconnectNowPlaying();
+      this.setData({ nowPlaying: null, mediaError });
+    };
+
     try {
-      access = await navigator.requestMediaSessionAccess();
-      if (this.mediaRequest !== request) {
+      const access = await navigator.requestMediaSessionAccess();
+      if (this.playback !== playback) {
         access.close();
         return;
       }
-      this.mediaAccess = access;
+      playback.access = access;
+
+      const status = await navigator.permissions.query({ name: 'system-media-session' });
+      if (this.playback !== playback) return;
+      playback.status = status;
+      status.onchange = () => {
+        if (status.state !== 'granted') clear();
+      };
+
       const refresh = async () => {
         try {
           const snapshot = await access.getActiveSession();
-          if (this.mediaAccess === access) this.setData({ nowPlaying: snapshot });
-        } catch (error) {
-          if (this.mediaAccess !== access) return;
-          if (error.name === 'NotAllowedError') {
-            access.close();
-            this.mediaAccess = null;
-            this.setData({ nowPlaying: null });
-          } else {
-            console.error(error);
+          if (this.playback === playback) {
+            this.setData({ nowPlaying: snapshot, mediaError: null });
           }
+        } catch (error) {
+          clear(error.name);
         }
       };
       access.addEventListener('change', refresh);
       await refresh();
     } catch (error) {
-      if (this.mediaRequest === request) console.error(error);
-    } finally {
-      if (this.mediaRequest === request) this.mediaRequest = null;
+      clear(error.name);
     }
   },
 
+  disconnectNowPlaying() {
+    const playback = this.playback;
+    this.playback = null;
+    if (playback?.status) playback.status.onchange = null;
+    playback?.access?.close();
+  },
+
   onUnload() {
-    this.mediaRequest = null;
-    this.mediaAccess?.close();
-    this.mediaAccess = null;
+    this.disconnectNowPlaying();
   },
 };
 ```
 
-After authorization, `change` signals new state. If the user revokes access, a read can reject with `NotAllowedError`. Use `navigator.permissions.query({ name: 'system-media-session' })` to observe permission changes and clear the display when the state leaves `granted`. A query opens no prompt. See [Permissions](/AIUI/api/permissions).
+If there is no eligible session, both `nowPlaying` and `mediaError` are `null`. The example reads the latest snapshot each time the handle fires a `change` event.
+
+## Track permission changes
+
+Call `navigator.permissions.query({ name: 'system-media-session' })` to check the [permission state](/AIUI/api/permissions) without requesting access. Even if the state is `granted`, the API can still be unavailable.
+
+The example listens for `change` on the returned `PermissionStatus`. When `state` leaves `granted`, it closes the handle and clears the displayed track.
 
 ## API Reference
 
 ### `navigator.requestMediaSessionAccess()`
 
-Returns a `Promise<MediaSessionAccess>`. Call it from a foreground user action. It rejects with `NotAllowedError` when the declaration or authorization is missing or revoked, and with `NotSupportedError` when the service is unavailable.
+Call this method in response to a user action in the foreground. It returns a `Promise<MediaSessionAccess>`. If the promise rejects, use the error name to update the interface.
+
+- `NotSupportedError` means the current environment does not support reading system playback information. Hide or disable the **Show current track** button.
+- `NotAllowedError` means access was denied or revoked. Clear the displayed track. If the user requests access again, obtain a new handle.
 
 ### `MediaSessionAccess`
 
