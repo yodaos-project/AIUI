@@ -198,13 +198,11 @@ sign: <computed value>
 
 ### 为 HTTPS 请求和 WebSocket 握手鉴权
 
-使用支持自定义请求头的 HTTPS 和 WebSocket 客户端。SDK 默认使用独立的 `realtimeSk` 生成 `sign`，不会使用眼镜通知的 `token`。直接调用时按以下规则生成请求头。
+使用支持自定义请求头的 HTTPS 和 WebSocket 客户端。发送消息、补收未读消息和 WebSocket 握手都需要签名。SDK 使用智能体专用的 `realtimeSk` 生成 `sign` 请求头。直接调用时按以下规则生成请求头。
 
 1. 对 HTTPS 请求，只选择实际提交的非空字符串和数字。忽略空字符串、布尔值、对象、数组和 `null`。省略的 `expiration` 不参与计算，显式传入的 `1` 参与计算。对 WebSocket，使用编码前的 `accountId`、`agentId`、`client`。
 2. 按字段名字典序升序排列，无分隔符地拼接各字段的值，数字用十进制字符串表示。发送时的顺序是 `accountId`、`agentId`、可选的 `expiration`、`message`、`messageId`。
 3. 在末尾追加开发者 SK，使用标准库对整个字符串的 UTF-8 字节计算 MD5，将 32 位小写十六进制结果放入 `sign` 请求头。不要传输 SK，也不要记录签名或消息内容。
-
-仅发送接口还可使用 `access_token` 请求头代替 `sign`。在 SDK 中配置 `accessToken` 并在调用 `messages.send()` 时显式指定 `auth: 'access_token'`。该选项不会进入 JSON 请求体。拉取和连接始终要求签名。
 
 ### 处理实时消息错误
 

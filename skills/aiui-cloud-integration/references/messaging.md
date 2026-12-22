@@ -74,7 +74,8 @@ destination. The object binds both IDs synchronously. `messages.send()` and
 
 For direct HTTPS requests and WSS, follow the
 [public messaging contract and executable example](https://github.com/yodaos-project/AIUI/blob/main/documentation/5-cloud/messaging.en-US.md#real-time-messaging).
-Send `sign` only in a header. Do not include credentials in URLs.
+Use the `sign` header for every send, unread retrieval and WebSocket
+handshake. Do not include credentials in URLs.
 The handshake follows the documented header contract. Production authentication,
 delivery, deduplication and unread retention have not been verified.
 
@@ -85,8 +86,7 @@ Call `await messages.send({ messageId, message, expiration })`. Generate a new
 Reuse it only for retries of the same message. Deduplication is permanent
 per agent. Limit text to 1024 characters. Omit `expiration` for one day
 or pass an integer from 1 to 7. Success is `code === 0 && data === true`,
-including duplicates. Only sends can select `auth: 'access_token'` with
-a configured `accessToken`.
+including duplicates.
 
 ### Receive updates over WebSocket
 

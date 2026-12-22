@@ -6,7 +6,7 @@ AIUI Cloud provides server-side integration capabilities that connect third-part
 
 Use the `@yodaos-pkg/cloud-integration` package in a Node.js service or call the HTTPS endpoints directly from another server environment. For live delivery, use a WebSocket client that can set handshake headers.
 
-Use `accessToken` for account lookup and temporary storage, `realtimeSk` for signed messaging, and `token` for Glasses notifications. Only the send operation in real-time messaging can explicitly opt into `accessToken` instead of signing.
+Both options follow the same endpoint contracts. Account endpoints use `access_token`, while notification delivery uses a Rokid account SK. These are distinct server-side credentials and must not be mixed.
 
 ## Install the npm package
 
@@ -16,16 +16,19 @@ Use Node.js 20 or later. Real-time messaging requires SDK 1.2.0 or later.
 npm install @yodaos-pkg/cloud-integration
 ```
 
+The following configuration covers account lookup, temporary storage and Glasses notifications.
+
 ```js
 import { CloudIntegration } from '@yodaos-pkg/cloud-integration'
 
 const cloud = new CloudIntegration({
   token: process.env.ROKID_SK,
-  realtimeSk: process.env.AIUI_REALTIME_SK,
   accessToken: process.env.ACCOUNT_ACCESS_TOKEN,
   aiuiEndpoint: process.env.AIUI_ENDPOINT,
 })
 ```
+
+For real-time messaging alone, use `new CloudIntegration({ realtimeSk: process.env.AIUI_REALTIME_SK })`. The SDK uses the agent's developer SK to sign sends, unread retrieval and WebSocket handshakes.
 
 Configure only the credentials required by the methods you call. Store credentials in server-side environment variables or a secret manager, and never include them in AIUI page code, client bundles, source control, or logs.
 

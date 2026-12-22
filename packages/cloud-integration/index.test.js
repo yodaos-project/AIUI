@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import {
   CloudIntegration,
@@ -72,6 +73,9 @@ test('validates required fields', async () => {
   await assert.rejects(notificationClient.sendNotification(), CloudIntegrationValidationError)
   await assert.rejects(accountClient.getToken(), CloudIntegrationValidationError)
   await assert.rejects(accountClient.saveTemporaryMessage(), CloudIntegrationValidationError)
+  const messages = accountClient.connectMessages({ accountId: 'account', agentId: 'agent' })
+  await assert.rejects(messages.send({ messageId: 'id', message: 'text' }), /realtimeSk/)
+  await assert.rejects(messages.pullUnread(), /realtimeSk/)
 })
 
 test('gets the account token as an opaque string', async () => {
@@ -93,6 +97,7 @@ test('caches an AIUI message with the expected request', async () => {
   const client = new CloudIntegration({
     accessToken: 'account-secret',
     aiuiEndpoint: 'https://aiui.example',
+    realtimeSk: randomUUID(),
     fetch: mockFetch(payload, captured),
   })
   const data = {
@@ -103,6 +108,7 @@ test('caches an AIUI message with the expected request', async () => {
   assert.deepEqual(await client.saveTemporaryMessage('agent-1', '/pages/agent/message', data), payload)
   assert.equal(captured.url, 'https://aiui.example/metis/openApi/v1/cacheAIUIMessage')
   assert.equal(captured.request.headers.access_token, 'account-secret')
+  assert.equal(captured.request.headers.sign, undefined)
   assert.deepEqual(JSON.parse(captured.request.body), {
     agentId: 'agent-1',
     path: '/pages/agent/message',

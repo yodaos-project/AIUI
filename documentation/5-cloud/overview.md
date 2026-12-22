@@ -6,7 +6,7 @@ AIUI Cloud 为第三方系统提供连接 Rokid 云服务和 Glasses 设备的�
 
 可以在 Node.js 服务中使用 `@yodaos-pkg/cloud-integration`，也可以在其他服务端环境直接调用 HTTPS 接口。实时接收需要支持设置握手请求头的 WebSocket 客户端。
 
-账号查询和消息暂存使用 `accessToken`，实时消息签名使用 `realtimeSk`，眼镜通知使用 `token`。在实时消息接口中，仅发送操作可以显式选择 `accessToken` 代替签名。
+两种方式遵循相同的接口契约。账号接口使用 `access_token`，通知下发使用 Rokid 账号 SK；它们是不同的服务端凭据，不应混用。
 
 ## 安装 npm 包
 
@@ -16,16 +16,19 @@ AIUI Cloud 为第三方系统提供连接 Rokid 云服务和 Glasses 设备的�
 npm install @yodaos-pkg/cloud-integration
 ```
 
+以下配置适用于账号查询、消息暂存和眼镜通知。
+
 ```js
 import { CloudIntegration } from '@yodaos-pkg/cloud-integration'
 
 const cloud = new CloudIntegration({
   token: process.env.ROKID_SK,
-  realtimeSk: process.env.AIUI_REALTIME_SK,
   accessToken: process.env.ACCOUNT_ACCESS_TOKEN,
   aiuiEndpoint: process.env.AIUI_ENDPOINT,
 })
 ```
+
+如果只使用实时消息，可用 `new CloudIntegration({ realtimeSk: process.env.AIUI_REALTIME_SK })` 创建客户端。SDK 使用智能体的开发者 SK 为消息发送、离线补收和 WebSocket 握手签名。
 
 只需要配置实际调用的方法所需的凭据。SK 和账号认证信息都是敏感凭据，请将它们保存在服务端环境变量或密钥管理服务中，不要写入 AIUI 页面代码、客户端包、源码仓库或日志。
 

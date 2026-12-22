@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { EventEmitter, once } from 'node:events'
 import test from 'node:test'
 import WebSocket, { WebSocketServer } from 'ws'
@@ -9,7 +9,7 @@ const recipient = { accountId: 'user +&/', agentId: 'agent-1' }
 const input = { messageId: 'id-1', message: '任务完成 ✓' }
 const frame = { ...recipient, ...input, timestamp: 1700000000000 }
 const subscription = { ...recipient, client: 'receiver + 测试', onError: assert.fail }
-const realtimeSk = 'fixture-only'
+const realtimeSk = randomUUID()
 const accepted = { code: 0, data: true }
 const base = 'https://rcs.rokid.com/metis/openservice/ws/'
 
@@ -47,7 +47,7 @@ test('a bound message object sends and pulls by HTTPS without a receiver', async
 test('send signs only transmitted values, including explicit expiration and UTF-8 text', async () => {
   const requests = []
   const cloud = new CloudIntegration({
-    realtimeSk, token: 'notification', accessToken: 'account',
+    realtimeSk,
     endpoint: 'https://example.test/notify', aiuiEndpoint: 'https://example.test/',
     fetch: async (url, options) => {
       requests.push({ url, ...options })
@@ -70,62 +70,59 @@ test('send signs only transmitted values, including explicit expiration and UTF-
   assert.equal(requests.length, 3)
 })
 
-test('messaging credentials coexist with the original notification and cache settings', async () => {
-  const requests = []
+test('signed sends accept the maximum message ID and text lengths', async () => {
+  let request
   const cloud = new CloudIntegration({
-    token: 'notification', accessToken: 'account', realtimeSk, aiuiEndpoint: 'https://example.test',
-    fetch: async (url, { headers }) => {
-      requests.push({ url, headers })
-      return Response.json({ code: 1, data: { success: true } })
-    },
-  })
-  await cloud.sendNotification({
-    accountId: recipient.accountId, messageId: input.messageId, message: { agentId: recipient.agentId, content: input.message },
-  })
-  await cloud.saveTemporaryMessage(recipient.agentId, '/page', { customData: 'example', content: input.message })
-  assert.deepEqual(requests, [
-    {
-      url: 'https://rcs.rokid.com/metis/callback/message',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer notification' },
-    },
-    {
-      url: 'https://example.test/metis/openApi/v1/cacheAIUIMessage',
-      headers: { 'Content-Type': 'application/json', access_token: 'account' },
-    },
-  ])
-})
-
-test('only explicit token mode sends the account credential, only on send', async () => {
-  const requests = []
-  const cloud = new CloudIntegration({
-    token: 'notification', accessToken: 'account',
+    realtimeSk,
     fetch: async (_, options) => {
-      requests.push(options)
+      request = options
       return Response.json(accepted)
     },
-    WebSocket: class { constructor() { assert.fail('unexpected WebSocket') } },
+  })
+  const max = { messageId: 'i'.repeat(32), message: '文'.repeat(1024) }
+  await cloud.connectMessages(recipient).send(max)
+  assert.deepEqual(JSON.parse(request.body), { ...recipient, ...max })
+  assert.ok(request.headers.sign === expectedSign(recipient.accountId, recipient.agentId, max.message, max.messageId))
+})
+
+test('send rejects an explicit auth option before making any request', async () => {
+  let requests = 0
+  const cloud = new CloudIntegration({
+    realtimeSk,
+    fetch: async () => {
+      requests++
+      return Response.json(accepted)
+    },
+  })
+  const messages = cloud.connectMessages(recipient)
+  for (const auth of ['sign', 'unsupported', null, undefined]) {
+    await assert.rejects(messages.send({ ...input, auth }), CloudIntegrationValidationError)
+  }
+  assert.equal(requests, 0)
+})
+
+test('a notification credential cannot sign messaging requests or handshakes', async () => {
+  const cloud = new CloudIntegration({
+    token: randomUUID(),
+    fetch: assert.fail,
+    WebSocket: class { constructor() { assert.fail() } },
   })
   const messages = cloud.connectMessages(subscription)
-  const max = { messageId: 'i'.repeat(32), message: '文'.repeat(1024) }
-  await messages.send({ ...max, auth: 'access_token' })
-  assert.deepEqual(JSON.parse(requests[0].body), { ...recipient, ...max })
-  assert.deepEqual(requests[0].headers, { 'Content-Type': 'application/json', access_token: 'account' })
   await assert.rejects(messages.send(input), /realtimeSk/)
   await assert.rejects(messages.pullUnread(), /realtimeSk/)
   messages.onMessage(assert.fail)
   await assert.rejects(messages.open(), /realtimeSk/)
   await messages.close()
-  assert.equal(requests.length, 1)
 })
 
 test('validates fields and credentials before opening a transport', async () => {
   const cloud = new CloudIntegration({ realtimeSk, fetch: assert.fail, WebSocket: class { constructor() { assert.fail() } } })
   assert.throws(() => new CloudIntegration({ realtimeSk: '' }), CloudIntegrationValidationError)
   const messages = cloud.connectMessages(subscription)
+  await assert.rejects(messages.send(null), CloudIntegrationValidationError)
   for (const patch of [
     { messageId: '' }, { messageId: 'x'.repeat(33) }, { message: 'x'.repeat(1025) },
     { message: {} }, { message: '' },
-    { auth: 'token' }, { auth: 'access_token' },
     ...[0, 8, 1.5, '1', null, false].map(expiration => ({ expiration })),
   ]) {
     await assert.rejects(messages.send({ ...input, ...patch }), CloudIntegrationValidationError)
@@ -141,7 +138,7 @@ test('validates fields and credentials before opening a transport', async () => 
     await assert.rejects(receiver.open(), CloudIntegrationValidationError)
     await receiver.close()
   }
-  await assert.rejects(cloud.getToken(), /accessToken/)
+  await assert.rejects(cloud.getToken(), CloudIntegrationValidationError)
   await assert.rejects(cloud.sendNotification({}), /token/)
 })
 
@@ -150,7 +147,7 @@ test('pullUnread signs the two IDs and returns the full envelope, including an e
     const payload = { code: 0, data, uuid: 'request' }
     let request
     const cloud = new CloudIntegration({
-      realtimeSk, accessToken: 'account',
+      realtimeSk,
       fetch: async (url, options) => {
         request = { url, ...options }
         return Response.json(payload)
@@ -223,7 +220,6 @@ test('a real ws client receives online frames and closure on loopback without pu
   assert.equal(target.pathname, '/metis/openservice/ws/message')
   assert.deepEqual([...target.searchParams], Object.entries({ ...recipient, client: subscription.client }))
   assert.ok(request.headers.sign === expectedSign(recipient.accountId, recipient.agentId, subscription.client))
-  assert.equal(request.headers.access_token, undefined)
   assert.equal(request.headers.authorization, undefined)
   for (const raw of ['sensitive', JSON.stringify({ ...frame, agentId: 'other' })]) {
     const invalid = once(events, 'invalid')

@@ -108,8 +108,8 @@ export class CloudIntegration {
   /**
    * @param {object} options Client configuration.
    * @param {string} [options.token] Rokid account SK used by {@link sendNotification}.
-   * @param {string} [options.accessToken] Account credential for account services or explicit token-based sending.
-   * @param {string} [options.realtimeSk] Developer SK for signed messaging requests.
+   * @param {string} [options.accessToken] Account credential used by {@link getToken} and {@link saveTemporaryMessage}.
+   * @param {string} [options.realtimeSk] Developer SK required for all real-time messaging operations.
    * @param {typeof WebSocket} [options.WebSocket] Node ws-compatible constructor for tests.
    * @param {string} [options.endpoint=DEFAULT_ENDPOINT] Complete notification endpoint URL.
    * @param {string} [options.aiuiEndpoint] AIUI service origin for account and cache requests.
@@ -165,7 +165,7 @@ export class CloudIntegration {
       throw new CloudIntegrationValidationError('onError must be a function')
     }
     return new MessageClient({ accountId, agentId }, {
-      client, onError, realtimeSk: this.#realtimeSk, accessToken: this.accessToken,
+      client, onError, realtimeSk: this.#realtimeSk,
       WebSocket: this.#WebSocket, fetch: this.fetch,
     })
   }
@@ -396,10 +396,16 @@ class MessageClient {
    * @param {string} options.messageId Unique per agent, up to 32 characters.
    * @param {string} options.message Plain text, up to 1024 characters.
    * @param {number} [options.expiration] Unread lifetime in days (1–7). Omit for the service default.
-   * @param {'sign'|'access_token'} [options.auth='sign'] Explicitly select account token authentication for sending only.
    * @returns {Promise<MessagingResponse<true>>}
    */
-  async send({ messageId, message, expiration, auth = 'sign' } = {}) {
+  async send(options = {}) {
+    if (!options || typeof options !== 'object') {
+      throw new CloudIntegrationValidationError('message options must be an object')
+    }
+    if ('auth' in options) {
+      throw new CloudIntegrationValidationError('auth is not supported')
+    }
+    const { messageId, message, expiration } = options
     validateString(messageId, 'messageId')
     validateString(message, 'message')
     if ([...messageId].length > 32) {
@@ -415,12 +421,7 @@ class MessageClient {
       }
       body.expiration = expiration
     }
-    if (auth !== 'sign' && auth !== 'access_token') {
-      throw new CloudIntegrationValidationError('auth must be sign or access_token')
-    }
-    if (auth === 'access_token') validateString(this.#options.accessToken, 'accessToken')
-    const headers = auth === 'sign' ? this.#signedHeaders(body) : { access_token: this.#options.accessToken }
-    return this.#requestMessaging('sendMessage', body, headers, data => data === true)
+    return this.#requestMessaging('sendMessage', body, data => data === true)
   }
 
   /**
@@ -431,7 +432,7 @@ class MessageClient {
    */
   async pullUnread() {
     const body = this.#target
-    return this.#requestMessaging('pullUnread', body, this.#signedHeaders(body),
+    return this.#requestMessaging('pullUnread', body,
       data => Array.isArray(data) && data.every(item => isMessageFor(item, body)))
   }
 
@@ -577,7 +578,8 @@ class MessageClient {
     return { sign: createHash('md5').update(values, 'utf8').update(this.#options.realtimeSk, 'utf8').digest('hex') }
   }
 
-  async #requestMessaging(operation, body, headers, accepts) {
+  async #requestMessaging(operation, body, accepts) {
+    const headers = this.#signedHeaders(body)
     let response
     try {
       const { fetch } = this.#options

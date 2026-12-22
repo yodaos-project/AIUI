@@ -49,10 +49,14 @@ await cloud.sendNotification({
 For other server environments, use the HTTPS and WebSocket contracts in
 the relevant reference. Preserve the documented header and field names.
 
-Use `token` only for notifications, `accessToken` for account services and
-temporary storage, and `realtimeSk` for signed messaging. Only `messages.send()`
-supports explicitly selecting `accessToken` instead of a signature. Keep all
-credentials server-side. Never log credentials, signatures, or message content.
+The account `accessToken` and notification `token` (Rokid account SK) are
+different credentials. Keep both server-side in environment variables or a
+secret manager. Never copy either into page code, client bundles, source
+control, logs, or user-visible errors.
+
+Use a separate developer SK as `realtimeSk` for all real-time messaging.
+Sign sends, unread retrieval and WebSocket handshakes on the server.
+Never log credentials, signatures, or message content.
 
 For package signatures and current implementation details, read
 [`packages/cloud-integration/README.md`](../../packages/cloud-integration/README.md)

@@ -198,13 +198,11 @@ The SDK supplies both required nonempty ID strings in the request body. Success 
 
 ### Authenticate HTTPS requests and WebSocket handshakes
 
-Use HTTPS and WebSocket clients that support custom headers. By default, the SDK signs with the dedicated `realtimeSk` credential. It never substitutes the notification `token`. For direct requests, compute the header as follows.
+Use HTTPS and WebSocket clients that support custom headers. The SDK uses the agent's dedicated `realtimeSk` to sign every send request, unread retrieval and WebSocket handshake. For direct requests, compute the header as follows.
 
 1. For HTTPS, select only nonempty strings and numbers actually present in the body. Ignore empty strings, booleans, objects, arrays, and `null`. Omit an absent `expiration` from the calculation and include an explicit `1`. For WebSocket, use the original `accountId`, `agentId`, and `client` values before URL encoding.
 2. Sort by ascending field name and concatenate the values without separators, using decimal strings for numbers. For sends, the order is `accountId`, `agentId`, optional `expiration`, `message`, and `messageId`.
 3. Append the developer SK. Use a standard library to compute MD5 over the UTF-8 bytes of the combined string. Put the 32 lowercase hexadecimal digits in the `sign` request header. Never transmit the SK or log signatures or message content.
-
-Only the send operation accepts an `access_token` header in place of `sign`. To select this mode, configure `accessToken` and pass `auth: 'access_token'` to `messages.send()`. The SDK omits this option from the JSON body. Retrieval and WebSocket connections always require a signature.
 
 ### Handle real-time messaging errors
 

@@ -33,14 +33,16 @@ const response = await client.sendNotification({
 console.log(response.data.success)
 ```
 
-Configure only the credentials needed by your service. Use `token` for
-notifications, `accessToken` for account services and temporary storage, and
-`realtimeSk` for signed real-time messaging.
+The notification SK and the AIUI account access token are separate
+credentials. Configure only the credentials and endpoints needed by the
+methods your service calls.
 
 ## Real-time messaging
 
-Available from version 1.2.0. On the sending server, generate an ID for
-each new update and keep it for retries.
+Available from version 1.2.0. Configure the agent's developer SK as
+`realtimeSk` on your server. The SDK signs every send, unread retrieval
+and WebSocket handshake with this key. Generate a new message ID for
+each update and keep it for retries.
 
 ```js
 import { randomUUID } from 'node:crypto'
@@ -126,8 +128,7 @@ await client.sendNotification({
 - `options.token` (`string`, optional): Rokid account SK used as the Bearer
   token by `sendNotification()`.
 - `options.accessToken` (`string`, optional): Account-center credential sent in
-  the `access_token` header by `getToken()`, `saveTemporaryMessage()` and
-  explicitly selected token-based `messages.send()` requests.
+  the `access_token` header by `getToken()` and `saveTemporaryMessage()`.
 - `options.realtimeSk` (optional string) is the developer SK for the sending
   agent. The SDK never falls back to the notification credential.
 - `options.WebSocket` (optional constructor) accepts a Node `ws`-compatible
@@ -148,13 +149,11 @@ for every operation. Creation, sending and unread retrieval never open a
 WebSocket. For live reception, also pass a nonempty client identifier
 `client` and an error callback `onError(error)`.
 
-### `messages.send({ messageId, message, expiration, auth })`
+### `messages.send({ messageId, message, expiration })`
 
 Pass a unique `messageId` (up to 32 characters) and nonempty plain text in
 `message` (up to 1024 characters). Optional `expiration` is an integer from
-1 to 7 days and defaults to 1 on the service. The default `auth: 'sign'`
-uses `realtimeSk`. To use the account credential for this operation alone,
-configure `accessToken` and pass `auth: 'access_token'` to this method.
+1 to 7 days and defaults to 1 on the service.
 
 The HTTPS request resolves with the full response on `code === 0` and
 `data === true`. This confirms acceptance, including duplicates. The service
