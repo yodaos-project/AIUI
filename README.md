@@ -55,7 +55,7 @@ Try the [counter task](./bench/tasks/create/002-create-counter/) in your starter
 
 > Turn the home page into a counter. Start at zero. Add an Increment button and a Reset button. Show the current count after each tap.
 
-For cloud features, use [`aiui-cloud-apis`](./skills/aiui-cloud-apis/SKILL.md) to call APIs from your agent and [`aiui-cloud-integration`](./skills/aiui-cloud-integration/SKILL.md) to send notifications from your server.
+For cloud features, use [`aiui-cloud-apis`](./skills/aiui-cloud-apis/SKILL.md) to call APIs from your agent and [`aiui-cloud-integration`](./skills/aiui-cloud-integration/SKILL.md) for server-side messaging and notifications.
 
 ## Explore
 
@@ -65,7 +65,7 @@ For cloud features, use [`aiui-cloud-apis`](./skills/aiui-cloud-apis/SKILL.md) t
 | [Samples](./samples/) | [Capabilities showcase](./samples/capabilities/), [gyroscope](./samples/gyroscope-test/), [device info](./samples/navigator-info/), [scanner](./samples/scanner/), [text-to-speech](./samples/tts/), [realtime voice](./samples/realtime-voice-intelligence/), and [WebAssembly NES emulator](./samples/nes/). |
 | [Design system](./design/) | Compare the [monochrome](./design/monochrome/preview-green.html) and [full-color](./design/fullcolor/preview-color.html) previews. |
 | [Project scaffolding](./packages/create-aiui-agent/) | Explore the [starter template](./packages/create-aiui-agent/template/) used by `npm create`. |
-| [Cloud integration](./packages/cloud-integration/) | Send notifications to Rokid Glasses from a Node.js server. |
+| [Cloud integration](./packages/cloud-integration/) | [Send and receive real-time messages](./documentation/5-cloud/messaging.en-US.md#real-time-messaging), [store temporary messages](./documentation/5-cloud/messaging.en-US.md#temporary-message-storage), and notify Glasses users from Node.js. |
 | [Coding skills](./skills/) | Find instructions and references for your AI coding assistant. |
 | [Benchmark](./bench/README.md) | Browse the [task catalog](./bench/README.md#current-tasks), grade a solution, or compare models. |
 

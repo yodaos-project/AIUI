@@ -1,7 +1,7 @@
 # @yodaos-pkg/cloud-integration
 
-Use server-side AIUI account services and send agent notifications to Rokid
-Glasses users through Rokid cloud APIs.
+Use AIUI account services, store temporary messages, send and receive real-time
+updates, and deliver notifications to Rokid Glasses users from your server.
 
 ## Installation
 
@@ -11,9 +11,10 @@ npm install @yodaos-pkg/cloud-integration
 
 ## Usage
 
-The package requires Node.js 20 or later and uses the built-in `fetch` API.
+Use Node.js 20 or later. The SDK uses built-in `fetch` for HTTPS and `ws` for WebSocket connections.
 
 ```js
+import { randomUUID } from 'node:crypto'
 import { CloudIntegration } from '@yodaos-pkg/cloud-integration'
 
 const client = new CloudIntegration({
@@ -21,10 +22,10 @@ const client = new CloudIntegration({
 })
 
 const response = await client.sendNotification({
-  messageId: '1776425100446',
-  accountId: 'B5EC1E268B134EBEA857BBA35CFC7C5C',
+  messageId: randomUUID().replaceAll('-', ''),
+  accountId: process.env.ROKID_ACCOUNT_ID,
   message: {
-    agentId: 'c57ea6a751af4610b64251c9cb367b44',
+    agentId: process.env.AIUI_AGENT_ID,
     content: '咋说？',
   },
 })
@@ -35,6 +36,37 @@ console.log(response.data.success)
 The notification SK and the AIUI account access token are separate
 credentials. Configure only the credentials and endpoints needed by the
 methods your service calls.
+
+## Real-time messaging
+
+Available from version 1.2.0. Configure the agent's developer SK as
+`realtimeSk` on your server. The SDK signs every send, unread retrieval
+and WebSocket handshake with this key. Generate a new message ID for
+each update and keep it for retries.
+
+```js
+import { randomUUID } from 'node:crypto'
+import { CloudIntegration } from '@yodaos-pkg/cloud-integration'
+
+const cloud = new CloudIntegration({ realtimeSk: process.env.AIUI_REALTIME_SK })
+const messages = cloud.connectMessages({
+  accountId: process.env.ROKID_ACCOUNT_ID,
+  agentId: process.env.AIUI_AGENT_ID,
+})
+const update = {
+  messageId: randomUUID().replaceAll('-', ''),
+  message: 'Task complete',
+}
+await messages.send(update)
+```
+
+This sender uses HTTPS only. For live delivery, provide `client` and
+`onError` when calling `cloud.connectMessages()`. Register a handler with
+`messages.onMessage(handler)`, then `await messages.open()` before sending.
+For offline recovery, send a separate update with all receivers disconnected
+and call `messages.pullUnread()` without opening a socket. See the
+[Node.js walkthrough and wire formats](https://github.com/yodaos-project/AIUI/blob/main/documentation/5-cloud/messaging.en-US.md#real-time-messaging)
+for both examples.
 
 ## Account token
 
@@ -51,7 +83,7 @@ const aiui = new CloudIntegration({
 const accountInformation = await aiui.getToken()
 ```
 
-## AIUI message cache
+## Temporary message storage
 
 ```js
 await aiui.saveTemporaryMessage('agent-id', '/pages/agent/message', {
@@ -71,10 +103,10 @@ the user selects the notification:
 
 ```js
 await client.sendNotification({
-  messageId: '1776425100446',
-  accountId: 'B5EC1E268B134EBEA857BBA35CFC7C5C',
+  messageId: randomUUID().replaceAll('-', ''),
+  accountId: process.env.ROKID_ACCOUNT_ID,
   message: {
-    agentId: 'c57ea6a751af4610b64251c9cb367b44',
+    agentId: process.env.AIUI_AGENT_ID,
     content: '查看穿搭建议',
     tool: {
       name: 'pages/cloth/index',
@@ -97,13 +129,68 @@ await client.sendNotification({
   token by `sendNotification()`.
 - `options.accessToken` (`string`, optional): Account-center credential sent in
   the `access_token` header by `getToken()` and `saveTemporaryMessage()`.
-- `options.endpoint` (`string`, optional): Custom API endpoint. Defaults to
+- `options.realtimeSk` (optional string) is the developer SK for the sending
+  agent. The SDK never falls back to the notification credential.
+- `options.WebSocket` (optional constructor) accepts a Node `ws`-compatible
+  client for tests. It must support custom handshake headers.
+- `options.endpoint` (`string`, optional): Custom notification endpoint. Defaults to
   `https://rcs.rokid.com/metis/callback/message`.
 - `options.aiuiEndpoint` (`string`, optional): AIUI service origin, such as
   `https://<aiui-host>`. Required by the account and cache methods because the
   protocol does not define one universal host.
 - `options.fetch` (`Function`, optional): Fetch implementation, primarily
   useful for tests or custom runtimes.
+
+### `cloud.connectMessages({ accountId, agentId, client, onError })`
+
+Returns a message object synchronously. Pass nonempty strings for the
+recipient `accountId` and sending `agentId` once. The object uses those IDs
+for every operation. Creation, sending and unread retrieval never open a
+WebSocket. For live reception, also pass a nonempty client identifier
+`client` and an error callback `onError(error)`.
+
+### `messages.send({ messageId, message, expiration })`
+
+Pass a unique `messageId` (up to 32 characters) and nonempty plain text in
+`message` (up to 1024 characters). Optional `expiration` is an integer from
+1 to 7 days and defaults to 1 on the service.
+
+The HTTPS request resolves with the full response on `code === 0` and
+`data === true`. This confirms acceptance, including duplicates. The service
+permanently deduplicates by agent and message ID, even across recipients.
+
+### `messages.onMessage(handler)` and `messages.open()`
+
+Register a handler before calling `await messages.open()`. The handler receives
+`{ messageId, accountId, agentId, timestamp, message }` with a millisecond
+timestamp. Registering the same function again returns the same unsubscribe
+function. Calling it removes the handler. Removing the last handler closes
+a pending or active connection to avoid consuming messages without a listener.
+
+`open()` requires `realtimeSk`, `client`, `onError` and at least one handler.
+It sends `sign` as a WSS handshake header and resolves when the receiver is
+ready. Repeated calls share the same connection. A separate connection with
+the same account, agent and client replaces the previous one. A failed
+handshake rejects `open()`. After opening, transport errors, invalid frames
+and handler failures go to `onError`. If `onError` fails, the receiver closes.
+
+### `messages.close()` and `messages.closed`
+
+`await messages.close()` stops live reception and clears handlers. The
+`messages.closed` promise resolves with the close code or `undefined` if no
+socket was created. After closing or a failed handshake, use a new object
+to reconnect. HTTPS operations remain available on the original object.
+
+### `messages.pullUnread()`
+
+Requires `realtimeSk`. Returns the full HTTPS response on `code === 0`
+with an array of message frames in `data`. Delivery to any connected receiver
+marks a message read. The service keeps at most five unread messages per
+account, dropping the oldest first. Pulling consumes the entire returned batch.
+
+For messaging requests, invalid input raises `CloudIntegrationValidationError`.
+Transport, parsing, HTTP or business failures raise `CloudIntegrationError`.
+Check `error.response?.status` and `error.payload?.code` when available.
 
 ### `client.sendNotification(options)`
 
@@ -135,5 +222,5 @@ The endpoint is available only to system agents. It requires
 Calls `POST /metis/openApi/v1/cacheAIUIMessage` and resolves with the common
 response only when `code === 1`. It requires `accessToken` and `aiuiEndpoint`.
 
-Keep both credentials private and provide them through a secret manager or
-server-side environment variables. Never log either credential.
+Use a secret manager or server-side environment variables. Never expose
+credentials in client code or log credentials, signatures, or message content.

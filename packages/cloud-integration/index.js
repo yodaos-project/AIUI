@@ -1,5 +1,10 @@
+import { createHash } from 'node:crypto'
+import WebSocket from 'ws'
+
 /** Default endpoint used by {@link CloudIntegration.sendNotification}. */
 const DEFAULT_ENDPOINT = 'https://rcs.rokid.com/metis/callback/message'
+
+const MESSAGING_URL = 'https://rcs.rokid.com/metis/openservice/ws/'
 
 /** Path used by {@link CloudIntegration.getToken} relative to `aiuiEndpoint`. */
 const GET_TOKEN_PATH = '/account/v1/token'
@@ -33,7 +38,7 @@ const CACHE_MESSAGE_PATH = '/metis/openApi/v1/cacheAIUIMessage'
  */
 
 /**
- * Common envelope returned by AIUI cloud services.
+ * Common envelope returned by the message cache and notifications.
  *
  * @typedef {object} CommonResponse
  * @property {number} code Business status code. A value of `1` indicates success.
@@ -44,10 +49,24 @@ const CACHE_MESSAGE_PATH = '/metis/openApi/v1/cacheAIUIMessage'
  */
 
 /**
+ * @typedef {object} RealtimeMessage
+ * @property {string} messageId Sender-generated ID scoped to the agent.
+ * @property {string} accountId Recipient account.
+ * @property {string} agentId Sending agent.
+ * @property {number} timestamp Unix time in milliseconds.
+ * @property {string} message Plain text.
+ */
+
+/**
+ * @template T
+ * @typedef {Omit<CommonResponse, 'code' | 'data'> & {code: 0, data: T}} MessagingResponse
+ */
+
+/**
  * Error raised for transport, HTTP, response parsing, or cloud business failures.
  *
  * The originating {@link Response} and parsed payload are retained when
- * available so callers can inspect status information and request UUIDs.
+ * available. Real-time messaging limits failure payloads to the numeric code.
  * Credentials are never included in the generated error message.
  */
 export class CloudIntegrationError extends Error {
@@ -76,28 +95,39 @@ export class CloudIntegrationValidationError extends CloudIntegrationError {
 }
 
 /**
- * Server-side client for AIUI account services and Rokid Glasses notifications.
+ * Server-side client for AIUI account services, messaging and Glasses notifications.
  *
  * Account services use `accessToken` in the `access_token` header. Notification
- * delivery uses the separate Rokid account SK supplied as `token`. Configure
- * only the credentials required by the methods the application calls, and keep
- * both credentials in server-side environment variables or a secret manager.
+ * delivery uses the Rokid account SK supplied as `token`. Signed messages
+ * require a separate developer credential, `realtimeSk`.
  */
 export class CloudIntegration {
+  #realtimeSk
+  #WebSocket
+
   /**
    * @param {object} options Client configuration.
    * @param {string} [options.token] Rokid account SK used by {@link sendNotification}.
    * @param {string} [options.accessToken] Account credential used by {@link getToken} and {@link saveTemporaryMessage}.
+   * @param {string} [options.realtimeSk] Developer SK required for all real-time messaging operations.
+   * @param {typeof WebSocket} [options.WebSocket] Node ws-compatible constructor for tests.
    * @param {string} [options.endpoint=DEFAULT_ENDPOINT] Complete notification endpoint URL.
    * @param {string} [options.aiuiEndpoint] AIUI service origin for account and cache requests.
    * @param {typeof globalThis.fetch} [options.fetch=globalThis.fetch] Fetch implementation, primarily for tests or custom runtimes.
-   * @throws {CloudIntegrationValidationError} If neither credential is supplied or an option has an invalid type.
+   * @throws {CloudIntegrationValidationError} If no credential is supplied or an option has an invalid type.
    */
-  constructor({ token, accessToken, endpoint = DEFAULT_ENDPOINT, aiuiEndpoint, fetch = globalThis.fetch } = {}) {
+  constructor({
+    token, accessToken, realtimeSk, endpoint = DEFAULT_ENDPOINT, aiuiEndpoint,
+    fetch = globalThis.fetch, WebSocket: Socket = WebSocket,
+  } = {}) {
     validateOptionalString(token, 'token')
     validateOptionalString(accessToken, 'accessToken')
-    if (token === undefined && accessToken === undefined) {
-      throw new CloudIntegrationValidationError('token or accessToken is required')
+    validateOptionalString(realtimeSk, 'realtimeSk')
+    if (token === undefined && accessToken === undefined && realtimeSk === undefined) {
+      throw new CloudIntegrationValidationError('token, accessToken or realtimeSk is required')
+    }
+    if (typeof Socket !== 'function') {
+      throw new CloudIntegrationValidationError('WebSocket must be a constructor')
     }
     if (typeof endpoint !== 'string' || endpoint.length === 0) {
       throw new CloudIntegrationValidationError('endpoint must be a non-empty string')
@@ -109,9 +139,35 @@ export class CloudIntegration {
 
     this.token = token
     this.accessToken = accessToken
+    this.#realtimeSk = realtimeSk
+    this.#WebSocket = Socket
     this.endpoint = endpoint
     this.aiuiEndpoint = aiuiEndpoint
     this.fetch = fetch
+  }
+
+  /**
+   * Binds messaging to one account and agent without opening a socket.
+   * Register a handler and await messages.open() for live delivery.
+   *
+   * @param {object} options
+   * @param {string} options.accountId Recipient account.
+   * @param {string} options.agentId Sending agent.
+   * @param {string} [options.client] Client ID required for live delivery.
+   * @param {(error: CloudIntegrationError) => void} [options.onError] Required for live delivery.
+   * @returns {MessageClient}
+   */
+  connectMessages({ accountId, agentId, client, onError } = {}) {
+    validateString(accountId, 'accountId')
+    validateString(agentId, 'agentId')
+    validateOptionalString(client, 'client')
+    if (onError !== undefined && typeof onError !== 'function') {
+      throw new CloudIntegrationValidationError('onError must be a function')
+    }
+    return new MessageClient({ accountId, agentId }, {
+      client, onError, realtimeSk: this.#realtimeSk,
+      WebSocket: this.#WebSocket, fetch: this.fetch,
+    })
   }
 
   /**
@@ -312,6 +368,255 @@ export class CloudIntegration {
     }
     return response
   }
+}
+
+/** One HTTP destination with an optional, single-use WebSocket receiver. */
+class MessageClient {
+  #target
+  #options
+  #handlers = new Map()
+  #socket
+  #ready
+  #stopped = false
+  #resolveClosed
+
+  /** @readonly @type {Promise<number | undefined>} Close code, or undefined if no socket was created. */
+  closed = new Promise(resolve => { this.#resolveClosed = resolve })
+
+  constructor(target, options) {
+    this.#target = target
+    this.#options = options
+  }
+
+  /**
+   * Submits a text message. Acceptance includes idempotent retries and does
+   * not imply that a receiver is online.
+   *
+   * @param {object} options
+   * @param {string} options.messageId Unique per agent, up to 32 characters.
+   * @param {string} options.message Plain text, up to 1024 characters.
+   * @param {number} [options.expiration] Unread lifetime in days (1–7). Omit for the service default.
+   * @returns {Promise<MessagingResponse<true>>}
+   */
+  async send(options = {}) {
+    if (!options || typeof options !== 'object') {
+      throw new CloudIntegrationValidationError('message options must be an object')
+    }
+    if ('auth' in options) {
+      throw new CloudIntegrationValidationError('auth is not supported')
+    }
+    const { messageId, message, expiration } = options
+    validateString(messageId, 'messageId')
+    validateString(message, 'message')
+    if ([...messageId].length > 32) {
+      throw new CloudIntegrationValidationError('messageId must be at most 32 characters')
+    }
+    if ([...message].length > 1024) {
+      throw new CloudIntegrationValidationError('message must be at most 1024 characters')
+    }
+    const body = { ...this.#target, messageId, message }
+    if (expiration !== undefined) {
+      if (!Number.isInteger(expiration) || expiration < 1 || expiration > 7) {
+        throw new CloudIntegrationValidationError('expiration must be an integer from 1 to 7')
+      }
+      body.expiration = expiration
+    }
+    return this.#requestMessaging('sendMessage', body, data => data === true)
+  }
+
+  /**
+   * Consumes unread messages for one account and agent. Online deliveries
+   * are already read and cannot be replayed here.
+   *
+   * @returns {Promise<MessagingResponse<RealtimeMessage[]>>}
+   */
+  async pullUnread() {
+    const body = this.#target
+    return this.#requestMessaging('pullUnread', body,
+      data => Array.isArray(data) && data.every(item => isMessageFor(item, body)))
+  }
+
+  /**
+   * Registers a listener once per function. Removing the last listener also
+   * closes an active receiver so it cannot silently consume future messages.
+   *
+   * @param {(message: RealtimeMessage) => void} handler
+   * @returns {() => void} Idempotent unsubscribe function.
+   */
+  onMessage(handler) {
+    if (this.#stopped) throw new CloudIntegrationError('message receiver is closed')
+    if (typeof handler !== 'function') {
+      throw new CloudIntegrationValidationError('message handler must be a function')
+    }
+    if (this.#handlers.has(handler)) return this.#handlers.get(handler)
+    const unsubscribe = () => {
+      if (this.#handlers.get(handler) !== unsubscribe) return
+      this.#handlers.delete(handler)
+      if (this.#socket && !this.#handlers.size) this.close()
+    }
+    this.#handlers.set(handler, unsubscribe)
+    return unsubscribe
+  }
+
+  /**
+   * Opens the receive-only WebSocket after listeners are registered.
+   * Concurrent callers share the same handshake. A failed handshake rejects
+   * open(), while errors after opening are reported to onError.
+   *
+   * @returns {Promise<void>}
+   */
+  async open() {
+    if (this.#stopped) throw new CloudIntegrationError('message receiver is closed')
+    if (this.#ready) return this.#ready
+    const { client, onError, WebSocket: Socket } = this.#options
+    validateString(client, 'client')
+    if (!onError || !this.#handlers.size) {
+      throw new CloudIntegrationValidationError('onError and an onMessage listener are required')
+    }
+    const query = { ...this.#target, client }
+    const url = new URL('message', MESSAGING_URL)
+    url.protocol = 'wss:'
+    url.search = new URLSearchParams(query).toString()
+    const headers = this.#signedHeaders(query)
+    let socket
+    try {
+      socket = new Socket(url.href, { headers, handshakeTimeout: 10000 })
+    } catch {
+      this.#stop()
+      this.#resolveClosed()
+      throw new CloudIntegrationError('message connection failed')
+    }
+    this.#socket = socket
+    this.#ready = new Promise((resolve, reject) => {
+      let opened = false
+      const handleOpen = () => {
+        if (this.#stopped) return
+        opened = true
+        resolve()
+      }
+      const handleMessage = raw => {
+        if (opened && !this.#stopped) this.#receive(raw)
+      }
+      const handleClose = code => {
+        socket.off('open', handleOpen)
+        socket.off('message', handleMessage)
+        socket.off('error', handleError)
+        socket.off('close', handleClose)
+        this.#socket = undefined
+        this.#stop()
+        if (!opened) reject(new CloudIntegrationError('message connection failed'))
+        this.#resolveClosed(code)
+      }
+      const handleError = () => {
+        if (!opened) handleClose(1006)
+        else this.#report('message connection failed')
+      }
+      socket.once('open', handleOpen)
+      socket.on('message', handleMessage)
+      socket.on('error', handleError)
+      socket.once('close', handleClose)
+    })
+    return this.#ready
+  }
+
+  /**
+   * Stops live reception. HTTP operations remain available.
+   * @returns {Promise<number | undefined>} The same promise as closed.
+   */
+  close() {
+    if (!this.#stopped) {
+      this.#stop()
+      if (this.#socket) this.#socket.close(1000)
+      else this.#resolveClosed()
+    }
+    return this.closed
+  }
+
+  #stop() {
+    this.#stopped = true
+    this.#handlers.clear()
+    this.#options.onError = undefined
+  }
+
+  #receive(raw) {
+    let frame
+    try {
+      frame = JSON.parse(raw.toString())
+    } catch {
+      return this.#report('invalid message JSON')
+    }
+    if (!isMessageFor(frame, this.#target)) return this.#report('invalid message frame')
+    for (const handler of [...this.#handlers.keys()]) {
+      if (this.#handlers.has(handler)) this.#deliver(handler, frame)
+    }
+  }
+
+  async #deliver(handler, frame) {
+    try {
+      await handler(frame)
+    } catch {
+      this.#report('message handler failed')
+    }
+  }
+
+  async #report(message) {
+    const { onError } = this.#options
+    if (!onError) return
+    try {
+      await onError(new CloudIntegrationError(message))
+    } catch {
+      // A failing error handler cannot safely receive another error.
+      this.close()
+    }
+  }
+
+  // Callers construct only the allowed, non-empty scalar fields. In particular
+  // a default expiration must never be added before signing or serialization.
+  #signedHeaders(fields) {
+    validateString(this.#options.realtimeSk, 'realtimeSk')
+    const values = Object.keys(fields).sort().map(key => fields[key]).join('')
+    return { sign: createHash('md5').update(values, 'utf8').update(this.#options.realtimeSk, 'utf8').digest('hex') }
+  }
+
+  async #requestMessaging(operation, body, accepts) {
+    const headers = this.#signedHeaders(body)
+    let response
+    try {
+      const { fetch } = this.#options
+      response = await fetch(MESSAGING_URL + operation, {
+        method: 'POST',
+        redirect: 'error',
+        headers: { 'Content-Type': 'application/json', ...headers },
+        body: JSON.stringify(body),
+      })
+    } catch {
+      throw new CloudIntegrationError(`${operation} request failed`)
+    }
+    let payload
+    try {
+      payload = await response.json()
+    } catch {
+      throw new CloudIntegrationError(`${operation} returned HTTP ${response.status} without valid JSON`, { response })
+    }
+    if (!response.ok || payload?.code !== 0) {
+      const code = payload?.code
+      throw new CloudIntegrationError(`${operation} failed (HTTP ${response.status})`, {
+        response,
+        payload: Number.isInteger(code) ? { code } : undefined,
+      })
+    }
+    if (!accepts(payload.data)) {
+      throw new CloudIntegrationError(`${operation} returned invalid data`, { response, payload: { code: 0 } })
+    }
+    return payload
+  }
+}
+
+function isMessageFor(frame, { accountId, agentId }) {
+  return frame?.accountId === accountId && frame.agentId === agentId &&
+    typeof frame.messageId === 'string' && frame.messageId.length > 0 &&
+    typeof frame.message === 'string' && frame.message.length > 0 &&
+    Number.isFinite(frame.timestamp)
 }
 
 /**

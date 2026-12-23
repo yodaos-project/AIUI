@@ -10,7 +10,7 @@ AIUI Skills 为编码助手提供开发指引、API 参考和示例，帮助你�
 | [`aiui-debug`](https://github.com/yodaos-project/AIUI/blob/main/skills/aiui-debug/SKILL.md) | 无需真机即可检查 AIX 包结构、智能体名称、页面描述和输入参数。排查语音打开失败、打开旧版本以及页面、交互、存储、网络或媒体问题。 |
 | [`aiui-optimize`](https://github.com/yodaos-project/AIUI/blob/main/skills/aiui-optimize/SKILL.md) | 检查 `.aix` 包的实际体积和文件构成，优化发布内容及图片、音频资源，并验证重新打包后的大小。 |
 | [`aiui-cloud-apis`](https://github.com/yodaos-project/AIUI/blob/main/skills/aiui-cloud-apis/SKILL.md) | 在 AIUI 应用内通过内置 `open` 模块的 `createOpenAPI()` 调用云 API，例如读取账号资料、调用灵珠智能体或读取缓存消息。 |
-| [`aiui-cloud-integration`](https://github.com/yodaos-project/AIUI/blob/main/skills/aiui-cloud-integration/SKILL.md) | 在服务端通过 `@yodaos-pkg/cloud-integration` 或 HTTP 缓存一次性消息、发送 Rokid 眼镜通知，或配置点击通知后打开的 AIUI 页面。 |
+| [`aiui-cloud-integration`](https://github.com/yodaos-project/AIUI/blob/main/skills/aiui-cloud-integration/SKILL.md) | 在服务端使用 `@yodaos-pkg/cloud-integration` 暂存消息、[实时推送和补收消息](../5-cloud/messaging.md#实时消息推送)，或发送可跳转到页面的眼镜通知。 |
 
 ## 安装和使用
 
