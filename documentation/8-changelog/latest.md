@@ -222,7 +222,7 @@ if (CSS.supports('display', 'grid')) {
 - **请求支持超时和取消。**用 `AbortSignal.timeout()` 设置等待时限，用 `AbortSignal.any()` 合并多个取消条件，也可用 `AbortSignal.abort()` 创建已取消的信号。`FormData` 保留传入的 `File` 对象，遍历表单时按需读取条目。详见 [HTTPS](/AIUI/api/network-https)。
 - **WebSocket 发送与关闭。**可以直接发送类型化数组或 `DataView` 的切片。连接关闭时会报告关闭码、原因和是否正常关闭。详见 [WebSocket](/AIUI/api/network-websocket)。
 - **开放服务初始化错误。**等待 `createOpenAPI()` 时，如果获取服务清单或请求头失败，会抛出带数字 `code` 的 `OpenServiceError`。已有代码可以改用 `error.name` 和 `error.code` 判断原因，用 `error.message` 显示提示。详见 [Open Services](/AIUI/api/open-services)。
-- **媒体接口。**包内 `.mp4` 可作为 `Blob` 导入。用 `navigator.audioSession` 可以监听播放或录制中断。`wx.speech.startRecognition()` 返回 `undefined`，识别结果通过 `success` 回调接收。
+- **媒体接口。**包内 `.mp4` 可作为 `Blob` 导入。`wx.speech.startRecognition()` 返回 `undefined`，识别结果通过 `success` 回调接收。
 - **样式与组件。**新增字间距、`font` 简写、字号关键字、`hwb()` 颜色和动画暂停控制。WXSS 支持 `:is()`、`:where()`、`:nth-last-child()` 和属性比较等选择器、逗号分隔或按视口宽高比匹配的媒体查询，以及 `place-items` 和 `place-self`。修复了选择器优先级、命名插槽、开关样式和饼图外侧数值标签的格式。
 - **Canvas 和页面交互。**无效的 `setLineDash()` 参数会保留原有虚线样式，Canvas 卸载后的迟到绘制调用也能安全处理。页面事件回调保留所属页面的上下文，空查询参数与省略查询参数会按同一路由识别。
 - **脚本与调试。**`Entity.matches()` 和 `Entity.closest()` 可用于匹配和查找页面元素。新增 `CustomEvent`、可修改的 `DOMRect` 和 `console.assert()`。定时器可以向回调传参，`URLSearchParams.size` 可以查询参数条数。Base64 编解码和未处理的 Promise 拒绝报告也得到改进，用 `PerformanceObserver` 可以收集性能标记与耗时记录。
