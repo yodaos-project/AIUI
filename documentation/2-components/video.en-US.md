@@ -16,6 +16,39 @@
 ></video>
 ```
 
+## Play Bundled Video
+
+Use a typed video import to pass a playback source string directly to `<video src>`:
+
+```javascript
+import clip from '../assets/clip.mp4' with { type: 'video', progressive: 'prefer' };
+import clipBlob from '../assets/clip.mp4'; // ordinary import: Blob
+
+console.log(clipBlob instanceof Blob); // true
+
+export default {
+  data: { clip },
+};
+```
+
+```xml
+<video src="{{clip}}" preload="metadata"></video>
+```
+
+The default export of `with { type: 'video' }` is a playback source string that can be assigned directly to `<video src>`, both in source preview and after packaging.
+
+The ordinary `clipBlob` import remains a `Blob` and is not directly assignable to the string `src`. `progressive: 'prefer'` is an optional hint for packaged playback optimization; pass the default export directly to `src` either way.
+
+In TypeScript, when a string is required, use `String()` on the typed default export or the named `path` export.
+
+```ts
+import clip from '../assets/clip.mp4' with { type: 'video' };
+
+export default {
+  data: { clipSrc: String(clip) }, // bind to <video src>
+};
+```
+
 ## Preview live camera video
 
 Declare `CAMERA` in `app.json`. Bind a button to `startPreview` and use the stream's object URL as the video source:
@@ -62,7 +95,7 @@ Use WXSS `object-fit` and `object-position` to control how inline frames and pos
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `src` | String | `""` | Video resource URL. |
+| `src` | String | `""` | Video resource URL or path. Accepts relative paths, application-root paths, HTTP/HTTPS URLs, and playback source strings from `type: 'video'` imports. |
 | `poster` | String | `""` | Image shown before video frames are available. |
 | `autoplay` | Boolean | `false` | Whether playback starts automatically. |
 | `loop` | Boolean | `false` | Whether playback loops. |
@@ -80,4 +113,4 @@ Wireframe mode also supports `wireframe-threshold`, `wireframe-thickness`, `wire
 
 Use `bind<event>` or `catch<event>` for `loadstart`, `loadedmetadata`, `canplay`, `play`, `playing`, `pause`, `waiting`, `stalled`, `seeking`, `seeked`, `timeupdate`, `ended`, `volumechange`, `ratechange`, and `error`. `timeupdate` returns `{ currentTime }`; `error` returns `{ message }`.
 
-See [Assets](/AIUI/framework/open-agent-format-assets) for local paths, network URLs, and object URL support.
+See [Assets](/AIUI/framework/open-agent-format-assets) for local paths, network URLs, and object URL support. See [Modules](/AIUI/framework/open-agent-format-module) for typed imports and TypeScript notes.

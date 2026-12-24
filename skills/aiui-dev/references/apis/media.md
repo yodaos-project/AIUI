@@ -34,11 +34,35 @@ This file documents the verified media playback, capture, recording, and library
 
 - `AudioPlayer` is the general-purpose playback API for full audio files and streaming audio data.
 - Assigning `currentTime` performs a real seek in seconds. Observe seek completion events when UI work depends on it; seekable streaming ranges depend on the player/source.
-- For file playback, set `player.src` to either a relative local path or a project-root absolute path such as `/assets/intro.ogg`.
+- For file playback, set `player.src` to a relative local path, a project-root absolute path such as `/assets/intro.ogg`, or the playback source string from a `type: 'audio'` import.
 - Local path handling explicitly covers leading-slash asset paths in the agent package.
 - Network URLs are supported for `src`, but local packaged assets remain the preferred choice for bundled media.
 - Streaming playback is enabled through the constructor `options` object and currently documented for `format: 'pcm'` and `format: 'ogg_opus'`.
 - Use `append()` to push streaming chunks and `finish()` when the stream ends.
+
+### Bundled audio playback
+
+On `with { type: 'audio' }` imports, the default export is a playback source string that can be assigned directly to `player.src`, in source preview and after packaging. An ordinary untyped import returns a `Blob` and exposes `mimeType` and `path`; read it with `arrayBuffer()` or pass its bytes to `setBuffer()` where supported, but do not assign it directly to string `src`.
+
+`progressive: 'prefer'` is an optional hint for packaged playback optimization; the default export is still passed directly to `player.src`.
+
+In TypeScript, when a string is required, use `String()` on the typed default export or the named `path` export.
+
+```javascript
+import tone from '../assets/tone.mp3' with { type: 'audio', progressive: 'prefer' };
+import toneBlob from '../assets/tone.mp3'; // ordinary import: Blob
+
+console.log(toneBlob instanceof Blob); // true
+
+const player = new AudioPlayer();
+player.src = tone;
+player.play();
+```
+
+```ts
+import tone from '../assets/tone.mp3' with { type: 'audio' };
+player.src = String(tone); // or use the named `path` export
+```
 
 ### Example
 

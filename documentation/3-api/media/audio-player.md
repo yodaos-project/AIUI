@@ -7,12 +7,40 @@
 >
 > 因此，可以把本页介绍的音频播放能力作为播放普通音频文件的首选；需要实时处理声音时，再使用[音频处理](/AIUI/api/media-web-audio)。
 
+## 播放包内音频
+
+使用类型化音频导入可以直接把播放来源字符串交给 `player.src`：
+
+```javascript
+import tone from '../assets/tone.mp3' with { type: 'audio', progressive: 'prefer' };
+import toneBlob from '../assets/tone.mp3'; // ordinary import: Blob
+
+console.log(toneBlob instanceof Blob); // true
+
+const player = new AudioPlayer();
+player.src = tone;
+player.play();
+```
+
+`with { type: 'audio' }` 的默认导出是播放来源字符串，可以直接赋给 `AudioPlayer.src`，在源码预览和打包后都可使用。
+
+普通导入的 `toneBlob` 仍是 `Blob`，可以通过 `arrayBuffer()` 读取字节，或在支持的格式下交给 `setBuffer()`，但不能直接作为字符串 `src` 使用。`progressive: 'prefer'` 是可选的打包播放优化提示；无论是否声明，都直接传递默认导出。
+
+TypeScript 中，需要字符串时，对类型化的默认导出使用 `String()`，或使用 `path` 命名导出。
+
+```ts
+import tone from '../assets/tone.mp3' with { type: 'audio' };
+
+player.src = String(tone); // or use the named `path` export
+```
+
 ## 文件播放
 
 如果你要播放一个完整的音频文件，优先使用文件播放模式。这种方式更适合背景音乐、完整语音内容或已经落盘的本地音频资源。
 
-- 使用 `src` 设置本地路径或网络 URL。
+- 使用 `src` 设置本地路径、网络 URL，或 `type: 'audio'` 类型化导入得到的来源字符串。
 - 本地路径既可以是相对路径，也可以是相对于项目根目录解析的绝对路径，例如 `/assets/intro.ogg`。
+- 普通导入得到的是 `Blob`，不能直接赋给字符串 `src`；可以用 `arrayBuffer()` 读取，或在支持的格式下调用 `setBuffer()`。类型化导入的写法见上文。
 - 如果是本地 `.ogg` 文件，可直接设置到 `src`。
 - 如果你已经拿到了完整的二进制数据，也可以通过 `setBuffer(data, hint)` 一次性设置，其中本地 `.ogg` 数据可传入 `hint = "ogg"`。
 
@@ -145,8 +173,8 @@ new AudioPlayer(options)
 
 #### `src`
 - **类型**: `String`
-- **说明**: 音频资源的 URL 或路径。支持本地路径和网络 URL；本地路径既支持相对路径，也支持相对于项目根目录解析的绝对路径，例如 `/assets/music.mp3`。文档中额外明确支持本地 `.ogg` 资源路径。
-- **示例**: `player.src = "/assets/music.mp3";`
+- **说明**: 音频资源的 URL 或路径。支持本地相对路径、应用根路径（例如 `/assets/music.mp3`）、网络 URL，以及 `type: 'audio'` 类型化导入得到的来源字符串。普通导入默认导出为 `Blob`，不能直接赋给 `src`；请改用类型化导入或 `setBuffer()`。
+- **示例**: `player.src = "/assets/music.mp3";` 或 `player.src = tone;`（`tone` 来自 `type: 'audio'` 导入）
 
 #### `startTime`
 - **类型**: `Number`

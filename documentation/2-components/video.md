@@ -16,6 +16,39 @@
 ></video>
 ```
 
+## 播放包内视频
+
+使用类型化视频导入可以直接把播放来源字符串交给 `<video>` 的 `src`：
+
+```javascript
+import clip from '../assets/clip.mp4' with { type: 'video', progressive: 'prefer' };
+import clipBlob from '../assets/clip.mp4'; // ordinary import: Blob
+
+console.log(clipBlob instanceof Blob); // true
+
+export default {
+  data: { clip },
+};
+```
+
+```xml
+<video src="{{clip}}" preload="metadata"></video>
+```
+
+`with { type: 'video' }` 的默认导出是播放来源字符串，可以直接赋给 `<video src>`，在源码预览和打包后都可使用。
+
+普通导入的 `clipBlob` 仍是 `Blob`，不能直接作为字符串 `src` 使用。`progressive: 'prefer'` 是可选的打包播放优化提示；无论是否声明，都直接传递默认导出。
+
+TypeScript 中，需要字符串时，对类型化的默认导出使用 `String()`，或使用 `path` 命名导出。
+
+```ts
+import clip from '../assets/clip.mp4' with { type: 'video' };
+
+export default {
+  data: { clipSrc: String(clip) }, // bind to <video src>
+};
+```
+
 ## 预览实时相机画面
 
 在 `app.json` 中声明 `CAMERA`。将按钮绑定到 `startPreview`，并把相机流的对象 URL 作为视频来源：
@@ -62,7 +95,7 @@ export default {
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `src` | String | `""` | 视频资源地址。 |
+| `src` | String | `""` | 视频资源地址。支持相对路径、包根路径、HTTP/HTTPS URL，以及 `type: 'video'` 类型化导入得到的来源字符串。 |
 | `poster` | String | `""` | 视频画面可用前显示的图片。 |
 | `autoplay` | Boolean | `false` | 是否自动播放。 |
 | `loop` | Boolean | `false` | 是否循环播放。 |
@@ -80,4 +113,4 @@ export default {
 
 通过 `bind<event>` 或 `catch<event>` 监听 `loadstart`、`loadedmetadata`、`canplay`、`play`、`playing`、`pause`、`waiting`、`stalled`、`seeking`、`seeked`、`timeupdate`、`ended`、`volumechange`、`ratechange` 和 `error`。`timeupdate` 返回 `{ currentTime }`，`error` 返回 `{ message }`。
 
-本地路径、网络 URL 和 Object URL 的支持规则请查看[资源（Assets）](/AIUI/framework/open-agent-format-assets)。
+本地路径、网络 URL 和 Object URL 的支持规则请查看[资源（Assets）](/AIUI/framework/open-agent-format-assets)。类型化导入和 TypeScript 注意事项请查看[模块](/AIUI/framework/open-agent-format-module)。

@@ -16,11 +16,42 @@
 ></video>
 ```
 
+## Play Bundled Video
+
+On `with { type: 'video' }` imports, the default export is a playback source string that can be assigned directly to `<video src>`, in source preview and after packaging:
+
+```javascript
+import clip from '../assets/clip.mp4' with { type: 'video', progressive: 'prefer' };
+import clipBlob from '../assets/clip.mp4'; // ordinary import: Blob
+
+console.log(clipBlob instanceof Blob); // true
+
+export default {
+  data: { clip },
+};
+```
+
+```xml
+<video src="{{clip}}" preload="metadata"></video>
+```
+
+An ordinary untyped import returns a `Blob` and is not directly assignable to the string `src`. `progressive: 'prefer'` is an optional hint for packaged playback optimization; pass the default export directly to `src` either way.
+
+In TypeScript, when a string is required, use `String()` on the typed default export or the named `path` export.
+
+```ts
+import clip from '../assets/clip.mp4' with { type: 'video' };
+
+export default {
+  data: { clipSrc: String(clip) }, // bind to <video src>
+};
+```
+
 ## Properties
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `src` | String | `""` | Video resource URL. |
+| `src` | String | `""` | Video resource URL or path. Accepts network URLs, local paths, and playback source strings from `type: 'video'` imports. |
 | `poster` | String | `""` | Image shown before video frames are available. |
 | `autoplay` | Boolean | `false` | Whether playback starts automatically. |
 | `loop` | Boolean | `false` | Whether playback loops. |

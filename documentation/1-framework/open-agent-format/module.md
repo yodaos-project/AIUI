@@ -159,7 +159,7 @@ export default {
 
 ## 资源模块
 
-AIUI 也支持通过 ESM 方式导入图片、音频和 WebAssembly 等静态资源。默认情况下，这些资源会以 `Blob` 形式作为默认导出。
+AIUI 也支持通过 ESM 方式导入图片、音频、视频和 WebAssembly 等静态资源。普通导入（不带 import attributes）默认导出 `Blob`，同时提供 `mimeType` 和 `path` 两个命名导出。`Blob` 可以通过 `arrayBuffer()` 读取，或在支持的音频播放场景下把字节交给 `setBuffer()`，但不能直接赋给播放器的字符串 `src`。
 
 ```javascript
 import icon, { mimeType, path } from '../assets/icon.png';
@@ -173,11 +173,10 @@ console.log(path);
 
 - 图片：`.png`、`.jpg`、`.jpeg`、`.webp`、`.svg`、`.gif`、`.bmp`
 - 音频：`.wav`、`.mp3`、`.ogg`、`.m4a`、`.aac`、`.flac`、`.pcm`
+- 视频：`.mp4`
 - WebAssembly：`.wasm`
 
-除默认导出外，资源模块还会额外提供 `mimeType` 和 `path` 两个命名导出。
-
-包内 `.mp4` 默认也导出为 `Blob`，MIME 类型为 `video/mp4`。
+除默认导出外，资源模块还会额外提供 `mimeType` 和 `path` 两个命名导出。`.mp4` 的 MIME 类型为 `video/mp4`。
 
 ## 类型化资源导入
 
@@ -195,17 +194,33 @@ console.log(click instanceof Sound);
 
 - `type: 'image'` 仅适用于图片资源，默认导出为 `ImageData`
 - `type: 'sound'` 仅适用于音频资源，默认导出为 `Sound`
+- `type: 'audio'` 和 `type: 'video'` 适用于音频和视频资源，默认导出可直接用于播放的来源字符串
 - 不支持的类型或不匹配的资源类型会导致模块加载失败
 
-## 准备分段播放的媒体
-
-通过 `progressive: 'prefer'` 声明音频或视频资源，让打包工具为符合要求的媒体准备片段。导入结果是资源引用，可作为播放组件的来源。
+`with { type: 'audio' }` 和 `with { type: 'video' }` 的默认导出是播放来源字符串，可以直接赋给 `AudioPlayer.src` 或 `<video src>`，在源码预览和打包后都可使用。普通导入与类型化导入的区别如下：
 
 ```javascript
 import clip from '../assets/clip.mp4' with { type: 'video', progressive: 'prefer' };
+import tone from '../assets/tone.mp3' with { type: 'audio' };
+import clipBlob from '../assets/clip.mp4'; // ordinary import: Blob
+
+console.log(clipBlob instanceof Blob); // true
+// clip and tone are playback source strings.
 ```
 
-音频使用 `type: 'audio'`。分段支持 H.264 MP4 和 AAC-LC M4A。使用 AIX 命令行打包时，媒体保留在包内。发布时如果采用远程片段，面向 `^0.22.0` 的包在初始化数据和首段合计不超过 64 KiB 时，可以从内嵌的首段开始播放，再下载后续片段。
+`clipBlob` 仍是 `Blob`，可以通过 `arrayBuffer()` 读取字节，或在支持的格式下交给 `setBuffer()`，但不能直接作为字符串 `src`。`clip` 和 `tone` 是播放来源字符串，可以直接赋给 `AudioPlayer.src` 或 `<video src>`。
+
+TypeScript 中，需要字符串时，对类型化的默认导出使用 `String()`，或使用 `path` 命名导出。
+
+```ts
+import tone from '../assets/tone.mp3' with { type: 'audio' };
+
+player.src = String(tone); // or use the named `path` export
+```
+
+## 准备分段播放的媒体
+
+`progressive: 'prefer'` 是 `type: 'audio'` 和 `type: 'video'` 导入的可选提示，用于优化打包后的播放。无论是否声明该提示，默认导出都直接赋给 `AudioPlayer.src` 或 `<video src>`。该提示适用于 H.264 MP4 和 AAC-LC M4A。
 
 ## 补充说明
 

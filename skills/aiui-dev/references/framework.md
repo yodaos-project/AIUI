@@ -346,9 +346,27 @@ Workers provide timers, Promise, `console`, `performance`, `fetch`, `WebSocket`,
 - Resolve relative ES module imports from the importing file. Extensionless imports try `.js`, then `.ts`.
 - In Pages and Widgets, relative asset URLs resolve from the entry file's directory. Use package-root paths such as `/assets/icon.png` for shared assets, especially in reusable components. A leading slash refers to the package root.
 - Image, video, Lottie, and `AudioPlayer` sources support HTTP and HTTPS in addition to packaged paths. Prefer these forms for portability. Lottie JSON resolves referenced images relative to the animation file or URL.
-- Image, audio, and WebAssembly asset modules default-export a `Blob` and expose `mimeType` and `path` as named exports. For supported formats, `with { type: 'image' }` yields `ImageData` and `with { type: 'sound' }` yields `Sound`.
+- Image, audio, video, and WebAssembly asset modules default-export a `Blob` and expose `mimeType` and `path` as named exports. An ordinary import such as `import clipBlob from '../assets/clip.mp4'` can use `arrayBuffer()` or `setBuffer()` where supported, but is not directly assignable to a player's string `src`. For supported formats, `with { type: 'image' }` yields `ImageData` and `with { type: 'sound' }` yields `Sound`.
+- `with { type: 'audio' }` and `with { type: 'video' }` default-export a playback source string that can be assigned directly to `AudioPlayer.src` or `<video src>`, in source preview and after packaging. `progressive: 'prefer'` is an optional hint for packaged playback optimization; pass the default export directly to `src` either way.
+- In TypeScript, when a string is required, use `String()` on the typed default export or the named `path` export.
 - For bundled fonts, follow the [WXSS font registration guide](./wxss.md#bundled-fonts).
 - Prefer source paths and the project packaging workflow; do not assume direct access to arbitrary device files.
+
+For bundled local audio and video, distinguish ordinary and typed imports:
+
+```javascript
+import clip from '../assets/clip.mp4' with { type: 'video', progressive: 'prefer' };
+import tone from '../assets/tone.mp3' with { type: 'audio' };
+import clipBlob from '../assets/clip.mp4'; // ordinary import: Blob
+
+console.log(clipBlob instanceof Blob); // true
+// clip and tone are playback source strings.
+```
+
+```ts
+import tone from '../assets/tone.mp3' with { type: 'audio' };
+player.src = String(tone); // or use the named `path` export
+```
 
 ## TypeScript and WebAssembly
 
