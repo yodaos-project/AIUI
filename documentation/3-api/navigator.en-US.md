@@ -58,7 +58,6 @@ Use `navigator.permissions.query({ name: 'microphone' })` to read the current pe
 
 - Use `navigator.xr` to open a [spatial session](/AIUI/api/webxr).
 - Use `navigator.requestMediaSessionAccess()` to [read the current track](/AIUI/api/media-system-media-session).
-- Use `navigator.audioSession` to observe [app playback or recording interruptions](/AIUI/api/media-audio-player).
 
 ## API Reference
 
