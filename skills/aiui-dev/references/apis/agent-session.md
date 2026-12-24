@@ -4,26 +4,104 @@ Get the current session with `getApp().getAgent()` in a Page or `this.getAgent()
 
 ## Check Availability
 
-Read `agent.connectionState` (`unavailable`, `connecting`, `ready`, or `closed`) and `agent.capabilities`. The capability snapshot exposes `operations`, `contentTypes` (currently only `text`), `toolListChanged`, and `resourceListChanged`. Local previews can be `unavailable` with empty lists and false flags. React to `connectionstatechange` and `capabilitieschange` and read the current values before starting work.
+Read `agent.connectionState` (`unavailable`, `connecting`, `ready`, or `closed`) and `agent.capabilities`. The capability snapshot exposes `operations`, `contentTypes` (currently only `text`), `toolListChanged`, and `resourceListChanged`. Local previews can be `unavailable` with empty lists and false flags. A session can also report empty capabilities while connecting.
 
-```javascript
-async function sendUserText(text) {
-  const agent = getApp().getAgent();
-  const { operations, contentTypes } = agent.capabilities;
-  if (!operations.includes('conversation.sendMessage') || !contentTypes.includes('text')) {
-    return false;
-  }
-  await agent.conversation.sendMessage({
-    role: 'user',
-    content: [{ type: 'text', text }],
-  });
-  return true;
+## Send Text from a Page Button
+
+Save this example as `pages/send/index.ink` and add `pages/send/index` to `app.json` under `pages`. The Page reads the current state and capabilities on load and again on `connectionstatechange` or `capabilitieschange`. The button enables when the session is `ready` and `contentTypes` includes `text`.
+
+To try sending, open the Page in an active Agent conversation that supports text messages. If a local preview opened with `aix launch-page` reports `unavailable`, the Page shows that text messages are unavailable and keeps the button disabled.
+
+```html
+<script def>
+{
+  "navigationBarTitleText": "Agent Session"
 }
+</script>
+
+<script setup>
+function canSendText(agent) {
+  return agent.connectionState === 'ready' &&
+    agent.capabilities.contentTypes.includes('text');
+}
+
+export default {
+  data: {
+    canSend: false,
+    sending: false,
+    availabilityMessage: '',
+    sendError: '',
+  },
+
+  onLoad() {
+    const agent = getApp().getAgent();
+    this.agent = agent;
+    this.refreshSendButton = () => {
+      const canSend = canSendText(agent);
+      let availabilityMessage = '';
+      if (!canSend) {
+        availabilityMessage = agent.connectionState === 'connecting'
+          ? 'Connecting to the conversation…'
+          : 'Text messages are unavailable in this conversation.';
+      }
+      this.setData({ canSend, availabilityMessage });
+    };
+    agent.addEventListener('connectionstatechange', this.refreshSendButton);
+    agent.addEventListener('capabilitieschange', this.refreshSendButton);
+    this.refreshSendButton();
+  },
+
+  onUnload() {
+    this.agent.removeEventListener('connectionstatechange', this.refreshSendButton);
+    this.agent.removeEventListener('capabilitieschange', this.refreshSendButton);
+    this.agent = null;
+    this.refreshSendButton = null;
+  },
+
+  async sendUserText() {
+    const agent = this.agent;
+    if (!agent || this.data.sending || !canSendText(agent)) {
+      return;
+    }
+
+    this.setData({ sending: true, sendError: '' });
+    try {
+      await agent.conversation.sendMessage({
+        role: 'user',
+        content: [{ type: 'text', text: 'Tell me about this product.' }],
+      });
+    } catch (error) {
+      console.error('Agent message failed', error);
+      if (this.agent === agent) {
+        this.setData({ sendError: 'Could not send the message.' });
+      }
+    } finally {
+      if (this.agent === agent) {
+        this.setData({ sending: false });
+        this.refreshSendButton();
+      }
+    }
+  },
+};
+</script>
+
+<page>
+  <view>
+    <button disabled="{{!canSend || sending}}" bindtap="sendUserText">
+      {{sending ? 'Sending…' : 'Send message'}}
+    </button>
+    <text ink:if="{{availabilityMessage || sendError}}">
+      {{availabilityMessage || sendError}}
+    </text>
+  </view>
+</page>
 ```
+
+The session listeners refresh availability. The tap handler rechecks readiness and text support before submitting one message. The button stays disabled while the request is pending. If the request is rejected, including when the send operation is unavailable, the Page shows an error.
 
 ## Operations
 
-| Capability to check | Call and result |
+| Operation | Call and result |
 | --- | --- |
 | `conversation.sendMessage` | `agent.conversation.sendMessage(message, options?)` resolves on acknowledgment. It does not return a model reply. |
 | `conversation.sendCard` | `agent.conversation.sendCard({ title, description?, href?, data? }, options?)` resolves to a handle with a read-only `id`. Supply a nonempty title and handle `DataError` if the current environment rejects an optional field. |
