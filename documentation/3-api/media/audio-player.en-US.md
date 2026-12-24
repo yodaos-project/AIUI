@@ -7,12 +7,40 @@ Audio playback is intended for background music, complete voice clips, local aud
 >
 > Use the audio playback capability described on this page for ordinary audio files. Choose [Audio Processing (Web Audio)](/AIUI/api/media-web-audio) when real-time processing is required.
 
+## Play Bundled Audio
+
+Use a typed audio import to pass a playback source string directly to `player.src`:
+
+```javascript
+import tone from '../assets/tone.mp3' with { type: 'audio', progressive: 'prefer' };
+import toneBlob from '../assets/tone.mp3'; // ordinary import: Blob
+
+console.log(toneBlob instanceof Blob); // true
+
+const player = new AudioPlayer();
+player.src = tone;
+player.play();
+```
+
+The default export of `with { type: 'audio' }` is a playback source string that can be assigned directly to `AudioPlayer.src`, both in source preview and after packaging.
+
+The ordinary `toneBlob` import remains a `Blob`: read bytes with `arrayBuffer()` or pass them to `setBuffer()` where the format is supported, but do not use it as a string `src`. `progressive: 'prefer'` is an optional hint for packaged playback optimization; pass the default export directly to `src` either way.
+
+In TypeScript, when a string is required, use `String()` on the typed default export or the named `path` export.
+
+```ts
+import tone from '../assets/tone.mp3' with { type: 'audio' };
+
+player.src = String(tone); // or use the named `path` export
+```
+
 ## File Playback
 
 If you need to play a complete audio file, prefer file playback mode. This path is better suited for background music, complete voice clips, or local audio assets that already exist as files.
 
-- Use `src` with a local path or a network URL.
+- Use `src` with a local path, a network URL, or a playback source string from a typed `type: 'audio'` import.
 - A local path can be either a relative path or a project-root absolute path, for example `/assets/intro.ogg`.
+- An ordinary import returns a `Blob` that cannot be assigned directly to a string `src`; read it with `arrayBuffer()` or call `setBuffer()` where the format is supported. See above for typed imports.
 - For a local `.ogg` file, you can assign it directly to `src`.
 - If you already have the full binary payload, you can also call `setBuffer(data, hint)` once. For local `.ogg` data, pass `hint = "ogg"`.
 
@@ -145,8 +173,8 @@ The current documentation explicitly covers these `AudioPlayer` format and input
 
 #### `src`
 - **Type**: `String`
-- **Description**: The URL or path of the audio resource. Supports local paths and network URLs. Local paths can be either relative paths or project-root absolute paths such as `/assets/music.mp3`. The current documentation also explicitly covers local `.ogg` resource paths.
-- **Example**: `player.src = "/assets/music.mp3";`
+- **Description**: The URL or path of the audio resource. Supports local relative paths, application-root paths such as `/assets/music.mp3`, network URLs, and playback source strings from `type: 'audio'` imports. An ordinary import default-exports a `Blob` that cannot be assigned directly to `src`; use a typed import or `setBuffer()` instead.
+- **Example**: `player.src = "/assets/music.mp3";` or `player.src = tone;` (where `tone` comes from a `type: 'audio'` import)
 
 #### `startTime`
 - **Type**: `Number`

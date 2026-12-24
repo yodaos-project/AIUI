@@ -122,7 +122,7 @@ WXSS 的 `background-image` 可以通过 `url()` 引用图片，并遵循相同�
 
 ## 通过 ES Modules 导入资源
 
-组件的 `src` 与 JavaScript 的资源模块导入是两种不同的使用方式。`src` 把地址交给对应组件加载；ES Module 导入则在模块执行时产生 `Blob`、`ImageData` 或 `Sound` 等 JavaScript 对象。
+组件的 `src` 与 JavaScript 的资源模块导入是两种不同的使用方式。`src` 接受地址字符串；ES Module 导入在模块执行时产生 JavaScript 对象：普通导入产生 `Blob`、`ImageData` 或 `Sound` 等对象，而类型化的音频或视频导入产生可直接作为播放来源的字符串。
 
 ```javascript
 import icon, { mimeType, path } from '../../assets/logo.png';
@@ -132,7 +132,32 @@ console.log(mimeType);
 console.log(path);
 ```
 
-模块导入路径相对于发起 `import` 的 JavaScript 或 TypeScript 文件解析，并且只用于包内资源。支持的扩展名和类型化导入方式请查看[模块](/AIUI/framework/open-agent-format-module)。
+### 导入可播放的音频或视频
+
+默认情况下，直接导入 `.mp4` 或 `.mp3` 等媒体资源会得到 `Blob`，同时可使用 `mimeType` 和 `path` 命名导出。`Blob` 可以通过 `arrayBuffer()` 读取，或在支持的音频播放场景下把字节交给 `setBuffer()`，但不能直接赋给 `AudioPlayer.src` 或 `<video src>` 这类字符串来源。
+
+可以使用 import attributes 获取可直接用于播放的来源字符串：
+
+```javascript
+import clip from '../assets/clip.mp4' with { type: 'video', progressive: 'prefer' };
+import tone from '../assets/tone.mp3' with { type: 'audio' };
+import clipBlob from '../assets/clip.mp4'; // ordinary import: Blob
+
+console.log(clipBlob instanceof Blob); // true
+// clip and tone are playback source strings.
+```
+
+`with { type: 'audio' }` 和 `with { type: 'video' }` 的默认导出可以直接赋给 `AudioPlayer.src` 或 `<video src>`，在源码预览和打包后都可使用。`progressive: 'prefer'` 是可选的打包播放优化提示；无论是否声明，都直接传递默认导出。
+
+TypeScript 中，需要字符串时，对类型化的默认导出使用 `String()`，或使用 `path` 命名导出。
+
+```ts
+import tone from '../assets/tone.mp3' with { type: 'audio' };
+
+player.src = String(tone); // or use the named `path` export
+```
+
+模块导入路径相对于发起 `import` 的 JavaScript 或 TypeScript 文件解析，并且只用于包内资源。支持的扩展名和类型化导入方式（包括 TypeScript 用法）请查看[模块](/AIUI/framework/open-agent-format-module)。
 
 ## 缓存和生命周期
 

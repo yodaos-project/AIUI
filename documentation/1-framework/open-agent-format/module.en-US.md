@@ -159,7 +159,7 @@ The same import flow works for larger Rust crates too, as long as the final arti
 
 ## Asset Modules
 
-AIUI also supports importing images, audio files, and WebAssembly assets through ESM. By default, these assets are exported as `Blob`.
+AIUI also supports importing images, audio, video, and WebAssembly assets through ESM. An ordinary import (without import attributes) default-exports a `Blob` and exposes `mimeType` and `path` as named exports. Use the `Blob` with `arrayBuffer()`, or pass its bytes to `setBuffer()` where audio playback supports the format; it is not directly assignable to a player's string `src`.
 
 ```javascript
 import icon, { mimeType, path } from '../assets/icon.png';
@@ -173,11 +173,10 @@ The currently supported default asset types include:
 
 - Images: `.png`, `.jpg`, `.jpeg`, `.webp`, `.svg`, `.gif`, `.bmp`
 - Audio: `.wav`, `.mp3`, `.ogg`, `.m4a`, `.aac`, `.flac`, `.pcm`
+- Video: `.mp4`
 - WebAssembly: `.wasm`
 
-In addition to the default export, asset modules also expose `mimeType` and `path` as named exports.
-
-A packaged `.mp4` also exports a `Blob` by default, with MIME type `video/mp4`.
+In addition to the default export, asset modules also expose `mimeType` and `path` as named exports. A `.mp4` asset has the MIME type `video/mp4`.
 
 ## Typed Asset Imports
 
@@ -195,17 +194,33 @@ In this mode:
 
 - `type: 'image'` only works with image assets and returns `ImageData`
 - `type: 'sound'` only works with audio assets and returns `Sound`
+- `type: 'audio'` and `type: 'video'` work with audio and video assets and return a playback source string
 - Unsupported types or mismatched asset types cause module loading to fail
 
-## Prepare media for progressive playback
-
-Declare a video or audio import with `progressive: 'prefer'` to let the packager prepare eligible media in fragments. The import returns a resource reference. Pass it as the player's source.
+The default exports of `with { type: 'audio' }` and `with { type: 'video' }` are playback source strings that can be assigned directly to `AudioPlayer.src` or `<video src>`, both in source preview and after packaging. The following example shows the difference between ordinary and typed imports:
 
 ```javascript
 import clip from '../assets/clip.mp4' with { type: 'video', progressive: 'prefer' };
+import tone from '../assets/tone.mp3' with { type: 'audio' };
+import clipBlob from '../assets/clip.mp4'; // ordinary import: Blob
+
+console.log(clipBlob instanceof Blob); // true
+// clip and tone are playback source strings.
 ```
 
-Use `type: 'audio'` for audio. The profile supports H.264 MP4 and AAC-LC M4A. The AIX CLI keeps the media embedded. When publishing with remote fragments, a package targeting `^0.22.0` can play an embedded first fragment while downloading the rest, if the initialization data and first fragment fit within 64 KiB.
+`clipBlob` remains a `Blob`: use `arrayBuffer()` or `setBuffer()` where the format is supported, but do not use it as a string `src`. `clip` and `tone` are playback source strings that can be assigned directly to `AudioPlayer.src` or `<video src>`.
+
+In TypeScript, when a string is required, use `String()` on the typed default export or the named `path` export.
+
+```ts
+import tone from '../assets/tone.mp3' with { type: 'audio' };
+
+player.src = String(tone); // or use the named `path` export
+```
+
+## Prepare media for progressive playback
+
+`progressive: 'prefer'` is an optional hint for `type: 'audio'` and `type: 'video'` imports that helps optimize packaged playback. Whether or not you include it, pass the default export directly to `AudioPlayer.src` or `<video src>`. The hint applies to H.264 MP4 and AAC-LC M4A.
 
 ## Notes
 

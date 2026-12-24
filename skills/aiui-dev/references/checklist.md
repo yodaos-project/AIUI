@@ -62,7 +62,7 @@ Use this checklist after generating or modifying an AIUI agent and before declar
 
 ## 6. API and Data Checks
 
-- [ ] Every runtime API is documented in the matching `references/apis/` domain file or was verified against the Ink types and implementation for the project's target release.
+- [ ] Every runtime API is documented in the matching `references/apis/` domain file or was verified against the runtime types and implementation for the project's target release.
 - [ ] Arguments, optional fields, defaults, return values, events, and errors match the verified contract.
 - [ ] Browser or WeChat overloads not implemented by AIUI are not generated.
 - [ ] External and render-time data is checked before use; missing optional data has a safe fallback.
@@ -77,6 +77,7 @@ Apply only the rows used by the agent:
 | --- | --- |
 | Microphone or recording | Declare `RECORD_AUDIO`; start capture from a valid user interaction; stop all tracks; close recorder, writer, and audio context. |
 | Media recording format | Use static `MediaRecorder.isTypeSupported(mimeType)`; handle unsupported target formats. |
+| Bundled audio/video playback | Verify typed `type: 'audio'` / `type: 'video'` imports load metadata and advance playback progress in source preview and after packaging; keep an ordinary untyped import as the `Blob` control; type-check typed import sources using `String()` or the named `path` export. |
 | Recording source selection | Set `captureSource` / `microphoneMode` in `getUserMedia()`; handle `OverconstrainedError`; omit microphone mode and enabled echo cancellation for system audio; use Web capture because wx recording has no source selection parameters. |
 | Web Audio microphone analysis | Do not connect to `context.destination` unless playback is intended; disconnect nodes and close the context. |
 | Location | Declare `GEOLOCATION`; handle permission and timeout errors; clear every watch ID. |

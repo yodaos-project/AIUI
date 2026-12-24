@@ -122,7 +122,7 @@ For styles owned by a reusable component, prefer a clear application-root path w
 
 ## Import Assets through ES Modules
 
-A component `src` and a JavaScript asset-module import are different ways to consume an asset. A `src` hands an address to the corresponding component loader. An ES Module import produces a JavaScript object such as a `Blob`, `ImageData`, or `Sound` when the module runs.
+A component `src` and a JavaScript asset-module import are different ways to consume an asset. A `src` accepts an address string. An ES Module import produces a JavaScript object when the module runs: an ordinary import produces a `Blob`, `ImageData`, or `Sound`, while a typed audio or video import produces a string that can be used directly as a playback source.
 
 ```javascript
 import icon, { mimeType, path } from '../../assets/logo.png';
@@ -132,7 +132,32 @@ console.log(mimeType);
 console.log(path);
 ```
 
-An import path is resolved relative to the JavaScript or TypeScript file containing the `import`, and asset-module imports apply only to bundled assets. See [Modules](/AIUI/framework/open-agent-format-module) for supported extensions and typed imports.
+### Import Playable Audio or Video
+
+By default, importing a media asset such as `.mp4` or `.mp3` directly produces a `Blob` and exposes `mimeType` and `path` as named exports. Use the `Blob` with `arrayBuffer()`, or pass its bytes to `setBuffer()` where audio playback supports the format; it is not directly assignable to string sources such as `AudioPlayer.src` or `<video src>`.
+
+Use import attributes to get a playback source string that can be assigned directly to a player:
+
+```javascript
+import clip from '../assets/clip.mp4' with { type: 'video', progressive: 'prefer' };
+import tone from '../assets/tone.mp3' with { type: 'audio' };
+import clipBlob from '../assets/clip.mp4'; // ordinary import: Blob
+
+console.log(clipBlob instanceof Blob); // true
+// clip and tone are playback source strings.
+```
+
+The default exports of `with { type: 'audio' }` and `with { type: 'video' }` can be assigned directly to `AudioPlayer.src` or `<video src>`, both in source preview and after packaging. `progressive: 'prefer'` is an optional hint for packaged playback optimization; pass the default export directly to `src` either way.
+
+In TypeScript, when a string is required, use `String()` on the typed default export or the named `path` export.
+
+```ts
+import tone from '../assets/tone.mp3' with { type: 'audio' };
+
+player.src = String(tone); // or use the named `path` export
+```
+
+An import path is resolved relative to the JavaScript or TypeScript file containing the `import`, and asset-module imports apply only to bundled assets. See [Modules](/AIUI/framework/open-agent-format-module) for supported extensions and typed imports, including TypeScript usage.
 
 ## Caching and Lifecycle
 
