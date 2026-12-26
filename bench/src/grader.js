@@ -14,7 +14,7 @@ import { checkStyle } from './style.js';
 import { runScenario } from './scenario.js';
 import { readSource } from './source.js';
 
-export const GRADING_VERSION = 3;
+export const GRADING_VERSION = 4;
 
 /**
  * Find the tap handler for a button with the requested visible label. The

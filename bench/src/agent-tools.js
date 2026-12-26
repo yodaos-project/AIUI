@@ -5,10 +5,9 @@
  * @module agent-tools
  */
 import { lstat, mkdir, readFile, readdir, realpath, unlink, writeFile } from 'node:fs/promises';
-import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { safePath } from './workspace.js';
-import { validateWorkspace } from './validator.js';
+import { checkJavaScriptSyntax, validateWorkspace } from './validator.js';
 
 // Keep listings and file payloads bounded before adding them to API messages.
 const MAX_READ = 100_000;
@@ -129,6 +128,8 @@ async function validateSource(workspace) {
   let checkedFiles = 0;
   for (const file of listing.files) {
     if (!/\.(?:json|ink|[cm]?js|ts)$/.test(file)) continue;
+    checkedFiles++;
+    if (file === 'app.js') continue; // Already checked by validateWorkspace.
     const source = await limitedRead(workspace, file);
     const scripts = [];
     const json = [];
@@ -141,15 +142,12 @@ async function validateSource(workspace) {
       }
     } else if (file.endsWith('.ts')) notVerified.push(`TypeScript syntax: ${file}`);
     else scripts.push(source);
-    checkedFiles++;
     for (const value of json) {
       try { JSON.parse(value); } catch (error) { issues.push({ rule: 'json-syntax', file, message: error.message }); }
     }
     for (const code of scripts) {
-      const result = spawnSync(process.execPath, [`--input-type=${file.endsWith('.cjs') ? 'commonjs' : 'module'}`, '--check'], {
-        input: code, encoding: 'utf8', timeout: 3000, maxBuffer: 100_000,
-      });
-      if (result.status !== 0) issues.push({ rule: 'javascript-syntax', file, message: result.error?.message || result.stderr.trim() });
+      const problem = checkJavaScriptSyntax(file, code);
+      if (problem) issues.push(problem);
     }
   }
   return { valid: issues.length === 0, issues, checkedFiles, notVerified };

@@ -105,6 +105,45 @@ test('every declared Page needs a non-blank resolved AIX tool description', asyn
   assert.deepEqual(result.constraints.details.map(({ rule, file }) => [rule, file]), [['page-description', detailConfig]]);
 }));
 
+test('public validation and grading agree on app.js module syntax without executing it', async () => fixture('001-create-page', async (task, workspace, put) => {
+  await put(pagePath, page('export default { data: { message: "Hello AIUI" } };', '<text>{{message}}</text>'));
+  const entry = 'export default {};';
+  for (const [source, valid] of [
+    [entry, true],
+    ['export default {', false],
+    [`${entry}\n// trailing comment\n`, true],
+    ['import wx from "wx";\nthrow new Error("must not execute");\nexport default {};', true],
+  ]) {
+    await put('app.js', source);
+    const validation = await executeTool('validate_workspace', {}, { workspace });
+    const result = await grade(task, workspace);
+    assert.equal(validation.valid, valid, source);
+    assert.equal(result.required.passed, result.required.total);
+    assert.equal(result.resolved, valid, source);
+    assert.deepEqual(result.constraints.details, validation.issues);
+    if (!valid) {
+      assert.equal(validation.issues.length, 1);
+      const [issue] = validation.issues;
+      assert.equal(issue.file, 'app.js');
+      assert.equal(issue.rule, 'javascript-syntax');
+      assert.match(issue.message, /SyntaxError/);
+    }
+  }
+}));
+
+test('an absent app.js is optional, but an unreadable entry cannot pass', async () => fixture('001-create-page', async (task, workspace, put) => {
+  await put(pagePath, page('export default { data: { message: "Hello AIUI" } };', '<text>{{message}}</text>'));
+  const entry = path.join(workspace, 'app.js');
+  await rm(entry);
+  assert.equal((await grade(task, workspace)).resolved, true);
+  await mkdir(entry);
+  const result = await grade(task, workspace);
+  assert.equal(result.resolved, false);
+  assert.equal(result.constraints.details[0].file, 'app.js');
+  assert.match(result.constraints.details[0].message, /regular file/);
+  assert.deepEqual((await executeTool('validate_workspace', {}, { workspace })).issues, result.constraints.details);
+}));
+
 test('idempotent state changes need no redundant second patch, but direct mutation is rejected', async () => fixture('034-mark-read', async (task, workspace, put) => {
   const source = page('export default { data: { title: "Home", unread: 3 }, act() { if (this.data.unread === 0) return; this.setData({unread: 0}); } };',
     '<text>{{title}}</text><text>{{unread}}</text><button bindtap="act">Mark Read</button>');
