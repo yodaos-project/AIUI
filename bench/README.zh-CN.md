@@ -220,7 +220,9 @@ npm run --silent bench -- grade 081-create-greeting --workspace /tmp/aiui-greeti
 
 现有 80 个任务覆盖 Page 状态和事件处理、Widget、Worker、定位、媒体库、存储、Overlay、语音事件、迁移、平台边界、设计选择、多阶段流程、异步竞态、生命周期清理、失败恢复及多文件回归。validator 只检查已确认的 manifest/源码关系和 AIUI 规则，不会拒绝所有未知 API、事件或 WXSS 属性。设备权限、渲染、焦点、媒体、传感器和视觉质量需要额外运行时验证。比较多轮结果时，应固定模型、skill 版本和测试框架版本。
 
-评分版本 3 要求每个页面都能解析出描述。评分记录及批量摘要包含 `gradingVersion`。跨版本比较前，先用同一版本的框架重评两轮保留工作区。重评分衡量已保留的产物，历史 `max_steps` 即使代码通过仍算未完成。评估模型工具或提示变更的效果时，需要重新运行多轮推理。
+从评分版本 4 起，若项目根目录存在 `app.js`，`validate_workspace` 和评分器都会用 `node --check` 按 ES 模块检查语法，不执行代码，也不解析导入的模块。入口语法有误或无法完成检查时，任务不能通过。版本 3 对页面描述的要求仍然生效。
+
+评分记录及批量摘要包含 `gradingVersion`。跨版本比较前，先用同一版本的框架重评两轮保留工作区。重评分衡量已保留的产物，历史 `max_steps` 即使代码通过仍算未完成。评估模型工具或提示变更的效果时，需要重新运行多轮推理。
 
 DeepSeek 请求格式和模型 ID 参见 [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/) 与 [Tool Calls 指南](https://api-docs.deepseek.com/guides/tool_calls/)。
 OpenAI 请求格式参见 [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create) 和[函数调用指南](https://developers.openai.com/api/docs/guides/function-calling)。

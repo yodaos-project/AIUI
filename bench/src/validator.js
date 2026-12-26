@@ -5,7 +5,8 @@
  * package build or a substitute for device/runtime testing.
  * @module validator
  */
-import { access } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { access, lstat, readFile } from 'node:fs/promises';
 import { readWorkspace, safePath } from './workspace.js';
 
 // Built-in tags checked against ink-builtin-components/src/lib.rs registration.
@@ -42,6 +43,44 @@ async function exists(workspace, relative) {
 /** Construct the stable issue shape consumed by the grader. */
 function issue(rule, file, message) {
   return { rule, file, message };
+}
+
+/** Parse source as stdin so Node neither loads imports nor executes the module. */
+export function checkJavaScriptSyntax(file, source) {
+  const type = file.endsWith('.cjs') ? 'commonjs' : 'module';
+  const result = spawnSync(process.execPath, [`--input-type=${type}`, '--check'], {
+    input: source, encoding: 'utf8', timeout: 3000, maxBuffer: 100_000,
+  });
+  if (result.status === 0 && !result.error) return null;
+  if (result.error || result.signal || !result.stderr?.trim()) {
+    const reason = result.error?.message || result.signal || `exit status ${result.status}`;
+    return issue('javascript-check', file, `Node syntax check failed: ${reason}`);
+  }
+  return issue('javascript-syntax', file, result.stderr.trim());
+}
+
+// The catalog shares an identical app.js. Reuse only the last successful parse,
+// comparing source on every validation so edits are never hidden by a path cache.
+let lastValidAppSource;
+
+async function checkAppEntry(workspace, issues) {
+  const file = 'app.js';
+  let stat;
+  let source;
+  try {
+    const entry = await safePath(workspace, file);
+    stat = await lstat(entry);
+    if (!stat.isFile()) throw new Error('expected a regular file');
+    source = await readFile(entry, 'utf8');
+  } catch (error) {
+    if (!stat && error.code === 'ENOENT') return; // app.js is optional.
+    issues.push(issue('app-js', file, `Cannot read app.js: ${error.message}`));
+    return;
+  }
+  if (source === lastValidAppSource) return;
+  const problem = checkJavaScriptSyntax(file, source);
+  if (problem) issues.push(problem);
+  else lastValidAppSource = source;
 }
 
 /** Extract an .ink block by tag pattern; only the small supported syntax is parsed. */
@@ -108,14 +147,17 @@ function hasHandler(logic, name) {
  */
 export async function validateWorkspace(workspace) {
   const issues = [];
+  await checkAppEntry(workspace, issues);
   let app;
   try {
     app = JSON.parse(await readWorkspace(workspace, 'app.json'));
   } catch (error) {
-    return { manifest: null, issues: [issue('app-json', 'app.json', `missing or invalid app.json: ${error.message}`)] };
+    issues.push(issue('app-json', 'app.json', `missing or invalid app.json: ${error.message}`));
+    return { manifest: null, issues };
   }
   if (!app || typeof app !== 'object' || Array.isArray(app)) {
-    return { manifest: null, issues: [issue('app-json', 'app.json', 'app.json must contain an object')] };
+    issues.push(issue('app-json', 'app.json', 'app.json must contain an object'));
+    return { manifest: null, issues };
   }
 
   if ('workers' in app) {
