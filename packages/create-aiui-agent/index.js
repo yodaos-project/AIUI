@@ -48,7 +48,8 @@ function copyDir(src, dest) {
 copyDir(templatePath, targetPath);
 
 console.log(`\nSuccessfully created project ${targetDirName}`);
-console.log('Get started with the following commands:\n');
+console.log('Install the AIX CLI if needed.\n');
+console.log('  npm install -g @yodaos-pkg/aix-cli\n');
+console.log('Start the preview from the project directory.\n');
 console.log(`  cd ${targetDirName}`);
-console.log(`  npm install`);
-console.log(`  npm start\n`);
+console.log('  aix preview .\n');

@@ -17,19 +17,20 @@ Create a new project with `npx`:
 npx @yodaos-pkg/create-aiui-agent my-agent
 ```
 
-You can also run the package explicitly:
+If you don't already have the AIX CLI, install it globally.
 
 ```bash
-npx @yodaos-pkg/create-aiui-agent my-agent
+npm install -g @yodaos-pkg/aix-cli
 ```
 
-Then enter the generated directory and start development:
+Start the preview from the generated project directory.
 
 ```bash
 cd my-agent
-npm install
-npm start
+aix preview .
 ```
+
+Open the URL printed in the terminal. Click **点击我** to see the greeting change briefly.
 
 ## What This Package Does
 
@@ -70,7 +71,7 @@ After the project is created, a practical first pass is:
 1. Update `AGENTS.md` with your agent name, purpose, and capabilities.
 2. Rename the default page title in `app.json` or `pages/index/index.ink`.
 3. Replace the starter greeting and button behavior in `pages/index/index.ink`.
-4. Run `npm start` and iterate on the page structure, logic, and styles.
+4. Run `aix preview .` from the project directory to check your changes.
 
 ## Develop With The AIUI Skill
 
