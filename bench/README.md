@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md)
 
-`bench/` measures whether an AI coding agent can create, modify, fix, migrate, and align AIUI projects with design specifications. It also serves as a regression suite for the `aiui-dev` skill. A task is **resolved** only when every `required` and `regression` check passes and there are no `constraints` violations. The aggregate metric is resolved tasks divided by graded tasks.
+`bench/` measures whether an AI coding agent can create, modify, fix, migrate, and align AIUI projects with design specifications. It also serves as a regression suite for the `aiui-dev` skill. A task is **resolved** only when every `required` and `regression` check passes and there are no `constraints` violations. For inference, the agent must also finish with `status: completed`. The batch score divides resolved attempts by all planned attempts.
 
 The grader checks source, manifest facts, and selected handler behavior. It does not compare a golden patch or verify device rendering. Keep task checks hidden from the agent: only the description and a prepared workspace are public inputs.
 
@@ -95,7 +95,13 @@ node bench/scripts/run-all.js \
 
 `--concurrency` defaults to 4 and accepts 1–32; set it to 1 for serial execution. Reports retain catalog order, and model turns within each task remain sequential. Concurrency increases simultaneous API requests; lower it if you encounter rate limits or resource pressure.
 
-Choose a new output directory for each run. The batch runner continues after an unresolved task or CLI error, records every catalog entry in `summary.json`, and exits nonzero if any task is unresolved. The ordinary `summary` command accepts plain `grade` and `infer` result files, counting an infer run as resolved only when its status is `completed` and its grading resolved. For stronger local package checks, run `aix check <workspace> --format json` and `aix pack <workspace> --output <file.aix>` when the AIX CLI is available.
+Choose a new output directory for each run. The batch runner continues after an unresolved task or CLI error and exits nonzero if any task is unresolved. The full trace keeps the artifact result in `grading.resolved`. The top-level `resolved` in the trace, compact stdout and batch row requires both completion and a passing grade.
+
+Use `npm run --silent bench -- summary bench/results/local-run/summary.json` for the whole batch. A set of `*.infer.json` or `*.stdout.json` files from one run directory also uses the adjacent batch plan. Omitted attempts count as missing, and recorded CLI failures stay in the denominator. Loose files without a plan have `coverage: observed-only` and cannot be ranked. Standalone `grade` files measure artifacts. Supply a batch report by itself. Repeated tasks are allowed, but duplicate files or the same `attemptId` twice are rejected.
+
+`statusCounts` separates completed attempts, `max_steps`, `error`, `cli_error`, missing and unknown results. `completedPassed` and `completedFailed` split the completed group. With no completed attempts with a known grade, a batch has `rankable: false`, an `invalidReason` and `resolvedRate: null`. The Actions summary lists it under **Unranked** with diagnostics, as it does for old reports without status evidence. Completed attempts with no passes still score zero.
+
+For stronger local package checks, run `aix check <workspace> --format json` and `aix pack <workspace> --output <file.aix>` when the AIX CLI is available.
 
 Exit codes: `grade` and `infer` return 0 for a resolved result, 1 for an unresolved or unfinished result, and 2 for a command/provider error. `grade-all` returns 1 if any task is unresolved. An `infer` result uses `status: completed`, `max_steps`, or `error`; grading can be `null` if the grader itself failed.
 

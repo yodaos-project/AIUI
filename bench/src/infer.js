@@ -4,12 +4,13 @@
  * model/tool traffic without saving or exposing the API key.
  * @module infer
  */
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { readFile, readdir, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { executeTool, toolDefinitions } from './agent-tools.js';
 import { grade } from './grader.js';
 import { chatCompletions, modelConfig, openaiCompletion } from './model-provider.js';
+import { outcome } from './outcomes.js';
 import { estimateRequestCost, PRICING_AS_OF, PRICING_SOURCE } from './pricing.js';
 
 const API_URL = 'https://api.deepseek.com/chat/completions';
@@ -226,6 +227,7 @@ export async function infer(task, workspace, { apiKey, skill, maxSteps = 30, fet
 
   return {
     schemaVersion: 1,
+    attemptId: randomUUID(),
     task: task.id,
     provider: config.provider,
     model: config.model,
@@ -233,7 +235,7 @@ export async function infer(task, workspace, { apiKey, skill, maxSteps = 30, fet
     startedAt,
     finishedAt: new Date().toISOString(),
     skillFingerprint: fingerprint,
-    status,
+    ...outcome({ status, grading }),
     ...(errorMessage ? { error: errorMessage } : {}),
     steps,
     usage,

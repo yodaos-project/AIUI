@@ -11,6 +11,7 @@ import { assertOutsideRepository, modelOptions, optionValue, parseMaxSteps, reso
 import { grade } from './grader.js';
 import { infer } from './infer.js';
 import { modelConfig } from './model-provider.js';
+import { summarizeFiles } from './summary.js';
 import { getTask, root, tasks } from './schema.js';
 import { prepare } from './workspace.js';
 
@@ -130,10 +131,11 @@ async function inferTask(id, options) {
 
   print({
     task: id,
+    attemptId: result.attemptId,
     provider: result.provider,
     model: result.model,
     status: result.status,
-    resolved: result.grading?.resolved ?? false,
+    resolved: result.resolved,
     required: result.grading && {
       passed: result.grading.required.passed,
       total: result.grading.required.total,
@@ -148,7 +150,7 @@ async function inferTask(id, options) {
   });
 
   if (result.status === 'error') process.exitCode = 2;
-  else if (result.status !== 'completed' || !result.grading?.resolved) process.exitCode = 1;
+  else if (!result.resolved) process.exitCode = 1;
 }
 
 /** Grade one prepared workspace, or the checked-in starting fixture. */
@@ -161,29 +163,6 @@ async function gradeTask(id, options) {
   if (outputFile) await saveJson(path.resolve(outputFile), result);
   print(result);
   if (!result.resolved) process.exitCode = 1;
-}
-
-/** Aggregate grade JSON files and completed infer JSON files. */
-async function summarize(files) {
-  if (files.length === 0) throw new Error('summary requires result JSON files');
-  const results = await Promise.all(files.map(async file => JSON.parse(await readFile(file, 'utf8'))));
-  const resolved = results.filter(result =>
-    result.grading ? result.status === 'completed' && result.grading.resolved : result.resolved).length;
-  const rate = resolvedRate(resolved, results.length);
-  const knownUsd = results.reduce((total, result) => total + (result.cost?.knownUsd || 0), 0);
-  const taskCosts = results.map((result, index) => ({
-    task: result.task || path.basename(files[index], '.json'),
-    estimatedUsd: result.cost?.complete ? result.cost.estimatedUsd : null,
-  }));
-  const unpricedTasks = taskCosts.filter(result => result.estimatedUsd === null).length;
-  const estimatedUsd = unpricedTasks ? null : knownUsd;
-  print({
-    resolved,
-    total: results.length,
-    resolvedRate: rate,
-    cost: { currency: 'USD', estimatedUsd, knownUsd, complete: unpricedTasks === 0, unpricedTasks, taskCosts },
-    display: `Resolved: ${resolved} / ${results.length}\nResolved Rate: ${Math.round(rate * 100)}%\nEstimated API cost (USD): ${estimatedUsd === null ? 'N/A' : `$${estimatedUsd.toFixed(6)}`}`,
-  });
 }
 
 /** Dispatch subcommands; batch commands do not consume a task ID. */
@@ -215,7 +194,7 @@ async function main([command, id, ...options]) {
       await inferTask(id, options);
       break;
     case 'summary':
-      await summarize([id, ...options].filter(Boolean));
+      print(await summarizeFiles([id, ...options].filter(Boolean)));
       break;
     default:
       throw new Error(usage);

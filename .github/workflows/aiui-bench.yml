@@ -62,16 +62,16 @@ jobs:
           models=()
           if [[ "$MODEL_DEEPSEEK_FLASH" == 'true' ]]; then models+=(deepseek-flash); fi
           if [[ "$MODEL_DEEPSEEK_V4_PRO" == 'true' ]]; then models+=(deepseek-v4-pro); fi
-          if (( ${#models[@]} > 0 )) && [[ -z "$DEEPSEEK_API_KEY" ]]; then
+          deepseek_count=${#models[@]}
+          if [[ "$MODEL_OPENAI_GPT_6_2_SOL" == 'true' ]]; then models+=(gpt-6.2-sol); fi
+          echo "models=${models[*]}" >> "$GITHUB_OUTPUT"
+          if (( deepseek_count > 0 )) && [[ -z "$DEEPSEEK_API_KEY" ]]; then
             echo '::error::Configure the repository secret DEEPSEEK_API_KEY for the selected DeepSeek models.'
             exit 2
           fi
-          if [[ "$MODEL_OPENAI_GPT_6_2_SOL" == 'true' ]]; then
-            if [[ -z "$OPENAI_API_KEY" ]]; then
-              echo '::error::Configure the repository secret OPENAI_API_KEY for GPT-6.2 Sol.'
-              exit 2
-            fi
-            models+=(gpt-6.2-sol)
+          if [[ "$MODEL_OPENAI_GPT_6_2_SOL" == 'true' && -z "$OPENAI_API_KEY" ]]; then
+            echo '::error::Configure the repository secret OPENAI_API_KEY for GPT-6.2 Sol.'
+            exit 2
           fi
           if (( ${#models[@]} == 0 )); then
             echo '::error::Select at least one model.'
@@ -96,8 +96,11 @@ jobs:
 
       - name: Publish benchmark summary
         if: ${{ always() }}
+        env:
+          SELECTED_MODELS: ${{ steps.bench.outputs.models }}
         run: |
-          node bench/scripts/github-summary.js bench/results/github-actions >> "$GITHUB_STEP_SUMMARY"
+          read -ra models <<< "$SELECTED_MODELS"
+          node bench/scripts/github-summary.js bench/results/github-actions "${models[@]}" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload benchmark results
         if: ${{ always() && steps.bench.outcome != 'skipped' }}

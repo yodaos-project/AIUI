@@ -5,8 +5,9 @@ import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { modelOptions, optionValue, parseMaxSteps, resolvedRate } from '../src/cli-utils.js';
+import { modelOptions, optionValue, parseMaxSteps } from '../src/cli-utils.js';
 import { modelConfig } from '../src/model-provider.js';
+import { formatCounts, outcome, summarizeOutcomes } from '../src/outcomes.js';
 import { root, tasks } from '../src/schema.js';
 
 const repository = path.resolve(root, '..');
@@ -33,15 +34,11 @@ export async function runConcurrent(catalog, concurrency, run) {
 }
 
 /** Reduce a full infer record to fields useful in the aggregate report. */
-function resultFor(task, infer, exitCode, stderr) {
-  if (!infer) {
-    return { task, status: 'cli_error', resolved: false, exitCode, error: stderr.trim() || `CLI exited ${exitCode}` };
-  }
-
+function resultFor(task, infer, exitCode) {
   return {
     task,
-    status: infer.status,
-    resolved: infer.status === 'completed' && infer.grading?.resolved === true,
+    attemptId: infer.attemptId,
+    ...outcome(infer),
     exitCode,
     gradingVersion: infer.grading?.gradingVersion ?? null,
     unverifiedChecks: ['required', 'regression', 'constraints'].reduce((sum, group) => sum + (infer.grading?.[group]?.unverified || 0), 0),
@@ -64,9 +61,9 @@ function resultFor(task, infer, exitCode, stderr) {
  * Summarize all catalog entries, including runs that failed before writing an
  * infer JSON file. A missing record must never inflate the resolved rate.
  */
-export function summarizeRuns(results, model, startedAt, finishedAt, provider = modelConfig({ model }).provider) {
+export function summarizeRuns(records, model, startedAt, finishedAt, provider = modelConfig({ model }).provider) {
+  const results = Array.from(records, record => ({ ...record, ...outcome(record) }));
   const gradingVersions = [...new Set(results.map(result => result.gradingVersion ?? null))];
-  const resolved = results.filter(result => result.resolved).length;
   const usage = results.reduce((total, result) => ({
     promptTokens: total.promptTokens + (result.usage?.promptTokens || 0),
     completionTokens: total.completionTokens + (result.usage?.completionTokens || 0),
@@ -82,9 +79,7 @@ export function summarizeRuns(results, model, startedAt, finishedAt, provider = 
     model,
     startedAt,
     finishedAt,
-    resolved,
-    total: results.length,
-    resolvedRate: resolvedRate(resolved, results.length),
+    ...summarizeOutcomes(results, results.length),
     usage,
     cost: {
       currency: 'USD',
@@ -113,7 +108,7 @@ export function markdownReport(summary) {
   });
   const failures = summary.results.filter(result => !result.resolved).map(result => {
     const failed = result.error || `required ${result.required?.passed ?? '—'}/${result.required?.total ?? '—'}, constraints ${result.constraintViolations ?? '—'}${result.unverifiedChecks ? `, unverified checks ${result.unverifiedChecks}` : ''}`;
-    return `- \`${result.task}\`: ${failed.replace(/[\r\n|]/g, ' ')}`;
+    return `- \`${result.task}\`: ${String(failed).replace(/[\r\n|]/g, ' ')}`;
   });
 
   return [
@@ -121,7 +116,10 @@ export function markdownReport(summary) {
     '',
     `Model: \`${summary.model}\``,
     `Grading version: ${summary.gradingVersion ?? 'unknown or mixed'}; compare runs only after grading their artifacts with the same rules.`,
-    `Resolved: **${summary.resolved}/${summary.total} (${Math.round(summary.resolvedRate * 100)}%)**`,
+    summary.rankable
+      ? `Resolved: **${summary.resolved}/${summary.total} (${(summary.resolvedRate * 100).toFixed(1)}%)**`
+      : `**Unranked** — ${summary.invalidReason} (${summary.total} planned)`,
+    `Attempts: ${formatCounts(summary)}`,
     `Tokens: ${summary.usage.promptTokens} prompt, ${summary.usage.completionTokens} completion`,
     `Estimated API cost (USD): **${displayUsd(summary.cost.estimatedUsd)}**${summary.cost.complete ? '' : ` (known subtotal ${displayUsd(summary.cost.knownUsd)}; ${summary.cost.unpricedTasks} task(s) unavailable)`}`,
     summary.cost.pricingSource
@@ -166,14 +164,16 @@ async function runTask(task, workspaceRoot, outputDir, { model, provider, apiPro
 
   await writeFile(path.join(outputDir, `${id}.stdout.json`), stdout);
   if (stderr) await writeFile(path.join(outputDir, `${id}.stderr.txt`), stderr);
-  let infer = null;
   try {
-    infer = JSON.parse(await readFile(outputFile, 'utf8'));
-  } catch {
-    // A CLI error can occur before the infer record is written. Keep it in
-    // the aggregate report and continue with the remaining catalog entries.
+    const infer = JSON.parse(await readFile(outputFile, 'utf8'));
+    if (infer?.task !== id) throw new Error('missing or mismatched task in infer record');
+    return resultFor(id, infer, exitCode);
+  } catch (error) {
+    // A CLI crash can leave no trace. Also retain malformed or lost records.
+    const status = exitCode !== 0 && exitCode !== 1 ? 'cli_error'
+      : error.code === 'ENOENT' ? 'missing' : 'unknown';
+    return { task: id, status, resolved: false, exitCode, error: stderr.trim() || error.message };
   }
-  return resultFor(id, infer, exitCode, stderr);
 }
 
 async function main(args) {
@@ -217,7 +217,8 @@ async function main(args) {
   const report = markdownReport(summary);
   await writeFile(path.join(outputDir, 'summary.json'), `${JSON.stringify(summary, null, 2)}\n`);
   await writeFile(path.join(outputDir, 'report.md'), report);
-  process.stdout.write(`Resolved ${summary.resolved}/${summary.total}; results: ${outputDir}\n`);
+  const outcomeText = summary.rankable ? `Resolved ${summary.resolved}/${summary.total}` : `Unranked — ${summary.invalidReason}`;
+  process.stdout.write(`${outcomeText}; results: ${outputDir}\n`);
   if (summary.resolved !== summary.total) process.exitCode = 1;
 }
 
