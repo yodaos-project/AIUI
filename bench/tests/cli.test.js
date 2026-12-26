@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { lstat, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { assertOutsideRepository, parseMaxSteps, resolvedRate } from '../src/cli-utils.js';
 
 const benchRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -100,6 +100,9 @@ test('summary counts completed infer records and plain grade results', async () 
     const summary = JSON.parse(result.stdout);
     assert.equal(summary.resolved, 2);
     assert.equal(summary.total, 3);
+    assert.equal(summary.statusCounts.graded, 1);
+    assert.equal(summary.completedPassed, 1);
+    assert.equal(summary.rankable, false);
     assert.equal(summary.resolvedRate, 2 / 3);
     assert.equal(summary.cost.estimatedUsd, null);
     assert.ok(Math.abs(summary.cost.knownUsd - 0.03) < 1e-12);
@@ -113,4 +116,116 @@ test('summary counts completed infer records and plain grade results', async () 
   } finally {
     await rm(parent, { recursive: true, force: true });
   }
+});
+
+test('infer stdout and traces agree across repeated attempts with passing and failing artifacts', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'aiui-outcomes-'));
+  try {
+    const mock = path.join(dir, 'offline.mjs');
+    await writeFile(mock, `
+      globalThis.fetch = async () => {
+        if (process.env.MODE === 'error') return { ok: false, status: 503 };
+        const message = { role: 'assistant', content: 'Done' };
+        if (process.env.MODE === 'max_steps') {
+          message.tool_calls = [{ id: '1', function: { name: 'list_workspace', arguments: '{}' } }];
+        }
+        return { ok: true, json: async () => ({ choices: [{ finish_reason: message.tool_calls ? 'tool_calls' : 'stop', message }] }) };
+      };
+    `);
+    const task = '001-create-page';
+    const workspace = path.join(dir, 'workspace');
+    assert.equal(run(['prepare', task, '--workspace', workspace]).status, 0);
+    const page = path.join(workspace, 'pages/index/index.ink');
+    await mkdir(path.dirname(page), { recursive: true });
+    await writeFile(page, '<script def>{"description":"Hello"}</script><script setup>export default { data: { message: "Hello AIUI" } };</script><page><text>{{message}}</text></page><style></style>');
+    const full = [];
+    const brief = [];
+    for (const [status, passed, code] of [['completed', true, 0], ['max_steps', true, 1], ['error', true, 2], ['completed', false, 1]]) {
+      if (!passed) await rm(page);
+      const output = path.join(dir, `${full.length}.json`);
+      const stdout = path.join(dir, `${brief.length}.brief.json`);
+      const result = run(['infer', task, '--workspace', workspace, '--output', output, '--max-steps', '1'], {
+        NODE_OPTIONS: `--import=${pathToFileURL(mock)}`, MODE: status,
+      });
+      assert.equal(result.status, code, result.stderr);
+      const trace = JSON.parse(await readFile(output, 'utf8'));
+      const compact = JSON.parse(result.stdout);
+      assert.equal(trace.status, status);
+      assert.equal(trace.grading.resolved, passed);
+      assert.equal(trace.resolved, code === 0);
+      assert.equal(compact.resolved, trace.resolved);
+      assert.ok(trace.attemptId && trace.attemptId === compact.attemptId);
+      await writeFile(stdout, result.stdout);
+      full.push(output);
+      brief.push(stdout);
+    }
+    for (const files of [full, brief]) {
+      const stats = JSON.parse(run(['summary', ...files]).stdout);
+      assert.equal(stats.coverage, 'observed-only');
+      assert.equal(stats.resolved, 1);
+      assert.equal(stats.total, 4);
+      assert.equal(stats.resolvedRate, 0.25);
+    }
+    assert.equal(run(['summary', full[0], brief[0]]).status, 2);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test('summary retains planned failures, rejects duplicates and labels loose files', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'aiui-planned-'));
+  try {
+    const results = Array.from({ length: 80 }, (_, i) => ({
+      task: String(i), status: i === 79 ? 'cli_error' : 'completed', resolved: i < 30,
+    }));
+    const batch = path.join(dir, 'summary.json');
+    await writeFile(batch, JSON.stringify({ model: 'model', total: 80, resolved: 30, results }));
+    const traces = await Promise.all(results.slice(0, 79).map(async row => {
+      const file = path.join(dir, row.task + '.infer.json');
+      await writeFile(file, JSON.stringify({ ...row, grading: { resolved: row.resolved } }));
+      return file;
+    }));
+    for (const files of [[batch], traces]) {
+      const stats = JSON.parse(run(['summary', ...files]).stdout);
+      assert.equal(stats.coverage, 'planned');
+      assert.equal(stats.rankable, true);
+      assert.equal(stats.resolvedRate, 30 / 80);
+      assert.equal(stats.statusCounts.cli_error, 1);
+    }
+    for (const files of [[batch, traces[0]], [traces[0], traces[0]]]) {
+      assert.equal(run(['summary', ...files]).status, 2);
+    }
+    await writeFile(traces[0], '{');
+    const partial = JSON.parse(run(['summary', traces[0], traces[1]]).stdout);
+    assert.equal(partial.resolvedRate, 1 / 80);
+    assert.equal(partial.statusCounts.unknown, 1);
+    assert.equal(partial.statusCounts.missing, 77);
+    await rm(batch);
+    const loose = JSON.parse(run(['summary', traces[0], traces[1]]).stdout);
+    assert.equal(loose.coverage, 'observed-only');
+    assert.equal(loose.rankable, false);
+    assert.equal(loose.resolvedRate, 1 / 2);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test('legacy compact success flags cannot override incomplete or unrecognized statuses', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'aiui-legacy-'));
+  try {
+    const files = await Promise.all(['error', 'max_steps', 'cli_error', 'unexpected'].map(async status => {
+      const file = path.join(dir, status + '.json');
+      await writeFile(file, JSON.stringify({ status, resolved: true }));
+      return file;
+    }));
+    const stats = JSON.parse(run(['summary', ...files]).stdout);
+    assert.equal(stats.resolved, 0);
+    assert.equal(stats.total, 4);
+    assert.equal(stats.resolvedRate, null);
+    assert.equal(stats.rankable, false);
+    assert.deepEqual(stats.statusCounts, { completed: 0, max_steps: 1, error: 1, cli_error: 1, missing: 0, unknown: 1 });
+    assert.match(stats.display, /Unranked/);
+    const archive = path.join(dir, 'summary.json');
+    await writeFile(archive, JSON.stringify({ model: 'legacy', resolved: 70, total: 80, resolvedRate: 0.875 }));
+    const legacy = JSON.parse(run(['summary', archive]).stdout);
+    assert.equal(legacy.resolvedRate, null);
+    assert.equal(legacy.statusCounts.unknown, 80);
+    assert.match(legacy.invalidReason, /unavailable/);
+  } finally { await rm(dir, { recursive: true, force: true }); }
 });

@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-`bench/` 用于衡量 AI 编码代理创建、修改、修复、迁移 AIUI 项目，以及对齐设计规范的能力，也用于回归测试 `aiui-dev` skill。只有 `required`、`regression` 检查全部通过，且 `constraints` 没有违规，任务才算 **resolved**。总体指标为通过任务数除以已评分任务数。
+`bench/` 用于衡量 AI 编码代理创建、修改、修复、迁移 AIUI 项目，以及对齐设计规范的能力，也用于回归测试 `aiui-dev` skill。只有 `required`、`regression` 检查全部通过，且 `constraints` 没有违规，任务才算 **resolved**。推理还要求代理以 `status: completed` 结束。批次得分为通过次数除以全部计划尝试次数。
 
 评分器检查项目源码、manifest 和部分处理函数的行为，不比较固定补丁，也不验证设备渲染。交给模型的公开输入只有任务描述和准备好的工作区；`task.json` 中的评分规则应对模型隐藏。
 
@@ -95,7 +95,13 @@ node bench/scripts/run-all.js \
 
 `--concurrency` 默认 4，范围为 1–32；设为 1 时串行执行。报告保持任务目录顺序，每个任务的模型轮次仍依次执行。并发会增加同时发出的 API 请求数，遇到限流或资源不足时可降低并发数。
 
-每轮使用新的输出目录。某个任务未通过或 CLI 出错时，批量脚本仍继续执行，并在 `summary.json` 中记录全部任务；只要有未通过的任务，脚本就以非零状态退出。普通的 `summary` 命令可汇总 `grade` 和 `infer` 结果；只有状态为 `completed` 且评分通过的 infer 才计为 resolved。有 AIX CLI 时，还可以对工作区执行 `aix check <workspace> --format json` 和 `aix pack <workspace> --output <file.aix>`，检查源码与打包。
+每轮使用新的输出目录。任务未通过或 CLI 出错时，批量脚本仍会继续，只要有任务未通过就以非零状态退出。完整轨迹的 `grading.resolved` 单独表示产物评分。完整轨迹、标准输出简报和批次记录的顶层 `resolved` 都要求推理已完成且产物通过。
+
+用 `npm run --silent bench -- summary bench/results/local-run/summary.json` 汇总整批结果。汇总同一批次目录内的 `*.infer.json` 或 `*.stdout.json` 时也会读取同目录批次清单，遗漏的尝试计为缺失，已知的 CLI 错误保留在分母中。没有计划清单的散文件标记为 `coverage: observed-only`，不参与排名。单独的 `grade` 文件只衡量产物。批次报告须单独传入。同一任务可以多次尝试，重复文件或重复的 `attemptId` 会报错。
+
+`statusCounts` 区分已完成、`max_steps`、`error`、`cli_error`、缺失和未知记录。已完成组用 `completedPassed` 和 `completedFailed` 分列通过和未通过。若没有已完成且评分明确的尝试，批次写入 `rankable: false`、`invalidReason` 和 `resolvedRate: null`。Actions 在 **Unranked** 中保留原因和诊断信息，历史报告缺少状态证据时也不排名。已完成但全部未通过的批次仍计零分。
+
+有 AIX CLI 时，还可以对工作区执行 `aix check <workspace> --format json` 和 `aix pack <workspace> --output <file.aix>`，检查源码与打包。
 
 退出码：`grade` 和 `infer` 在任务通过时返回 0，未通过或未完成时返回 1，命令或 Provider 出错时返回 2；`grade-all` 只要有任务未通过就返回 1。`infer` 状态为 `completed`、`max_steps` 或 `error`；评分器自身出错时，结果中的 grading 可能是 `null`。
 

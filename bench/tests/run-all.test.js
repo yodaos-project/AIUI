@@ -138,3 +138,35 @@ test('run-all validates provider options before creating result files', async ()
     await rm(parent, { recursive: true, force: true });
   }
 });
+
+test('a failed batch keeps diagnostics and has no score, a completed zero is rankable', () => {
+  const rows = Array.from({ length: 80 }, (_, i) => ({ task: String(i), status: 'error', resolved: false, error: 'HTTP 503' }));
+  const failed = summarizeRuns(rows, 'model', 'start', 'end');
+  assert.equal(failed.rankable, false);
+  assert.equal(failed.resolvedRate, null);
+  assert.equal(failed.statusCounts.error, 80);
+  assert.equal(failed.total, 80);
+  assert.match(failed.invalidReason, /no completed/i);
+  assert.match(markdownReport(failed), /Unranked.*no completed/i);
+  assert.match(markdownReport(failed), /HTTP 503/);
+  assert.doesNotMatch(markdownReport(failed), /0%/);
+
+  const zero = summarizeRuns([{ task: 'a', status: 'completed', resolved: false }], 'model', 'start', 'end');
+  assert.equal(zero.rankable, true);
+  assert.equal(zero.resolvedRate, 0);
+  assert.equal(zero.completedFailed, 1);
+});
+
+test('batch counts every attempted task and never treats passing artifacts as completed runs', () => {
+  const rows = ['completed', 'max_steps', 'error', 'completed'].map((status, i) => ({
+    task: String(i), status, resolved: i !== 3,
+  }));
+  const summary = summarizeRuns(rows, 'model', 'start', 'end');
+  assert.equal(summary.resolvedRate, 1 / 4);
+  assert.deepEqual(summary.results.map(row => row.resolved), [true, false, false, false]);
+  assert.equal(summary.completedPassed, 1);
+  assert.equal(summary.completedFailed, 1);
+  assert.equal(summary.statusCounts.max_steps, 1);
+  assert.equal(summary.statusCounts.error, 1);
+  assert.equal(summary.statusCounts.completed, 2);
+});
