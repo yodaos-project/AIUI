@@ -4,7 +4,7 @@
 
 [简体中文](./README.zh-CN.md) · [Quick start](#start-building) · [Examples](#examples) · [Benchmark results](#aiui-coding-benchmark) · [Documentation](./documentation/) · [Samples](./samples/) · [Awesome AIUI](https://github.com/yodaos-project/awesome-aiui)
 
-![Weather agent preview and simulation controls in AIUI Studio](./documentation/image/quickstart.en-us/9.png)
+![Weather card showing the Beijing forecast in an AIUI glasses preview](./documentation/image/readme/weather-card.png)
 
 ## Start building
 
