@@ -57,10 +57,12 @@ const solutions = {
   },
 };
 
-test('the expanded catalog has eighty unique numbered tasks', async () => {
+test('the task catalog has the expected size and sequential IDs', async () => {
+  const expectedCount = 80;
   const all = await tasks();
-  assert.equal(all.length, 80);
-  assert.deepEqual(all.map(task => task.id.slice(0, 3)), Array.from({ length: 80 }, (_, index) => String(index + 1).padStart(3, '0')));
+  assert.equal(all.length, expectedCount);
+  const expectedIds = Array.from({ length: expectedCount }, (_, index) => String(index + 1).padStart(3, '0'));
+  assert.deepEqual(all.map(task => task.id.slice(0, 3)), expectedIds);
 });
 for (const [id, solve] of Object.entries(solutions)) {
   test(`${id}: starting fixture fails and a behaviorally correct implementation resolves`, async () => fixture(id, async (task, workspace) => {
