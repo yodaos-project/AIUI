@@ -6,7 +6,7 @@
 
 | 单绿 | 全彩 |
 | --- | --- |
-| ![单绿显示中的北京天气卡片](./documentation/image/readme/single-green.png) | ![全彩显示中的前方路口右转卡片](./documentation/image/readme/full-color.png) |
+| ![单绿显示中的 AIUI 能力首页，文字和边框为绿色](./documentation/image/readme/single-green.png) | ![全彩显示中的 AIUI 能力首页，文字和边框为白色](./documentation/image/readme/full-color.png) |
 
 ## 快速开始
 

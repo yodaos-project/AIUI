@@ -6,7 +6,7 @@
 
 | Single-green | Full color |
 | --- | --- |
-| ![Single-green weather card showing the Beijing forecast](./documentation/image/readme/single-green.png) | ![Full-color route card showing a right turn ahead and 1.2 km](./documentation/image/readme/full-color.png) |
+| ![Single-green AIUI Capabilities home with green text and borders](./documentation/image/readme/single-green.png) | ![Full-color AIUI Capabilities home with white text and borders](./documentation/image/readme/full-color.png) |
 
 ## Start building
 
