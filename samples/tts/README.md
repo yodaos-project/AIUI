@@ -4,7 +4,7 @@ This sample is a focused Minimax WebSocket TTS demo.
 
 - Shows the request and PCM playback flow
 - Lets you inject your own authorization provider
-- Keeps the sample self-contained with its own `lib/tts.js` and `lib/request.js`
+- Includes its own `TTSClient` in `lib/tts.js`
 
 ## Sanitized By Default
 
