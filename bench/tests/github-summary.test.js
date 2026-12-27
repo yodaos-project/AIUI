@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { markdownActionSummary } from '../scripts/github-summary.js';
+import { tasks } from '../src/schema.js';
 
 const script = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../scripts/github-summary.js');
 
@@ -99,8 +100,10 @@ test('Actions CLI retains missing models, damaged summaries and reports without 
     const run = spawnSync(process.execPath, [script, directory, 'missing-model', 'broken', 'partial'], { encoding: 'utf8' });
     assert.equal(run.status, 0, run.stderr);
     assert.match(run.stdout, /\| `partial` \| 37\.5 .*missing 1/);
-    assert.match(run.stdout, /missing-model.*summary missing.*missing 80/);
-    assert.match(run.stdout, /broken.*summary missing.*missing 80/);
+    const catalogSize = (await tasks()).length;
+    for (const model of ['missing-model', 'broken']) {
+      assert.match(run.stdout, new RegExp(`${model}.*summary missing.*missing ${catalogSize}\\b`));
+    }
     assert.match(run.stdout, /Trace diagnostics/);
     assert.match(run.stdout, /Detailed report unavailable/);
   } finally { await rm(directory, { recursive: true, force: true }); }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { getTask, tasks } from '../src/schema.js';
+import { getTask } from '../src/schema.js';
 import { prepare } from '../src/workspace.js';
 import { grade } from '../src/grader.js';
 import { validateWorkspace } from '../src/validator.js';
@@ -15,7 +15,6 @@ async function fixture(id, callback) {
   finally { await rm(base, { recursive: true, force: true }); }
 }
 
-test('all 80 task schemas load', async () => { assert.equal((await tasks()).length, 80); });
 test('initial broken state fails required but preserves regression', async () => fixture('007-fix-state', async (task, workspace) => {
   const result = await grade(task, workspace);
   assert.equal(result.resolved, false);

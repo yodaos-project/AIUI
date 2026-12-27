@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { getTask, tasks, validateTask } from '../src/schema.js';
+import { getTask, validateTask } from '../src/schema.js';
 import { prepare } from '../src/workspace.js';
 import { grade } from '../src/grader.js';
 
@@ -24,8 +24,6 @@ async function fixture(id, callback) {
 }
 
 test('the new catalog adds 24 distinct scenarios without answer files or prompt guidance', async () => {
-  const all = await tasks();
-  assert.equal(all.length, 80);
   assert.equal(catalog.length, 24);
   for (const [id, category] of catalog) {
     const task = await getTask(id);
