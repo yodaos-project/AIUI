@@ -6,7 +6,7 @@
 
 | Single-green | Full color |
 | --- | --- |
-| ![Single-green AIUI Capabilities home with green text and borders](./documentation/image/readme/single-green.png) | ![Full-color AIUI Capabilities home with white text and borders](./documentation/image/readme/full-color.png) |
+| ![Single-green AIUI Transform page with a green pinned-sticker card](./documentation/image/readme/single-green.png) | ![Full-color AIUI Transform page with a blue pinned-sticker card](./documentation/image/readme/full-color.png) |
 
 ## Start building
 

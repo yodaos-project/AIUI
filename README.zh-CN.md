@@ -6,7 +6,7 @@
 
 | 单绿 | 全彩 |
 | --- | --- |
-| ![单绿显示中的 AIUI 能力首页，文字和边框为绿色](./documentation/image/readme/single-green.png) | ![全彩显示中的 AIUI 能力首页，文字和边框为白色](./documentation/image/readme/full-color.png) |
+| ![单绿显示中的 AIUI Transform 页面，图钉卡片为绿色](./documentation/image/readme/single-green.png) | ![全彩显示中的 AIUI Transform 页面，图钉卡片为蓝色](./documentation/image/readme/full-color.png) |
 
 ## 快速开始
 
