@@ -6,7 +6,7 @@
 
 | Single-green | Full color |
 | --- | --- |
-| ![Single-green AIUI Transform page with a green pinned-sticker card](./documentation/image/readme/single-green.png) | ![Full-color AIUI Transform page with a blue pinned-sticker card](./documentation/image/readme/full-color.png) |
+| ![Single-green AIUI weather card for Beijing at 26 degrees](./documentation/image/readme/single-green.png) | ![Full-color AIUI image widget with a blue avatar and yellow sun](./documentation/image/readme/full-color.png) |
 
 ## Start building
 
