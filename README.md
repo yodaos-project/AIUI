@@ -4,7 +4,9 @@
 
 [简体中文](./README.zh-CN.md) · [Quick start](#start-building) · [Examples](#examples) · [Benchmark results](#aiui-coding-benchmark) · [Documentation](./documentation/) · [Samples](./samples/) · [Awesome AIUI](https://github.com/yodaos-project/awesome-aiui)
 
-![Weather card showing the Beijing forecast in an AIUI glasses preview](./documentation/image/readme/weather-card.png)
+| Single-green | Full color |
+| --- | --- |
+| ![Single-green weather card showing the Beijing forecast](./documentation/image/readme/single-green.png) | ![Full-color route card showing a right turn ahead and 1.2 km](./documentation/image/readme/full-color.png) |
 
 ## Start building
 

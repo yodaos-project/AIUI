@@ -4,7 +4,9 @@
 
 [English](./README.md) · [快速开始](#快速开始) · [示例](#示例) · [评测结果](#aiui-编码基准测试) · [开发文档](./documentation/) · [示例项目](./samples/) · [Awesome AIUI](https://github.com/yodaos-project/awesome-aiui)
 
-![AIUI 眼镜预览中的北京天气卡片](./documentation/image/readme/weather-card.png)
+| 单绿 | 全彩 |
+| --- | --- |
+| ![单绿显示中的北京天气卡片](./documentation/image/readme/single-green.png) | ![全彩显示中的前方路口右转卡片](./documentation/image/readme/full-color.png) |
 
 ## 快速开始
 
