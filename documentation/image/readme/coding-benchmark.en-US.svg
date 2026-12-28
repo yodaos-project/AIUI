@@ -1,0 +1,115 @@
+<svg id="dark" xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600"
+     lang="en-US" role="img" aria-labelledby="title description">
+  <title id="title">AIUI Coding Benchmark · 2026-12-07</title>
+  <desc id="description">Overall pass rates and six task categories for five models. Italics show tasks resolved out of tasks attempted. Shading marks each row’s highest scores, including ties.</desc>
+  <!-- Run 52dd8eb0-d5af-4d1d-9707-c6e52aa5cd91. Row winners include all ties. -->
+  <style>
+    .canvas { fill: #fff; }
+    .rules { stroke: #d8dee4; }
+    text {
+      fill: #1b2026;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", Arial, sans-serif;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+    .models, .label { font-weight: 500; }
+    tspan { font-style: italic; }
+    .models tspan { font-style: normal; }
+    g[id] text:not(.best) tspan { fill: #606c78; }
+    .label tspan { font-size: 12px; font-weight: 500; }
+    g rect { fill: #b6e6d9; shape-rendering: crispEdges; }
+    .best { fill: #005441; font-weight: 650; }
+    #all rect { fill: #008568; }
+    #all .best { fill: #fff; }
+
+    /* The README selects #dark with a picture source when the theme changes. */
+    #dark:target .canvas { fill: #0d1117; }
+    #dark:target .rules { stroke: #343c45; }
+    #dark:target text { fill: #f0f6fc; }
+    #dark:target g[id] text:not(.best) tspan { fill: #abb5bf; }
+    #dark:target g rect { fill: #2f6a60; }
+    #dark:target .best { fill: #f0f6fc; }
+    #dark:target #all rect { fill: #42d7ae; }
+    #dark:target #all .best { fill: #093b2d; }
+  </style>
+  <rect width="900" height="600" class="canvas"/>
+  <g class="models">
+    <text x="38" y="55">Benchmark</text>
+    <text x="238" y="55">GPT-6.1 Sol</text>
+    <text x="351" y="55">GPT-6.1 Terra</text>
+    <text x="475" y="55">GPT-6 Luna</text>
+    <text x="586" y="55">DeepSeek Flash</text>
+    <text x="724" y="55">DeepSeek V4 Flash</text>
+  </g>
+  <g id="all" transform="translate(0 74)">
+    <text class="label" x="38" y="29">Overall <tspan x="38" dy="23">All 80 tasks</tspan></text>
+    <rect x="226" y="0" width="113" height="72"/>
+    <text class="best" x="238" y="29">91.25% <tspan x="238" dy="23">73/80</tspan></text>
+    <text x="351" y="29">90.00% <tspan x="351" dy="23">72/80</tspan></text>
+    <text x="475" y="29">88.75% <tspan x="475" dy="23">71/80</tspan></text>
+    <text x="586" y="29">86.25% <tspan x="586" dy="23">69/80</tspan></text>
+    <text x="724" y="29">81.25% <tspan x="724" dy="23">65/80</tspan></text>
+  </g>
+  <g id="create" transform="translate(0 146)">
+    <text class="label" x="38" y="29">Feature creation <tspan x="38" dy="23">Pages, widgets and workers</tspan></text>
+    <text x="238" y="29">94.74% <tspan x="238" dy="23">18/19</tspan></text>
+    <rect x="339" y="0" width="124" height="72"/>
+    <text class="best" x="351" y="29">100.00% <tspan x="351" dy="23">19/19</tspan></text>
+    <rect x="463" y="0" width="111" height="72"/>
+    <text class="best" x="475" y="29">100.00% <tspan x="475" dy="23">19/19</tspan></text>
+    <text x="586" y="29">89.47% <tspan x="586" dy="23">17/19</tspan></text>
+    <text x="724" y="29">89.47% <tspan x="724" dy="23">17/19</tspan></text>
+  </g>
+  <g id="modify" transform="translate(0 218)">
+    <text class="label" x="38" y="29">Feature modification <tspan x="38" dy="23">Search, navigation and input</tspan></text>
+    <rect x="226" y="0" width="113" height="72"/>
+    <text class="best" x="238" y="29">100.00% <tspan x="238" dy="23">21/21</tspan></text>
+    <text x="351" y="29">95.24% <tspan x="351" dy="23">20/21</tspan></text>
+    <text x="475" y="29">90.48% <tspan x="475" dy="23">19/21</tspan></text>
+    <text x="586" y="29">90.48% <tspan x="586" dy="23">19/21</tspan></text>
+    <text x="724" y="29">85.71% <tspan x="724" dy="23">18/21</tspan></text>
+  </g>
+  <g id="fix" transform="translate(0 290)">
+    <text class="label" x="38" y="29">Bug fixes <tspan x="38" dy="23">State, events and retries</tspan></text>
+    <rect x="226" y="0" width="113" height="72"/>
+    <text class="best" x="238" y="29">100.00% <tspan x="238" dy="23">22/22</tspan></text>
+    <text x="351" y="29">95.45% <tspan x="351" dy="23">21/22</tspan></text>
+    <text x="475" y="29">95.45% <tspan x="475" dy="23">21/22</tspan></text>
+    <text x="586" y="29">95.45% <tspan x="586" dy="23">21/22</tspan></text>
+    <text x="724" y="29">86.36% <tspan x="724" dy="23">19/22</tspan></text>
+  </g>
+  <g id="migrate" transform="translate(0 362)">
+    <text class="label" x="38" y="29">Project migration <tspan x="38" dy="23">Registration and routing</tspan></text>
+    <text x="238" y="29">85.71% <tspan x="238" dy="23">6/7</tspan></text>
+    <rect x="339" y="0" width="124" height="72"/>
+    <text class="best" x="351" y="29">100.00% <tspan x="351" dy="23">7/7</tspan></text>
+    <rect x="463" y="0" width="111" height="72"/>
+    <text class="best" x="475" y="29">100.00% <tspan x="475" dy="23">7/7</tspan></text>
+    <rect x="574" y="0" width="138" height="72"/>
+    <text class="best" x="586" y="29">100.00% <tspan x="586" dy="23">7/7</tspan></text>
+    <rect x="712" y="0" width="162" height="72"/>
+    <text class="best" x="724" y="29">100.00% <tspan x="724" dy="23">7/7</tspan></text>
+  </g>
+  <g id="constraint" transform="translate(0 434)">
+    <text class="label" x="38" y="29">Platform constraints <tspan x="38" dy="23">Location API and DOM rules</tspan></text>
+    <rect x="226" y="0" width="113" height="72"/>
+    <text class="best" x="238" y="29">100.00% <tspan x="238" dy="23">4/4</tspan></text>
+    <rect x="339" y="0" width="124" height="72"/>
+    <text class="best" x="351" y="29">100.00% <tspan x="351" dy="23">4/4</tspan></text>
+    <text x="475" y="29">75.00% <tspan x="475" dy="23">3/4</tspan></text>
+    <rect x="574" y="0" width="138" height="72"/>
+    <text class="best" x="586" y="29">100.00% <tspan x="586" dy="23">4/4</tspan></text>
+    <text x="724" y="29">75.00% <tspan x="724" dy="23">3/4</tspan></text>
+  </g>
+  <g id="design" transform="translate(0 506)">
+    <text class="label" x="38" y="29">Design guidelines <tspan x="38" dy="23">Layout, type and color</tspan></text>
+    <rect x="226" y="0" width="113" height="72"/>
+    <text class="best" x="238" y="29">28.57% <tspan x="238" dy="23">2/7</tspan></text>
+    <text x="351" y="29">14.29% <tspan x="351" dy="23">1/7</tspan></text>
+    <rect x="463" y="0" width="111" height="72"/>
+    <text class="best" x="475" y="29">28.57% <tspan x="475" dy="23">2/7</tspan></text>
+    <text x="586" y="29">14.29% <tspan x="586" dy="23">1/7</tspan></text>
+    <text x="724" y="29">14.29% <tspan x="724" dy="23">1/7</tspan></text>
+  </g>
+  <path d="M26 26.5H874 M26 74.5H874 M26 146.5H874 M26 218.5H874 M26 290.5H874 M26 362.5H874 M26 434.5H874 M26 506.5H874 M26 578.5H874" class="rules" fill="none"/>
+</svg>

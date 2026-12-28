@@ -1,0 +1,115 @@
+<svg id="dark" xmlns="http://www.w3.org/2000/svg" width="360" height="650" viewBox="0 0 360 650"
+     lang="zh-CN" role="img" aria-labelledby="title description">
+  <title id="title">AIUI 编码基准测试 · 2026-12-07</title>
+  <desc id="description">五款模型的总成绩和六类任务的通过率。斜体为通过题数与总题数，底色标出每项的最高分，含并列。</desc>
+  <!-- Run 52dd8eb0-d5af-4d1d-9707-c6e52aa5cd91. Row winners include all ties. -->
+  <style>
+    .canvas { fill: #fff; }
+    .rules { stroke: #d8dee4; }
+    text {
+      fill: #1b2026;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", Arial, sans-serif;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    .models, .label { font-weight: 500; }
+    .models text { font-size: 12px; }
+    tspan { font-style: italic; }
+    .models tspan { font-style: normal; }
+    g[id] text:not(.best) tspan { fill: #606c78; }
+    .label tspan { font-size: 11.5px; font-weight: 500; }
+    g rect { fill: #b6e6d9; shape-rendering: crispEdges; }
+    .best { fill: #005441; font-weight: 650; }
+    #all rect { fill: #008568; }
+    #all .best { fill: #fff; }
+
+    /* The README selects #dark with a picture source when the theme changes. */
+    #dark:target .canvas { fill: #0d1117; }
+    #dark:target .rules { stroke: #343c45; }
+    #dark:target text { fill: #f0f6fc; }
+    #dark:target g[id] text:not(.best) tspan { fill: #abb5bf; }
+    #dark:target g rect { fill: #2f6a60; }
+    #dark:target .best { fill: #f0f6fc; }
+    #dark:target #all rect { fill: #42d7ae; }
+    #dark:target #all .best { fill: #093b2d; }
+  </style>
+  <rect width="360" height="650" class="canvas"/>
+  <g class="models">
+    <text x="10" y="34">GPT-6.1 <tspan x="10" dy="16">Sol</tspan></text>
+    <text x="80" y="34">GPT-6.1 <tspan x="80" dy="16">Terra</tspan></text>
+    <text x="150" y="34">GPT-6 <tspan x="150" dy="16">Luna</tspan></text>
+    <text x="220" y="34">DeepSeek <tspan x="220" dy="16">Flash</tspan></text>
+    <text x="290" y="34">DeepSeek <tspan x="290" dy="16">V4 Flash</tspan></text>
+  </g>
+  <g id="all" transform="translate(0 66)">
+    <text class="label" x="10" y="21">总成绩 <tspan dx="6">全部 80 道题</tspan></text>
+    <rect x="5" y="31" width="70" height="51"/>
+    <text class="best" x="10" y="51">91.25% <tspan x="10" dy="19">73/80</tspan></text>
+    <text x="80" y="51">90.00% <tspan x="80" dy="19">72/80</tspan></text>
+    <text x="150" y="51">88.75% <tspan x="150" dy="19">71/80</tspan></text>
+    <text x="220" y="51">86.25% <tspan x="220" dy="19">69/80</tspan></text>
+    <text x="290" y="51">81.25% <tspan x="290" dy="19">65/80</tspan></text>
+  </g>
+  <g id="create" transform="translate(0 148)">
+    <text class="label" x="10" y="21">功能创建 <tspan dx="6">页面、卡片和后台任务</tspan></text>
+    <text x="10" y="51">94.74% <tspan x="10" dy="19">18/19</tspan></text>
+    <rect x="75" y="31" width="70" height="51"/>
+    <text class="best" x="80" y="51">100.00% <tspan x="80" dy="19">19/19</tspan></text>
+    <rect x="145" y="31" width="70" height="51"/>
+    <text class="best" x="150" y="51">100.00% <tspan x="150" dy="19">19/19</tspan></text>
+    <text x="220" y="51">89.47% <tspan x="220" dy="19">17/19</tspan></text>
+    <text x="290" y="51">89.47% <tspan x="290" dy="19">17/19</tspan></text>
+  </g>
+  <g id="modify" transform="translate(0 230)">
+    <text class="label" x="10" y="21">功能修改 <tspan dx="6">搜索、导航和输入</tspan></text>
+    <rect x="5" y="31" width="70" height="51"/>
+    <text class="best" x="10" y="51">100.00% <tspan x="10" dy="19">21/21</tspan></text>
+    <text x="80" y="51">95.24% <tspan x="80" dy="19">20/21</tspan></text>
+    <text x="150" y="51">90.48% <tspan x="150" dy="19">19/21</tspan></text>
+    <text x="220" y="51">90.48% <tspan x="220" dy="19">19/21</tspan></text>
+    <text x="290" y="51">85.71% <tspan x="290" dy="19">18/21</tspan></text>
+  </g>
+  <g id="fix" transform="translate(0 312)">
+    <text class="label" x="10" y="21">缺陷修复 <tspan dx="6">状态、事件和重试</tspan></text>
+    <rect x="5" y="31" width="70" height="51"/>
+    <text class="best" x="10" y="51">100.00% <tspan x="10" dy="19">22/22</tspan></text>
+    <text x="80" y="51">95.45% <tspan x="80" dy="19">21/22</tspan></text>
+    <text x="150" y="51">95.45% <tspan x="150" dy="19">21/22</tspan></text>
+    <text x="220" y="51">95.45% <tspan x="220" dy="19">21/22</tspan></text>
+    <text x="290" y="51">86.36% <tspan x="290" dy="19">19/22</tspan></text>
+  </g>
+  <g id="migrate" transform="translate(0 394)">
+    <text class="label" x="10" y="21">项目迁移 <tspan dx="6">注册方式和页面路由</tspan></text>
+    <text x="10" y="51">85.71% <tspan x="10" dy="19">6/7</tspan></text>
+    <rect x="75" y="31" width="70" height="51"/>
+    <text class="best" x="80" y="51">100.00% <tspan x="80" dy="19">7/7</tspan></text>
+    <rect x="145" y="31" width="70" height="51"/>
+    <text class="best" x="150" y="51">100.00% <tspan x="150" dy="19">7/7</tspan></text>
+    <rect x="215" y="31" width="70" height="51"/>
+    <text class="best" x="220" y="51">100.00% <tspan x="220" dy="19">7/7</tspan></text>
+    <rect x="285" y="31" width="70" height="51"/>
+    <text class="best" x="290" y="51">100.00% <tspan x="290" dy="19">7/7</tspan></text>
+  </g>
+  <g id="constraint" transform="translate(0 476)">
+    <text class="label" x="10" y="21">平台约束 <tspan dx="6">定位 API 与 DOM 限制</tspan></text>
+    <rect x="5" y="31" width="70" height="51"/>
+    <text class="best" x="10" y="51">100.00% <tspan x="10" dy="19">4/4</tspan></text>
+    <rect x="75" y="31" width="70" height="51"/>
+    <text class="best" x="80" y="51">100.00% <tspan x="80" dy="19">4/4</tspan></text>
+    <text x="150" y="51">75.00% <tspan x="150" dy="19">3/4</tspan></text>
+    <rect x="215" y="31" width="70" height="51"/>
+    <text class="best" x="220" y="51">100.00% <tspan x="220" dy="19">4/4</tspan></text>
+    <text x="290" y="51">75.00% <tspan x="290" dy="19">3/4</tspan></text>
+  </g>
+  <g id="design" transform="translate(0 558)">
+    <text class="label" x="10" y="21">设计规范 <tspan dx="6">布局、字体和色彩</tspan></text>
+    <rect x="5" y="31" width="70" height="51"/>
+    <text class="best" x="10" y="51">28.57% <tspan x="10" dy="19">2/7</tspan></text>
+    <text x="80" y="51">14.29% <tspan x="80" dy="19">1/7</tspan></text>
+    <rect x="145" y="31" width="70" height="51"/>
+    <text class="best" x="150" y="51">28.57% <tspan x="150" dy="19">2/7</tspan></text>
+    <text x="220" y="51">14.29% <tspan x="220" dy="19">1/7</tspan></text>
+    <text x="290" y="51">14.29% <tspan x="290" dy="19">1/7</tspan></text>
+  </g>
+  <path d="M5 10.5H355 M5 66.5H355 M5 148.5H355 M5 230.5H355 M5 312.5H355 M5 394.5H355 M5 476.5H355 M5 558.5H355 M5 640.5H355" class="rules" fill="none"/>
+</svg>

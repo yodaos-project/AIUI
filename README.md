@@ -55,6 +55,16 @@ The benchmark tests how well coding agents create, modify, fix, and migrate AIUI
 
 **Results for December 7, 2026** · Five models each attempted the same 80 tasks with access to the [`aiui-dev` skill](./skills/aiui-dev/SKILL.md).
 
+<picture>
+  <source media="(max-width: 680px) and (prefers-color-scheme: dark)" srcset="./documentation/image/readme/coding-benchmark-mobile.en-US.svg#dark">
+  <source media="(max-width: 680px)" srcset="./documentation/image/readme/coding-benchmark-mobile.en-US.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./documentation/image/readme/coding-benchmark.en-US.svg#dark">
+  <img src="./documentation/image/readme/coding-benchmark.en-US.svg" width="100%" alt="Overall and per-category pass rates for five models. GPT-6.1 Sol led with 73/80 (91.25%). Full results are in the expandable tables below.">
+</picture>
+
+<details>
+<summary>View results as tables</summary>
+
 | Model | Tasks resolved | Pass rate |
 | --- | ---: | ---: |
 | **GPT-6.1 Sol** | **73/80** | **91.25%** |
@@ -62,6 +72,17 @@ The benchmark tests how well coding agents create, modify, fix, and migrate AIUI
 | GPT-6 Luna | 71/80 | 88.75% |
 | DeepSeek Flash | 69/80 | 86.25% |
 | DeepSeek V4 Flash | 65/80 | 81.25% |
+
+| Task category | GPT-6.1 Sol | GPT-6.1 Terra | GPT-6 Luna | DeepSeek Flash | DeepSeek V4 Flash |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Feature creation | 94.74% (18/19) | **100.00% (19/19)** | **100.00% (19/19)** | 89.47% (17/19) | 89.47% (17/19) |
+| Feature modification | **100.00% (21/21)** | 95.24% (20/21) | 90.48% (19/21) | 90.48% (19/21) | 85.71% (18/21) |
+| Bug fixes | **100.00% (22/22)** | 95.45% (21/22) | 95.45% (21/22) | 95.45% (21/22) | 86.36% (19/22) |
+| Project migration | 85.71% (6/7) | **100.00% (7/7)** | **100.00% (7/7)** | **100.00% (7/7)** | **100.00% (7/7)** |
+| Platform constraints | **100.00% (4/4)** | **100.00% (4/4)** | 75.00% (3/4) | **100.00% (4/4)** | 75.00% (3/4) |
+| Design guidelines | **28.57% (2/7)** | 14.29% (1/7) | **28.57% (2/7)** | 14.29% (1/7) | 14.29% (1/7) |
+
+</details>
 
 GPT-6.1 Sol passed all 21 feature modification tasks and all 22 bug-fix tasks. [Design tasks](./bench/tasks/design/) had the lowest pass rate, with 7 passes in 35 attempts across the five models.
 

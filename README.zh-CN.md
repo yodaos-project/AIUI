@@ -55,6 +55,16 @@ AIUI Coding Benchmark 评估编码智能体创建、修改、修复和迁移 AIU
 
 **2026 年 12 月 7 日评测结果** · 五个模型参加了同一套 80 道题的评测，均可使用 [`aiui-dev` 技能](./skills/aiui-dev/SKILL.md)。
 
+<picture>
+  <source media="(max-width: 680px) and (prefers-color-scheme: dark)" srcset="./documentation/image/readme/coding-benchmark-mobile.svg#dark">
+  <source media="(max-width: 680px)" srcset="./documentation/image/readme/coding-benchmark-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./documentation/image/readme/coding-benchmark.svg#dark">
+  <img src="./documentation/image/readme/coding-benchmark.svg" width="100%" alt="五个模型的总成绩和六类任务通过率。GPT-6.1 Sol 以 73/80（91.25%）排名第一。下方可展开完整数据。">
+</picture>
+
+<details>
+<summary>以表格查看评测结果</summary>
+
 | 模型 | 通过题数 | 通过率 |
 | --- | ---: | ---: |
 | **GPT-6.1 Sol** | **73/80** | **91.25%** |
@@ -62,6 +72,17 @@ AIUI Coding Benchmark 评估编码智能体创建、修改、修复和迁移 AIU
 | GPT-6 Luna | 71/80 | 88.75% |
 | DeepSeek Flash | 69/80 | 86.25% |
 | DeepSeek V4 Flash | 65/80 | 81.25% |
+
+| 任务类别 | GPT-6.1 Sol | GPT-6.1 Terra | GPT-6 Luna | DeepSeek Flash | DeepSeek V4 Flash |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 功能创建 | 94.74% (18/19) | **100.00% (19/19)** | **100.00% (19/19)** | 89.47% (17/19) | 89.47% (17/19) |
+| 功能修改 | **100.00% (21/21)** | 95.24% (20/21) | 90.48% (19/21) | 90.48% (19/21) | 85.71% (18/21) |
+| 缺陷修复 | **100.00% (22/22)** | 95.45% (21/22) | 95.45% (21/22) | 95.45% (21/22) | 86.36% (19/22) |
+| 项目迁移 | 85.71% (6/7) | **100.00% (7/7)** | **100.00% (7/7)** | **100.00% (7/7)** | **100.00% (7/7)** |
+| 平台约束 | **100.00% (4/4)** | **100.00% (4/4)** | 75.00% (3/4) | **100.00% (4/4)** | 75.00% (3/4) |
+| 设计规范 | **28.57% (2/7)** | 14.29% (1/7) | **28.57% (2/7)** | 14.29% (1/7) | 14.29% (1/7) |
+
+</details>
 
 GPT-6.1 Sol 通过了全部 21 道功能修改题和 22 道缺陷修复题。[设计规范题](./bench/tasks/design/)的通过率最低，五个模型合计尝试 35 次，通过 7 次。
 
