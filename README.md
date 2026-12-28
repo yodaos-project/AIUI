@@ -6,7 +6,9 @@
 
 | Single-green | Full color |
 | --- | --- |
-| ![Single-green AIUI weather card for Beijing at 26 degrees](./documentation/image/readme/single-green.png) | ![Full-color AIUI image widget with a blue avatar and yellow sun](./documentation/image/readme/full-color.png) |
+| ![Single-green concept image of the pixel monkey 豆豆 with glasses, a butterfly, and a banana](./documentation/image/readme/single-green.png) | ![Full-color concept image of sunset mountain navigation with a right turn to 观景台](./documentation/image/readme/full-color.png) |
+
+These first-screen images are interface concept drafts for the two glasses display modes.
 
 ## Start building
 

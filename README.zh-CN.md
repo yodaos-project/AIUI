@@ -6,7 +6,9 @@
 
 | 单绿 | 全彩 |
 | --- | --- |
-| ![单绿显示中的 AIUI 北京天气卡片，当前 26 度](./documentation/image/readme/single-green.png) | ![全彩显示中的 AIUI 图像组件，蓝色头像与黄色太阳](./documentation/image/readme/full-color.png) |
+| ![单绿界面概念图：戴眼镜的像素猴子豆豆、蝴蝶和香蕉](./documentation/image/readme/single-green.png) | ![全彩界面概念图：落日山径导航，前方右转前往观景台](./documentation/image/readme/full-color.png) |
+
+这两张首屏图是两种眼镜显示模式的界面概念稿。
 
 ## 快速开始
 
