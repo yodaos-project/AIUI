@@ -9,6 +9,12 @@ Start at the target project's Git root. Read the public contract, implementation
 
 Use Node.js 26 and a full checkout. Run `node <skill-directory>/scripts/teachkit.mjs <command>`. TeachKit discovers tracked developer Skills under `skills/`. To set the scope, list project-relative directories in the `skills` array in `.teachkit/config.json`. Sync reviews them together. With multiple Skills, select one for Evaluate or Improve using `--skill <directory>`. Learn, Evaluate and Improve use the project's own [benchmark interface](./references/configuration.md#use-another-benchmark).
 
+## Connect a project
+
+Sync and Create need no benchmark. For Learn, Evaluate or Improve, inspect the existing benchmark and test entry points first. If `bench/teachkit.mjs` is absent, preview `init --dry-run`, then run `init` to generate it. Preserve existing adapters. Review all imports and confirm the signatures against the [benchmark contract](./references/configuration.md#use-another-benchmark) before running project code.
+
+Handle missing or incompatible bindings yourself. Trace the repository's public task inputs, workspace preparation, tests, grader and version. Adapt those entry points in the project bridge, including native tools where needed. Do not ask the developer to write glue code. Check a passing control, a failing counterexample and an independent regression in isolation. Verify offline comparisons before enabling any provider. If the project lacks a real check, report what is missing and leave it unscored.
+
 ## Choose a workflow
 
 - **Sync** — Compare local Git revisions. Start with `sync --from "$START"` or resume with `sync`. File groups and literal term matches are leads. Review all relevant languages, including unclassified files. Inspect behavior before editing guidance, examples or tests. Regenerate the proposal after edits. Only after explicit adoption repeat with `--confirm "$REVIEW"`. Keep the source checkout read-only.

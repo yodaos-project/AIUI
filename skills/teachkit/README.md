@@ -55,4 +55,12 @@ By default the baseline is Git HEAD. An unchanged developer Skill produces match
 - [`.teachkit/config.json`](../../.teachkit/config.json) lists the developer Skill directories in `skills`. Sync reviews them together and keeps one confirmed revision locally. With multiple Skills, use `--skill <directory>` for each Evaluate or Improve comparison.
 - [`skills/aiui-dev/`](../aiui-dev/SKILL.md) is the existing developer Skill that AIUI evaluates.
 
-**Using another repository?** Start with `skills/teachkit/` alone for Sync and Create. For Learn, Evaluate or Improve, [connect your benchmark](./references/configuration.md#use-another-benchmark) through your own `bench/teachkit.mjs`. AIUI's task checks and design probes stay in [its benchmark](../../bench/README.md).
+## Use TeachKit in another repository
+
+Copy `skills/teachkit/` for Sync and Create. To connect Learn, Evaluate or Improve, run this from the new repository root.
+
+```sh
+node skills/teachkit/scripts/teachkit.mjs init
+```
+
+This generates `bench/teachkit.mjs` without running project code or overwriting an existing file. Review `bindings` and `missing` before using it. For a custom runner, ask your coding agent to “Use TeachKit to connect this project's tests and grader, then verify the adapter offline.” See [what init detects](./references/configuration.md#use-another-benchmark). Leave the AIUI-specific cases in [AIUI's benchmark](../../bench/README.md).

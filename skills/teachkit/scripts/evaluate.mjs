@@ -48,7 +48,15 @@ export function deviceStatus(observations, arm, row) {
   return record.status;
 }
 
-export function summarize(planned, rows, offline, { summarizeOutcomes, GRADING_VERSION }) {
+// For an offline project without a reporting layer, count only outcomes its runner actually graded.
+function offlineCounts(rows, total) {
+  const statusCounts = { completed: 0, missing: total - rows.length, error: 0, cli_error: 0, max_steps: 0, unknown: 0 };
+  for (const row of rows) statusCounts[Object.hasOwn(statusCounts, row.status) ? row.status : 'unknown']++;
+  const resolved = rows.filter(row => row.status === 'completed' && row.resolved === true).length;
+  return { total, statusCounts, resolved, resolvedRate: resolved / total };
+}
+
+export function summarize(planned, rows, offline, { summarizeOutcomes = offlineCounts, GRADING_VERSION }) {
   const stats = summarizeOutcomes(rows, planned.length);
   const attempts = rows.map(row => row.attemptId).filter(Boolean);
   const complete = new Set(attempts).size === attempts.length && planned.length > 0 && new Set(planned).size === planned.length && rows.length === planned.length
@@ -69,7 +77,7 @@ export function summarize(planned, rows, offline, { summarizeOutcomes, GRADING_V
 }
 
 export async function evaluate(config, args, bench, offlinePolicy) {
-  const { GRADING_VERSION, skillFingerprint } = bench;
+  const { GRADING_VERSION, skillFingerprint = dir => hash(JSON.stringify(files(dir))) } = bench;
   const catalog = await bench.tasks();
   const plan = args.tasks ? args.tasks.split(',').map(id => {
     const matches = catalog.filter(t => t.id === id || t.id.split('-')[0] === id);
@@ -86,9 +94,16 @@ export async function evaluate(config, args, bench, offlinePolicy) {
   const tracked = offline ? null : new Set(git('.', 'ls-files', '-z', '--', 'bench/tasks').split('\0'));
   const inputs = plan.map(task => publicInputs(task, tracked));
   const { meta: selection, enabled, attempt } = bench.benchmark(args, offlinePolicy);
+  const runner = ['bench/src', 'bench/teachkit'].filter(existsSync).map(dir => [dir, files(dir)]);
+  // Generated adapters can re-export runner modules directly from the benchmark root.
+  for (const file of git('.', 'ls-files', '-z', '--', 'bench').split('\0')) {
+    if (/^bench\/[\w-]+\.m?[jt]s$/.test(file) && file !== 'bench/teachkit.mjs') {
+      runner.push([file, hash(workingFile(file))]);
+    }
+  }
   const meta = {
     ...selection, skill: config.skill, planned, gradingVersion: GRADING_VERSION,
-    runner: hash(JSON.stringify(['bench/src', 'bench/teachkit'].filter(existsSync).map(dir => [dir, files(dir)]))),
+    runner: hash(JSON.stringify(runner)),
     adapter: hash(readFileSync('bench/teachkit.mjs')),
     evaluator: hash(readFileSync(import.meta.filename)),
     catalog: hash(JSON.stringify(plan.map(({ directory, ...task }, i) => [task, inputs[i]]))),

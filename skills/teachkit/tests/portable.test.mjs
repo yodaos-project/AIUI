@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { git, json, temporary } from '../scripts/teachkit.mjs';
@@ -178,11 +178,11 @@ test('a different benchmark can handle one-time Learn inputs without AIUI or con
   assert.equal(existsSync(join(dir, '.teachkit')), false);
 }));
 
-function exampleBenchmark(dir) {
+function exampleBenchmark(dir, runner = 'bench/teachkit.mjs') {
   git(dir, 'init', '-q');
   put(dir, 'skills/device/SKILL.md', 'old');
   for (const id of ['a', 'b']) put(dir, 'bench/tasks/' + id + '/workspace/data', id);
-  put(dir, 'bench/teachkit.mjs', `
+  put(dir, runner, `
     import { cpSync, existsSync, readFileSync } from 'node:fs';
     import { createHash } from 'node:crypto';
     export const tasks = () => ['a', 'b'].map(id => ({ id, directory: 'bench/tasks/' + id }));
@@ -249,4 +249,125 @@ test('Evaluate and Improve isolate one selected Skill per comparison', () => tem
     assert.equal(second.delta, 0);
   }
   assert.deepEqual(readdirSync(join(dir, '.teachkit')), ['config.json']);
+}));
+
+test('init generates a working bridge for existing project modules without running them', () => temporary(async dir => {
+  exampleBenchmark(dir, 'bench/runner.mjs');
+  const entry = join(dir, 'bench/teachkit.mjs');
+  put(dir, 'bench/src/regressions.mjs', `
+    import { writeFileSync } from 'node:fs';
+    writeFileSync('loaded', 'yes');
+    export function verify({ task, omit }) {
+      const test = text => text.includes('visible');
+      return { fixed: task === 'a' && test('visible') && !test('visible'.replace(omit, '')) };
+    }
+  `);
+  commit(dir, 'existing benchmark');
+  put(dir, 'skills/device/SKILL.md', 'new');
+  put(dir, 'bench/src/runner.mjs', 'export function benchmark() { throw Error("untracked"); }');
+  const preview = run(dir, ['init', '--dry-run']);
+  assert.equal(preview.status, 'preview');
+  assert.equal(existsSync(entry), false);
+  const result = run(dir, ['init']);
+  assert.equal(result.status, 'created');
+  assert.equal(result.catalog, 'project');
+  assert.equal(result.bindings.verify, 'bench/src/regressions.mjs');
+  assert.deepEqual(result.missing, { learn: [], evaluate: [], improve: [] });
+  assert.equal(readFileSync(entry, 'utf8'), preview.source);
+  assert.doesNotMatch(preview.source, /visible|untracked|aiui/i);
+  assert.equal(existsSync(join(dir, 'loaded')), false);
+  assert.equal(run(dir, ['learn', '--case', 'a', '--problem', 'missing note', '--omit', 'visible']).results[0].status, 'protected');
+  assert.equal(run(dir, ['evaluate']).passed, true);
+  assert.equal(run(dir, ['improve']).delta, 1);
+  assert.equal(run(dir, ['init']).status, 'preserved');
+  put(dir, 'bench/teachkit.mjs', '// local edits');
+  assert.equal(run(dir, ['init']).status, 'preserved');
+  assert.equal(readFileSync(entry, 'utf8'), '// local edits');
+  assert.equal(existsSync(join(dir, '.teachkit')), false);
+}));
+
+test('init supplies an offline catalog, fingerprints and counts for a project with only a runner', () => temporary(async dir => {
+  git(dir, 'init', '-q');
+  put(dir, 'skills/display/SKILL.md', 'view');
+  put(dir, 'bench/tasks/refresh/task.json', JSON.stringify({
+    id: 'refresh', description: 'refresh view', grading: { answer: 'private-marker' },
+  }));
+  put(dir, 'bench/tasks/refresh/workspace/title', 'render');
+  put(dir, 'bench/src/runner.mjs', `
+    import { cpSync, readFileSync } from 'node:fs';
+    export const GRADING_VERSION = 2;
+    export function benchmark() {
+      return { enabled: true, meta: { provider: 'offline' },
+        attempt({ task, workspace, skill, checkInputs }) {
+          if ('grading' in task) throw Error('hidden input');
+          cpSync(task.directory + '/workspace', workspace, {recursive:true});
+          checkInputs();
+          const resolved = readFileSync(skill + '/SKILL.md', 'utf8').includes(readFileSync(workspace + '/title', 'utf8'));
+          return { status: 'completed', gradingVersion: 2, resolved };
+        }
+      };
+    }
+  `);
+  commit(dir, 'existing runner');
+  const setup = run(dir, ['init']);
+  assert.equal(setup.catalog, 'manifests');
+  assert.deepEqual(setup.missing.evaluate, []);
+  put(dir, 'skills/display/SKILL.md', 'render');
+  const report = run(dir, ['evaluate']);
+  assert.equal(report.delta, 1);
+  assert.notEqual(report.arms.before.fingerprint, report.arms.after.fingerprint);
+  assert.equal(report.arms.after.total, 1);
+  assert.equal(report.arms.after.resolved, 1);
+  assert.equal(report.arms.after.rankable, false);
+  assert.doesNotMatch(JSON.stringify(report), /private-marker/);
+  assert.match(run(dir, ['evaluate', '--provider', 'example'], 2), /skillFingerprint/);
+}));
+
+test('init indexes tests and public manifests without inventing verification or grades', () => temporary(async dir => {
+  git(dir, 'init', '-q');
+  put(dir, 'skills/device/SKILL.md', 'entry');
+  put(dir, 'tests/test_empty_results.py', 'raise Exception("never execute")');
+  put(dir, 'tests/display_refresh.rs', 'not an executable');
+  put(dir, 'tests/fixtures/test_empty_results.py', 'private');
+  commit(dir, 'ordinary tests');
+  const learn = ['learn', '--problem', 'missing empty results'];
+  assert.match(run(dir, learn, 2), /Run init/);
+  assert.equal(run(dir, ['init', '--dry-run']).testFiles, 2);
+  assert.equal(existsSync(join(dir, 'bench')), false);
+  const result = run(dir, ['init']);
+  assert.equal(result.catalog, 'test-names');
+  assert.ok(result.missing.learn.includes('verify'));
+  const lead = run(dir, learn, 1).results[0];
+  assert.equal(lead.task, 'tests-test-empty-results-py');
+  assert.equal(lead.status, 'needs-fixture');
+  assert.match(run(dir, ['evaluate'], 2), /public workspaces/);
+  put(dir, 'bench/tasks/filter/task.json', JSON.stringify({
+    id: 'filter', description: 'show empty results', grading: { answer: 'hidden-marker' },
+  }));
+  commit(dir, 'public task');
+  const report = run(dir, learn, 1);
+  assert.equal(report.results[0].task, 'filter');
+  assert.doesNotMatch(JSON.stringify(report), /hidden-marker|missing empty results/);
+  assert.match(run(dir, ['evaluate'], 2), /benchmark, grading version/);
+  assert.match(run(dir, ['improve'], 2), /designPolicy/);
+  assert.equal(existsSync(join(dir, '.teachkit')), false);
+}));
+
+test('init refuses links, deletions and ambiguous bindings', () => temporary(async dir => {
+  git(dir, 'init', '-q');
+  assert.equal(run(dir, ['init', '--dry-run']).catalog, 'empty');
+  put(dir, 'bench/runner.mjs', 'export const tasks = () => [];');
+  assert.match(run(join(dir, 'bench'), ['init'], 2), /project root/);
+  put(dir, 'bench/schema.mjs', 'export const tasks = () => [];');
+  commit(dir, 'ambiguous');
+  assert.match(run(dir, ['init'], 2), /Ambiguous/);
+  put(dir, 'bench/teachkit.mjs', '// existing');
+  commit(dir, 'custom bridge');
+  git(dir, 'rm', '-q', 'bench/teachkit.mjs');
+  assert.match(run(dir, ['init'], 2), /deleted/);
+  symlinkSync('missing', join(dir, 'bench/teachkit.mjs'));
+  assert.match(run(dir, ['init'], 2), /regular benchmark/);
+  renameSync(join(dir, 'bench'), join(dir, 'original'));
+  symlinkSync('original', join(dir, 'bench'));
+  assert.match(run(dir, ['init'], 2), /regular bench directory/);
 }));

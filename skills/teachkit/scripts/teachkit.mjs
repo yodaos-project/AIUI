@@ -53,10 +53,17 @@ export function publicPath(file) {
 
 export function workingFile(file) {
   publicPath(file);
+  return regularFile(file);
+}
+
+// Local task metadata is never eligible as a public Skill or workspace input.
+export function regularFile(file) {
   const parts = file.split('/');
   for (let i = 1; i <= parts.length; i++) {
     const path = parts.slice(0, i).join('/');
-    if (lstatSync(path).isSymbolicLink()) throw new Error('Links are not public inputs');
+    const stat = lstatSync(path);
+    if (stat.isSymbolicLink()) throw new Error('Links are not public inputs');
+    if (i === parts.length && !stat.isFile()) throw new Error('Expected a regular file');
   }
   return readFileSync(file, 'utf8');
 }
@@ -100,21 +107,23 @@ export function project(command, args) {
 
 async function main([command, ...argv]) {
   const modes = {
+    init: [],
     sync: ['repo', 'identity', 'from', 'to', 'terms', 'evidence', 'targets', 'confirm'],
     learn: ['case', 'problem', 'input', 'omit'],
     evaluate: ['skill', 'tasks', 'mode', 'provider', 'model', 'max-steps', 'device'],
     improve: ['skill', 'train', 'holdout'],
     create: ['package', 'input', 'confirm', 'out'],
   };
-  if (!Object.hasOwn(modes, command)) throw new Error('Use sync, learn, evaluate, improve or create');
-  const options = Object.fromEntries(['baseline', ...modes[command]].map(k => [k, { type: 'string' }]));
+  if (!Object.hasOwn(modes, command)) throw new Error('Use init, sync, learn, evaluate, improve or create');
+  const options = command === 'init' ? { 'dry-run': { type: 'boolean' } }
+    : Object.fromEntries(['baseline', ...modes[command]].map(k => [k, { type: 'string' }]));
   const { values: args } = parseArgs({ args: argv, options });
-  const config = project(command, args);
+  const config = command === 'init' ? {} : project(command, args);
   const workflow = await import('./' + command + '.mjs');
   let bench;
   if (['learn', 'evaluate', 'improve'].includes(command)) {
-    if (!existsSync('bench/teachkit.mjs')) throw new Error('This command needs the project benchmark bridge at bench/teachkit.mjs');
-    bench = await import(pathToFileURL(resolve('bench/teachkit.mjs')));
+    const { loadBenchmark } = await import('./init.mjs');
+    bench = await loadBenchmark(command, args);
   }
   const result = await workflow[command](config, args, bench);
   console.log(JSON.stringify({ command, baseline: config.baseline, ...result }, null, 2));

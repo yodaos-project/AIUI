@@ -55,4 +55,12 @@ node skills/teachkit/scripts/teachkit.mjs learn --case 056
 - [`.teachkit/config.json`](../../.teachkit/config.json) 用 `skills` 数组列出目标技能目录。Sync 一起复核这些技能，共用一份本地确认进度。有多个技能时，每次 Evaluate 或 Improve 用 `--skill <目录>` 选一个。
 - [`skills/aiui-dev/`](../aiui-dev/SKILL.md) 是 AIUI 评测的现有开发技能。
 
-**换到其他仓库时**，只复制 `skills/teachkit/` 就可以使用 Sync 和 Create。要运行 Learn、Evaluate 或 Improve，请通过自己的 `bench/teachkit.mjs` [接入项目基准](./references/configuration.zh-CN.md#适配其他项目)。AIUI 的题目检查和设计探针留在 [AIUI 基准](../../bench/README.zh-CN.md)中，无需复制。
+## 在其他仓库使用 TeachKit
+
+复制 `skills/teachkit/` 就可以使用 Sync 和 Create。要接入 Learn、Evaluate 或 Improve，在新仓库根目录运行以下命令。
+
+```sh
+node skills/teachkit/scripts/teachkit.mjs init
+```
+
+命令自动生成 `bench/teachkit.mjs`，不执行项目代码，也不覆盖已有文件。使用前核对 `bindings` 和 `missing`。如果项目有自定义的运行方式，可以对编码助手说「用 TeachKit 接入这个项目的测试和判分器，并离线验证生成的适配文件」。详见[自动识别范围](./references/configuration.zh-CN.md#适配其他项目)。无需复制 [AIUI 基准](../../bench/README.zh-CN.md)中的专属用例。

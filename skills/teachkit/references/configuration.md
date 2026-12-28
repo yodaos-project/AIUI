@@ -106,10 +106,23 @@ A changed selection or revision invalidates the digest. The isolated child recei
 
 ## Use another benchmark
 
-Copy `skills/teachkit/` as a unit. Sync and Create need no benchmark. The [AIUI integration](../../../bench/teachkit.mjs), [regression cases](../../../bench/teachkit/regressions.mjs) and [design probe](../../../bench/teachkit/design.mjs) are specific to this repository. For the other CLI commands, connect your existing tasks and grader through a trusted `bench/teachkit.mjs` in your repository. Implement only the functions you need. The [independent examples](../tests/portable.test.mjs) run in temporary projects without AIUI.
+Copy `skills/teachkit/` as a unit. Sync and Create need no benchmark. The [AIUI integration](../../../bench/teachkit.mjs), [regression cases](../../../bench/teachkit/regressions.mjs) and [design probe](../../../bench/teachkit/design.mjs) are specific to this repository.
+
+```sh
+node "$TK" init --dry-run
+node "$TK" init
+```
+
+The preview shows the proposed source. The second command creates only `bench/teachkit.mjs` or returns `preserved` if it exists. Neither command runs project code. Review the generated imports before running any benchmark command in a trusted checkout.
+
+- `bindings` lists candidate direct `export function` and `export const` declarations in conventional JS or TS modules such as `bench/index.mjs`, `bench/src/runner.mjs` and `bench/src/grader.ts`. [Detection](../scripts/init.mjs) uses names. It cannot verify function signatures. Ambiguous exports stop generation.
+- `catalog` prefers a project's `tasks()`, then tracked `bench/tasks/**/task.json` files. Only public IDs and descriptions plus the task directory reach the runner through the built-in catalog. Without a catalog, common test filenames under `test/`, `tests/` and `bench/tests/` can help Learn locate feedback. A filename match returns `needs-fixture` and earns no credit.
+- `missing` lists unresolved hooks for offline use. Ask a coding agent using [TeachKit](../SKILL.md) to bind your actual runner and verify positive and negative cases. The CLI generates the wiring it recognizes. It cannot infer a sound grading rule from arbitrary tests. Try the [independent examples](../tests/portable.test.mjs) with `node --test --test-name-pattern=init skills/teachkit/tests/portable.test.mjs`.
+
+### Benchmark contract
 
 - Learn uses `tasks()` with public `id` and `description` fields and `verify({task, baseline, omit})` returning a checked result with `fixed` or null for a missing fixture. Optional `replay(key)` returns historical cases with `revision`, `reproduced` and `fixed`.
-- Evaluate uses task directories with a public `workspace/`, `GRADING_VERSION`, `skillFingerprint`, `summarizeOutcomes` and `benchmark(args, policy)`. Return `{ enabled, meta, attempt }`. Each attempt prepares an isolated workspace and calls `checkInputs()` before inference. Return only sanitized outcomes. The project owns provider access and grading.
+- Evaluate uses task directories with a public `workspace/`, `GRADING_VERSION` and `benchmark(args, policy)`. Return `{ enabled, meta, attempt }`. Each attempt prepares an isolated workspace and calls `checkInputs()` before inference. Return only sanitized outcomes. The project owns provider access and grading. TeachKit can fingerprint files and count outcomes offline. Live runs also require the project's `skillFingerprint` and `summarizeOutcomes`.
 - Improve adds `designTasks(catalog)` returning `train` and `holdout` and a repeatable `designPolicy` for the offline runner.
 
 Run `npm run bench:test` in AIUI. For the portable checks and AIUI integrations run `node --test skills/teachkit/tests/portable.test.mjs bench/tests/teachkit-integration.mjs`.

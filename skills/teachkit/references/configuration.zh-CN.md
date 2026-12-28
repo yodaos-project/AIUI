@@ -106,10 +106,23 @@ node "$TK" create --package packages/cloud-integration --confirm "$REVIEW" --out
 
 ## 适配其他项目
 
-整体复制 `skills/teachkit/` 即可使用 Sync 和 Create，无需基准。[AIUI 对接代码](../../../bench/teachkit.mjs)、[回归用例](../../../bench/teachkit/regressions.mjs)和[设计探针](../../../bench/teachkit/design.mjs)仅适用于本仓库。要运行其他 CLI 命令，在自己的仓库里用可信的 `bench/teachkit.mjs` 对接已有任务和判分器，只实现需要的接口即可。[独立示例](../tests/portable.test.mjs)在没有 AIUI 的临时项目中运行。
+整体复制 `skills/teachkit/` 即可使用 Sync 和 Create，无需基准。[AIUI 对接代码](../../../bench/teachkit.mjs)、[回归用例](../../../bench/teachkit/regressions.mjs)和[设计探针](../../../bench/teachkit/design.mjs)仅适用于本仓库。
+
+```sh
+node "$TK" init --dry-run
+node "$TK" init
+```
+
+第一条命令预览拟生成的代码。第二条只创建 `bench/teachkit.mjs`，文件已存在则返回 `preserved`。两条命令都不会执行项目代码。后续基准命令会加载项目模块，请先检查生成的引用，并只在可信仓库里运行。
+
+- `bindings` 列出从 `bench/index.mjs`、`bench/src/runner.mjs`、`bench/src/grader.ts` 等常见 JS 或 TS 模块中识别的直接导出声明，如 `export function` 和 `export const`。[识别逻辑](../scripts/init.mjs)按名称匹配，无法核实函数签名。遇到同名冲突会停止生成。
+- `catalog` 优先使用项目的 `tasks()`，其次读取 Git 跟踪的 `bench/tasks/**/task.json`。内置目录只向运行器提供公开 ID、描述和任务目录。没有题库时，Learn 可以根据 `test/`、`tests/` 和 `bench/tests/` 下的常见测试文件名定位反馈。仅匹配文件名会返回 `needs-fixture`，不计分。
+- `missing` 列出离线运行缺少的接口。可以请使用 [TeachKit](../SKILL.md) 的编码助手接入实际运行器，验证正反例。CLI 能生成已识别接口的对接代码，无法从任意测试中推断可靠的判分规则。运行 `node --test --test-name-pattern=init skills/teachkit/tests/portable.test.mjs` 可验证[独立项目示例](../tests/portable.test.mjs)。
+
+### 基准接口
 
 - Learn 使用 `tasks()` 的公开 `id` 与 `description`，调用 `verify({task, baseline, omit})` 获得含 `fixed` 的结果，缺少样例时返回 null。可选的 `replay(key)` 返回含 `revision`、`reproduced` 和 `fixed` 的历史案例。
-- Evaluate 使用含公开 `workspace/` 的任务目录、`GRADING_VERSION`、`skillFingerprint`、`summarizeOutcomes` 及 `benchmark(args, policy)`。后者返回 `{ enabled, meta, attempt }`。每次尝试在独立工作区准备输入，推理前调用 `checkInputs()`，只返回脱敏结果。模型接入与判分归项目维护。
+- Evaluate 使用含公开 `workspace/` 的任务目录、`GRADING_VERSION` 和 `benchmark(args, policy)`。后者返回 `{ enabled, meta, attempt }`。每次尝试在独立工作区准备输入，推理前调用 `checkInputs()`，只返回脱敏结果。模型接入与判分归项目维护。离线时 TeachKit 可计算文件指纹和汇总结果。真实模型运行还需要项目提供 `skillFingerprint` 和 `summarizeOutcomes`。
 - Improve 另需 `designTasks(catalog)` 返回 `train` 和 `holdout`，并提供可重复的离线 `designPolicy`。
 
 在 AIUI 仓库根执行 `npm run bench:test` 检查基准。执行 `node --test skills/teachkit/tests/portable.test.mjs bench/tests/teachkit-integration.mjs` 运行可移植性与 AIUI 集成测试。
