@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="440" viewBox="0 0 800 440"
+     lang="zh-CN" role="img" aria-labelledby="title desc">
+  <title id="title">TeachKit 基准测试通过率</title>
+  <desc id="desc">无技能 47.92%，生成版（Create） 87.92%，修订版（Improve） 87.92%，人工编写 88.75%。每组 240 次尝试。</desc>
+  <style>
+    text {
+      font: 550 26px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", Arial, sans-serif;
+      font-variant-numeric: tabular-nums;
+      fill: #19293e;
+    }
+    .panel { fill: #f6f9fc; stroke: #dae3ec; }
+    .headline { font-size: 36px; font-weight: 720; }
+    .subtitle, .count { font-size: 23px; font-weight: 450; fill: #495c73; }
+    .rate, .count { text-anchor: end; }
+    .rate { font-size: 29px; font-weight: 700; }
+    .track { fill: #dfe7ef; }
+    .baseline { fill: #75869b; }
+    .accent { fill: #006e57; }
+    .generated { fill: #00866a; }
+    .manual { fill: #576bc2; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #f0f6fc; }
+      .panel { fill: #111b28; stroke: #334458; }
+      .subtitle, .count { fill: #b6c5d8; }
+      .track { fill: #2d3d51; }
+      .baseline { fill: #94a7bd; }
+      .accent, .generated { fill: #48dbb2; }
+      .manual { fill: #98acff; }
+    }
+  </style>
+  <rect class="panel" x="0.5" y="0.5" width="799" height="439" rx="18"/>
+  <text class="headline" x="40" y="54">使用生成的技能，多通过了 <tspan class="accent">96 次</tspan></text>
+  <text class="subtitle" x="40" y="89">与无技能组相比  ·  每组 80 道题 × 3 个模型</text>
+  <!-- All bars start at zero. Each pass occupies 3 of 720 units. -->
+  <g transform="translate(40 143)">
+    <text>无技能</text>
+    <text class="count" x="560">115 / 240</text>
+    <text class="rate" x="720">47.92%</text>
+    <rect class="track" y="13" width="720" height="18" rx="4"/>
+    <rect class="baseline" y="13" width="345" height="18" rx="4"/>
+  </g>
+  <g transform="translate(40 219)">
+    <text>生成版（Create）</text>
+    <text class="count" x="560">211 / 240</text>
+    <text class="rate" x="720">87.92%</text>
+    <rect class="track" y="13" width="720" height="18" rx="4"/>
+    <rect class="generated" y="13" width="633" height="18" rx="4"/>
+  </g>
+  <g transform="translate(40 295)">
+    <text>修订版（Improve）</text>
+    <text class="count" x="560">211 / 240</text>
+    <text class="rate" x="720">87.92%</text>
+    <rect class="track" y="13" width="720" height="18" rx="4"/>
+    <rect class="generated" y="13" width="633" height="18" rx="4"/>
+  </g>
+  <g transform="translate(40 371)">
+    <text>人工编写</text>
+    <text class="count" x="560">213 / 240</text>
+    <text class="rate" x="720">88.75%</text>
+    <rect class="track" y="13" width="720" height="18" rx="4"/>
+    <rect class="manual" y="13" width="639" height="18" rx="4"/>
+  </g>
+</svg>

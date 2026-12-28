@@ -1,14 +1,17 @@
 # TeachKit
 
-[简体中文](./README.zh-CN.md) · [Try it offline](#try-it-offline) · [Connect your project](#connect-your-project) · [Agent instructions](./SKILL.md)
+![Pass rates across 80 tasks and 3 models. No Skill 47.92%, Create 87.92%, Improve 87.92%, handwritten Skill 88.75%.](./assets/benchmark.svg)
 
-**Would coding agents solve more tasks with a guide to your framework?** On one benchmark, the pass rate rose from **47.92% without a Skill to 87.92% with a generated Skill**. That's 96 more passes in 240 attempts.
+[简体中文](./README.zh-CN.md) · [Benchmark results](#benchmark-results) · [Try it offline](#try-it-offline) · [Connect your project](#connect-your-project) · [Agent instructions](./SKILL.md)
 
 TeachKit helps SDK and framework maintainers turn reviewed code, API docs and examples into a **developer Skill**. When an agent needs to know which APIs your runtime supports or how to clean up a resource, it can look up a working example. As your code changes, TeachKit helps you find stale guidance and measure the effect of your edits.
 
 ## Benchmark results
 
-We gave the same three models the same 80 tasks for a wearable UI framework under each condition. Tasks included building features, fixing bugs and migrating projects. To pass, a solution had to meet the requirements, preserve existing behavior and respect platform constraints.
+On a wearable UI framework benchmark, the pass rate rose from **47.92% without a Skill to 87.92% with a generated Skill**. The same three models tackled the same 80 tasks in each group, including building features, fixing bugs and migrating projects. To pass, a solution had to meet the requirements, preserve existing behavior and respect platform constraints.
+
+<details>
+<summary>View pass counts, rates and changes in percentage points</summary>
 
 | Guidance available to the agent | Passed | Pass rate | Change vs. no Skill |
 | --- | ---: | ---: | ---: |
@@ -16,6 +19,8 @@ We gave the same three models the same 80 tasks for a wearable UI framework unde
 | Generated Skill (Create) | 211 / 240 | **87.92%** | **+40.00 percentage points** |
 | Revised generated Skill (Improve) | 211 / 240 | 87.92% | +40.00 percentage points |
 | Handwritten Skill | 213 / 240 | 88.75% | +40.83 percentage points |
+
+</details>
 
 The generated Skill finished two passes behind the handwritten one. Revising it yielded **no net gain**. Before writing another page of instructions, look at what the remaining failures have in common.
 
