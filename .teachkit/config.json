@@ -1,3 +1,4 @@
 {
-  "skills": ["skills/aiui-dev"]
+  "skills": ["skills/aiui-dev"],
+  "benchmark": "bench/teachkit.mjs"
 }

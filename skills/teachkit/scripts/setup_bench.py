@@ -1,0 +1,128 @@
+"""Discover trusted modules without executing project code. Never replace an adapter."""
+import ast
+import os
+from pathlib import Path
+import re
+
+from core import git, public, regular, require, tracked
+
+EVALUATE = ['benchmark', 'GRADING_VERSION']
+DESIGN = ['designPolicy', 'designTasks']
+ACCOUNTING = ['skillFingerprint', 'summarizeOutcomes']
+HOOKS = ['tasks', 'verify', 'replay', *EVALUATE, *ACCOUNTING, *DESIGN]
+PY_NAMES = {'design_policy': 'designPolicy', 'design_tasks': 'designTasks',
+            'skill_fingerprint': 'skillFingerprint', 'summarize_outcomes': 'summarizeOutcomes'}
+DEFAULTS = ['bench/teachkit.py', 'bench/teachkit.mjs']
+
+
+def entry_path(config):
+    explicit = config['benchmark']
+    if explicit is not None:
+        public(explicit)
+        require(explicit.endswith(('.py', '.mjs')), 'benchmark must name a .py or .mjs project file')
+        candidates = [explicit]
+    else:
+        candidates = DEFAULTS
+    found = []
+    for file in candidates:
+        path = Path(file)
+        require(not any(p.is_symlink() for p in [path, *path.parents]), 'Expected a regular benchmark path')
+        if path.exists():
+            regular(file)
+            found.append(file)
+    require(len(found) <= 1, 'Multiple benchmark entries. Set benchmark in .teachkit/config.json')
+    return found[0] if found else explicit
+
+
+def info(config, _args):
+    entry = entry_path(config)
+    exists = bool(entry and Path(entry).is_file())
+    dependencies = []
+    if exists:
+        source = regular(entry).read_text('utf-8')
+        if entry.endswith('.mjs'):
+            for ref in re.findall(r"""from\s+['"](\.[^'"]+)['"]""", source):
+                file = os.path.normpath(Path(entry).parent / ref)
+                if not file.startswith('..'):
+                    dependencies.append(public(Path(file).as_posix()))
+        else:
+            dependencies = [n.module for n in ast.parse(source).body if isinstance(n, ast.ImportFrom) and n.module]
+    return dict(skills=config['skills'], benchmark=entry, exists=exists,
+                runtime=('node' if entry.endswith('.mjs') else 'python') if entry else None,
+                imports=list(dict.fromkeys(dependencies)),
+                workflows={'sync': [], 'create': [], 'learn': ['replay', 'tasks', 'verify'],
+                           'evaluate': ['tasks', *EVALUATE], 'improve': ['tasks', *EVALUATE, *DESIGN]})
+
+
+def inventory():
+    files = tracked('bench', 'test', 'tests')
+    manifests = [p for p in files if re.fullmatch(r'bench/tasks/(?:[\w-]+/)+task\.json', p)]
+    tests = [p for p in files if re.fullmatch(r'(?:bench/)?tests?/(?:[\w-]+/)*[\w-][\w.-]*\.(?:[cm]?[jt]sx?|py|rs|go|rb|java|kt|cpp|swift)', p)
+             and not re.search(r'/(?:fixtures?|history|results|checks|node_modules|snapshots?)/', p, re.I)
+             and re.search(r'(?:^|[/._-])(?:test|spec)s?[._-]|\.rs$|(?:Test|Spec)\.(?:java|kt|swift)$', p, re.I)]
+    modules = [p for p in files if re.fullmatch(
+        r'bench/(?:src/)?(?:index|schema|catalog|tasks|regressions|benchmark|runner|grader|infer|outcomes|design)\.(?:py|m?js|m?ts)', p)]
+    return manifests, tests, modules
+
+
+def declarations(path):
+    source = regular(path).read_text('utf-8')
+    if path.endswith('.py'):
+        for item in ast.parse(source).body:
+            if isinstance(item, ast.FunctionDef):
+                yield item.name
+            if isinstance(item, ast.Assign):
+                yield from (t.id for t in item.targets if isinstance(t, ast.Name))
+    else:
+        yield from re.findall(r'^[ \t]*export\s+(?:async\s+)?(?:function|const)\s+(\w+)\b', source, re.M)
+
+
+def init(config, args):
+    entry = entry_path(config)
+    if entry and Path(entry).exists():
+        return dict(status='preserved', path=entry)
+    manifests, tests, modules = inventory()
+    bindings, imports, names = {}, {}, {}
+    for module in modules:
+        python = module.endswith('.py')
+        if entry and entry.endswith('.py') != python:
+            continue
+        for name in declarations(module):
+            hook = PY_NAMES.get(name, name) if python else name
+            if hook not in HOOKS:
+                continue
+            require(hook not in bindings, 'Ambiguous benchmark exports. Ask TeachKit to review project modules')
+            bindings[hook], names[hook] = module, name
+            imports.setdefault(module, []).append(hook)
+    languages = {path.endswith('.py') for path in imports}
+    require(len(languages) <= 1, 'Mixed benchmark modules. Set benchmark to a .py or .mjs entry')
+    entry = entry or (DEFAULTS[1] if languages == {False} else DEFAULTS[0])
+    for path in ([entry] if config['benchmark'] else DEFAULTS):
+        require(not tracked(path) and not git('diff', '--cached', '--name-only', '--no-renames', '--', path),
+                'Restore or review the deleted benchmark module first')
+    python = entry.endswith('.py')
+    lines = [('#' if python else '//') + ' Generated by TeachKit. Review bindings before running local checks.']
+    if 'tasks' not in bindings:
+        lines.append("catalog = 'tracked'" if python else "export const catalog = 'tracked';")
+    for module, hooks in imports.items():
+        if python:
+            dotted = module[:-3].replace('/', '.')
+            aliases = [names[h] if names[h] == h else names[h] + ' as ' + h for h in hooks]
+            lines.append('from ' + dotted + ' import ' + ', '.join(aliases))
+        else:
+            rel = Path(os.path.relpath(module, Path(entry).parent)).as_posix()
+            lines.append("export { " + ', '.join(hooks) + " } from './" + rel + "';")
+    catalog = 'project' if 'tasks' in bindings else 'manifests' if manifests else 'test-names' if tests else 'empty'
+    missing = {}
+    for command, needed in [('learn', ['verify']), ('evaluate', EVALUATE), ('improve', EVALUATE + DESIGN)]:
+        required = ['tasks', *needed] if catalog in ('empty', 'test-names') else needed
+        missing[command] = [name for name in required if name not in bindings]
+    report = dict(path=entry, catalog=catalog, taskManifests=len(manifests), testFiles=len(tests),
+                  bindings=bindings, missing=missing)
+    source = '\n'.join(lines) + '\n'
+    if args['dry-run']:
+        return dict(**report, status='preview', source=source)
+    Path(entry).parent.mkdir(parents=True, exist_ok=True)
+    with open(entry, 'x', encoding='utf-8') as stream:
+        stream.write(source)
+    return dict(**report, status='created')

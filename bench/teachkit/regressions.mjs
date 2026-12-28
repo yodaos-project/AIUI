@@ -1,18 +1,49 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { runInNewContext } from 'node:vm';
-import { git, json, snapshot, temporary } from '../../skills/teachkit/scripts/teachkit.mjs';
 import { prepare } from '../src/workspace.js';
 import { grade } from '../src/grader.js';
 import { executeTool } from '../src/agent-tools.js';
 import { getTask } from '../src/schema.js';
 
+// Materialize the historical AIUI grader only for the local regression run.
+export function git(repo, ...args) {
+  try {
+    return execFileSync('git', ['--no-optional-locks', '-C', repo, ...args], {
+      encoding: 'utf8', maxBuffer: 64 * 1024 ** 2, stdio: ['ignore', 'pipe', 'pipe'],
+    });
+  } catch {
+    throw new Error('Git read failed. Check repository, local revisions and paths.');
+  }
+}
+
+export async function temporary(run) {
+  const dir = mkdtempSync(join(tmpdir(), 'aiui-regression-'));
+  try { return await run(dir); }
+  finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+// Materialize tracked text files at a pinned commit. Do not follow links or copy local outputs.
+function snapshot(revision, folder, destination) {
+  const entries = git('.', 'ls-tree', '-r', '-z', revision, '--', folder + '/').split('\0').filter(Boolean);
+  if (!entries.length) throw new Error('Empty Git snapshot');
+  for (const entry of entries) {
+    const [mode, file] = entry.split('\t');
+    if (!mode.startsWith('100') || !file?.startsWith(folder + '/')) throw new Error('Expected regular files');
+    const target = join(destination, file.slice(folder.length + 1));
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, git('.', 'show', revision + ':' + file), { flag: 'wx' });
+  }
+}
+
 // Permanent evidence lives with the benchmark. Use the reviewed scenario pair and
 // mutate only a unique text fragment. No issue content is evaluated as source code.
 export async function verify({ task: id, baseline, omit, emptyMessage = false }) {
   const task = await getTask(id);
-  const solution = json('bench/tests/fixtures/scenario-solutions.json')[task.id];
+  const solution = JSON.parse(readFileSync('bench/tests/fixtures/scenario-solutions.json', 'utf8'))[task.id];
   if (!solution) return null;
   const control = solution.files;
   const removed = { ...control };
