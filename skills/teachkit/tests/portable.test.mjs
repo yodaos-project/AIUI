@@ -84,6 +84,46 @@ test('sync binds approval to a mixed-language diff and resumes from the last con
   assert.equal(git(upstream, 'status', '--porcelain'), '');
 }));
 
+test('Sync reviews the configured Skills together and Create excludes every Skill without a benchmark', () => temporary(async dir => {
+  git(dir, 'init', '-q');
+  const paths = ['guides/display', 'guides/input'];
+  const config = data => put(dir, '.teachkit/config.json', JSON.stringify(data));
+  config({ skills: paths });
+  put(dir, 'guides/display/SKILL.md', 'Call `render`.');
+  put(dir, 'guides/input/SKILL.md', 'Call `attach`.');
+  put(dir, 'skills/other/SKILL.md', 'Call `ignore`.');
+  put(dir, 'LICENSE', 'fixture');
+  put(dir, 'source.rs', 'fn render() {}');
+  put(dir, 'example.rs', 'render()');
+  const from = commit(dir, 'first');
+  put(dir, 'source.rs', 'fn render() { attach(); ignore(); }');
+  commit(dir, 'next');
+  const sync = ['sync', '--from', from];
+  const both = run(dir, sync);
+  assert.deepEqual(Object.keys(both.impacts[0].hits).sort(), ['attach', 'render']);
+  assert.deepEqual(both.impacts[0].targets.map(t => t.file), paths.map(path => path + '/SKILL.md'));
+  for (const dirName of paths) {
+    const input = { source: 'source.rs', api: dirName + '/SKILL.md', example: 'example.rs', name: 'demo', symbol: 'render' };
+    assert.match(run(dir, ['create', '--input', '-'], 2, JSON.stringify(input)), /existing Skill/);
+  }
+  for (const invalid of [[], paths[0], [paths[0], paths[0]], ['guides', paths[1]], ['../other'], ['skills/teachkit']]) {
+    config({ skills: invalid });
+    run(dir, sync, 2);
+  }
+  config({ skill: paths[1], skills: paths });
+  run(dir, sync, 2);
+  config({ skill: paths[0] });
+  run(dir, [...sync, '--confirm', both.review], 2);
+  const legacy = run(dir, sync);
+  assert.deepEqual(Object.keys(legacy.impacts[0].hits), ['render']);
+  config({ skills: [paths[0]] });
+  assert.deepEqual(run(dir, sync), legacy);
+  config({ skills: paths });
+  assert.deepEqual(readdirSync(join(dir, '.teachkit')), ['config.json']);
+  assert.equal(run(dir, [...sync, '--confirm', both.review]).status, 'confirmed');
+  assert.equal(run(dir, ['sync']).status, 'unchanged');
+}));
+
 test('one-time Create inputs pin public Rust evidence and cannot import local or scoring files', () => temporary(async dir => {
   const root = join(dir, 'project');
   mkdirSync(root);
@@ -138,7 +178,7 @@ test('a different benchmark can handle one-time Learn inputs without AIUI or con
   assert.equal(existsSync(join(dir, '.teachkit')), false);
 }));
 
-test('paired evaluation and improvement work with a second project and no stored preferences', () => temporary(async dir => {
+function exampleBenchmark(dir) {
   git(dir, 'init', '-q');
   put(dir, 'skills/device/SKILL.md', 'old');
   for (const id of ['a', 'b']) put(dir, 'bench/tasks/' + id + '/workspace/data', id);
@@ -166,6 +206,10 @@ test('paired evaluation and improvement work with a second project and no stored
       };
     }
   `);
+}
+
+test('paired evaluation and improvement work with a second project and no stored preferences', () => temporary(async dir => {
+  exampleBenchmark(dir);
   const baseline = commit(dir, 'old');
   put(dir, 'skills/device/SKILL.md', 'new');
   put(dir, 'skills/device/notes.md', 'private-marker');
@@ -181,4 +225,28 @@ test('paired evaluation and improvement work with a second project and no stored
   run(dir, ['improve', '--train', 'a', '--holdout', 'a'], 2);
   assert.equal(existsSync(join(dir, '.teachkit')), false);
   assert.equal(readFileSync(join(dir, 'skills/device/SKILL.md'), 'utf8'), 'new');
+}));
+
+test('Evaluate and Improve isolate one selected Skill per comparison', () => temporary(async dir => {
+  exampleBenchmark(dir);
+  const skills = ['skills/device', 'skills/view'];
+  put(dir, 'skills/view/SKILL.md', 'view');
+  commit(dir, 'two Skills');
+  put(dir, 'skills/device/SKILL.md', 'new');
+  assert.match(run(dir, ['evaluate'], 2), /--skill/);
+  assert.equal(run(dir, ['evaluate', '--skill', skills[1]]).skill, skills[1]);
+  put(dir, '.teachkit/config.json', JSON.stringify({ skills }));
+  for (const action of ['evaluate', 'improve']) {
+    assert.match(run(dir, [action], 2), /--skill/);
+    assert.match(run(dir, [action, '--skill', 'skills/unknown'], 2), /--skill/);
+    const first = run(dir, [action, '--skill', skills[0]]);
+    const second = run(dir, [action, '--skill', skills[1]]);
+    assert.equal(first.skill, skills[0]);
+    assert.equal(second.skill, skills[1]);
+    assert.notEqual(first.arms.before.fingerprint, first.arms.after.fingerprint);
+    assert.equal(second.arms.before.fingerprint, second.arms.after.fingerprint);
+    assert.equal(first.delta, action === 'improve' ? 1 : 0);
+    assert.equal(second.delta, 0);
+  }
+  assert.deepEqual(readdirSync(join(dir, '.teachkit')), ['config.json']);
 }));

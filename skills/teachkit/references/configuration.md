@@ -6,17 +6,23 @@ Use Node.js 26, Git and a trusted full checkout. Run from the project root. For 
 
 ## What to keep
 
-TeachKit finds a single tracked `skills/*/SKILL.md` other than itself. AIUI has several Skills, so its [entire shared configuration](../../../.teachkit/config.json) selects the project-relative developer Skill.
+TeachKit discovers tracked `skills/*/SKILL.md` entries except its own. To select a subset or use other directories, list one or more distinct, non-overlapping project-relative directories in `skills`. AIUI's [shared configuration](../../../.teachkit/config.json) limits the existing 80-task comparison to its developer Skill.
 
 ```json
 {
-  "skill": "skills/aiui-dev"
+  "skills": ["skills/aiui-dev"]
 }
 ```
 
+For example, a project maintaining two Skills could use `{"skills":["skills/device","skills/view"]}`. The legacy `skill` string still works on its own.
+
+- Sync reviews all listed directories by default. They share one upstream revision. An explicit `--targets` replaces the review list for that invocation.
+- Evaluate and Improve compare one Skill at a time. With multiple choices, run e.g. `node "$TK" evaluate --skill skills/view` or `node "$TK" improve --skill skills/device`. The report identifies the selected directory. Run each comparison separately to keep inputs and scores isolated.
+- Learn checks project tasks and regressions. Create excludes every configured Skill from its input selection.
+
 | Lifetime | Location or input |
 | --- | --- |
-| Project preference | Only `.teachkit/config.json` is tracked here. A repository with one discoverable Skill can omit it. |
+| Project preference | Only `.teachkit/config.json` is tracked here. Omit it to use all discoverable developer Skills. |
 | One invocation | Supply a report, terms, review targets, task split or public file selection on the command line or via the documented JSON inputs. |
 | Last confirmed upstream | Sync alone writes `.teachkit/state.json`. Ignore it, its temporary `.lock` and optional `.teachkit/local/`. Existing state remains usable. |
 | Regression evidence | Commit the relevant task, grader, test or corrected example. Keep raw reports and traces private. |
@@ -100,7 +106,7 @@ A changed selection or revision invalidates the digest. The isolated child recei
 
 ## Use another benchmark
 
-Copy `skills/teachkit/` as a unit. Sync and Create need no benchmark. For other commands TeachKit discovers one trusted module, `bench/teachkit.mjs`. Implement only the functions you need. [AIUI's integration](../../../bench/teachkit.mjs) and [independent examples](../tests/portable.test.mjs) show the boundary.
+Copy `skills/teachkit/` as a unit. Sync and Create need no benchmark. The [AIUI integration](../../../bench/teachkit.mjs), [regression cases](../../../bench/teachkit/regressions.mjs) and [design probe](../../../bench/teachkit/design.mjs) are specific to this repository. For the other CLI commands, connect your existing tasks and grader through a trusted `bench/teachkit.mjs` in your repository. Implement only the functions you need. The [independent examples](../tests/portable.test.mjs) run in temporary projects without AIUI.
 
 - Learn uses `tasks()` with public `id` and `description` fields and `verify({task, baseline, omit})` returning a checked result with `fixed` or null for a missing fixture. Optional `replay(key)` returns historical cases with `revision`, `reproduced` and `fixed`.
 - Evaluate uses task directories with a public `workspace/`, `GRADING_VERSION`, `skillFingerprint`, `summarizeOutcomes` and `benchmark(args, policy)`. Return `{ enabled, meta, attempt }`. Each attempt prepares an isolated workspace and calls `checkInputs()` before inference. Return only sanitized outcomes. The project owns provider access and grading.

@@ -66,27 +66,44 @@ export function revision(repo, ref) {
   return git(repo, 'rev-parse', '--verify', '--end-of-options', ref + '^{commit}').trim();
 }
 
-function project(command, args) {
+function skillPaths(saved, discover) {
+  if ('skills' in saved && 'skill' in saved) throw new Error('Use skills or legacy skill, not both');
+  if (!('skills' in saved || 'skill' in saved)) {
+    if (!discover) return [];
+    return git('.', 'ls-files', '-z', '--', 'skills/*/SKILL.md').split('\0')
+      .filter(path => /^skills\/[^/]+\/SKILL\.md$/.test(path) && path !== 'skills/teachkit/SKILL.md')
+      .map(path => publicPath(dirname(path)));
+  }
+  const paths = 'skills' in saved ? saved.skills : [saved.skill];
+  if (!Array.isArray(paths) || !paths.length) throw new Error('Expected a nonempty skills array');
+  const skills = paths.map(publicPath);
+  if (skills.some((path, i) => path === 'skills/teachkit' ||
+      skills.some((other, j) => i !== j && (path === other || path.startsWith(other + '/'))))) {
+    throw new Error('Use distinct, non-overlapping developer Skill directories');
+  }
+  return skills;
+}
+
+export function project(command, args) {
   const file = '.teachkit/config.json';
   const saved = existsSync(file) ? json(file) : {};
   const baseline = revision('.', args.baseline || saved.baseline || 'HEAD');
-  let skill = saved.skill;
-  if (!skill && !['learn', 'create'].includes(command)) {
-    const entries = git('.', 'ls-files', '-z', '--', 'skills/*/SKILL.md').split('\0')
-      .filter(path => /^skills\/[^/]+\/SKILL\.md$/.test(path) && path !== 'skills/teachkit/SKILL.md');
-    if (entries.length === 1) skill = dirname(entries[0]);
+  const skills = skillPaths(saved, !['learn', 'create'].includes(command));
+  if (command === 'evaluate' || command === 'improve') {
+    if (!skills.length) throw new Error('Set skills in .teachkit/config.json');
+    const skill = args.skill ?? (skills.length === 1 ? skills[0] : undefined);
+    if (!skills.includes(skill)) throw new Error('Select one listed Skill with --skill and its project-relative path');
+    return { baseline, skills, skill };
   }
-  if (skill) publicPath(skill);
-  if (!skill && ['evaluate', 'improve'].includes(command)) throw new Error('Set skill in .teachkit/config.json');
-  return { baseline, skill };
+  return { baseline, skills };
 }
 
 async function main([command, ...argv]) {
   const modes = {
     sync: ['repo', 'identity', 'from', 'to', 'terms', 'evidence', 'targets', 'confirm'],
     learn: ['case', 'problem', 'input', 'omit'],
-    evaluate: ['tasks', 'mode', 'provider', 'model', 'max-steps', 'device'],
-    improve: ['train', 'holdout'],
+    evaluate: ['skill', 'tasks', 'mode', 'provider', 'model', 'max-steps', 'device'],
+    improve: ['skill', 'train', 'holdout'],
     create: ['package', 'input', 'confirm', 'out'],
   };
   if (!Object.hasOwn(modes, command)) throw new Error('Use sync, learn, evaluate, improve or create');

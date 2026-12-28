@@ -6,17 +6,23 @@
 
 ## 项目配置
 
-如果 Git 只跟踪一份 TeachKit 以外的 `skills/*/SKILL.md`，命令可以自动找到它。AIUI 有多个技能，所以[完整配置](../../../.teachkit/config.json)只指定目标技能相对于仓库根目录的位置。
+TeachKit 自动发现 Git 跟踪的 `skills/*/SKILL.md`，排除自己。要限定范围或使用其他目录，可在 `skills` 数组里填写一个或多个相对于仓库根目录的技能目录，路径不能重复或互相嵌套。AIUI 的[共享配置](../../../.teachkit/config.json)让现有 80 题继续只评测开发技能。
 
 ```json
 {
-  "skill": "skills/aiui-dev"
+  "skills": ["skills/aiui-dev"]
 }
 ```
 
+同时维护两个技能的项目可以写 `{"skills":["skills/device","skills/view"]}`。旧版单个 `skill` 字符串仍可单独使用。
+
+- Sync 默认一起复核全部目标技能，共用一份上游确认进度。显式传入 `--targets` 会替换本次复核清单。
+- Evaluate 和 Improve 每次只比较一个技能的两个版本。有多个候选时，用 `node "$TK" evaluate --skill skills/view` 或 `node "$TK" improve --skill skills/device` 指定目录。报告标明所选目录，各技能的输入和分数分开。
+- Learn 验证项目任务和回归用例。Create 从生成输入中排除全部已配置的技能目录。
+
 | 用途 | 输入和留存方式 |
 | --- | --- |
-| 长期偏好 | 本仓库在 `.teachkit/` 中只跟踪 `config.json`。只有一个可发现技能的项目可以省略它。 |
+| 长期偏好 | 本仓库在 `.teachkit/` 中只跟踪 `config.json`。省略文件时使用所有可发现的开发技能。 |
 | 一次性输入 | 命令参数或临时 JSON 提供问题、术语、复核目标、题目分组或公开文件选择。命令不保存输入清单。 |
 | 上次确认进度 | 仅 Sync 写入 `.teachkit/state.json`。此文件、临时锁 `.teachkit/state.json.lock` 和可选的 `.teachkit/local/` 均应由 Git 忽略。旧状态可以继续使用。 |
 | 回归证据 | 长期成果放在任务、判分器、测试或修正后的示例中。原始反馈和轨迹不进入仓库。 |
@@ -100,7 +106,7 @@ node "$TK" create --package packages/cloud-integration --confirm "$REVIEW" --out
 
 ## 适配其他项目
 
-整体复制 `skills/teachkit/`。Sync 和 Create 无需基准。其余命令按约定读取可信的 `bench/teachkit.mjs`，只需实现使用到的接口。参考 [AIUI 对接代码](../../../bench/teachkit.mjs)和[不依赖 AIUI 的示例](../tests/portable.test.mjs)。
+整体复制 `skills/teachkit/` 即可使用 Sync 和 Create，无需基准。[AIUI 对接代码](../../../bench/teachkit.mjs)、[回归用例](../../../bench/teachkit/regressions.mjs)和[设计探针](../../../bench/teachkit/design.mjs)仅适用于本仓库。要运行其他 CLI 命令，在自己的仓库里用可信的 `bench/teachkit.mjs` 对接已有任务和判分器，只实现需要的接口即可。[独立示例](../tests/portable.test.mjs)在没有 AIUI 的临时项目中运行。
 
 - Learn 使用 `tasks()` 的公开 `id` 与 `description`，调用 `verify({task, baseline, omit})` 获得含 `fixed` 的结果，缺少样例时返回 null。可选的 `replay(key)` 返回含 `revision`、`reproduced` 和 `fixed` 的历史案例。
 - Evaluate 使用含公开 `workspace/` 的任务目录、`GRADING_VERSION`、`skillFingerprint`、`summarizeOutcomes` 及 `benchmark(args, policy)`。后者返回 `{ enabled, meta, attempt }`。每次尝试在独立工作区准备输入，推理前调用 `checkInputs()`，只返回脱敏结果。模型接入与判分归项目维护。

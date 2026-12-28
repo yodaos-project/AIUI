@@ -5,7 +5,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSyn
 import { join, resolve } from 'node:path';
 import { create } from '../../skills/teachkit/scripts/create.mjs';
 import * as bench from '../teachkit.mjs';
-import { git, json, temporary } from '../../skills/teachkit/scripts/teachkit.mjs';
+import { git, project, temporary } from '../../skills/teachkit/scripts/teachkit.mjs';
 import { infer } from '../src/infer.js';
 import { getTask } from '../src/schema.js';
 import { prepare } from '../src/workspace.js';
@@ -13,7 +13,7 @@ import { deviceStatus, evaluate, publicInputs, summarize } from '../../skills/te
 import { improve } from '../../skills/teachkit/scripts/improve.mjs';
 import { selectGuide, guidePath } from '../teachkit/design.mjs';
 
-const config = { ...json('.teachkit/config.json'), baseline: git('.', 'rev-parse', 'HEAD').trim() };
+const config = project('evaluate', { skill: 'skills/aiui-dev' });
 const cli = resolve('skills/teachkit/scripts/teachkit.mjs');
 function run(cwd, argv, code = 0) {
   const result = spawnSync(process.execPath, [cli, ...argv], { cwd, env: { PATH: process.env.PATH }, encoding: 'utf8' });

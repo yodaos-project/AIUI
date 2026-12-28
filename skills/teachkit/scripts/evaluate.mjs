@@ -87,7 +87,7 @@ export async function evaluate(config, args, bench, offlinePolicy) {
   const inputs = plan.map(task => publicInputs(task, tracked));
   const { meta: selection, enabled, attempt } = bench.benchmark(args, offlinePolicy);
   const meta = {
-    ...selection, planned, gradingVersion: GRADING_VERSION,
+    ...selection, skill: config.skill, planned, gradingVersion: GRADING_VERSION,
     runner: hash(JSON.stringify(['bench/src', 'bench/teachkit'].filter(existsSync).map(dir => [dir, files(dir)]))),
     adapter: hash(readFileSync('bench/teachkit.mjs')),
     evaluator: hash(readFileSync(import.meta.filename)),

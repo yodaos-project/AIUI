@@ -52,7 +52,7 @@ By default the baseline is Git HEAD. An unchanged developer Skill produces match
 ## What belongs in each directory?
 
 - [`skills/teachkit/`](./SKILL.md) contains the agent instructions and all five commands.
-- [`.teachkit/config.json`](../../.teachkit/config.json) selects the developer Skill in this multi-Skill repository. Only Sync keeps the last confirmed revision locally.
+- [`.teachkit/config.json`](../../.teachkit/config.json) lists the developer Skill directories in `skills`. Sync reviews them together and keeps one confirmed revision locally. With multiple Skills, use `--skill <directory>` for each Evaluate or Improve comparison.
 - [`skills/aiui-dev/`](../aiui-dev/SKILL.md) is the existing developer Skill that AIUI evaluates.
 
-The [AIUI benchmark](../../bench/README.md) supplies its [project-specific checks](../../bench/teachkit.mjs). To use TeachKit elsewhere, see [configuration, one-time inputs and the benchmark interface](./references/configuration.md).
+**Using another repository?** Start with `skills/teachkit/` alone for Sync and Create. For Learn, Evaluate or Improve, [connect your benchmark](./references/configuration.md#use-another-benchmark) through your own `bench/teachkit.mjs`. AIUI's task checks and design probes stay in [its benchmark](../../bench/README.md).

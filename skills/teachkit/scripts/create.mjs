@@ -64,7 +64,7 @@ function pin(revision, file) {
   return [file, blob[1]];
 }
 
-function selection({ baseline, skill }, args) {
+function selection({ baseline, skills }, args) {
   if (Boolean(args.package) === Boolean(args.input)) throw new Error('Choose a package or a public file selection');
   const spec = args.input && json(args.input);
   let name, symbol, suffix, paths;
@@ -82,7 +82,7 @@ function selection({ baseline, skill }, args) {
   if (!/^[a-z0-9-]+$/.test(name || '')) throw new Error('Expected a lowercase Skill name');
   const inputs = {};
   for (const [role, file] of Object.entries(paths)) {
-    if (skill && file?.startsWith(skill + '/')) throw new Error('Cannot use the existing Skill');
+    if (skills.some(dir => file?.startsWith(dir + '/'))) throw new Error('Cannot use an existing Skill');
     inputs[role] = pin(baseline, file);
   }
   if (new Set(Object.values(paths)).size !== Object.keys(paths).length) throw new Error('Use distinct inputs');

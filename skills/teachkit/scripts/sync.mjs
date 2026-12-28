@@ -12,17 +12,20 @@ function identify(repo, expected) {
   return hash(remote);
 }
 
-function reviewScope({ skill, baseline }, args) {
+function reviewScope({ skills, baseline }, args) {
   const evidence = args.evidence ? publicPath(args.evidence) : null;
   let targets;
   if (args.targets) targets = args.targets.split(',').map(publicPath);
-  else if (skill) {
+  else {
+    const folders = skills.map(path => path + '/');
+    if (!folders.length) throw new Error('Provide review targets or a developer Skill');
+    const current = git('.', 'ls-files', '-z', '--', ...folders).split('\0');
+    if (folders.some(folder => !current.includes(folder + 'SKILL.md'))) throw new Error('Missing tracked Skill entry');
     targets = [...new Set([
-      ...git('.', 'ls-tree', '-rz', '--name-only', baseline, '--', skill + '/').split('\0'),
-      ...git('.', 'ls-files', '-z', '--', skill + '/').split('\0'),
+      ...git('.', 'ls-tree', '-rz', '--name-only', baseline, '--', ...folders).split('\0'),
+      ...current,
     ].filter(file => /\.(md|mdx)$/i.test(file)).map(publicPath))];
-  } else targets = [];
-  if (!targets.length) throw new Error('Provide review targets or a developer Skill');
+  }
   // Only public local references supply labels. Never copy identifiers from the upstream diff.
   const terms = new Set(args.terms ? args.terms.split(',') : []);
   if (!args.terms) {

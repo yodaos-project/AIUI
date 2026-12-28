@@ -52,7 +52,7 @@ node skills/teachkit/scripts/teachkit.mjs learn --case 056
 ## 三个目录各做什么
 
 - [`skills/teachkit/`](./SKILL.md) 提供助手指令和全部五个工作流的命令。
-- [`.teachkit/config.json`](../../.teachkit/config.json) 负责从仓库的多个技能中指定目标。只有 Sync 会在本地保留上次确认的进度。
+- [`.teachkit/config.json`](../../.teachkit/config.json) 用 `skills` 数组列出目标技能目录。Sync 一起复核这些技能，共用一份本地确认进度。有多个技能时，每次 Evaluate 或 Improve 用 `--skill <目录>` 选一个。
 - [`skills/aiui-dev/`](../aiui-dev/SKILL.md) 是 AIUI 评测的现有开发技能。
 
-[AIUI 编码基准测试](../../bench/README.zh-CN.md)提供[项目专属检查](../../bench/teachkit.mjs)。要适配其他仓库，请看[项目配置、一次性输入和基准接口](./references/configuration.zh-CN.md)。
+**换到其他仓库时**，只复制 `skills/teachkit/` 就可以使用 Sync 和 Create。要运行 Learn、Evaluate 或 Improve，请通过自己的 `bench/teachkit.mjs` [接入项目基准](./references/configuration.zh-CN.md#适配其他项目)。AIUI 的题目检查和设计探针留在 [AIUI 基准](../../bench/README.zh-CN.md)中，无需复制。

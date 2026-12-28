@@ -7,7 +7,7 @@ description: Keep developer Skills and benchmarks in sync with your codebase. Us
 
 Start at the target project's Git root. Read the public contract, implementation, tests and examples together. The language behind an API can differ from the one developers use. Track a behavior from its implementation through its public interface to the example and test that demonstrate it.
 
-Use Node.js 26 and a full checkout. Run `node <skill-directory>/scripts/teachkit.mjs <command>`. See [configuration and examples](./references/configuration.md). A single developer Skill under `skills/` is discovered automatically. For multiple Skills set only `skill` in `.teachkit/config.json`. The benchmark owns its task and grading logic.
+Use Node.js 26 and a full checkout. Run `node <skill-directory>/scripts/teachkit.mjs <command>`. TeachKit discovers tracked developer Skills under `skills/`. To set the scope, list project-relative directories in the `skills` array in `.teachkit/config.json`. Sync reviews them together. With multiple Skills, select one for Evaluate or Improve using `--skill <directory>`. Learn, Evaluate and Improve use the project's own [benchmark interface](./references/configuration.md#use-another-benchmark).
 
 ## Choose a workflow
 
