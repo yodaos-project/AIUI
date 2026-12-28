@@ -2,7 +2,7 @@
 
 **用 JavaScript 为 Rokid 眼镜开发可交互的智能体。**
 
-[English](./README.md) · [快速开始](#快速开始) · [示例](#示例) · [评测结果](#aiui-编码基准测试) · [开发文档](./documentation/) · [示例项目](./samples/) · [Awesome AIUI](https://github.com/yodaos-project/awesome-aiui)
+[English](./README.md) · [快速开始](#快速开始) · [示例](#示例) · [评测结果](#aiui-编码基准测试) · [TeachKit](#teachkit) · [开发文档](./documentation/) · [示例项目](./samples/) · [Awesome AIUI](https://github.com/yodaos-project/awesome-aiui)
 
 | 单绿 | 全彩 |
 | --- | --- |
@@ -89,6 +89,10 @@ GPT-6.1 Sol 通过了全部 21 道功能修改题和 22 道缺陷修复题。[�
 评分器检查源码、配置和部分交互逻辑。代码必须通过全部需求检查和回归检查，并符合所有约束，才算通过该题。渲染效果和眼镜上的交互体验仍需真机验证。
 
 [最新榜单](https://open.rokid.com/aiui/dashboard/coding/?lang=zh-CN) · [本轮逐题报告](https://open.rokid.com/aiui/dashboard/coding/runs/52dd8eb0-d5af-4d1d-9707-c6e52aa5cd91?lang=zh-CN) · [在本地运行评测](./bench/README.zh-CN.md#本地运行)
+
+### TeachKit
+
+删掉筛选页的「无结果」提示，为什么还能通过评测？用 [TeachKit 离线示例](./skills/teachkit/README.zh-CN.md)复现这次漏判。维护编码技能的开发者可以用 TeachKit 把反馈变成回归检查，再用同一组题对比两个版本的技能。
 
 ## 探索平台
 

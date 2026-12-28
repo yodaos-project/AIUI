@@ -1,6 +1,6 @@
 # AIUI Coding Benchmark
 
-[English](README.md)
+[English](README.md) · [TeachKit 离线示例](../skills/teachkit/README.zh-CN.md)
 
 `bench/` 用于衡量 AI 编码代理创建、修改、修复、迁移 AIUI 项目，以及对齐设计规范的能力，也用于回归测试 `aiui-dev` skill。只有 `required`、`regression` 检查全部通过，且 `constraints` 没有违规，任务才算 **resolved**。推理还要求代理以 `status: completed` 结束。批次得分为通过次数除以全部计划尝试次数。
 
@@ -226,9 +226,9 @@ npm run --silent bench -- grade 081-create-greeting --workspace /tmp/aiui-greeti
 
 现有 80 个任务覆盖 Page 状态和事件处理、Widget、Worker、定位、媒体库、存储、Overlay、语音事件、迁移、平台边界、设计选择、多阶段流程、异步竞态、生命周期清理、失败恢复及多文件回归。validator 只检查已确认的 manifest/源码关系和 AIUI 规则，不会拒绝所有未知 API、事件或 WXSS 属性。设备权限、渲染、焦点、媒体、传感器和视觉质量需要额外运行时验证。比较多轮结果时，应固定模型、skill 版本和测试框架版本。
 
-评分版本 5 强化了 `056-filter-results` 的空结果场景，结合状态变化检查条件分支中的提示文字，无法判断的条件记为未验证。源码检查无法确认真机可见性或文案质量。公开题面、公开校验规则与 80 题分母不变。配对回归及证据边界见 [TeachKit](../.teachkit/README.md)。
+评分版本 5 强化了 `056-filter-results` 的空结果场景，结合状态变化检查条件分支中的提示文字，无法判断的条件记为未验证。源码检查无法确认真机可见性或文案质量。公开题面、公开校验规则与 80 题分母不变。
 
-使用 Node.js 26 和完整 Git 历史，在仓库根目录执行 `node skills/teachkit/scripts/teachkit.mjs learn --case 056` 重放新旧判分器。执行 `node --test .teachkit/tests.mjs` 跑离线集成测试。五个维护流程见 [TeachKit Skill](../skills/teachkit/SKILL.md)。
+按 [TeachKit 入门指南](../skills/teachkit/README.zh-CN.md)用同一组正反例重放 v4 和 v5 判分器，并解读输出。要运行完整的离线集成测试，准备 Node.js 26 和完整 Git 历史，在仓库根目录执行 `node --test .teachkit/tests.mjs`。
 
 从评分版本 4 起，若项目根目录存在 `app.js`，`validate_workspace` 和评分器都会用 `node --check` 按 ES 模块检查语法，不执行代码，也不解析导入的模块。入口语法有误或无法完成检查时，任务不能通过。版本 3 对页面描述的要求仍然生效。
 

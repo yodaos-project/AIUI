@@ -1,6 +1,6 @@
 # AIUI Coding Benchmark
 
-[简体中文](README.zh-CN.md)
+[简体中文](README.zh-CN.md) · [TeachKit offline example](../skills/teachkit/README.md)
 
 `bench/` measures whether an AI coding agent can create, modify, fix, migrate, and align AIUI projects with design specifications. It also serves as a regression suite for the `aiui-dev` skill. A task is **resolved** only when every `required` and `regression` check passes and there are no `constraints` violations. For inference, the agent must also finish with `status: completed`. The batch score divides resolved attempts by all planned attempts.
 
@@ -226,9 +226,9 @@ The first `grade` should report unresolved; the second should report resolved. V
 
 These 80 tasks cover Page state and event handling, Widgets, Workers, geolocation, media library, storage, overlays, voice events, migration, platform boundaries, design selection, multi-stage user flows, asynchronous races, lifecycle cleanup, recovery paths, and multi-file regressions. The validator checks known manifest/source relationships and supported AIUI rules; it intentionally does not reject every unknown API, event, or WXSS property. Device permissions, rendering, focus, media, sensors, and visual quality require separate runtime checks. Pin the model, skill revision, and harness version when comparing benchmark runs.
 
-Grading version 5 strengthens the empty-state scenario in `056-filter-results`. It checks conditional message text against changing data. Unsupported conditions are unverified. This source check cannot establish rendered visibility or copy quality. The public prompt, validator and 80-task denominator are unchanged. See [TeachKit](../.teachkit/README.md) for the paired regression and evidence limits.
+Grading version 5 strengthens the empty-state scenario in `056-filter-results`. It checks conditional message text against changing data. Unsupported conditions are unverified. This source check cannot establish rendered visibility or copy quality. The public prompt, validator and 80-task denominator are unchanged.
 
-With Node.js 26 and full Git history, run `node skills/teachkit/scripts/teachkit.mjs learn --case 056` at the repository root to replay the old and new graders. Run `node --test .teachkit/tests.mjs` for the offline integration suite. The [TeachKit Skill](../skills/teachkit/SKILL.md) documents the five maintenance workflows.
+Follow the [TeachKit walkthrough](../skills/teachkit/README.md) to replay the same two inputs against graders v4 and v5 and interpret the results. For the full offline integration suite, run `node --test .teachkit/tests.mjs` from the repository root with Node.js 26 and full Git history.
 
 Grading version 4 adds a syntax check for the root `app.js` when present. Both `validate_workspace` and the grader use `node --check` in ES module mode without running the code or resolving imports. An invalid entry or a failed check blocks resolution. The page description requirement from version 3 still applies.
 

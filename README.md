@@ -2,7 +2,7 @@
 
 **Build interactive agents for Rokid Glasses with JavaScript.**
 
-[简体中文](./README.zh-CN.md) · [Quick start](#start-building) · [Examples](#examples) · [Benchmark results](#aiui-coding-benchmark) · [Documentation](./documentation/) · [Samples](./samples/) · [Awesome AIUI](https://github.com/yodaos-project/awesome-aiui)
+[简体中文](./README.zh-CN.md) · [Quick start](#start-building) · [Examples](#examples) · [Benchmark results](#aiui-coding-benchmark) · [TeachKit](#teachkit) · [Documentation](./documentation/) · [Samples](./samples/) · [Awesome AIUI](https://github.com/yodaos-project/awesome-aiui)
 
 | Single-green | Full color |
 | --- | --- |
@@ -89,6 +89,10 @@ GPT-6.1 Sol passed all 21 feature modification tasks and all 22 bug-fix tasks. [
 The grader checks source files, configuration, and selected interactions. A solution must pass every required and regression check without violating any constraints. Rendering and interaction on glasses still need device testing.
 
 [Live leaderboard](https://open.rokid.com/aiui/dashboard/coding/?lang=en-US) · [Per-task results](https://open.rokid.com/aiui/dashboard/coding/runs/52dd8eb0-d5af-4d1d-9707-c6e52aa5cd91?lang=en-US) · [Run the benchmark locally](./bench/README.md#run-locally)
+
+### TeachKit
+
+Why did a filter pass the benchmark even after its “No results” message disappeared? [Try the offline TeachKit example](./skills/teachkit/README.md) to replay the regression. TeachKit helps Skill maintainers turn feedback into checks and compare two versions of a coding Skill on the same tasks.
 
 ## Explore
 
