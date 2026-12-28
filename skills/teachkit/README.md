@@ -2,7 +2,7 @@
 
 [简体中文](./README.zh-CN.md)
 
-A filter returns no matches and the page goes blank, yet the benchmark passes. TeachKit helps developers who maintain coding Skills reproduce gaps like this, turn feedback into regression checks and compare Skill revisions on the same tasks.
+A filter returns no matches and the page goes blank, yet the benchmark passes. TeachKit helps maintainers reproduce gaps like this and compare Skill revisions on the same tasks. Keep developer Skills and benchmarks in sync with your codebase using source, docs, tests, examples and developer feedback across languages.
 
 ## Replay a missed error
 
@@ -19,7 +19,9 @@ Expect exit code **0**, `"passed": true` and both `reproduced` and `fixed` set t
 | `control` · original page | Pass | Pass | Pass |
 | `removed` · empty message deleted | Pass | Pass | **Fail** |
 
-The old grader checked the filter state and missed the absent message. Version 5 checks the conditional text as the data changes. **The failure in the last cell is the expected result.** Both pages pass public validation. This offline replay gives no model ranking and cannot verify what users see on glasses.
+The old grader checked the filter state and missed the absent message. Version 5 checks the conditional text as the data changes. **The failure in the last cell is the expected result.** Both pages pass public validation. A separate `regression` input breaks the existing About action. Both graders must reject it.
+
+This offline replay gives no model ranking and cannot verify what users see on glasses.
 
 For a fresh checkout, run `git clone https://github.com/yodaos-project/AIUI.git`, then `cd AIUI`. A ZIP or shallow clone may lack the historical grader. If you opened this guide at a specific commit, check out that revision first.
 
@@ -29,7 +31,9 @@ Give a coding agent the [TeachKit instructions](./SKILL.md) and a concrete task 
 
 > Reproduce case 056. Explain which check missed the problem and propose a regression test. Leave the developer Skill unchanged.
 
-The [CLI](./scripts/teachkit.mjs) runs configured checks and prints JSON. A maintainer or agent still needs to verify new feedback, design a check and review proposed edits. The commands below leave the developer Skill untouched.
+The [CLI](./scripts/teachkit.mjs) checks local evidence and prints JSON. A maintainer or agent verifies new feedback and edits tasks, grading rules, documentation or tests. The commands leave the developer Skill untouched.
+
+For a new report, try `node skills/teachkit/scripts/teachkit.mjs learn --problem "056 missing empty message"`. That searches the current catalog and checks related coverage. A related test alone cannot confirm the report. [Try a one-time counterexample](../../bench/README.md#current-tasks) or add a regression to the benchmark. No feedback entry is needed to replay the original case.
 
 ## Choose a workflow
 
@@ -37,18 +41,18 @@ Set `TK=skills/teachkit/scripts/teachkit.mjs` in a POSIX shell at the repository
 
 | Workflow | Try it | What to inspect |
 | --- | --- | --- |
-| [Sync](./references/configuration.md#sync) | `node --test --test-name-pattern='sync binds' .teachkit/tests.mjs` | Compare temporary Git revisions. See how a changed review target invalidates confirmation without advancing your own project state. |
+| [Sync](./references/configuration.md#sync) | `node --test --test-name-pattern='sync binds' skills/teachkit/tests/portable.test.mjs` | Find a public term in C++, Rust and other changes. The test confirms only temporary revisions. |
 | [Learn](./references/configuration.md#learn) | `node "$TK" learn --case 166` | Replay microphone startup failure. The documentation passes, but `relatedSkill.fixed` and `issueFixed` remain false for the unchanged Skill. |
 | [Evaluate](./references/configuration.md#evaluate) | `node "$TK" evaluate --tasks 056 --mode on-demand` | Compare the pinned and working Skills in separate workspaces. The default script makes no edits. `passed` means both runs completed. Check `resolved` for task outcomes. |
 | [Improve](./references/configuration.md#improve) | `node "$TK" improve` | Compare guide reads and required checks for diagnostic and held-out tasks. A fixed script edits temporary pages only. |
-| [Create](./references/configuration.md#create) | `node "$TK" create --out "$(mktemp -d)/cloud-integration-dev"` | Inspect a new standalone SDK Skill built from reviewed public files. Generation does not measure model performance. |
+| [Create](./references/configuration.md#create) | `node "$TK" create --package packages/cloud-integration` | Review the selected files and hashes before generating a standalone Skill. For other languages, supply a public file selection. |
 
-The unchanged AIUI Skill produces matching fingerprints in both arms. These examples do not reproduce a four-way model comparison or automatically improve your Skill.
+By default the baseline is Git HEAD. An unchanged developer Skill produces matching fingerprints in both arms. These examples do not reproduce a four-way model comparison or automatically improve your Skill.
 
 ## What belongs in each directory?
 
-- [`skills/teachkit/`](./SKILL.md) contains the portable agent instructions, CLI, Sync and Create.
-- [`.teachkit/`](../../.teachkit/README.md) connects TeachKit to AIUI. It holds the [shared configuration](../../.teachkit/config.json), project adapters, tests and maintainer notes in Chinese. Sync confirmation and local reports stay out of Git.
+- [`skills/teachkit/`](./SKILL.md) contains the agent instructions and all five commands.
+- [`.teachkit/config.json`](../../.teachkit/config.json) selects the developer Skill in this multi-Skill repository. Only Sync keeps the last confirmed revision locally.
 - [`skills/aiui-dev/`](../aiui-dev/SKILL.md) is the existing developer Skill that AIUI evaluates.
 
-To use TeachKit in another repository, start with the [file map, configuration fields and adapter contracts](./references/configuration.md). For task authoring and grading, see the [AIUI Coding Benchmark](../../bench/README.md).
+The [AIUI benchmark](../../bench/README.md) supplies its [project-specific checks](../../bench/teachkit.mjs). To use TeachKit elsewhere, see [configuration, one-time inputs and the benchmark interface](./references/configuration.md).

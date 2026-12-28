@@ -228,7 +228,9 @@ npm run --silent bench -- grade 081-create-greeting --workspace /tmp/aiui-greeti
 
 评分版本 5 强化了 `056-filter-results` 的空结果场景，结合状态变化检查条件分支中的提示文字，无法判断的条件记为未验证。源码检查无法确认真机可见性或文案质量。公开题面、公开校验规则与 80 题分母不变。
 
-按 [TeachKit 入门指南](../skills/teachkit/README.zh-CN.md)用同一组正反例重放 v4 和 v5 判分器，并解读输出。要运行完整的离线集成测试，准备 Node.js 26 和完整 Git 历史，在仓库根目录执行 `node --test .teachkit/tests.mjs`。
+按 [TeachKit 入门指南](../skills/teachkit/README.zh-CN.md)用同一组正反例重放 v4 和 v5 判分器，并解读输出。要运行完整的离线集成测试，准备 Node.js 26 和完整 Git 历史，在仓库根目录执行 `node --test skills/teachkit/tests/portable.test.mjs bench/tests/teachkit-integration.mjs`。
+
+新反馈可以直接运行 `node skills/teachkit/scripts/teachkit.mjs learn --problem "056 missing empty message" --omit "No results"`。它在临时工作区检查正确页面、删掉提示文字的反例和破坏已有行为的对照。将长期修复放到题目、判分器和[场景回归](./tests/scenarios.test.js)中。案例 056 的历史回放由[项目复现代码](./teachkit/regressions.mjs)固定版本。两种方式都不保存反馈清单。
 
 从评分版本 4 起，若项目根目录存在 `app.js`，`validate_workspace` 和评分器都会用 `node --check` 按 ES 模块检查语法，不执行代码，也不解析导入的模块。入口语法有误或无法完成检查时，任务不能通过。版本 3 对页面描述的要求仍然生效。
 

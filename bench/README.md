@@ -228,7 +228,9 @@ These 80 tasks cover Page state and event handling, Widgets, Workers, geolocatio
 
 Grading version 5 strengthens the empty-state scenario in `056-filter-results`. It checks conditional message text against changing data. Unsupported conditions are unverified. This source check cannot establish rendered visibility or copy quality. The public prompt, validator and 80-task denominator are unchanged.
 
-Follow the [TeachKit walkthrough](../skills/teachkit/README.md) to replay the same two inputs against graders v4 and v5 and interpret the results. For the full offline integration suite, run `node --test .teachkit/tests.mjs` from the repository root with Node.js 26 and full Git history.
+Follow the [TeachKit walkthrough](../skills/teachkit/README.md) to replay the same two inputs against graders v4 and v5 and interpret the results. For the full offline integration suite, run `node --test skills/teachkit/tests/portable.test.mjs bench/tests/teachkit-integration.mjs` from the repository root with Node.js 26 and full Git history.
+
+For new feedback, try `node skills/teachkit/scripts/teachkit.mjs learn --problem "056 missing empty message" --omit "No results"`. It checks a control, an omitted message and an independent regression in temporary workspaces. Keep permanent fixes in tasks, grading and [scenario tests](./tests/scenarios.test.js). The [project regression code](./teachkit/regressions.mjs) pins the historical replay separately. Neither workflow writes a feedback log.
 
 Grading version 4 adds a syntax check for the root `app.js` when present. Both `validate_workspace` and the grader use `node --check` in ES module mode without running the code or resolving imports. An invalid entry or a failed check blocks resolution. The page description requirement from version 3 still applies.
 

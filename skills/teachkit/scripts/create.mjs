@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve, sep } from 'node:path';
-import { git, hash } from './teachkit.mjs';
+import { git, hash, json, publicPath } from './teachkit.mjs';
 
 // This function is the entire child program. No imports from the project or SDK execution.
 async function generate() {
@@ -16,7 +16,20 @@ async function generate() {
   }
   let input = '';
   for await (const chunk of process.stdin.setEncoding('utf8')) input += chunk;
-  const { name, manifest, source, docs, api, example } = JSON.parse(input);
+  const { name, manifest, source, docs, api, example, symbol, suffix } = JSON.parse(input);
+  // Language-independent path: require the public symbol in all three reviewed files.
+  if (symbol) {
+    if (![source, api, example].every(text => text.includes(symbol))) throw new Error('Missing public evidence');
+    const skill = [
+      '---', 'name: ' + name,
+      'description: Develop and review code using ' + symbol + ' and its documented behavior.',
+      '---', '', '# ' + symbol, '',
+      'Read the [API contract](./references/api.md) before implementing or changing a call.',
+      'Start with the [example](./assets/example' + suffix + '). Check failure and cleanup behavior against a local test before deployment.', '',
+    ].join('\n');
+    process.stdout.write(JSON.stringify({ skill, reference: api, sample: example, verified: [symbol] }));
+    return;
+  }
   const { name: pkg, version, description } = JSON.parse(manifest);
   const exported = [...source.matchAll(/^export\s+(?:async\s+)?(?:class|function|const)\s+(\w+)/gm)].map(m => m[1]);
   const sections = docs.split(/^## /m);
@@ -40,26 +53,58 @@ async function generate() {
     sample, package: pkg, version, exported, verified }));
 }
 
-function publicBlob(revision, file, pin) {
-  if (!/^[\w./-]+$/.test(file) || file.split('/').some(s => !s || s === '..' || s === '.')
-    || !/^[a-f0-9]{40}$/.test(pin)) throw new Error('Invalid public input');
+function pin(revision, file) {
+  publicPath(file);
+  if (/(^|\/)(?:skills|bench|tests?|fixtures|traces?|outputs?|runs?)(?:\/|$)/i.test(file)) {
+    throw new Error('Use standalone public inputs');
+  }
   const entry = git('.', 'ls-tree', revision, '--', file);
-  if (!entry.startsWith('100') || !entry.includes(' blob ' + pin + '\t')) throw new Error('Unreviewed public input');
-  return git('.', 'cat-file', 'blob', pin);
+  const blob = entry.match(/^100(?:644|755) blob ([a-f0-9]{40})\t/);
+  if (!blob || entry.trimEnd().split('\t')[1] !== file) throw new Error('Unreviewed public input');
+  return [file, blob[1]];
 }
 
-export function create({ baseline, create: spec }, { out }) {
-  if (!out || basename(out) !== spec.name || !/^[a-z0-9-]+$/.test(spec.name)) throw new Error('Supply a fresh external Skill directory named ' + spec.name);
+function selection({ baseline, skill }, args) {
+  if (Boolean(args.package) === Boolean(args.input)) throw new Error('Choose a package or a public file selection');
+  const spec = args.input && json(args.input);
+  let name, symbol, suffix, paths;
+  if (args.input) {
+    ({ name, symbol } = spec);
+    suffix = spec.example?.match(/\.[a-zA-Z0-9]{1,12}$/)?.[0];
+    if (!suffix || !/^[A-Za-z_][\w.:]{1,100}$/.test(symbol || '')) throw new Error('Expected a public symbol and example');
+    paths = { source: spec.source, api: spec.api, example: spec.example, license: spec.license ?? 'LICENSE' };
+  } else {
+    const folder = args.package === '.' ? '' : publicPath(args.package) + '/';
+    name = folder ? basename(args.package) + '-dev' : 'package-dev';
+    suffix = '.mjs';
+    paths = { manifest: folder + 'package.json', source: folder + 'index.js', docs: folder + 'README.md', license: 'LICENSE' };
+  }
+  if (!/^[a-z0-9-]+$/.test(name || '')) throw new Error('Expected a lowercase Skill name');
+  const inputs = {};
+  for (const [role, file] of Object.entries(paths)) {
+    if (skill && file?.startsWith(skill + '/')) throw new Error('Cannot use the existing Skill');
+    inputs[role] = pin(baseline, file);
+  }
+  if (new Set(Object.values(paths)).size !== Object.keys(paths).length) throw new Error('Use distinct inputs');
+  return { baseline, name, symbol, suffix, inputs };
+}
+
+export function create(config, args) {
+  const selected = selection(config, args);
+  const review = hash(JSON.stringify(selected));
+  const { name, symbol, suffix, inputs } = selected;
+  const { out, confirm } = args;
+  if (!confirm && !out) return { status: 'review', ...selected, review };
+  if (review !== confirm) throw new Error('Review changed or confirmation invalid');
+  if (!out || basename(out) !== name) throw new Error('Supply a new external output directory matching the Skill name');
   const parent = realpathSync(dirname(resolve(out)));
   const root = realpathSync('.');
   if (parent === root || parent.startsWith(root + sep)) throw new Error('Use an external destination');
-  const { name, api, example, packageRoot, files } = spec;
-  const input = { name, api, example };
-  for (const role of ['manifest', 'source', 'docs']) {
-    const [file, pin] = files[role];
-    input[role] = publicBlob(baseline, packageRoot + '/' + file, pin);
-  }
-  const license = publicBlob(baseline, ...spec.license);
+  // Only confirmed blob IDs, never working copies. Keep the license out of the child.
+  const read = role => git('.', 'cat-file', 'blob', inputs[role][1]);
+  const input = symbol ? { name, symbol, suffix, source: read('source'), api: read('api'), example: read('example') }
+    : { name, api: 'API', example: 'Usage', manifest: read('manifest'), source: read('source'), docs: read('docs') };
+  const license = read('license');
   const dir = mkdtempSync(join(tmpdir(), 'teachkit-create-'));
   try {
     const cwd = join(dir, 'empty');
@@ -69,11 +114,11 @@ export function create({ baseline, create: spec }, { out }) {
       { cwd, env: {}, input: JSON.stringify(input), encoding: 'utf8', timeout: 10000 });
     if (child.status !== 0) throw new Error('Isolated creation failed. Check Node permission support and public SDK inputs.');
     const { skill, reference, sample, ...summary } = JSON.parse(child.stdout);
-    const output = { 'SKILL.md': skill, 'references/api.md': reference, 'assets/example.mjs': sample, LICENSE: license };
+    const output = { 'SKILL.md': skill, 'references/api.md': reference, ['assets/example' + suffix]: sample, LICENSE: license };
     mkdirSync(out);
     mkdirSync(join(out, 'references'));
     mkdirSync(join(out, 'assets'));
     for (const [file, data] of Object.entries(output)) writeFileSync(join(out, file), data, { flag: 'wx' });
-    return { ...summary, inputs: files, digest: hash(JSON.stringify(output)), deniedReads: 3, modelEvaluation: 'not-run' };
+    return { ...summary, inputs, review, digest: hash(JSON.stringify(output)), deniedReads: 3, modelEvaluation: 'not-run' };
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }

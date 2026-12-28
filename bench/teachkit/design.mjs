@@ -1,6 +1,11 @@
-import { readFileSync } from 'node:fs';
-import { hash } from '../skills/teachkit/scripts/teachkit.mjs';
-import { evaluate } from './evaluate.mjs';
+export const guidePath = 'references/design/monochrome-green.md';
+
+// Keep the existing single-green series apart from other design tasks.
+export function designTasks(catalog) {
+  const series = catalog.filter(t => t.category === 'design' && t.id.includes('-design-')).map(t => t.id).sort();
+  const split = Math.floor(series.length * 0.6);
+  return { train: series.slice(0, split), holdout: series.slice(split) };
+}
 
 // An intentionally limited, repeatable retrieval probe. No task IDs, tests or old outputs.
 export function selectGuide(prompt, entry) {
@@ -60,30 +65,15 @@ export function stylePage(source, guide) {
   return source.replace('</style>', css.join('\n') + '\n</style>');
 }
 
-function policy(config) {
-  return (messages, step) => {
-    const path = 'pages/index/index.ink';
-    const results = messages.filter(m => m.role === 'tool').map(m => JSON.parse(m.content).value);
-    if (step === 0) return [['read_skill', { path: 'SKILL.md' }], ['read_workspace', { path }]];
-    const guide = selectGuide(messages[1].content, results[0].content);
-    if (step === 1 && guide === config.design.guide) return [['read_skill', { path: guide }]];
-    if (step === 2 && results[2]?.path === guide && guide) {
-      return [['write_workspace', { path, content: stylePage(results[1].content, results[2].content) }], ['validate_workspace']];
-    }
-    if (step === 1) return [['validate_workspace']];
-    return [];
-  };
-}
-
-export async function improve(config) {
-  const { train, holdout } = config.design;
-  const report = await evaluate(config, { tasks: [...train, ...holdout].join(','), mode: 'on-demand' }, policy(config));
-  const split = ids => Object.fromEntries(Object.entries(report.arms).map(([name, arm]) => {
-    const rows = arm.results.filter(r => ids.includes(r.task.split('-')[0]));
-    return [name, { total: rows.length, readGuide: rows.filter(r => r.designRead).length,
-      requiredPassed: rows.reduce((total, r) => total + (r.required?.passed || 0), 0),
-      requiredTotal: rows.reduce((total, r) => total + (r.required?.total || 0), 0),
-      resolved: rows.filter(r => r.resolved).length, publicPassed: rows.filter(r => r.public?.valid).length }];
-  }));
-  return { ...report, policy: hash(readFileSync(import.meta.filename)), train: split(train), holdout: split(holdout), blind: false };
+export function designPolicy(messages, step) {
+  const path = 'pages/index/index.ink';
+  const results = messages.filter(m => m.role === 'tool').map(m => JSON.parse(m.content).value);
+  if (step === 0) return [['read_skill', { path: 'SKILL.md' }], ['read_workspace', { path }]];
+  const guide = selectGuide(messages[1].content, results[0].content);
+  if (step === 1 && guide === guidePath) return [['read_skill', { path: guide }]];
+  if (step === 2 && results[2]?.path === guide && guide) {
+    return [['write_workspace', { path, content: stylePage(results[1].content, results[2].content) }], ['validate_workspace']];
+  }
+  if (step === 1) return [['validate_workspace']];
+  return [];
 }

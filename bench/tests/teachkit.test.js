@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { executeTool } from '../src/agent-tools.js';
-import { audioFiles, microphone } from '../../.teachkit/learn.mjs';
+import { audioFiles, microphone } from '../teachkit/regressions.mjs';
 import { temporary } from '../../skills/teachkit/scripts/teachkit.mjs';
 
 const read = file => readFile(new URL('../../' + file, import.meta.url), 'utf8');

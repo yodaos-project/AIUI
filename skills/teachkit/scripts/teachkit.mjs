@@ -1,14 +1,17 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
 export const hash = data => createHash('sha256').update(data).digest('hex');
-export const json = file => JSON.parse(readFileSync(file, 'utf8'));
+export function json(file) {
+  const text = readFileSync(file === '-' ? 0 : file, 'utf8');
+  try { return JSON.parse(text); } catch { throw new Error('Expected valid JSON'); }
+}
 
 export function git(repo, ...args) {
   try {
@@ -39,49 +42,64 @@ export function snapshot(revision, folder, destination) {
   }
 }
 
-export async function learn(config, args, adapter) {
-  const cases = new Map();
-  for (const item of config.feedback) {
-    if (!item.key || !item.source || !item.gap || !item.revision) throw new Error('Incomplete feedback evidence');
-    const old = cases.get(item.key);
-    if (old && (old.probe !== item.probe || old.revision !== item.revision)) throw new Error('Conflicting probes for one gap');
-    if (old) {
-      if (!old.sources.some(s => JSON.stringify(s) === JSON.stringify(item.source))) old.sources.push(item.source);
-    } else cases.set(item.key, { ...item, sources: [item.source] });
+// Reject repository escapes and hidden or generated inputs before reading them.
+export function publicPath(file) {
+  if (typeof file !== 'string' || file.split('/').some(part => !/^[\w@-][\w.@-]*$/.test(part))
+    || /(^|\/)(?:node_modules|results|history|checks|task\.json|scenario-solutions\.json|.*\.(?:grade|infer)\.json)(?:\/|$)/i.test(file)) {
+    throw new Error('Expected a public project-relative path');
   }
-  const selected = [...cases.values()].filter(c => !args.case || c.key === args.case);
-  if (!selected.length) throw new Error('Unknown feedback case');
-  const results = [];
-  for (const item of selected) {
-    const revision = item.revision === 'baseline' ? config.baseline : item.revision;
-    if (!/^[a-f0-9]{40}$/.test(revision) || git('.', 'rev-parse', '--verify', revision + '^{commit}').trim() !== revision) {
-      throw new Error('Missing pinned reproduction');
-    }
-    const evidence = await adapter.reproduce(item, revision);
-    results.push({ key: item.key, sources: item.sources, revision, gap: item.gap, ...evidence });
+  return file;
+}
+
+export function workingFile(file) {
+  publicPath(file);
+  const parts = file.split('/');
+  for (let i = 1; i <= parts.length; i++) {
+    const path = parts.slice(0, i).join('/');
+    if (lstatSync(path).isSymbolicLink()) throw new Error('Links are not public inputs');
   }
-  return { results, passed: results.every(r => r.reproduced && r.fixed) };
+  return readFileSync(file, 'utf8');
+}
+
+export function revision(repo, ref) {
+  if (!ref || !/^[\w][\w./~-]*$/.test(ref)) throw new Error('Supply a local revision');
+  return git(repo, 'rev-parse', '--verify', '--end-of-options', ref + '^{commit}').trim();
+}
+
+function project(command, args) {
+  const file = '.teachkit/config.json';
+  const saved = existsSync(file) ? json(file) : {};
+  const baseline = revision('.', args.baseline || saved.baseline || 'HEAD');
+  let skill = saved.skill;
+  if (!skill && !['learn', 'create'].includes(command)) {
+    const entries = git('.', 'ls-files', '-z', '--', 'skills/*/SKILL.md').split('\0')
+      .filter(path => /^skills\/[^/]+\/SKILL\.md$/.test(path) && path !== 'skills/teachkit/SKILL.md');
+    if (entries.length === 1) skill = dirname(entries[0]);
+  }
+  if (skill) publicPath(skill);
+  if (!skill && ['evaluate', 'improve'].includes(command)) throw new Error('Set skill in .teachkit/config.json');
+  return { baseline, skill };
 }
 
 async function main([command, ...argv]) {
   const modes = {
-    sync: ['repo', 'identity', 'from', 'to', 'confirm'],
-    learn: ['case'],
+    sync: ['repo', 'identity', 'from', 'to', 'terms', 'evidence', 'targets', 'confirm'],
+    learn: ['case', 'problem', 'input', 'omit'],
     evaluate: ['tasks', 'mode', 'provider', 'model', 'max-steps', 'device'],
-    improve: [], create: ['out'],
+    improve: ['train', 'holdout'],
+    create: ['package', 'input', 'confirm', 'out'],
   };
   if (!Object.hasOwn(modes, command)) throw new Error('Use sync, learn, evaluate, improve or create');
-  const options = Object.fromEntries(modes[command].map(k => [k, { type: 'string' }]));
+  const options = Object.fromEntries(['baseline', ...modes[command]].map(k => [k, { type: 'string' }]));
   const { values: args } = parseArgs({ args: argv, options });
-  const config = json('.teachkit/config.json');
-  const state = '.teachkit/state.json';
-  let result;
-  if (command === 'sync') result = (await import('./sync.mjs')).sync(config, args, state);
-  else if (command === 'create') result = (await import('./create.mjs')).create(config, args);
-  else {
-    const adapter = await import(pathToFileURL(resolve(config.adapters[command])));
-    result = command === 'learn' ? await learn(config, args, adapter) : await adapter[command](config, args);
+  const config = project(command, args);
+  const workflow = await import('./' + command + '.mjs');
+  let bench;
+  if (['learn', 'evaluate', 'improve'].includes(command)) {
+    if (!existsSync('bench/teachkit.mjs')) throw new Error('This command needs the project benchmark bridge at bench/teachkit.mjs');
+    bench = await import(pathToFileURL(resolve('bench/teachkit.mjs')));
   }
+  const result = await workflow[command](config, args, bench);
   console.log(JSON.stringify({ command, baseline: config.baseline, ...result }, null, 2));
   if (result.passed === false) process.exitCode = 1;
 }
@@ -89,7 +107,9 @@ async function main([command, ...argv]) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main(process.argv.slice(2)).catch(error => {
     // Do not print Git stderr, provider responses, local paths or stack traces.
-    console.error(error.code ? 'TeachKit failed (' + error.code + ')' : error.message);
+    const safe = error.constructor === Error && /^[a-z0-9 .,/()-]+$/i.test(error.message)
+      && !/(^|[ (])\//.test(error.message);
+    console.error(safe ? error.message : 'TeachKit failed. Check the input and project setup.');
     process.exitCode = 2;
   });
 }

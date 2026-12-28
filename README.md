@@ -92,7 +92,7 @@ The grader checks source files, configuration, and selected interactions. A solu
 
 ### TeachKit
 
-Why did a filter pass the benchmark even after its “No results” message disappeared? [Try the offline TeachKit example](./skills/teachkit/README.md) to replay the regression. TeachKit helps Skill maintainers turn feedback into checks and compare two versions of a coding Skill on the same tasks.
+Keep developer Skills and benchmarks in sync with your codebase. TeachKit uses source, docs, tests, examples and developer feedback across languages. [Replay a missed error offline](./skills/teachkit/README.md) to see why a filter passed even after its empty-result message disappeared.
 
 ## Explore
 

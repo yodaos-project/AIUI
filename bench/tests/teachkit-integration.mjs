@@ -3,16 +3,17 @@ import test from 'node:test';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { create } from '../skills/teachkit/scripts/create.mjs';
-import { sync } from '../skills/teachkit/scripts/sync.mjs';
-import { git, json, learn, temporary } from '../skills/teachkit/scripts/teachkit.mjs';
-import { infer } from '../bench/src/infer.js';
-import { getTask } from '../bench/src/schema.js';
-import { prepare } from '../bench/src/workspace.js';
-import { deviceStatus, evaluate, publicInputs, scripted, summarize } from './evaluate.mjs';
-import { improve, selectGuide } from './improve.mjs';
+import { create } from '../../skills/teachkit/scripts/create.mjs';
+import * as bench from '../teachkit.mjs';
+import { git, json, temporary } from '../../skills/teachkit/scripts/teachkit.mjs';
+import { infer } from '../src/infer.js';
+import { getTask } from '../src/schema.js';
+import { prepare } from '../src/workspace.js';
+import { deviceStatus, evaluate, publicInputs, summarize } from '../../skills/teachkit/scripts/evaluate.mjs';
+import { improve } from '../../skills/teachkit/scripts/improve.mjs';
+import { selectGuide, guidePath } from '../teachkit/design.mjs';
 
-const config = json('.teachkit/config.json');
+const config = { ...json('.teachkit/config.json'), baseline: git('.', 'rev-parse', 'HEAD').trim() };
 const cli = resolve('skills/teachkit/scripts/teachkit.mjs');
 function run(cwd, argv, code = 0) {
   const result = spawnSync(process.execPath, [cli, ...argv], { cwd, env: { PATH: process.env.PATH }, encoding: 'utf8' });
@@ -20,71 +21,18 @@ function run(cwd, argv, code = 0) {
   return code === 2 ? result.stderr : JSON.parse(result.stdout);
 }
 
-test('sync binds approval to the exact range and changes, advances once, and resumes', () => temporary(async dir => {
-  const source = join(dir, 'upstream');
-  mkdirSync(source);
-  const exec = (...args) => execFileSync('git', ['-C', source, '-c', 'user.name=Test',
-    '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', ...args], { stdio: 'ignore' });
-  exec('init', '-q');
-  exec('remote', 'add', 'origin', 'https://example.invalid/org/sdk.git');
-  mkdirSync(join(dir, '.teachkit'));
-  const targets = ['guide.md'];
-  const rules = [{ terms: ['render'], targets, evidence: 'guide.md' }];
-  exec('init', '-q', dir);
-  const state = join(dir, '.teachkit/state.json');
-  writeFileSync(join(dir, 'guide.md'), 'review');
-  exec('-C', dir, 'add', 'guide.md');
-  exec('-C', dir, 'commit', '-qm', 'baseline');
-  writeFileSync(join(dir, '.teachkit/config.json'), JSON.stringify({ baseline: git(dir, 'rev-parse', 'HEAD').trim(), sync: { rules } }));
-  for (const tag of ['one', 'two', 'three']) {
-    for (const name of ['source.js', 'sdk.d.ts', 'notes.md', 'example.ts']) {
-      writeFileSync(join(source, name), 'render requestPageLayer ' + tag + ' private-marker\n');
-    }
-    if (tag === 'one') writeFileSync(join(source, 'old.js'), 'moved\n');
-    if (tag === 'two') exec('mv', 'old.js', 'moved.js');
-    exec('add', '.');
-    exec('commit', '-qm', tag);
-    exec('tag', tag);
-  }
-  const identity = 'example.invalid/org/sdk';
-  const preview = sync(config, { repo: source, identity, from: 'one', to: 'two' }, state);
-  assert.equal(preview.impacts[0].hits.requestPageLayer.added, 4);
-  assert.ok(preview.impacts[0].evidence.digest);
-  assert.ok(preview.impacts[0].targets.every(target => target.digest));
-  const command = ['sync', '--repo', source, '--identity', identity];
-  const args = [...command, '--from', 'one', '--to', 'two'];
-  run(dir, ['sync', '--repo', source, '--identity', 'wrong'], 2);
-  const draft = run(dir, args);
-  assert.deepEqual(run(dir, args), draft);
-  assert.equal(draft.impacts[0].hits.render.added, 4);
-  assert.equal(draft.impacts[0].hits.render.removed, 4);
-  assert.equal(JSON.stringify(draft).includes('private-marker'), false);
-  assert.deepEqual(draft.groups.source, { files: 2, added: 1, removed: 1 });
-  for (const key of ['api', 'docs', 'examples']) assert.equal(draft.groups[key].files, 1);
-  assert.equal(existsSync(state), false);
-  writeFileSync(join(dir, 'guide.md'), 'adopted');
-  run(dir, [...args, '--confirm', draft.review], 2);
-  assert.equal(existsSync(state), false);
-  const review = run(dir, args).review;
-  run(dir, [...args, '--confirm', review]);
-  assert.equal(json(state).commit, draft.to);
-  const saved = readFileSync(state);
-  assert.equal(run(dir, [...args, '--confirm', review]).status, 'unchanged');
-  assert.equal(run(dir, [...command, '--to', 'two']).status, 'unchanged');
-  assert.equal(run(dir, [...command, '--to', 'three']).from, draft.to);
-  assert.deepEqual(readFileSync(state), saved);
-  assert.equal(git(source, 'status', '--porcelain'), '');
-}));
-
-test('learn reproduces the historical misses and deduplicates reviewed reports', async () => {
-  const feedback = [...config.feedback, config.feedback[0]];
-  const report = await learn({ ...config, feedback }, {}, await import('./learn.mjs'));
+test('historical reproductions use benchmark evidence without a feedback ledger', () => {
+  const report = run('.', ['learn']);
   assert.equal(report.passed, true);
   assert.equal(report.results.length, 2);
-  assert.equal(report.results[0].sources.length, 1);
-  assert.deepEqual(report.results[0].results.removed, { publicValid: true, before: true, after: false, versions: [4, 5] });
+  const first = report.results[0];
+  assert.equal(first.key, '056');
+  assert.equal(first.source.kind, 'internal-reproduction');
+  assert.deepEqual(first.results.removed, { publicValid: true, before: true, after: false, versions: [4, 5],
+    requiredFailure: true, regressionFailure: false, aboutFailure: false });
+  assert.equal(first.results.regression.regressionFailure, true);
   const audio = report.results[1];
-  assert.equal(audio.sources[0].kind, 'public-issue');
+  assert.equal(audio.source.kind, 'public-issue');
   assert.equal(audio.results.length, 4);
   assert.equal(audio.relatedSkill.reproduced, true);
   assert.equal(audio.relatedSkill.results.length, 2);
@@ -96,6 +44,37 @@ test('learn reproduces the historical misses and deduplicates reviewed reports',
   assert.equal(audio.issueFixed, denied.after.stopped === 1 && denied.after.closed === 1);
   run('.', ['learn', '--case', 'unknown'], 2);
 });
+
+test('one-off feedback locates a task, deduplicates reports and checks a new counterexample', () => temporary(async dir => {
+  const file = join(dir, 'input.json');
+  const problem = 'device search filter supplied items surrounding spaces';
+  writeFileSync(file, JSON.stringify([{ problem, omit: 'No results' },
+    { task: '056', problem: 'other-source', omit: 'No results' },
+    { task: '057', problem: 'check the form' }]));
+  const report = run('.', ['learn', '--input', file]);
+  assert.equal(report.received, 3);
+  assert.equal(report.results.length, 2);
+  const [match, related] = report.results;
+  assert.equal(match.task, '056-filter-results');
+  assert.equal(match.reports, 2);
+  assert.equal(match.status, 'protected');
+  assert.equal(match.results.removed.requiredFailure, true);
+  assert.equal(match.results.regression.regressionFailure, true);
+  assert.equal(related.status, 'related-regression');
+  assert.equal(related.fixed, true);
+  const theme = run('.', ['learn', '--problem', '077 preserve the theme']).results[0];
+  assert.equal(theme.fixed, true);
+  assert.equal(theme.results.removed.regressionFailure, true);
+  assert.equal(theme.results.removed.aboutFailure, false);
+  assert.equal(theme.results.regression.aboutFailure, true);
+  assert.doesNotMatch(JSON.stringify(report), /other-source|No results|supplied items/);
+  assert.equal(run('.', ['learn', '--problem', 'unmatchablexyz'], 1).results[0].status, 'no-match');
+  assert.equal(run('.', ['learn', '--problem', '056 057'], 1).results[0].status, 'ambiguous');
+  const before = run('.', ['learn', '--problem', '056 missing message', '--omit', 'No results', '--baseline', 'a7b138c6']);
+  assert.equal(before.results[0].reproduced, true);
+  assert.equal(before.results[0].fixed, true);
+  run('.', ['learn', '--problem', '056', '--omit', 'missing-unique-token'], 2);
+}));
 
 test('public inputs exclude untracked workspace files and scoring material', () => temporary(async dir => {
   const task = { directory: dir };
@@ -115,7 +94,7 @@ test('on-demand trace has only public inputs, even after tool errors. No provide
   const skill = resolve(config.skill);
   const seen = [];
   const result = await infer(task, workspace, { apiKey: 'mock', skill, skillMode: 'on-demand',
-    fetchImpl: scripted((messages, step) => {
+    fetchImpl: bench.scripted((messages, step) => {
       seen.push(JSON.stringify(messages));
       if (step) return [];
       return [['read_workspace', { path: '../task.json' }], ['read_skill', { path: 'missing.md' }],
@@ -137,7 +116,7 @@ test('incomplete, wrong-version and duplicated runs cannot score', async () => {
   for (const other of [null, { status: 'error', failure: 'model' }, { status: 'max_steps' },
     { status: 'cli_error' }, { gradingVersion: 4 }, { task: 'a' }, { attemptId: 'one' }]) {
     const rows = other ? [pass, { ...pass, task: 'b', attemptId: 'two', ...other }] : [pass];
-    const stats = summarize(['a', 'b'], rows, false);
+    const stats = summarize(['a', 'b'], rows, false, bench);
     assert.equal(stats.total, 2);
     assert.equal(stats.rankable, false);
     assert.equal(stats.resolvedRate, null);
@@ -145,10 +124,10 @@ test('incomplete, wrong-version and duplicated runs cannot score', async () => {
   const missing = run('.', ['evaluate', '--provider', 'openai', '--tasks', '056'], 1);
   assert.equal(missing.arms.before.notRun, 1);
   assert.equal(missing.delta, null);
-  const timeout = await evaluate(config, { tasks: '056', 'max-steps': '1' });
+  const timeout = await evaluate(config, { tasks: '056', 'max-steps': '1' }, bench);
   assert.equal(timeout.arms.after.statusCounts.max_steps, 1);
   assert.equal(timeout.delta, null);
-  await assert.rejects(evaluate(config, { tasks: '056,056-filter-results' }), /repeated/);
+  await assert.rejects(evaluate(config, { tasks: '056,056-filter-results' }, bench), /repeated/);
 });
 
 test('device evidence is separate, bound to one artifact and never changes the score', () => {
@@ -157,16 +136,16 @@ test('device evidence is separate, bound to one artifact and never changes the s
   assert.equal(deviceStatus([observation], 'before', row), 'not-run');
   assert.throws(() => deviceStatus([observation], 'after', { ...row, artifact: 'different' }), /stale/);
   row.device = deviceStatus([observation], 'after', row);
-  const stats = summarize([row.task], [row], true);
+  const stats = summarize([row.task], [row], true, bench);
   assert.equal(stats.device.passed, 1);
   assert.equal(stats.resolvedRate, 0);
 });
 
 test('design probe compares the configured Skill without modifying it', async () => {
   const entry = readFileSync(join(config.skill, 'SKILL.md'), 'utf8');
-  assert.equal(selectGuide('Rokid Color map', entry), config.design.other);
+  assert.equal(selectGuide('Rokid Color map', entry), 'references/design/full-color.md');
   assert.equal(selectGuide('unknown display', entry), undefined);
-  const result = await improve(config);
+  const result = await improve(config, {}, bench);
   assert.equal(result.passed, true);
   assert.equal(readFileSync(join(config.skill, 'SKILL.md'), 'utf8'), entry);
   assert.equal(result.train.after.total, 3);
@@ -179,7 +158,7 @@ test('design probe compares the configured Skill without modifying it', async ()
 });
 
 test('a temporary Skill exercises guide selection and held-out regressions', () => temporary(async dir => {
-  const { aliases, guide, other } = config.design;
+  const aliases = ['RokidGlasses1', 'RokidGlasses2'], guide = guidePath, other = 'references/design/full-color.md';
   const skill = join(dir, 'fixture');
   mkdirSync(join(skill, 'references/design'), { recursive: true });
   const color = 'Rokid Color [alternate](./' + other + ')\n';
@@ -192,15 +171,14 @@ test('a temporary Skill exercises guide selection and held-out regressions', () 
   const entry = color + aliases.join(' / ') + ' [guide](./' + guide + ')\n';
   writeFileSync(join(skill, 'SKILL.md'), entry);
   cpSync(join(config.skill, guide), join(skill, guide));
+  git(dir, 'add', 'fixture/' + guide);
   for (const alias of aliases) assert.equal(selectGuide(alias + ' weather panel', entry), guide);
   assert.equal(selectGuide('Rokid Color map', entry), other);
   assert.equal(selectGuide('unknown display', entry), undefined);
   cpSync('bench/src', join(dir, 'bench/src'), { recursive: true });
   mkdirSync(join(dir, '.teachkit'));
-  writeFileSync(join(dir, '.teachkit/config.json'), JSON.stringify({
-    baseline: git(dir, 'rev-parse', 'HEAD').trim(), skill: 'fixture', newSkillFiles: [guide],
-    design: config.design, adapters: { improve: resolve(config.adapters.improve) },
-  }));
+  writeFileSync(join(dir, '.teachkit/config.json'), JSON.stringify({ skill: 'fixture' }));
+  writeFileSync(join(dir, 'bench/teachkit.mjs'), 'export * from ' + JSON.stringify(new URL('../teachkit.mjs', import.meta.url).href));
   const result = run(dir, ['improve']);
   assert.equal(result.passed, true);
   assert.equal(result.train.before.readGuide, 0);
@@ -215,15 +193,19 @@ test('a temporary Skill exercises guide selection and held-out regressions', () 
 }));
 
 test('create denies ambient reads, requires pins and runs the distributed example in another project', () => temporary(async dir => {
-  const out = join(dir, config.create.name);
-  const altered = structuredClone(config);
-  altered.create.files.docs[1] = '0'.repeat(40);
-  assert.throws(() => create(altered, { out }), /Unreviewed/);
-  const built = create(config, { out });
+  const args = { package: 'packages/cloud-integration' };
+  const preview = create(config, args);
+  assert.equal(preview.status, 'review');
+  const out = join(dir, preview.name);
+  assert.throws(() => create(config, { ...args, out, confirm: '0'.repeat(64) }), /confirmation/);
+  assert.equal(existsSync(out), false);
+  const approved = { ...args, out, confirm: preview.review };
+  const built = create(config, approved);
   assert.equal(built.deniedReads, 3);
-  assert.throws(() => create(config, { out }), { code: 'EEXIST' });
+  assert.equal(built.modelEvaluation, 'not-run');
+  assert.throws(() => create(config, approved), { code: 'EEXIST' });
   const project = join(dir, 'consumer');
-  const skill = join(project, '.agents/skills', config.create.name);
+  const skill = join(project, '.agents/skills', preview.name);
   cpSync(out, skill, { recursive: true });
   const entry = readFileSync(join(skill, 'SKILL.md'), 'utf8');
   for (const [, link] of entry.matchAll(/\]\((\.\/[^)]+)\)/g)) assert.ok(existsSync(join(skill, link)));
@@ -231,8 +213,8 @@ test('create denies ambient reads, requires pins and runs the distributed exampl
   const sdk = join(project, 'node_modules', built.package);
   mkdirSync(sdk, { recursive: true });
   for (const role of ['manifest', 'source']) {
-    const [file, pin] = config.create.files[role];
-    writeFileSync(join(sdk, file), git('.', 'cat-file', 'blob', pin));
+    const [file, pin] = built.inputs[role];
+    writeFileSync(join(sdk, file.split('/').at(-1)), git('.', 'cat-file', 'blob', pin));
   }
   // Socket code must never run in a notification example. No services or credentials are needed.
   writeFileSync(join(project, 'consumer.mjs'), [
@@ -244,7 +226,7 @@ test('create denies ambient reads, requires pins and runs the distributed exampl
     "  assert.equal(JSON.parse(options.body).account_id, 'local-account');",
     "  requests++; return Response.json({code:1, data:{success:true}});",
     "};",
-    "await import('./.agents/skills/" + config.create.name + "/assets/example.mjs');",
+    "await import('./.agents/skills/" + preview.name + "/assets/example.mjs');",
     "assert.equal(requests, 1);",
     "const { CloudIntegration } = await import('" + built.package + "');",
     "assert.throws(() => new CloudIntegration({}));",

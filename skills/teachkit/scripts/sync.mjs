@@ -1,20 +1,42 @@
-import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { git, hash, json } from './teachkit.mjs';
+import { existsSync, lstatSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { git, hash, json, publicPath, revision, workingFile } from './teachkit.mjs';
 
 function identify(repo, expected) {
+  if (!expected && repo === '.') {
+    // A single local repository can be identified without a remote or a machine path.
+    return hash(git(repo, 'rev-list', '--max-parents=0', 'HEAD').trim().split('\n').sort().join('\n'));
+  }
   const remote = git(repo, 'remote', 'get-url', 'origin').trim()
     .replace(/^git@([^:]+):/, '$1/').replace(/^https:\/\//, '').replace(/\.git$/, '');
   if (!expected || remote !== expected) throw new Error('Unexpected source identity');
   return hash(remote);
 }
 
-function revision(repo, ref) {
-  if (!ref || !/^[\w][\w./-]*$/.test(ref)) throw new Error('Supply a local version or commit');
-  return git(repo, 'rev-parse', '--verify', '--end-of-options', ref + '^{commit}').trim();
+function reviewScope({ skill, baseline }, args) {
+  const evidence = args.evidence ? publicPath(args.evidence) : null;
+  let targets;
+  if (args.targets) targets = args.targets.split(',').map(publicPath);
+  else if (skill) {
+    targets = [...new Set([
+      ...git('.', 'ls-tree', '-rz', '--name-only', baseline, '--', skill + '/').split('\0'),
+      ...git('.', 'ls-files', '-z', '--', skill + '/').split('\0'),
+    ].filter(file => /\.(md|mdx)$/i.test(file)).map(publicPath))];
+  } else targets = [];
+  if (!targets.length) throw new Error('Provide review targets or a developer Skill');
+  // Only public local references supply labels. Never copy identifiers from the upstream diff.
+  const terms = new Set(args.terms ? args.terms.split(',') : []);
+  if (!args.terms) {
+    for (const file of evidence ? [evidence] : targets) {
+      if (!existsSync(file)) continue;
+      for (const match of workingFile(file).matchAll(/`([A-Za-z][\w.-]{2,79})(?:\([^`\n]*\))?`/g)) terms.add(match[1]);
+    }
+  }
+  if (![...terms].every(term => /^[a-zA-Z_][\w.-]{0,79}$/.test(term))) throw new Error('Expected public identifier terms');
+  return { terms: [...terms], evidence, targets };
 }
 
 function location(baseline, file, terms) {
-  const current = existsSync(file) ? readFileSync(file, 'utf8') : null;
+  const current = existsSync(file) ? workingFile(file) : null;
   const wasTracked = git('.', 'ls-tree', baseline, '--', file).trim();
   const prior = wasTracked ? git('.', 'show', baseline + ':' + file) : null;
   const status = current === null ? 'missing' : prior === null ? 'new' : current === prior ? 'unchanged' : 'modified';
@@ -23,16 +45,17 @@ function location(baseline, file, terms) {
 }
 
 function areaFor(file) {
+  if (/(?:^|\/)(?:tests?|specs?)\/|\.(?:test|spec)\./i.test(file)) return 'tests';
   if (/examples?|samples?/i.test(file)) return 'examples';
   if (/docs?\/|\.mdx?\b/i.test(file)) return 'docs';
   if (/api|bindings?|\.d\.ts\b|\.idl\b/i.test(file)) return 'api';
-  if (/\.(?:[cm]?[jt]sx?|rs|kt|java|swift|cpp|h)\b/i.test(file)) return 'source';
+  if (/(?:^|\/)(src|source|lib)\/|\.(?:[cm]?[jt]sx?|rs|kt|java|swift|c|cc|cpp|cxx|h|hpp|go|py|rb|cs|dart|zig|m|mm|lua|php|sh)\b/i.test(file)) return 'source';
   return 'other';
 }
 
-function changeSet(repo, from, to, { baseline, sync: { rules } }) {
+function changeSet(repo, from, to, baseline, rule) {
   const changes = format => git(repo, 'diff', '--no-ext-diff', '--no-textconv', '--find-renames', ...format, from, to, '--');
-  const groups = Object.fromEntries(['source', 'api', 'docs', 'examples', 'other'].map(name =>
+  const groups = Object.fromEntries(['source', 'api', 'docs', 'examples', 'tests', 'other'].map(name =>
     [name, { files: 0, removed: 0, added: 0 }]));
   // Let Git count binary files, renames and type changes instead of counting patch headers.
   const stats = changes(['--numstat', '-z']).split('\0');
@@ -45,7 +68,7 @@ function changeSet(repo, from, to, { baseline, sync: { rules } }) {
     group.removed += Number(removed) || 0;
   }
   const diff = changes(['-U0']);
-  const evidence = rules.map(rule => ({ ...rule, hits: Object.create(null) }));
+  const hits = Object.create(null);
   for (const file of diff.split(/^diff --git /m).slice(1)) {
     const [header, ...lines] = file.split('\n');
     const area = areaFor(header);
@@ -54,7 +77,7 @@ function changeSet(repo, from, to, { baseline, sync: { rules } }) {
       if (line.startsWith('@@')) hunk = true;
       if (!hunk || !/^[+-]/.test(line)) continue;
       const side = line[0] === '+' ? 'added' : 'removed';
-      for (const { terms, hits } of evidence) for (const term of terms) {
+      for (const term of rule.terms) {
         if (!line.includes(term)) continue;
         const counts = hits[term] ??= { added: 0, removed: 0, areas: {} };
         counts[side]++;
@@ -63,30 +86,36 @@ function changeSet(repo, from, to, { baseline, sync: { rules } }) {
     }
   }
   // Only reviewed, public labels and repository-local targets leave the comparison.
-  const impacts = evidence.filter(rule => Object.keys(rule.hits).length).map(rule => ({
-    ...rule, evidence: location(baseline, rule.evidence, rule.terms),
-    targets: rule.targets.map(file => location(baseline, file, rule.terms)),
-  }));
+  const impacts = Object.keys(hits).length ? [{
+    hits,
+    evidence: rule.evidence ? location(baseline, rule.evidence, Object.keys(hits)) : null,
+    targets: rule.targets.map(file => location(baseline, file, Object.keys(hits))),
+  }] : [];
   return { groups, impacts };
 }
 
-export function sync(config, args, state) {
+export function sync(config, args) {
+  const state = '.teachkit/state.json';
   const repo = args.repo || '.';
-  const identity = identify(repo, args.identity || config.sync.identity);
+  const identity = identify(repo, args.identity);
   const previous = existsSync(state) ? json(state) : null;
-  const to = revision(repo, args.to);
+  const to = revision(repo, args.to || 'HEAD');
   if (previous && (identity !== previous.identity || (args.from && previous.commit !== to))) {
     throw new Error('Use the confirmed source and omit --from');
   }
   const from = revision(repo, previous?.commit ?? args.from);
   if (from === to) return { status: 'unchanged', from, to };
-  const proposal = { identity, from, to, ...changeSet(repo, from, to, config) };
+  const scope = reviewScope(config, args);
+  const proposal = { identity, from, to, project: config.baseline, scope: hash(JSON.stringify(scope)),
+    termCount: scope.terms.length, ...changeSet(repo, from, to, config.baseline, scope) };
   const review = hash(JSON.stringify(proposal));
   if (!args.confirm) return { status: 'review', ...proposal, review };
   if (args.confirm !== review) throw new Error('Review changed or confirmation invalid');
-  if (proposal.impacts.some(rule => !rule.evidence.digest || rule.targets.some(target => !target.digest))) {
+  if (proposal.impacts.some(rule => (rule.evidence && !rule.evidence.digest) || rule.targets.some(target => !target.digest))) {
     throw new Error('Review targets missing');
   }
+  mkdirSync('.teachkit', { recursive: true });
+  if (lstatSync('.teachkit').isSymbolicLink()) throw new Error('Invalid state directory');
   const lock = state + '.lock';
   writeFileSync(lock, JSON.stringify({ identity, commit: to, review }, null, 2) + '\n', { flag: 'wx' });
   try {
