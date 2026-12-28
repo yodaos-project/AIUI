@@ -91,39 +91,50 @@ analyser.getByteFrequencyData(spectrum);
 }
 ```
 
-下面的页面示例在用户点击按钮后开始计算麦克风音量，并在页面卸载时释放资源：
+从用户操作开始测量音量。启动失败时，先释放麦克风再报告错误。页面卸载时取消待完成的操作并停止计时器。
 
 ```javascript
 export default {
   async startMicrophoneAnalysis() {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const context = new AudioContext();
-    const source = context.createMediaStreamSource(stream);
-    const analyser = context.createAnalyser();
-    const waveform = new Float32Array(analyser.fftSize);
-
-    source.connect(analyser);
-    await context.resume();
-
-    this.microphone = { stream, context, source };
-    this.volumeTimer = setInterval(() => {
-      analyser.getFloatTimeDomainData(waveform);
-      let energy = 0;
-      for (const sample of waveform) energy += sample * sample;
-      const volume = Math.sqrt(energy / waveform.length);
-      console.log('当前音量：', volume);
-    }, 50);
+    if (this.microphone) return;
+    const run = {};
+    this.microphone = run;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (this.microphone !== run) {
+        for (const track of stream.getTracks()) track.stop();
+        return;
+      }
+      run.stream = stream;
+      run.context = new AudioContext();
+      run.source = run.context.createMediaStreamSource(stream);
+      const analyser = run.context.createAnalyser();
+      const waveform = new Float32Array(analyser.fftSize);
+      run.source.connect(analyser);
+      await run.context.resume();
+      if (this.microphone !== run) return;
+      run.timer = setInterval(() => {
+        analyser.getFloatTimeDomainData(waveform);
+        let energy = 0;
+        for (const sample of waveform) energy += sample * sample;
+        const volume = Math.sqrt(energy / waveform.length);
+        console.log('当前音量：', volume);
+      }, 50);
+    } catch (error) {
+      if (this.microphone !== run) return;
+      await this.stopMicrophoneAnalysis();
+      throw error;
+    }
   },
 
   async stopMicrophoneAnalysis() {
-    clearInterval(this.volumeTimer);
-    if (!this.microphone) return;
-
-    const { stream, context, source } = this.microphone;
-    source.disconnect();
-    for (const track of stream.getTracks()) track.stop();
-    await context.close();
+    const run = this.microphone;
+    if (!run) return;
     this.microphone = null;
+    clearInterval(run.timer);
+    for (const track of run.stream?.getTracks() ?? []) track.stop();
+    run.source?.disconnect();
+    await run.context?.close();
   },
 
   onUnload() {

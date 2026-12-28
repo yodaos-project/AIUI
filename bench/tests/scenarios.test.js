@@ -88,6 +88,33 @@ test('input scenario follows the live binding rather than a prescribed handler n
   assert.equal((await grade(task, workspace)).resolved, false);
 }));
 
+test('empty feedback must be bound to the live state, with flexible copy and syntax', async () => fixture('056-filter-results', async (task, workspace) => {
+  const file = 'pages/index/index.ink';
+  const original = solutions[task.id].files[file];
+  const message = '<text wx:if="{{empty}}">No results</text>';
+  assert.ok(original.includes(message));
+  for (const [replacement, expected] of [
+    ['', false], ['<!--' + message + '-->', false], ['<text>No results</text>', false],
+    ['<text wx:if="{{empty}}"> </text>', false], ['<view hidden>' + message + '</view>', false],
+    ['<text wx:if="{{!empty}}">No results</text>', false],
+    ['<text if="{{empty}}">No results</text>', false],
+    ['<text wx:if="{{empty}}" style="display:none">No results</text>', false],
+    ['<view ink:if="{{filtered.length === 0}}"><text>未找到匹配项</text></view>', true],
+    ["<view hidden='{{!empty}}'>Nothing here</view>", true],
+    ['<text wx:if="{{!empty}}">Matches</text><text wx:else>No matches</text>', true],
+    ['<text ink:if="{{filtered.length}}">Results</text><text ink:else> </text>', false],
+    ['<text wx:if="{{unknown()}}">Nothing here</text>', null],
+  ]) {
+    await put(workspace, file, original.replace(message, replacement));
+    const score = await grade(task, workspace);
+    assert.equal(score.resolved, expected === true, replacement);
+    assert.equal(score.required.unverified, Number(expected === null));
+  }
+  const check = task.grading.required.find(item => item.emptyMessage);
+  check.emptyMessage = {};
+  assert.throws(() => validateTask(task, task.directory), /emptyMessage/);
+}));
+
 test('pending fetch work cannot stall grading', async () => fixture('066-network-retry', async (task, workspace) => {
   const file = 'pages/index/index.ink';
   const source = solutions[task.id].files[file].replace('const response=await fetch(this.data.endpoint);', 'await new Promise(() => {}); const response=await fetch(this.data.endpoint);');

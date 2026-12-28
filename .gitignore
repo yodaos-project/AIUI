@@ -4,3 +4,7 @@ node_modules/
 .trae/documents/
 
 .DS_Store
+
+.teachkit/state.json
+.teachkit/state.json.lock
+.teachkit/local/

@@ -22,7 +22,7 @@ const errorText = error => String(error?.message ?? error);
  * identifies the exact skill revision supplied to an infer run.
  * @returns {Promise<string>} SHA-256 fingerprint prefixed with sha256:.
  */
-async function skillFingerprint(skill) {
+export async function skillFingerprint(skill) {
   const hash = createHash('sha256');
 
   async function visit(directory, prefix = '') {
@@ -82,9 +82,16 @@ export async function deepseekCompletion({ apiKey, model, messages, fetchImpl = 
 async function executeToolCall(call, context) {
   try {
     const args = JSON.parse(call.function?.arguments || '{}');
-    return { ok: true, value: await executeTool(call.function?.name, args, context) };
+    const value = await executeTool(call.function?.name, args, context);
+    if (call.function?.name === 'validate_workspace') {
+      for (const issue of value.issues) {
+        issue.message = issue.message.replaceAll(context.workspace, '[workspace]').replaceAll(process.execPath, '[node]');
+      }
+    }
+    return { ok: true, value };
   } catch (error) {
-    return { ok: false, error: errorText(error) };
+    return { ok: false, error: error.code || errorText(error)
+      .replaceAll(context.workspace, '[workspace]').replaceAll(context.skill, '[skill]') };
   }
 }
 
@@ -97,10 +104,10 @@ async function executeToolCall(call, context) {
  *
  * @param {{id: string, description: string}} task Loaded task.
  * @param {string} workspace Prepared project root.
- * @param {{apiKey: string, model?: string, provider?: string, apiProtocol?: string, baseUrl?: string, skill: string, maxSteps?: number, fetchImpl?: typeof fetch}} options
+ * @param {{apiKey: string, model?: string, provider?: string, apiProtocol?: string, baseUrl?: string, skill: string, skillMode?: 'inline'|'on-demand', maxSteps?: number, fetchImpl?: typeof fetch}} options
  * @returns {Promise<object>} Trace, token usage, status, grading, and metadata.
  */
-export async function infer(task, workspace, { apiKey, skill, maxSteps = 30, fetchImpl = fetch, ...options }) {
+export async function infer(task, workspace, { apiKey, skill, skillMode = 'inline', maxSteps = 30, fetchImpl = fetch, ...options }) {
   const config = modelConfig(options);
   if (!apiKey) throw new Error(`${config.keyEnv} is required for infer`);
   if (!Number.isInteger(maxSteps) || maxSteps < 1 || maxSteps > 100) {
@@ -110,7 +117,9 @@ export async function infer(task, workspace, { apiKey, skill, maxSteps = 30, fet
   const startedAt = new Date().toISOString();
   const skillRoot = await realpath(skill);
   const workspaceRoot = await realpath(workspace);
-  const skillText = await readFile(path.join(skillRoot, 'SKILL.md'), 'utf8');
+  if (!['inline', 'on-demand'].includes(skillMode)) throw new Error('invalid skill mode');
+  const skillText = skillMode === 'inline' ? await readFile(path.join(skillRoot, 'SKILL.md'), 'utf8')
+    : 'Use read_skill with path SKILL.md to consult the entrypoint on demand.';
   const isOpenAI = config.provider === 'openai';
   const hasPublicPricing = config.provider === 'deepseek';
   const requestCompletion = { deepseek: deepseekCompletion, openai: openaiCompletion, custom: chatCompletions }[config.provider];
@@ -235,6 +244,7 @@ export async function infer(task, workspace, { apiKey, skill, maxSteps = 30, fet
     startedAt,
     finishedAt: new Date().toISOString(),
     skillFingerprint: fingerprint,
+    skillMode,
     ...outcome({ status, grading }),
     ...(errorMessage ? { error: errorMessage } : {}),
     steps,

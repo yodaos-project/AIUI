@@ -14,9 +14,10 @@ Build AIUI agents from the current contracts in this skill. Do not assume an API
 - Read [components.md](./references/components.md) before using or reviewing built-in components and their attributes or events.
 - Read [wxss.md](./references/wxss.md) before writing styles, layout, selectors, animation, or custom fonts.
 - For keyframes, animation events, text-triggered decorations, or 2D transforms, also read [animation.md](./references/animation.md).
-- Read [monochrome-green.md](./references/design/monochrome-green.md) only for the monochrome-green Rokid Glasses visual language.
+- For RokidGlasses1, RokidGlasses2 or an explicitly single-green display, use [monochrome-green.md](./references/design/monochrome-green.md) with the WXSS reference. Read the token definitions at the top before styling.
 - Read [full-color.md](./references/design/full-color.md) for the Rokid Color full-color visual language and adaptive layouts.
 - Read [APIs index](./references/apis/index.md), then its matching domain file, before using runtime APIs.
+- For a Page switching into spatial mode, read [WebXR](./references/apis/webxr.md) and the [spatial Page example](./assets/spatial-page.ink). Keep the flat view usable when entry fails.
 - For recording source selection or microphone modes, read [media APIs](./references/apis/media.md#recording-source-and-microphone-mode).
 - For Widget or Agent Worker instance methods, read [Widget API](./references/apis/widget.md) or [Agent Worker API](./references/apis/agent-worker.md).
 - Read and apply [delivery checklist](./references/checklist.md) before declaring a generated or modified AIUI agent complete.
@@ -48,6 +49,8 @@ Before styling, determine the intended surface:
 - Monochrome-green Rokid Glasses: apply `design/monochrome-green.md` after the general WXSS rules.
 - Rokid Color: apply `design/full-color.md` after the general WXSS rules.
 - Other displays: use theme tokens and task requirements; do not automatically apply the monochrome-green visual language.
+
+Map each visible element to a role in the selected guide. Trace component defaults through their typography and color tokens. Check the normal state first, then focus, pressed and disabled overrides. Keep bindings and interactions intact when adjusting the presentation.
 
 ## Runtime API Workflow
 

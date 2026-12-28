@@ -173,22 +173,24 @@ Create it with `context.createMediaStreamSource(stream)` or `new MediaStreamAudi
 
 ```javascript
 const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-const context = new AudioContext();
-const source = context.createMediaStreamSource(stream);
-const analyser = context.createAnalyser();
-const waveform = new Float32Array(analyser.fftSize);
-
-source.connect(analyser);
-await context.resume();
-analyser.getFloatTimeDomainData(waveform);
-
-// During cleanup:
-source.disconnect();
-stream.getTracks().forEach((track) => track.stop());
-await context.close();
+let context, source;
+try {
+  context = new AudioContext();
+  source = context.createMediaStreamSource(stream);
+  const analyser = context.createAnalyser();
+  const waveform = new Float32Array(analyser.fftSize);
+  source.connect(analyser);
+  await context.resume();
+  analyser.getFloatTimeDomainData(waveform);
+} finally {
+  for (const track of stream.getTracks()) track.stop();
+  source?.disconnect();
+  await context?.close();
+}
 ```
 
 Declare `RECORD_AUDIO` in `app.json` and call `getUserMedia()` from a valid user interaction.
+For continuous analysis, keep a single owner for pending and running work. Release acquired resources on startup failure and unload. If a pending request resolves after cancellation, stop its tracks immediately.
 
 ### Key node details
 

@@ -278,6 +278,15 @@ components:
 
 ## Overview
 
+### Apply the tokens to an existing interface
+
+Use the structured tokens above as the default for each role. The ranges below describe legibility limits. Use the default within those limits unless the product requires a specific exception.
+
+1. Identify the surface. A full-screen Page has an outer display area and an inner safe region. Include the insets inside the available area. Apply offsets once. A Widget sizes itself to the space it receives.
+2. Name the role of each piece of content before choosing a style. Distinguish the page title from a section heading, a measured value from prose and a short caption from dense secondary copy. Reserve small captions for nonessential information. Use body text for anything critical.
+3. Resolve each component's family, weight, size, foreground, background and boundary from the same state. A normal control uses the default boundary. Emphasis belongs to the focused state.
+4. Inspect the effective styles on the content and its container after inheritance, shorthand expansion and inline overrides. Compare repeated elements and check long content, failure and recovery on the target.
+
 This specification defines the visual language for Rokid AIUI on **RokidGlasses1 / RokidGlasses2**, using the **480 × 352 px** single-green transparent display.
 
 The hardware constraint remains fundamental: the display exposes one luminous green channel over a transparent black floor. The new visual direction treats that constraint as a **luminance, line, and whitespace system**. Interfaces should feel precise, lightweight, technical, and spatial — closer to a scientific instrument or mission-control overlay than a stack of conventional UI cards.
