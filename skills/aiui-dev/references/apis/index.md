@@ -12,7 +12,6 @@ Verify undocumented symbols and overloads against the Ink types and implementati
 | Widget instance, `setData`, size, attachment lifecycle | [Widget API](./widget.md) |
 | Agent Worker instance, `onOpen`, `waitUntil`, global scope | [Agent Worker API](./agent-worker.md) |
 | `navigator` identity, language, network status | [Navigator](./navigator.md) |
-| Spatial mode, `navigator.xr`, Page layers, XR sessions | [WebXR](./webxr.md) |
 | `navigator.permissions.query()`, permission changes | [Permission State](./navigator.md#permission-state) |
 | `navigator.getBattery()`, charging and battery level | [Battery](./navigator.md#navigatorgetbattery) |
 | `window` viewport, Widget routing, closing, Base64 | [Window](./window.md) |

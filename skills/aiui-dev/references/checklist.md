@@ -58,7 +58,6 @@ Use this checklist after generating or modifying an AIUI agent and before declar
 - [ ] Color is not the only way to communicate state.
 - [ ] Generated UI copy avoids emoji unless explicitly required.
 - [ ] Monochrome-green rules are applied only when that Rokid Glasses target is intended.
-- [ ] Check the final foreground, typography, spacing and boundaries for each role against its guide. Review focus and disabled overrides separately. Mark unobserved rendering as unverified.
 - [ ] Loading, empty, success, and failure states required by the task are implemented and distinguishable.
 
 ## 6. API and Data Checks

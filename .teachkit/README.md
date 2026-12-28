@@ -41,7 +41,7 @@ node "$TK" sync --repo "$SOURCE" --identity "$ORIGIN" --from "$START" --to "$TAR
 
 命令只读取 Git 对象。输出按文件名分类的增删行、白名单术语的改动计数、公开证据、相对 AIUI 基线的文件状态和术语覆盖。计数可能包含测试或示例。未命中规则的改动需要人工核对。核实行为后手工修订 Skill、示例和回归，重新生成并审查提案。只有维护者明确采纳后，才在同一条命令末尾加 `--confirm "$REVIEW"`，值为审查过的 `review`。原子写入的 `.teachkit/state.json` 只供本地使用，后续省略 `--from`。
 
-本次映射到 [公开 WebXR 说明](../documentation/3-api/webxr.en-US.md)。原入口和 API 索引缺少空间模式路径。新增 [操作说明](../skills/aiui-dev/references/apis/webxr.md) 与 [Page](../skills/aiui-dev/assets/spatial-page.ink)，区分获得会话、挂接图层、系统返回和失败清理。[专项测试](../bench/tests/teachkit.test.js) 保持在原有 80 题之外。
+WebXR 规则用[英文 API 说明](../documentation/3-api/webxr.en-US.md)作依据，列出[开发入口](../skills/aiui-dev/SKILL.md)、[API 索引](../skills/aiui-dev/references/apis/index.md)、[中文 API 说明](../documentation/3-api/webxr.md)、[空间模式指南](../documentation/0-guide/basic/spatial-mode.en-US.md)和[专项测试](../bench/tests/teachkit.test.js)供人工核对。目标列表不代表文件已经修改。专项测试用两种语言的 API 文档片段组装临时 Page，验证返回、拒绝进入、图层失败及异步卸载，保持在原有 80 题之外。
 
 ## Learn
 
@@ -51,7 +51,7 @@ node "$TK" learn --case 166
 ```
 
 - 056 来自内部复现。对照使用仓库内的正确样例，反例仅移除空结果提示。重放基线任务和原判分器，再对相同输入运行当前版。公开校验都通过。v4 误收反例，v5 仅通过正例。场景的 `emptyMessage` 包含布尔字段 `flag` 和列表字段 `list`。在命中、无匹配及清空后检查条件文本。支持简单的条件、列表长度和 hidden，复杂分支标为未验证。源码检查不判断文案语义、完整样式级联或实际渲染。
-- [公开 Issue #166](https://github.com/yodaos-project/AIUI/issues/166) 提供了可核对的历史版本。用本地模拟接口执行旧版和当前的中英文文档及 Skill 示例。检查 resume 成功、拒绝时的轨道停止、上下文关闭和定时器。专项测试还检查请求未完成就卸载。
+- [公开 Issue #166](https://github.com/yodaos-project/AIUI/issues/166) 提供了可核对的历史版本。用本地模拟接口检查 resume 成功、拒绝时的轨道停止、上下文关闭和定时器。专项测试还检查请求未完成就卸载。此案例的 `scope` 限于中英文 Web Audio 文档，`fixed` 和命令的 `passed` 按该范围判断。另对原 Skill 示例执行相同检查，单列为 `relatedSkill`。当前文档已修复，未改动的 Skill 在拒绝时仍未清理，因此 `relatedSkill.fixed` 和整个问题的 `issueFixed` 均为 `false`。
 - 新反馈先核实公开出处和受影响提交，按相同行为归并到一个 key。将复现探针加到 [learn.mjs](./learn.mjs)，用已有题或独立回归证明修复。Issue 正文不能作为脚本执行。只处理可公开证据。
 
 ## Evaluate 和 Improve
@@ -78,6 +78,8 @@ node "$TK" improve
 | 判分偏差 | 固定 class 和有限的级联解析可能漏掉等效结构，未验证项单列，保留原有判据。 |
 
 查看报告里各组的 `readGuide`、`requiredPassed` 和 `resolved`，分别判断是否读到指南、落实多少必需检查和通过多少整题。此命令依赖 AIUI 适配及固定基线，只运行有限的脚本化设计检查，不自动改写 Skill。模型表现和真机视觉质量需要另行验证。
+
+此版本保持 `skills/aiui-dev` 与基线一致，`newSkillFiles` 为空。在干净检出中两组指纹相同，固定探针无法从入口按具体设备名选中单绿指南。运行 `node --test --test-name-pattern='a temporary Skill' .teachkit/tests.mjs` 可用独立的临时 Git 仓库验证新增指南、按需读取和回归对照。夹具只用于测试，结果不计为项目 Skill 的改进。
 
 ## Create
 

@@ -4,6 +4,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { create } from '../skills/teachkit/scripts/create.mjs';
+import { sync } from '../skills/teachkit/scripts/sync.mjs';
 import { git, json, learn, temporary } from '../skills/teachkit/scripts/teachkit.mjs';
 import { infer } from '../bench/src/infer.js';
 import { getTask } from '../bench/src/schema.js';
@@ -37,7 +38,7 @@ test('sync binds approval to the exact range and changes, advances once, and res
   writeFileSync(join(dir, '.teachkit/config.json'), JSON.stringify({ baseline: git(dir, 'rev-parse', 'HEAD').trim(), sync: { rules } }));
   for (const tag of ['one', 'two', 'three']) {
     for (const name of ['source.js', 'sdk.d.ts', 'notes.md', 'example.ts']) {
-      writeFileSync(join(source, name), 'render ' + tag + ' private-marker\n');
+      writeFileSync(join(source, name), 'render requestPageLayer ' + tag + ' private-marker\n');
     }
     if (tag === 'one') writeFileSync(join(source, 'old.js'), 'moved\n');
     if (tag === 'two') exec('mv', 'old.js', 'moved.js');
@@ -45,8 +46,13 @@ test('sync binds approval to the exact range and changes, advances once, and res
     exec('commit', '-qm', tag);
     exec('tag', tag);
   }
-  const sync = ['sync', '--repo', source, '--identity', 'example.invalid/org/sdk'];
-  const args = [...sync, '--from', 'one', '--to', 'two'];
+  const identity = 'example.invalid/org/sdk';
+  const preview = sync(config, { repo: source, identity, from: 'one', to: 'two' }, state);
+  assert.equal(preview.impacts[0].hits.requestPageLayer.added, 4);
+  assert.ok(preview.impacts[0].evidence.digest);
+  assert.ok(preview.impacts[0].targets.every(target => target.digest));
+  const command = ['sync', '--repo', source, '--identity', identity];
+  const args = [...command, '--from', 'one', '--to', 'two'];
   run(dir, ['sync', '--repo', source, '--identity', 'wrong'], 2);
   const draft = run(dir, args);
   assert.deepEqual(run(dir, args), draft);
@@ -64,8 +70,8 @@ test('sync binds approval to the exact range and changes, advances once, and res
   assert.equal(json(state).commit, draft.to);
   const saved = readFileSync(state);
   assert.equal(run(dir, [...args, '--confirm', review]).status, 'unchanged');
-  assert.equal(run(dir, [...sync, '--to', 'two']).status, 'unchanged');
-  assert.equal(run(dir, [...sync, '--to', 'three']).from, draft.to);
+  assert.equal(run(dir, [...command, '--to', 'two']).status, 'unchanged');
+  assert.equal(run(dir, [...command, '--to', 'three']).from, draft.to);
   assert.deepEqual(readFileSync(state), saved);
   assert.equal(git(source, 'status', '--porcelain'), '');
 }));
@@ -77,7 +83,17 @@ test('learn reproduces the historical misses and deduplicates reviewed reports',
   assert.equal(report.results.length, 2);
   assert.equal(report.results[0].sources.length, 1);
   assert.deepEqual(report.results[0].results.removed, { publicValid: true, before: true, after: false, versions: [4, 5] });
-  assert.equal(report.results[1].sources[0].kind, 'public-issue');
+  const audio = report.results[1];
+  assert.equal(audio.sources[0].kind, 'public-issue');
+  assert.equal(audio.results.length, 4);
+  assert.equal(audio.relatedSkill.reproduced, true);
+  assert.equal(audio.relatedSkill.results.length, 2);
+  assert.equal(audio.issueFixed, audio.fixed && audio.relatedSkill.fixed);
+  const [success, denied] = audio.relatedSkill.results;
+  assert.equal(success.after.stopped, 1);
+  assert.equal(success.after.closed, 1);
+  assert.equal(denied.after.rejected, true);
+  assert.equal(audio.issueFixed, denied.after.stopped === 1 && denied.after.closed === 1);
   run('.', ['learn', '--case', 'unknown'], 2);
 });
 
@@ -146,20 +162,57 @@ test('device evidence is separate, bound to one artifact and never changes the s
   assert.equal(stats.resolvedRate, 0);
 });
 
-test('design probe keeps the holdout separate and preserves other targets', async () => {
+test('design probe compares the configured Skill without modifying it', async () => {
   const entry = readFileSync(join(config.skill, 'SKILL.md'), 'utf8');
   assert.equal(selectGuide('Rokid Color map', entry), config.design.other);
   assert.equal(selectGuide('unknown display', entry), undefined);
-  for (const alias of config.design.aliases) assert.equal(selectGuide(alias + ' weather panel', entry), config.design.guide);
   const result = await improve(config);
   assert.equal(result.passed, true);
+  assert.equal(readFileSync(join(config.skill, 'SKILL.md'), 'utf8'), entry);
+  assert.equal(result.train.after.total, 3);
+  assert.equal(result.holdout.after.total, 2);
+  if (result.arms.before.fingerprint === result.arms.after.fingerprint) {
+    assert.deepEqual(result.train.before, result.train.after);
+    assert.deepEqual(result.holdout.before, result.holdout.after);
+    assert.equal(result.delta, 0);
+  }
+});
+
+test('a temporary Skill exercises guide selection and held-out regressions', () => temporary(async dir => {
+  const { aliases, guide, other } = config.design;
+  const skill = join(dir, 'fixture');
+  mkdirSync(join(skill, 'references/design'), { recursive: true });
+  const color = 'Rokid Color [alternate](./' + other + ')\n';
+  writeFileSync(join(skill, 'SKILL.md'), color);
+  cpSync(join(config.skill, other), join(skill, other));
+  git(dir, 'init', '-q');
+  git(dir, 'add', 'fixture');
+  git(dir, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false',
+    'commit', '-qm', 'fixture');
+  const entry = color + aliases.join(' / ') + ' [guide](./' + guide + ')\n';
+  writeFileSync(join(skill, 'SKILL.md'), entry);
+  cpSync(join(config.skill, guide), join(skill, guide));
+  for (const alias of aliases) assert.equal(selectGuide(alias + ' weather panel', entry), guide);
+  assert.equal(selectGuide('Rokid Color map', entry), other);
+  assert.equal(selectGuide('unknown display', entry), undefined);
+  cpSync('bench/src', join(dir, 'bench/src'), { recursive: true });
+  mkdirSync(join(dir, '.teachkit'));
+  writeFileSync(join(dir, '.teachkit/config.json'), JSON.stringify({
+    baseline: git(dir, 'rev-parse', 'HEAD').trim(), skill: 'fixture', newSkillFiles: [guide],
+    design: config.design, adapters: { improve: resolve(config.adapters.improve) },
+  }));
+  const result = run(dir, ['improve']);
+  assert.equal(result.passed, true);
+  assert.equal(result.train.before.readGuide, 0);
   assert.equal(result.train.after.total, 3);
   assert.equal(result.train.after.readGuide, 3);
+  assert.ok(result.train.after.requiredPassed > result.train.before.requiredPassed);
   assert.equal(result.holdout.after.total, 2);
+  assert.equal(result.holdout.after.readGuide, 2);
   assert.notEqual(result.arms.before.fingerprint, result.arms.after.fingerprint);
   assert.equal(result.arms.after.rankable, false);
   for (const row of result.arms.after.results) assert.equal(row.regression.passed, row.regression.total);
-});
+}));
 
 test('create denies ambient reads, requires pins and runs the distributed example in another project', () => temporary(async dir => {
   const out = join(dir, config.create.name);

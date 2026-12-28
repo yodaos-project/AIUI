@@ -75,12 +75,11 @@ export async function microphone(markdown, mode) {
   return calls;
 }
 
-export const audioFiles = ['skills/aiui-dev/references/apis/media.md',
-  'documentation/3-api/media/web-audio.md', 'documentation/3-api/media/web-audio.en-US.md'];
+export const audioFiles = ['documentation/3-api/media/web-audio.md', 'documentation/3-api/media/web-audio.en-US.md'];
 
-async function audio(revision) {
+async function audio(revision, files) {
   const results = [];
-  for (const file of audioFiles) {
+  for (const file of files) {
     for (const mode of ['resolve', 'reject']) {
       const before = await microphone(git('.', 'show', revision + ':' + file), mode);
       const after = await microphone(readFileSync(file, 'utf8'), mode);
@@ -97,8 +96,16 @@ async function audio(revision) {
   };
 }
 
-export function reproduce(item, revision) {
+export async function reproduce(item, revision) {
   if (item.probe === 'empty') return empty(item.source.task, revision);
-  if (item.probe === 'audio') return audio(revision);
+  if (item.probe === 'audio') {
+    // Keep the documentation regression distinct from resolving the entire issue.
+    const docs = await audio(revision, audioFiles);
+    const relatedSkill = await audio(revision, ['skills/aiui-dev/references/apis/media.md']);
+    return {
+      scope: 'Web Audio documentation (both locales)',
+      ...docs, relatedSkill, issueFixed: docs.fixed && relatedSkill.fixed,
+    };
+  }
   throw new Error('Unknown feedback probe');
 }

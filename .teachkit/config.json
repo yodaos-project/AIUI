@@ -1,7 +1,7 @@
 {
   "baseline": "a7b138c646be4aa1d17ab30fabafee7457f5f666",
   "skill": "skills/aiui-dev",
-  "newSkillFiles": ["references/apis/webxr.md", "assets/spatial-page.ink"],
+  "newSkillFiles": [],
   "adapters": {
     "learn": ".teachkit/learn.mjs",
     "evaluate": ".teachkit/evaluate.mjs",
@@ -25,8 +25,8 @@
         "targets": [
           "skills/aiui-dev/SKILL.md",
           "skills/aiui-dev/references/apis/index.md",
-          "skills/aiui-dev/references/apis/webxr.md",
-          "skills/aiui-dev/assets/spatial-page.ink",
+          "documentation/3-api/webxr.md",
+          "documentation/0-guide/basic/spatial-mode.en-US.md",
           "bench/tests/teachkit.test.js"
         ]
       }

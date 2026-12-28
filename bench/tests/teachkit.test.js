@@ -13,21 +13,31 @@ for (const file of audioFiles) {
   test(file + ' releases microphone on success and rejected startup', async () => {
     const source = await read(file);
     for (const mode of ['resolve', 'reject']) {
-      const timers = Number(mode === 'resolve' && file.startsWith('documentation/'));
+      const timers = Number(mode === 'resolve');
       assert.deepEqual(await microphone(source, mode), {
         stopped: 1, closed: 1, timers, cleared: timers, rejected: mode === 'reject',
       });
     }
-    if (file.startsWith('documentation/')) {
-      assert.deepEqual(await microphone(source, 'cancel'), {
-        stopped: 1, closed: 0, timers: 0, cleared: 0, rejected: false,
-      });
-    }
+    assert.deepEqual(await microphone(source, 'cancel'), {
+      stopped: 1, closed: 0, timers: 0, cleared: 0, rejected: false,
+    });
   });
 }
 
-test('spatial Page passes public checks, handles Back, denial and failed layer setup', async () => {
-  const ink = await read('skills/aiui-dev/assets/spatial-page.ink');
+for (const locale of ['', '.en-US']) {
+  test('WebXR' + locale + ' Page passes public checks and handles Back, denial, failure and unload', async () => {
+    const doc = await read('documentation/3-api/webxr' + locale + '.md');
+    const block = language => doc.split('```' + language + '\n')[1].split('```')[0].trim();
+    const script = block('javascript');
+    const ink = [
+      '<script def>{"navigationBarTitleText":"WebXR"}</script>',
+      '<script setup>', script, '</script>', '<page>', block('xml'), '</page>',
+    ].join('\n');
+    await checkSpatialPage(ink, script);
+  });
+}
+
+async function checkSpatialPage(ink, script) {
   await temporary(async workspace => {
     await mkdir(join(workspace, 'pages/main'), { recursive: true });
     await writeFile(join(workspace, 'app.json'), '{"pages":["pages/main/index"]}');
@@ -35,13 +45,15 @@ test('spatial Page passes public checks, handles Back, denial and failed layer s
     const result = await executeTool('validate_workspace', {}, { workspace });
     assert.deepEqual(result.issues, []);
   });
-  const code = ink.match(/<script setup>\s*export default ([\s\S]*?);\s*<\/script>/)[1];
-  for (const mode of ['ok', 'denied', 'bad layer', 'unload']) {
+  const code = script.replace(/^export default /, '').replace(/;$/, '');
+  for (const mode of ['ok', 'exit', 'denied', 'bad layer', 'unload', 'unload during layer', 'Back during layer']) {
     let ended = 0, requests = 0, attached = 0, back;
     const layer = {};
     const session = {
       addEventListener(event, handler) { if (event === 'end') back = handler; },
       async requestPageLayer() {
+        if (mode === 'Back during layer') back();
+        if (mode === 'unload during layer') await page.onUnload();
         if (mode === 'bad layer') throw new Error('no layer');
         return layer;
       },
@@ -55,16 +67,19 @@ test('spatial Page passes public checks, handles Back, denial and failed layer s
     } };
     const page = runInNewContext('(' + code + ')', { navigator: { xr } }, { timeout: 300 });
     page.setData = update => Object.assign(page.data, update);
-    const pending = page.enter();
+    const pending = page.enterSpace();
     if (mode === 'unload') await page.onUnload();
-    else await page.enter();
+    else await page.enterSpace();
     await pending;
     assert.equal(requests, 1);
-    assert.equal(attached, Number(mode === 'ok'));
-    assert.equal(page.data.spatial, mode === 'ok');
+    const active = mode === 'ok' || mode === 'exit';
+    assert.equal(attached, Number(active));
+    assert.equal(page.data.inSpace, active);
     if (mode === 'ok') back();
-    assert.equal(page.data.spatial, false);
-    assert.equal(ended, Number(mode === 'bad layer' || mode === 'unload'));
-    assert.equal(Boolean(page.data.notice), mode === 'denied' || mode === 'bad layer');
+    if (mode === 'exit') await page.exitSpace();
+    assert.equal(page.data.inSpace, false);
+    assert.ok(!page.xrSession);
+    assert.equal(ended, Number(mode === 'bad layer' || mode === 'exit' || mode.startsWith('unload')));
+    assert.equal(Boolean(page.data.xrError), mode === 'denied' || mode === 'bad layer');
   }
-});
+}
