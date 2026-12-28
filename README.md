@@ -92,7 +92,7 @@ The grader checks source files, configuration, and selected interactions. A solu
 
 ### TeachKit
 
-Keep developer Skills and benchmarks in sync with your codebase. TeachKit uses source, docs, tests, examples and developer feedback across languages. [Replay a missed error offline](./skills/teachkit/README.md) to see why a filter passed even after its empty-result message disappeared.
+Keep developer Skills and benchmarks in sync with your codebase. [Try TeachKit on its own](./skills/teachkit/README.md) with Python and Git, or [replay AIUI task 056 offline](./bench/README.md#teachkit) to see why a filter passed even after its empty-result message disappeared.
 
 ## Explore
 

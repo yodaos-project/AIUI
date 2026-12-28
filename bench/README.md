@@ -1,6 +1,6 @@
 # AIUI Coding Benchmark
 
-[简体中文](README.zh-CN.md) · [TeachKit offline example](../skills/teachkit/README.md)
+[简体中文](README.zh-CN.md) · [TeachKit guide](../skills/teachkit/README.md) · [Replay 056 offline](#teachkit)
 
 `bench/` measures whether an AI coding agent can create, modify, fix, migrate, and align AIUI projects with design specifications. It also serves as a regression suite for the `aiui-dev` skill. A task is **resolved** only when every `required` and `regression` check passes and there are no `constraints` violations. For inference, the agent must also finish with `status: completed`. The batch score divides resolved attempts by all planned attempts.
 
@@ -228,7 +228,7 @@ These 80 tasks cover Page state and event handling, Widgets, Workers, geolocatio
 
 Grading version 5 strengthens the empty-state scenario in `056-filter-results`. It checks conditional message text against changing data. Unsupported conditions are unverified. This source check cannot establish rendered visibility or copy quality. The public prompt, validator and 80-task denominator are unchanged.
 
-Follow the [TeachKit walkthrough](../skills/teachkit/README.md) to replay the same two inputs against graders v4 and v5 and interpret the results. For the full offline integration suite, run `python3 -B skills/teachkit/tests/test_portable.py` and `node --test bench/tests/teachkit-integration.mjs` from the repository root with Python 3.9+, Node.js 26 and full Git history.
+Use the [offline TeachKit replay](#teachkit) to compare v4 and v5 on the same inputs.
 
 For new feedback, try `python3 skills/teachkit/scripts/teachkit.py learn --problem "056 missing empty message" --omit "No results"`. It checks a control, an omitted message and an independent regression in temporary workspaces. Keep permanent fixes in tasks, grading and [scenario tests](./tests/scenarios.test.js). The [project regression code](./teachkit/regressions.mjs) pins the historical replay separately. Neither workflow writes a feedback log.
 
@@ -238,3 +238,46 @@ Grade records and batch summaries include `gradingVersion`. Regrade both saved w
 
 The DeepSeek request format and model IDs follow the [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/) and [Tool Calls guide](https://api-docs.deepseek.com/guides/tool_calls/).
 OpenAI uses the [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create) and its [function calling](https://developers.openai.com/api/docs/guides/function-calling) protocol.
+
+## TeachKit
+
+### Replay a missed empty state
+
+A filter returns no matches and the page goes blank, yet the old grader accepts the change. Use **Python 3.9+**, **Node.js 26** and a full Git clone of AIUI. From the repository root, run this offline example without installing packages, providing model credentials or checking out an upstream SDK.
+
+```sh
+python3 skills/teachkit/scripts/teachkit.py learn --case 056
+```
+
+Expect exit code **0**, `"passed": true` and `reproduced` and `fixed` set to `true` in `results[0]`. Compare `results[0].results` for this internal reproduction.
+
+| Input | Public validation | Grader v4 | Grader v5 |
+| --- | --- | --- | --- |
+| `control` · original page | Pass | Pass | Pass |
+| `removed` · empty message deleted | Pass | Pass | **Fail** |
+| `regression` · About action broken | Pass | Fail | Fail |
+
+The rejection in the second row is the expected change. This checks source behavior. It gives no model ranking or evidence of visibility on glasses.
+
+### How the benchmark connects
+
+[TeachKit](../skills/teachkit/README.md) provides the portable CLI. The [project configuration](../.teachkit/config.json) selects [aiui-dev](../skills/aiui-dev/SKILL.md) and one [benchmark entry](./teachkit.mjs). Run `python3 skills/teachkit/scripts/teachkit.py info` to inspect the entry and direct imports without loading project code.
+
+| Workflow | Project code |
+| --- | --- |
+| Learn | [schema.js](./src/schema.js) lists tasks. [regressions.mjs](./teachkit/regressions.mjs) verifies new reports and pins historical cases. [Issue 166](https://github.com/yodaos-project/AIUI/issues/166) passes for the documentation. The existing Skill still misses cleanup on rejection, so `relatedSkill.fixed` and `issueFixed` remain false. |
+| Evaluate | [Workspace preparation](./src/workspace.js), [inference](./src/infer.js), [public checks](./src/agent-tools.js), [grading](./src/grader.js) and [outcomes](./src/outcomes.js) run against the same task plan. The default offline provider makes no edits. |
+| Improve | [design.mjs](./teachkit/design.mjs) supplies the offline policy and split. Tasks 051–053 drive diagnosis and 054–055 are held out. Their prior results are known. The unchanged Skill still misses the monochrome guide by device name. |
+| Sync and Create | Both bypass this benchmark. The Create example previews the [cloud integration package](../packages/cloud-integration/README.md). |
+
+Run these examples at the AIUI root. Create requires a separate review and confirmation before writing output. Run the [portable tests](../skills/teachkit/tests/test_portable.py) and [AIUI integration tests](./tests/teachkit-integration.mjs) independently.
+
+```sh
+TK=skills/teachkit/scripts/teachkit.py
+python3 "$TK" learn --case 166
+python3 "$TK" evaluate --tasks 056 --mode on-demand
+python3 "$TK" improve
+python3 "$TK" create --package packages/cloud-integration
+python3 -B skills/teachkit/tests/test_portable.py
+node --test bench/tests/teachkit-integration.mjs
+```

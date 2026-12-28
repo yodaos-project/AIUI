@@ -92,7 +92,7 @@ GPT-6.1 Sol 通过了全部 21 道功能修改题和 22 道缺陷修复题。[�
 
 ### TeachKit
 
-用 TeachKit 让开发技能和基准测试跟上代码库的变化。它结合不同语言的源码、文档、测试、示例和开发者反馈，帮助维护者定位缺口。[离线复现一次漏判](./skills/teachkit/README.zh-CN.md)，看看为什么删掉筛选页的「无结果」提示后，评测仍能通过。
+用 TeachKit 让开发技能和基准测试跟上代码库的变化。可以只用 Python 和 Git [独立试用 TeachKit](./skills/teachkit/README.zh-CN.md)，也可以[离线回放 AIUI 第 056 题](./bench/README.zh-CN.md#teachkit)，看看为什么删掉筛选页的「无结果」提示后，评测仍能通过。
 
 ## 探索平台
 

@@ -1,6 +1,7 @@
 """Run with Python and Git. Each CLI child gets a PATH containing only Git."""
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -13,6 +14,21 @@ sys.path.insert(0, str(SCRIPTS))
 
 from core import Problem
 from evaluate import public_inputs, summarize
+
+
+class Distribution(unittest.TestCase):
+    def test_documentation_links_resolve_inside_the_skill(self):
+        root = SCRIPTS.parent
+        for page in root.rglob('*.md'):
+            text = page.read_text(encoding='utf-8')
+            # Check inline links, images and reference definitions in a standalone copy.
+            for url in re.findall(r'(?:\]\(|^\s*\[[^\]]+\]:\s*)<?([^\s)>]+)', text, re.M):
+                name = url.partition('#')[0]
+                if not name:
+                    continue
+                with self.subTest(page=page.name, target=name):
+                    target = (page.parent / name).resolve()
+                    self.assertTrue(target.is_relative_to(root) and target.is_file())
 
 
 def put(root, name, content):

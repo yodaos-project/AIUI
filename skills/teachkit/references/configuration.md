@@ -1,21 +1,21 @@
 # Using TeachKit in a repository
 
-[Walkthrough](../README.md) · [简体中文](./configuration.zh-CN.md) · [Agent instructions](../SKILL.md)
+[Walkthrough](../README.md) · [中文入门](../README.zh-CN.md) · [Agent instructions](../SKILL.md)
 
-Use Python 3.9+, Git and a trusted full checkout. AIUI benchmark workflows also need Node.js 26. Run from the project root. For the shell examples set `TK=skills/teachkit/scripts/teachkit.py`. No pip or npm install is needed.
+Use Python 3.9+ and Git. Run the CLI from a trusted target repository. Set `TK` to the [CLI](../scripts/teachkit.py), for example `TK=skills/teachkit/scripts/teachkit.py` if you installed the directory under `skills/`. The portable tools use the Python standard library. The project may require its own runtime.
 
 ## What to keep
 
-TeachKit discovers tracked `skills/*/SKILL.md` entries except its own. To select a subset or use other directories, list one or more distinct, non-overlapping project-relative directories in `skills`. AIUI's [shared configuration](../../../.teachkit/config.json) limits the existing 80-task comparison to its developer Skill.
+TeachKit discovers tracked `skills/*/SKILL.md` entries except its own. To select a subset or use other directories, list one or more distinct, non-overlapping project-relative directories in `skills`. For example, a project maintaining two Skills could use this `.teachkit/config.json`.
 
 ```json
 {
-  "skills": ["skills/aiui-dev"],
-  "benchmark": "bench/teachkit.mjs"
+  "skills": ["skills/device", "skills/view"],
+  "benchmark": "bench/teachkit.py"
 }
 ```
 
-For example, a project maintaining two Skills could use `{"skills":["skills/device","skills/view"]}`. The legacy `skill` string still works on its own.
+Replace the example directories with your own. The legacy `skill` string still works on its own.
 
 - Sync reviews all listed directories by default. They share one upstream revision. An explicit `--targets` replaces the review list for that invocation.
 - Evaluate and Improve compare one Skill at a time. With multiple choices, run e.g. `python3 "$TK" evaluate --skill skills/view` or `python3 "$TK" improve --skill skills/device`. The report identifies the selected directory. Run each comparison separately to keep inputs and scores isolated.
@@ -23,7 +23,7 @@ For example, a project maintaining two Skills could use `{"skills":["skills/devi
 
 | Lifetime | Location or input |
 | --- | --- |
-| Project preference | Only `.teachkit/config.json` is tracked here. Omit it to use all discoverable developer Skills. |
+| Project preference | Track only `.teachkit/config.json` in that directory. Omit it to use automatic discovery. |
 | One invocation | Supply a report, terms, review targets, task split or public file selection on the command line or via the documented JSON inputs. |
 | Last confirmed upstream | Sync alone writes `.teachkit/state.json`. Ignore it, its temporary `.lock` and optional `.teachkit/local/`. Existing state remains usable. |
 | Regression evidence | Commit the relevant task, grader, test or corrected example. Keep raw reports and traces private. |
@@ -34,20 +34,18 @@ The default project baseline is `HEAD`. If an older configuration contains `base
 
 `benchmark` is one repository-relative module path. For a Python project use `"benchmark": "bench/teachkit.py"`. If omitted, TeachKit looks for that file or `bench/teachkit.mjs`. Set it explicitly when both exist. Shell commands, absolute paths and symlinks are rejected. The entry imports the project's helpers, so you only maintain one path in the configuration.
 
-Run `python3 "$TK" info` to inspect the selected Skill directories, entry, runtime, direct imports and hooks without executing project code. The [Python CLI](../scripts/teachkit.py) calls the [benchmark loader](../scripts/benchmark.py) only for Learn, Evaluate and Improve. A Python module runs directly. An `.mjs` entry uses the [optional Node adapter](../adapters/node.mjs). AIUI's [entry](../../../bench/teachkit.mjs) connects these calls.
+Run `python3 "$TK" info` to inspect the selected Skill directories, entry, runtime, direct imports and hooks without executing project code. The [Python CLI](../scripts/teachkit.py) calls the [benchmark loader](../scripts/benchmark.py) only for Learn, Evaluate and Improve. A Python module runs directly. An `.mjs` entry uses the [optional Node adapter](../adapters/node.mjs).
 
-| Command | What runs in AIUI |
+| Command | Calls made by the CLI |
 | --- | --- |
-| Learn | [Feedback matching](../scripts/learn.py) uses `tasks()` from [schema.js](../../../bench/src/schema.js) and `verify()` from [regressions.mjs](../../../bench/teachkit/regressions.mjs). Historical cases call `replay()` directly. |
-| Evaluate | [Paired evaluation](../scripts/evaluate.py) calls `benchmark()`. Its attempts use [workspace preparation](../../../bench/src/workspace.js), [inference](../../../bench/src/infer.js), [public checks](../../../bench/src/agent-tools.js) and [grading](../../../bench/src/grader.js). [outcomes.js](../../../bench/src/outcomes.js) counts results. |
-| Improve | [design.mjs](../../../bench/teachkit/design.mjs) supplies the task split and offline policy for the same evaluation loop. |
-| Sync and Create | [Sync](../scripts/sync.py) reads local Git history. [Create](../scripts/create.py) uses selected Git blobs. Neither loads the project benchmark. |
-
-Files in [bench/tests](../../../bench/tests/) run during tests only. The CLI does not scan that directory for executable scripts.
+| [Learn](../scripts/learn.py) | Search the catalog from `tasks()` and call `verify()` for a new report. Historical cases call `replay()` directly. |
+| [Evaluate](../scripts/evaluate.py) | Ask `benchmark()` for a runner and execute each attempt in a separate workspace. The project owns validation and grading. |
+| [Improve](../scripts/evaluate.py) | Use the project's diagnostic split and offline policy with the same evaluation loop. |
+| [Sync](../scripts/sync.py) and [Create](../scripts/create.py) | Read local Git history or selected Git blobs. Neither loads the project benchmark. |
 
 ## Sync
 
-For the first comparison of two commits in this repository, run `python3 "$TK" sync --from HEAD~1`. For a separate checkout, verify its origin independently. Set `SOURCE` to the checkout and `ORIGIN` to its normalized `host/owner/project`. Choose local revisions `START` and `TARGET`.
+In a project with a tracked developer Skill and at least two commits, run `python3 "$TK" sync --from HEAD~1`. For a separate checkout, verify its origin independently. Set `SOURCE` to the checkout and `ORIGIN` to its normalized `host/owner/project`. Choose local revisions `START` and `TARGET`.
 
 ```sh
 python3 "$TK" sync --repo "$SOURCE" --identity "$ORIGIN" --from "$START" --to "$TARGET"
@@ -61,34 +59,33 @@ After editing affected files, rerun the preview. Only after explicit adoption, r
 
 ## Learn
 
+Verify a report's source first. Supply the problem and, if the project's check supports it, a short literal to omit from a reviewed fixture. For example, the [included test](../tests/test_portable.py) checks a diagram refresh.
+
 ```sh
-python3 "$TK" learn --case 056
-python3 "$TK" learn --case 166
-python3 "$TK" learn --problem "056 missing empty message"
+python3 "$TK" learn --problem "$PROBLEM"
+python3 "$TK" learn --problem "$PROBLEM" --omit "$TEXT"
 ```
 
-The first two commands replay [historical regressions](../../../bench/teachkit/regressions.mjs). Case 056 is an internal reproduction. [Issue 166](https://github.com/yodaos-project/AIUI/issues/166) covers microphone cleanup. The documentation passes, but startup rejection still leaks resources in the existing Skill. Check `relatedSkill.fixed` and `issueFixed` as well as the scoped documentation result.
+The CLI searches public task IDs and description words. Include a task ID to disambiguate. Use `--input -` for stdin or `--input "$FILE"` for a JSON object or array with `problem` and optional `task` and `omit` strings. Equal omissions on the same task run once. The CLI omits submitted text from its report. If the project implements historical replay, use `learn --case "$CASE"` with a supported key.
 
-For a new report, verify its source before running a probe. The CLI searches public task IDs and description words. Include a task ID to disambiguate. A `related-regression` result describes the existing check only. Supply `--omit "$TEXT"` to remove a unique literal from a reviewed AIUI scenario fixture. See [the concrete counterexample](../../../bench/README.md#current-tasks). Use `--input -` for stdin or `--input "$FILE"` for a JSON object or array with `problem` and optional `task` and `omit` strings. Equal omissions on the same task run once. The CLI omits submitted text from its report.
-
-Inspect the control, required failure and independent regression failure. A `gap`, ambiguous match, missing task or missing fixture calls for human review. Add or strengthen a task and test, then repeat the probe and run the benchmark suite. For documentation problems test the example directly. Never run arbitrary issue text. AIUI supports one-time omissions on its scenario fixtures. More complex problems need a project test.
+A `related-regression` result describes the existing check only. Inspect the passing control, required failure and independent regression failure. A `gap`, ambiguous match, missing task or missing fixture calls for human review. Add or strengthen a task and test, then repeat the probe and run the project suite. For documentation problems test the example directly. Never execute issue text.
 
 ## Evaluate
 
 ```sh
-python3 "$TK" evaluate --tasks 056 --mode on-demand
+python3 "$TK" evaluate --tasks "$TASK_ID" --mode on-demand
 python3 "$TK" evaluate
 ```
 
-The default runs the current 80-task AIUI catalog with a no-edit offline script. The baseline Skill comes from Git. The candidate uses working copies of tracked Skill files, including staged additions. Review tracked changes before any live run. Untracked notes are excluded. Both arms share the current grader and task plan. Choose `inline` (default) or `on-demand` and keep the same model and grading version for comparisons.
+Without `--tasks`, the plan uses the full project catalog. Start with an offline runner you have reviewed. The baseline Skill comes from Git. The candidate uses working copies of tracked Skill files, including staged additions. Review tracked changes before any live run. Untracked notes are excluded. Both arms share the current grader and task plan. If the runner supports both, choose `inline` or `on-demand` and keep the same model and grading version for comparisons.
 
 `passed` means the pair completed. Compare `resolved`, planned totals, public checks, hidden failures, unknowns and missing attempts separately. Incomplete pairs have no delta. Offline and subset runs cannot rank models. Only with authorization and approved inputs should you add `--provider`, `--model` and provider credentials. Never send hidden checks, private source or traces. Use `--max-steps` to limit turns. `--device` reads separate observations with `arm`, task ID, artifact hash and status. It cannot change the grade.
 
 ## Improve
 
-Run `python3 "$TK" improve` to check guide selection and execution. AIUI's [design probe](../../../bench/teachkit/design.mjs) uses the single-green design series. The current split is 051–053 for diagnosis and 054–055 for regression. Prior outcomes are known. To freeze a different split, pass both `--train` and `--holdout` with disjoint comma-separated IDs.
+Run `python3 "$TK" improve` to check guide selection and execution with the project's offline policy. To freeze a different split, pass both `--train` and `--holdout` with disjoint comma-separated IDs. Disclose prior knowledge of holdout outcomes.
 
-Inspect `readGuide`, `requiredPassed` and `resolved` separately. An unchanged checkout still misses the guide by device name. Distinguish routing from ambiguous instructions, implementation errors and grader limits. The fixed probe edits temporary pages only. The successful routing fixture is a separate test. No command establishes device quality or reproduces a four-way model study.
+Inspect `readGuide`, `requiredPassed` and `resolved` separately when the runner reports these observations. Distinguish routing from ambiguous instructions, implementation errors and grader limits. A scripted probe alone cannot demonstrate model performance or device quality.
 
 ## Create
 
@@ -106,23 +103,23 @@ For any language, choose a public source file, API document, runnable example an
 
 Use `python3 "$TK" create --input "$FILE"` or pipe the JSON to `--input -`. Paths are project-relative. The optional `license` defaults to `LICENSE`. The symbol must occur literally in all three public texts. This is a consistency check. Review semantics, example dependencies, links and redistribution rights yourself. The [portable tests](../tests/test_portable.py) exercise this path.
 
-The separate JavaScript package extractor expects `package.json`, `index.js` with named exports, a README with `API` and `Usage` headings, documented methods and a fenced JavaScript example. In AIUI, preview the public cloud package.
+The separate JavaScript package extractor expects `package.json`, `index.js` with named exports, a README with `API` and `Usage` headings, documented methods and a fenced JavaScript example. Set `PACKAGE_DIR` to a public package directory relative to the project root, or `.` for a package at the root.
 
 ```sh
-python3 "$TK" create --package packages/cloud-integration
+python3 "$TK" create --package "$PACKAGE_DIR"
 ```
 
-Check the reported commit, paths, Git blob IDs and license. Only after approval, set `REVIEW` to that digest and repeat the same selection with `--confirm` and a fresh external directory named after the reported Skill.
+Check the reported commit, paths, Git blob IDs and license. Only after approval, set `REVIEW` to that digest and `SKILL_NAME` to the returned name. Repeat the same selection with `--confirm` and a fresh external directory.
 
 ```sh
-python3 "$TK" create --package packages/cloud-integration --confirm "$REVIEW" --out "$(mktemp -d)/cloud-integration-dev"
+python3 "$TK" create --package "$PACKAGE_DIR" --confirm "$REVIEW" --out "$(mktemp -d)/$SKILL_NAME"
 ```
 
 A changed selection or revision invalidates the digest. Confirmed output requires the macOS sandbox or Linux with the system libseccomp library. If isolation is unavailable, generation stops. The [Python worker](../scripts/generate.py) starts with an empty working directory and environment, blocks file, process and network access, checks three denied reads and only then receives reviewed text on stdin. It never executes the SDK. The parent adds the license. Check the generated Skill in a separate project with mock transport. Generation alone gives no model score.
 
 ## Use another benchmark
 
-Copy `skills/teachkit/` as a unit. Sync and Create need no benchmark. The [AIUI integration](../../../bench/teachkit.mjs), [regression cases](../../../bench/teachkit/regressions.mjs) and [design probe](../../../bench/teachkit/design.mjs) are specific to this repository.
+Keep this Skill directory intact. Use the following commands at the root of the project whose benchmark you want to connect.
 
 ```sh
 python3 "$TK" init --dry-run
@@ -133,7 +130,7 @@ The preview shows the proposed source. The second creates the configured entry o
 
 - `bindings` lists Python functions and assignments (e.g. `bench/src/runner.py`) or candidate direct `export function` and `export const` declarations in conventional JS or TS modules such as `bench/index.mjs`, `bench/src/runner.mjs` and `bench/src/grader.ts`. [Detection](../scripts/setup_bench.py) uses names. It cannot verify function signatures. Ambiguous exports stop generation.
 - `catalog` prefers a project's `tasks()`, then tracked `bench/tasks/**/task.json` files. Only public IDs and descriptions plus the task directory reach the runner through the built-in catalog. Without a catalog, common test filenames under `test/`, `tests/` and `bench/tests/` can help Learn locate feedback. A filename match returns `needs-fixture` and earns no credit.
-- `missing` lists unresolved hooks for offline use. Ask a coding agent using [TeachKit](../SKILL.md) to bind your actual runner and verify positive and negative cases. The CLI generates the wiring it recognizes. It cannot infer a sound grading rule from arbitrary tests. Try the [independent examples](../tests/test_portable.py) with `python3 -B skills/teachkit/tests/test_portable.py -k init`.
+- `missing` lists unresolved hooks for offline use. Ask a coding agent using [TeachKit](../SKILL.md) to bind your actual runner and verify positive and negative cases. The CLI generates the wiring it recognizes. It cannot infer a sound grading rule from arbitrary tests. From this Skill directory, try the [independent examples](../tests/test_portable.py) with `python3 -B tests/test_portable.py -k init`.
 
 ### Benchmark contract
 
@@ -143,4 +140,4 @@ Python hooks receive dictionaries. Use `verify(request)` and `attempt(request)` 
 - Evaluate uses task directories with a public `workspace/`, `GRADING_VERSION` and `benchmark(args, policy)`. Return `{ enabled, meta, attempt }`. Each attempt prepares an isolated workspace and calls `checkInputs()` before inference. Return only sanitized outcomes. The project owns provider access and grading. TeachKit can fingerprint files and count outcomes offline. Live runs also require the project's `skillFingerprint` and `summarizeOutcomes`.
 - Improve adds `designTasks(catalog)` returning `train` and `holdout` and a repeatable `designPolicy` for the offline runner.
 
-Run `npm run bench:test` in AIUI. For the portable checks and AIUI integrations run `python3 -B skills/teachkit/tests/test_portable.py` and `node --test bench/tests/teachkit-integration.mjs`.
+Run `python3 -B tests/test_portable.py` from this Skill directory to exercise the portable examples. Run your project's own integration tests separately.
