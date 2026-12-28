@@ -29,6 +29,7 @@
         "id": "search-clear",
         "type": "scenario",
         "path": "pages/index/index.ink",
+        "emptyMessage": {"flag": "empty", "list": "filtered"},
         "steps": [
           {
             "action": "call",

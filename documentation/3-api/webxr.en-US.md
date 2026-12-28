@@ -24,6 +24,7 @@ export default {
     this.setData({ xrError: '' });
     try {
       const session = await navigator.xr.requestSession('immersive-ar');
+      if (!this.enteringSpace) return session.end();
       this.xrSession = session;
       session.addEventListener('end', () => {
         if (this.xrSession !== session) return;
@@ -31,11 +32,12 @@ export default {
         this.setData({ inSpace: false });
       });
       const layer = await session.requestPageLayer();
+      if (this.xrSession !== session) return;
       session.updateRenderState({ baseLayer: layer });
       this.setData({ inSpace: true });
     } catch (error) {
       await this.xrSession?.end();
-      this.setData({ xrError: error.message });
+      if (this.enteringSpace) this.setData({ xrError: error.message });
     } finally {
       this.enteringSpace = false;
     }
@@ -43,6 +45,13 @@ export default {
 
   exitSpace() {
     return this.xrSession?.end();
+  },
+
+  onUnload() {
+    this.enteringSpace = false;
+    const active = this.xrSession;
+    this.xrSession = null;
+    return active?.end();
   },
 };
 ```

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="440" viewBox="0 0 800 440"
+     lang="en" role="img" aria-labelledby="title desc">
+  <title id="title">TeachKit benchmark pass rates</title>
+  <desc id="desc">No Skill 47.92%, Generated (Create) 87.92%, Revised (Improve) 87.92%, Handwritten 88.75%. Each group had 240 attempts.</desc>
+  <style>
+    text {
+      font: 550 26px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", Arial, sans-serif;
+      font-variant-numeric: tabular-nums;
+      fill: #19293e;
+    }
+    .panel { fill: #f6f9fc; stroke: #dae3ec; }
+    .headline { font-size: 36px; font-weight: 720; }
+    .subtitle, .count { font-size: 23px; font-weight: 450; fill: #495c73; }
+    .rate, .count { text-anchor: end; }
+    .rate { font-size: 29px; font-weight: 700; }
+    .track { fill: #dfe7ef; }
+    .baseline { fill: #75869b; }
+    .accent { fill: #006e57; }
+    .generated { fill: #00866a; }
+    .manual { fill: #576bc2; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #f0f6fc; }
+      .panel { fill: #111b28; stroke: #334458; }
+      .subtitle, .count { fill: #b6c5d8; }
+      .track { fill: #2d3d51; }
+      .baseline { fill: #94a7bd; }
+      .accent, .generated { fill: #48dbb2; }
+      .manual { fill: #98acff; }
+    }
+  </style>
+  <rect class="panel" x="0.5" y="0.5" width="799" height="439" rx="18"/>
+  <text class="headline" x="40" y="54"><tspan class="accent">96 more passes</tspan> with a generated Skill</text>
+  <text class="subtitle" x="40" y="89">Compared with no Skill  ·  80 tasks × 3 models per group</text>
+  <!-- All bars start at zero. Each pass occupies 3 of 720 units. -->
+  <g transform="translate(40 143)">
+    <text>No Skill</text>
+    <text class="count" x="560">115 / 240</text>
+    <text class="rate" x="720">47.92%</text>
+    <rect class="track" y="13" width="720" height="18" rx="4"/>
+    <rect class="baseline" y="13" width="345" height="18" rx="4"/>
+  </g>
+  <g transform="translate(40 219)">
+    <text>Generated (Create)</text>
+    <text class="count" x="560">211 / 240</text>
+    <text class="rate" x="720">87.92%</text>
+    <rect class="track" y="13" width="720" height="18" rx="4"/>
+    <rect class="generated" y="13" width="633" height="18" rx="4"/>
+  </g>
+  <g transform="translate(40 295)">
+    <text>Revised (Improve)</text>
+    <text class="count" x="560">211 / 240</text>
+    <text class="rate" x="720">87.92%</text>
+    <rect class="track" y="13" width="720" height="18" rx="4"/>
+    <rect class="generated" y="13" width="633" height="18" rx="4"/>
+  </g>
+  <g transform="translate(40 371)">
+    <text>Handwritten</text>
+    <text class="count" x="560">213 / 240</text>
+    <text class="rate" x="720">88.75%</text>
+    <rect class="track" y="13" width="720" height="18" rx="4"/>
+    <rect class="manual" y="13" width="639" height="18" rx="4"/>
+  </g>
+</svg>

@@ -1,6 +1,6 @@
 # AIUI Coding Benchmark
 
-[English](README.md)
+[English](README.md) · [TeachKit 指南](../skills/teachkit/README.zh-CN.md) · [离线复现 056](#teachkit)
 
 `bench/` 用于衡量 AI 编码代理创建、修改、修复、迁移 AIUI 项目，以及对齐设计规范的能力，也用于回归测试 `aiui-dev` skill。只有 `required`、`regression` 检查全部通过，且 `constraints` 没有违规，任务才算 **resolved**。推理还要求代理以 `status: completed` 结束。批次得分为通过次数除以全部计划尝试次数。
 
@@ -226,9 +226,58 @@ npm run --silent bench -- grade 081-create-greeting --workspace /tmp/aiui-greeti
 
 现有 80 个任务覆盖 Page 状态和事件处理、Widget、Worker、定位、媒体库、存储、Overlay、语音事件、迁移、平台边界、设计选择、多阶段流程、异步竞态、生命周期清理、失败恢复及多文件回归。validator 只检查已确认的 manifest/源码关系和 AIUI 规则，不会拒绝所有未知 API、事件或 WXSS 属性。设备权限、渲染、焦点、媒体、传感器和视觉质量需要额外运行时验证。比较多轮结果时，应固定模型、skill 版本和测试框架版本。
 
+评分版本 5 强化了 `056-filter-results` 的空结果场景，结合状态变化检查条件分支中的提示文字，无法判断的条件记为未验证。源码检查无法确认真机可见性或文案质量。公开题面、公开校验规则与 80 题分母不变。
+
+用 [TeachKit 离线回放](#teachkit)对比 v4 和 v5 对相同输入的判分。
+
+新反馈可以直接运行 `python3 skills/teachkit/scripts/teachkit.py learn --problem "056 missing empty message" --omit "No results"`。它在临时工作区检查正确页面、删掉提示文字的反例和破坏已有行为的对照。将长期修复放到题目、判分器和[场景回归](./tests/scenarios.test.js)中。案例 056 的历史回放由[项目复现代码](./teachkit/regressions.mjs)固定版本。两种方式都不保存反馈清单。
+
 从评分版本 4 起，若项目根目录存在 `app.js`，`validate_workspace` 和评分器都会用 `node --check` 按 ES 模块检查语法，不执行代码，也不解析导入的模块。入口语法有误或无法完成检查时，任务不能通过。版本 3 对页面描述的要求仍然生效。
 
 评分记录及批量摘要包含 `gradingVersion`。跨版本比较前，先用同一版本的框架重评两轮保留工作区。重评分衡量已保留的产物，历史 `max_steps` 即使代码通过仍算未完成。评估模型工具或提示变更的效果时，需要重新运行多轮推理。
 
 DeepSeek 请求格式和模型 ID 参见 [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/) 与 [Tool Calls 指南](https://api-docs.deepseek.com/guides/tool_calls/)。
 OpenAI 请求格式参见 [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create) 和[函数调用指南](https://developers.openai.com/api/docs/guides/function-calling)。
+
+## TeachKit
+
+### 复现空结果提示漏判
+
+筛选后没有匹配项，页面一片空白，旧判分器却认为合格。准备 **Python 3.9+**、**Node.js 26** 和通过 Git 完整克隆的 AIUI 仓库。在仓库根目录运行以下离线示例，无需安装依赖包、配置模型密钥或获取上游 SDK 仓库。
+
+```sh
+python3 skills/teachkit/scripts/teachkit.py learn --case 056
+```
+
+预期退出码为 **0**，输出包含 `"passed": true`，且 `results[0]` 里的 `reproduced` 和 `fixed` 都为 `true`。展开 `results[0].results` 查看这次内部复现的对照结果。
+
+| 输入 | 公开校验 | 判分器 v4 | 判分器 v5 |
+| --- | --- | --- | --- |
+| `control` · 原页面 | 通过 | 通过 | 通过 |
+| `removed` · 移除空结果提示 | 通过 | 通过 | **失败** |
+| `regression` · 破坏 About 操作 | 通过 | 失败 | 失败 |
+
+第二行的失败正是预期变化。源码检查不产生模型排名，也不能证明眼镜上的实际显示效果。
+
+### 项目脚本调用关系
+
+[TeachKit](../skills/teachkit/README.zh-CN.md) 提供可移植的命令行工具。[项目配置](../.teachkit/config.json)指定 [aiui-dev](../skills/aiui-dev/SKILL.md) 和一个[基准入口](./teachkit.mjs)。运行 `python3 skills/teachkit/scripts/teachkit.py info` 可查看入口及其直接导入的模块，不执行项目代码。
+
+| 工作流 | 项目脚本 |
+| --- | --- |
+| Learn | [schema.js](./src/schema.js) 负责列出题目。[regressions.mjs](./teachkit/regressions.mjs) 验证新问题并固定历史案例版本。[问题 166](https://github.com/yodaos-project/AIUI/issues/166) 的文档示例已通过，现有技能在启动失败时仍有清理缺口，`relatedSkill.fixed` 和 `issueFixed` 均为 `false`。 |
+| Evaluate | 按相同任务计划执行[工作区准备](./src/workspace.js)、[推理](./src/infer.js)、[公开校验](./src/agent-tools.js)、[判分](./src/grader.js)和[结果汇总](./src/outcomes.js)。默认离线脚本不改代码。 |
+| Improve | [design.mjs](./teachkit/design.mjs) 提供离线策略和分组。051–053 用于诊断，054–055 用于保留题回归，历史结果已知。当前技能仍不能按设备名定位单绿指南。 |
+| Sync 和 Create | 都不调用本项目基准。Create 示例预览[云端集成包](../packages/cloud-integration/README.md)。 |
+
+在 AIUI 根目录运行以下示例。Create 需要另行审核并确认才会写入生成物。[可移植性测试](../skills/teachkit/tests/test_portable.py)和 [AIUI 集成测试](./tests/teachkit-integration.mjs)可以独立执行。
+
+```sh
+TK=skills/teachkit/scripts/teachkit.py
+python3 "$TK" learn --case 166
+python3 "$TK" evaluate --tasks 056 --mode on-demand
+python3 "$TK" improve
+python3 "$TK" create --package packages/cloud-integration
+python3 -B skills/teachkit/tests/test_portable.py
+node --test bench/tests/teachkit-integration.mjs
+```

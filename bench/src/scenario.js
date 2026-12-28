@@ -1,6 +1,7 @@
 /** Deterministic multi-stage interactions, isolated from real I/O and time. */
 import { loadLogic } from './behavior.js';
 import { readSource } from './source.js';
+import { hasEmptyMessage } from './empty-message.js';
 import vm from 'node:vm';
 
 const actions = new Set(['call', 'seed', 'expect', 'respond', 'advance', 'location', 'storageFailure', 'reload']);
@@ -16,6 +17,13 @@ export function validateScenario(check, validatePath) {
     (check.mediaLibrary.listError !== undefined && typeof check.mediaLibrary.listError !== 'boolean') ||
     (check.mediaLibrary.filename !== undefined && typeof check.mediaLibrary.filename !== 'string'))) throw new Error('invalid media library mock');
   const instances = check.instances || {};
+  if (check.emptyMessage !== undefined) {
+    const { flag, list } = check.emptyMessage || {};
+    if (!identifier(flag) || !identifier(list) || flag === list ||
+        ![true, false].every(value => check.steps.some(s => s?.action === 'expect' && s.data?.[flag] === value))) {
+      throw new Error('emptyMessage needs a flag, list and both expected states');
+    }
+  }
   if (!object(instances)) throw new Error('invalid scenario instances');
   for (const [name, instance] of Object.entries(instances)) {
     if (!identifier(name) || name === 'main' || !object(instance) || !instance.path) throw new Error('invalid scenario instance');
@@ -216,6 +224,12 @@ export async function runScenario(check, workspace, buttonHandler) {
           activeWatches: locations.filter(request => request.watch && request.active).length, locationRequests: locations.length };
         if (!matches(state.data, step.data) || !matchesEffects(observed, step.effects)
           || (step.dataAlternatives && !step.dataAlternatives.some(data => matches(state.data, data)))) return false;
+        if (check.emptyMessage && Object.hasOwn(step.data || {}, check.emptyMessage.flag)) {
+          const source = await readSource(workspace, instances[name].templatePath || instances[name].path);
+          const visible = hasEmptyMessage(source, state.data, check.emptyMessage);
+          if (visible === null) return { passed: null, message: 'unsupported empty message template' };
+          if (visible !== state.data[check.emptyMessage.flag]) return false;
+        }
       }
     }
     await flush();
