@@ -2,9 +2,13 @@
 
 **Build interactive agents for Rokid Glasses with JavaScript.**
 
-Use AIUI to show a [weather card in a conversation](./documentation/0-guide/quickstart/first-chat.en-US.md) or open an [immersive page](./documentation/0-guide/quickstart/first-immersive.en-US.md) for a multi-step task.
+[简体中文](./README.zh-CN.md) · [Quick start](#start-building) · [Examples](#examples) · [Benchmark results](#aiui-coding-benchmark) · [Documentation](./documentation/) · [Samples](./samples/) · [Awesome AIUI](https://github.com/yodaos-project/awesome-aiui)
 
-[简体中文](./README.zh-CN.md) · [Quick start](#start-building) · [Benchmark results](#aiui-coding-benchmark) · [Documentation](./documentation/) · [Samples](./samples/) · [Awesome AIUI](https://github.com/yodaos-project/awesome-aiui)
+| Single-green | Full color |
+| --- | --- |
+| ![Single-green concept image of the pixel monkey 豆豆 with glasses, a butterfly, and a banana](./documentation/image/readme/single-green.png) | ![Full-color concept image of sunset mountain navigation with a right turn to 观景台](./documentation/image/readme/full-color.png) |
+
+These first-screen images are interface concept drafts for the two glasses display modes.
 
 ## Start building
 
@@ -20,6 +24,30 @@ aix preview .
 Open the URL printed in the terminal. Click **点击我** to see `Hello AIUI!` briefly change to `你好，世界！`. Press `Ctrl+C` to stop the preview. To customize the greeting, edit `pages/index/index.ink` and run `aix preview .` again.
 
 [Quick start guide](./documentation/0-guide/quickstart/index.en-US.md) · [Build in AIUI Studio](./documentation/0-guide/quickstart/quickstart.en-US.md) · [Build an interactive counter](./documentation/4-tutorials/interface/build-interactive-counter.en-US.md)
+
+## Examples
+
+- **Weather card in a conversation.** After a weather question, AIUI can [show a weather card in the conversation](./documentation/0-guide/quickstart/first-chat.en-US.md). The user reads the card and taps it without leaving the chat.
+- **Realtime voice.** The [realtime voice sample](./samples/realtime-voice-intelligence/) keeps listening while you talk, transcribes each utterance, and shows explanations, references, and suggestions.
+- **NES emulator.** The [WebAssembly NES emulator](./samples/nes/) starts from a game library, then runs a built-in cartridge on the glasses or in preview.
+
+You can also open an [immersive page](./documentation/0-guide/quickstart/first-immersive.en-US.md) for a multi-step task.
+
+## Develop with an AI coding assistant
+
+From your project directory, install the skills you need for [development](./skills/aiui-dev/SKILL.md), [debugging](./skills/aiui-debug/SKILL.md), or [package size optimization](./skills/aiui-optimize/SKILL.md).
+
+```bash
+npx skills add https://github.com/yodaos-project/AIUI/tree/main/skills/aiui-dev
+npx skills add https://github.com/yodaos-project/AIUI/tree/main/skills/aiui-debug
+npx skills add https://github.com/yodaos-project/AIUI/tree/main/skills/aiui-optimize
+```
+
+Try the [counter task](./bench/tasks/create/002-create-counter/) in your starter project with this prompt.
+
+> Turn the home page into a counter. Start at zero. Add an Increment button and a Reset button. Show the current count after each tap.
+
+For cloud features, use [`aiui-cloud-apis`](./skills/aiui-cloud-apis/SKILL.md) to call APIs from your agent and [`aiui-cloud-integration`](./skills/aiui-cloud-integration/SKILL.md) for server-side messaging and notifications.
 
 ## AIUI Coding Benchmark
 
@@ -40,22 +68,6 @@ GPT-6.1 Sol passed all 21 feature modification tasks and all 22 bug-fix tasks. [
 The grader checks source files, configuration, and selected interactions. A solution must pass every required and regression check without violating any constraints. Rendering and interaction on glasses still need device testing.
 
 [Live leaderboard](https://open.rokid.com/aiui/dashboard/coding/?lang=en-US) · [Per-task results](https://open.rokid.com/aiui/dashboard/coding/runs/52dd8eb0-d5af-4d1d-9707-c6e52aa5cd91?lang=en-US) · [Run the benchmark locally](./bench/README.md#run-locally)
-
-## Develop with an AI coding assistant
-
-From your project directory, install the skills you need for [development](./skills/aiui-dev/SKILL.md), [debugging](./skills/aiui-debug/SKILL.md), or [package size optimization](./skills/aiui-optimize/SKILL.md).
-
-```bash
-npx skills add https://github.com/yodaos-project/AIUI/tree/main/skills/aiui-dev
-npx skills add https://github.com/yodaos-project/AIUI/tree/main/skills/aiui-debug
-npx skills add https://github.com/yodaos-project/AIUI/tree/main/skills/aiui-optimize
-```
-
-Try the [counter task](./bench/tasks/create/002-create-counter/) in your starter project with this prompt.
-
-> Turn the home page into a counter. Start at zero. Add an Increment button and a Reset button. Show the current count after each tap.
-
-For cloud features, use [`aiui-cloud-apis`](./skills/aiui-cloud-apis/SKILL.md) to call APIs from your agent and [`aiui-cloud-integration`](./skills/aiui-cloud-integration/SKILL.md) for server-side messaging and notifications.
 
 ## Explore
 
