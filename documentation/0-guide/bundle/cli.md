@@ -15,31 +15,26 @@ npm install -g @yodaos-pkg/aix-cli
 ## 核心命令
 
 ### 1. 打包 (Pack)
-将开发目录打包成 `.aix` 文件：
+
+以[快速开始](../quickstart/index.md)中的 `my-agent` 为例，在它的**上一级目录**运行以下命令。如果仍在项目中，先按 `Ctrl+C` 停止预览，再运行 `cd ..`。
 
 ```bash
-# 基础打包
-aix pack <源码目录>
-
-# 指定输出文件名
-aix pack <源码目录> -o my-agent.aix
-
-# 开启资源优化 (压缩图片和 JSON)
-aix pack <源码目录> --optimize
-
-# 指定优化等级 (1-3)
-aix pack <源码目录> -O --opt-level 3
+aix check ./my-agent && aix pack ./my-agent -o my-agent.aix
 ```
+
+如果检查报错，按提示修正源码后再打包。`-o` 把 `my-agent.aix` 写入当前目录，和源码目录并列。要额外压缩图片和 JSON，可在打包命令后加 `--optimize`，或用 `-O --opt-level 3` 指定优化等级（1 至 3）。
 
 ### 2. 查看内容 (List)
-在不解压的情况下查看 AIX 包内的文件列表和大小：
+
+在同一目录查看包内文件和大小，再预览刚生成的包。
 
 ```bash
-aix list <AIX文件>
-# 或者使用别名
-aix ls <AIX文件>
+aix list ./my-agent.aix
+aix preview ./my-agent.aix
 ```
+
+确认列表中有 `app.json`、`pages/index/index.ink` 和 `VERSION`。`aix ls` 是 `aix list` 的简写。打开终端打印的地址，确认首页和按钮与源码预览一致。按 `Ctrl+C` 停止预览。
 
 ## 忽略文件 (.aixignore)
 
-打包工具会识别源码根目录下的 `.aixignore` 文件。你可以使用类似于 `.gitignore` 的语法来排除不需要打包的文件。
+要[排除本地文件](../../4-tutorials/delivery/exclude-files-from-an-aix.md)，在 `my-agent/.aixignore` 中添加类似 `.gitignore` 的规则，再次打包并运行 `aix list ./my-agent.aix` 确认文件已排除。

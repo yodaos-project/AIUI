@@ -15,31 +15,26 @@ npm install -g @yodaos-pkg/aix-cli
 ## Core Commands
 
 ### 1. Pack
-Package a development directory into an `.aix` file:
+
+Use `my-agent` from [Quick Start](../quickstart/index.en-US.md). Run the commands from its **parent directory**. If you’re still in the project, stop the preview with `Ctrl+C` and run `cd ..`.
 
 ```bash
-# Basic packaging
-aix pack <source-directory>
-
-# Specify the output filename
-aix pack <source-directory> -o my-agent.aix
-
-# Enable asset optimization (compress images and JSON)
-aix pack <source-directory> --optimize
-
-# Specify the optimization level (1-3)
-aix pack <source-directory> -O --opt-level 3
+aix check ./my-agent && aix pack ./my-agent -o my-agent.aix
 ```
+
+If the check reports errors, fix the source before packaging. `-o` writes `my-agent.aix` alongside the source directory. To optimize images and JSON, append `--optimize` to the pack command or use `-O --opt-level 3` to specify a level from 1 to 3.
 
 ### 2. List Contents
-View the file list and sizes inside an AIX package without extracting it:
+
+From the same directory, list the files and their sizes, then preview the package you just created.
 
 ```bash
-aix list <aix-file>
-# Or use the alias
-aix ls <aix-file>
+aix list ./my-agent.aix
+aix preview ./my-agent.aix
 ```
+
+Look for `app.json`, `pages/index/index.ink`, and `VERSION` in the list. You can abbreviate `aix list` as `aix ls`. Open the URL printed in the terminal and check that the home page and button work as they did in the source preview. Press `Ctrl+C` to stop the preview.
 
 ## Ignore Files (.aixignore)
 
-The packaging tool recognizes the `.aixignore` file in the source root directory. You can use syntax similar to `.gitignore` to exclude files that should not be packaged.
+To [exclude local files](../../4-tutorials/delivery/exclude-files-from-an-aix.en-US.md), add rules similar to `.gitignore` patterns in `my-agent/.aixignore`. Repack and run `aix list ./my-agent.aix` to check that the files are absent.

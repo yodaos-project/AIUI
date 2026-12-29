@@ -1,59 +1,41 @@
 # 对话式 AIUI
 
-如果你想先理解 AIUI 最直观的一种形态，最适合从对话式 AIUI 开始。它的核心特点是：UI 直接出现在聊天流里，用户一边和 AI 对话，一边在消息中的卡片、表单或结果块里继续操作。
+做一张天气卡片，让用户在对话中查看和刷新天气。示例用两组固定数据演示界面更新，不会定位或查询实时天气。
 
 ## 1. 先理解目标形态
 
-对话式 AIUI 不是让 AI 回复一长段文字，而是让 AI 在对话上下文里插入一个可交互界面。例如：
-
-- 查询天气后，直接返回一张天气卡片
-- 确认行程后，直接返回一个可操作的行程确认面板
-- 搜索商品后，直接返回一个可筛选、可点击的结果列表
-
-它的重点是：**交互仍然留在当前对话里，不需要跳到另一个独立界面。**
+用户问“杭州天气怎么样？”时，模型可以根据页面的 `description` 选择卡片，按 `schema.data` 传入城市名。浏览器预览可以验证卡片布局和按钮响应。要确认模型是否选中这张卡片，还需在实际对话中提问。
 
 ## 2. 创建一个基础项目
 
-你可以先使用脚手架创建一个 AIUI 项目：
+如果沿用[快速开始](./index.md)的项目，按 `Ctrl+C` 停止预览，留在 `my-agent` 目录，直接跳到第 3 步。想保留原来的首页，可以另建一个项目。
+
+准备 Node.js 20 或更高版本、npm 和网络连接。本地预览无需眼镜或 Rokid 账号。在存放项目的目录中运行以下命令。已安装 AIX CLI 时可以跳过最后一行。
 
 ```bash
-npm create @yodaos-pkg/aiui-agent my-aiui-chat-agent
-```
-
-完成初始化后，你可以直接用 `.ink` 单文件组件来组织第一个页面。这样更适合快速理解 AIUI 页面是怎么写出来的：
-
-```text
-├── app.js
-├── app.json
-├── AGENTS.md
-├── pages
-│   └── weather
-│       └── index.ink
+npm create @yodaos-pkg/aiui-agent@latest my-aiui-chat-agent
+cd my-aiui-chat-agent
+npm install -g @yodaos-pkg/aix-cli
 ```
 
 ## 3. 用 `.ink` 定义一个对话中的天气卡片
 
-假设我们希望模型在用户询问天气时，渲染一张天气卡片。这里可以直接用一个 `.ink` 文件把页面配置、页面逻辑、页面结构和页面样式放在一起。
+将 `pages/index/index.ink` 的全部内容替换为以下代码。脚手架已在 `app.json` 的 `pages` 中注册了 `pages/index/index`，无需新建目录。
 
 ```html
 <script def>
 {
-  "navigationBarTitleText": "Weather Card",
-  "description": "天气相关问题优先返回此工具，支持查询中国大陆地区的实时天气、气温、湿度、风力。支持自动识别当前城市或查询指定城市（如问“北京天气怎么样”）。",
+  "navigationBarTitleText": "天气卡片",
+  "description": "展示指定城市的示例天气，可在卡片中刷新示例数据。",
   "schema": {
     "data": {
       "type": "object",
       "properties": {
         "location": {
           "type": "string",
-          "description": "目标城市名称（如“北京”、“上海”），仅支持城市名，不支持其他地区。若用户未明确指定，则默认为其当前所在城市。"
-        },
-        "date": {
-          "type": "string",
-          "description": "查询日期，格式为 yyyy-mm-dd（如“2023-10-01”）。"
+          "description": "城市名，例如杭州。"
         }
-      },
-      "required": ["location"]
+      }
     }
   }
 }
@@ -62,55 +44,27 @@ npm create @yodaos-pkg/aiui-agent my-aiui-chat-agent
 <script setup>
 export default {
   data: {
-    city: '',
-    loading: true,
-    weather: null
+    city: '杭州',
+    condition: '多云',
+    temperature: 26
   },
 
-  async onLoad(query) {
-    const city = query.location || '杭州';
-
-    this.setData({
-      city,
-      loading: true
-    });
-
-    const weather = {
-      condition: '多云',
-      temperature: 26
-    };
-
-    this.setData({
-      weather,
-      loading: false
-    });
+  onLoad(query) {
+    if (query.location) {
+      this.setData({ city: query.location });
+    }
   },
 
   refreshWeather() {
-    this.setData({
-      weather: {
-        condition: '小雨转多云',
-        temperature: 25
-      },
-      loading: false
-    });
+    this.setData({ condition: '小雨', temperature: 25 });
   }
 };
 </script>
 
 <page>
   <view class="weather-card">
-    <text class="title">{{ city }} 天气</text>
-
-    <view ink:if="{{ loading }}">
-      <text class="hint">天气加载中...</text>
-    </view>
-
-    <view ink:else>
-      <text class="condition">{{ weather.condition }}</text>
-      <text class="temperature">{{ weather.temperature }}°C</text>
-      <button class="action" bindtap="refreshWeather">刷新天气</button>
-    </view>
+    <text class="title">{{ city }} · {{ condition }} · {{ temperature }}°C</text>
+    <button class="action" bindtap="refreshWeather">刷新天气</button>
   </view>
 </page>
 
@@ -118,21 +72,14 @@ export default {
 .weather-card {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 12px;
   padding: 20px;
-  border-radius: 16px;
-  background: linear-gradient(180deg, rgba(7, 193, 96, 0.18), rgba(7, 193, 96, 0.05));
 }
 
 .title {
   font-size: 20px;
   font-weight: 600;
-}
-
-.hint,
-.condition,
-.temperature {
-  font-size: 16px;
 }
 
 .action {
@@ -141,41 +88,29 @@ export default {
 </style>
 ```
 
-这个 `.ink` 文件里包含了四部分：
-
-- `<script def>`：页面级配置，以及页面的 `description` 和 `schema.data`
-- `<script setup>`：页面逻辑和数据
-- `<page>`：界面结构
-- `<style>`：页面样式
-
-对于入门场景来说，这种写法的优势很明显：你可以在一个文件里同时看到“这个页面要展示什么”和“这个页面如何响应交互”。
-
 ## 4. 这个天气卡片是如何工作的？
 
-在这个例子里，页面通过 `onLoad(query)` 接收 `location` 参数。也就是说，当外部以“杭州”这样的上下文触发这个页面时，页面就能根据 `query.location` 去组织当前卡片内容。
+在包含 `app.json` 的项目目录中检查并预览页面。
 
-随后，用户还可以继续点击卡片里的 `刷新天气` 按钮，这就是对话式 AIUI 的关键特征之一：**用户的下一步操作直接发生在聊天流中的这张卡片里。**
+```bash
+aix check .
+aix preview .
+```
+
+打开终端打印的地址，选择 **Current** 查看卡片尺寸的预览。直接预览时没有传入 `location`，应显示 `杭州 · 多云 · 26°C`。点击「刷新天气」，`refreshWeather()` 调用 `setData()` 后，文字应变为 `杭州 · 小雨 · 25°C`。
+
+按 `Ctrl+C` 停止预览。如果仍看到 `Hello AIUI!`，确认修改的是当前项目的首页，保存后重新运行 `aix preview .`，打开新地址。
 
 ## 5. 它和普通聊天有什么区别？
 
-普通聊天是：AI 返回一段天气描述文本。
+文字回复给出一次查询结果。卡片可以保留对话中提到的城市，方便用户刷新天气。页面打开时，`onLoad(query)` 读取可选参数 `query.location` 并更新 `city`。刷新按钮只更新天气和温度。
 
-对话式 AIUI 是：AI 在对话流中直接返回一张天气卡片，用户可以继续围绕这张卡片查看、刷新、确认或进入下一步。
+要单独验证传参，先按[命令行真机调试](../debug/cli_device_debug.md)在已授权 ADB 调试的眼镜上安装当前项目，再回到项目根目录运行以下命令。卡片应显示 `北京 · 多云 · 26°C`。这条命令直接打开页面，跳过了模型选择页面的过程。
 
-这意味着：
-
-- AI 的输出不再只是文本
-- UI 和对话上下文保持连续
-- 用户操作发生在消息内部，而不是跳出当前会话
+```bash
+aix launch-page . pages/index/index --card --params '{"location":"北京"}'
+```
 
 ## 6. 适合从哪些场景开始？
 
-如果你第一次做对话式 AIUI，建议从下面这些场景开始：
-
-- 天气卡片
-- 行程确认卡片
-- 搜索结果卡片
-- 待办确认面板
-- 表单补充输入
-
-这些场景的共同点是：交互比较轻，结构清晰，并且很适合直接放在对话流中完成。
+行程确认、待办勾选和搜索结果筛选也适合放在卡片里。接入[远程数据](../../4-tutorials/data/load-remote-data.md)后，记得按实际能力更新[页面描述和参数](../../1-framework/open-agent-format/page-definition.md)。要让用户在独立页面里连续操作，可以试试[沉浸式 AIUI](./first-immersive.md)。

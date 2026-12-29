@@ -31,9 +31,9 @@ For example, to adjust a weather assistant's responsibilities, start with `AGENT
 
 ## Where Do Pages Go?
 
-A **Page** holds an interface and the user's interactions with it. Projects usually keep pages in `pages/` and declare their paths in `app.json`.
+A **Page** defines what users see and how they interact with it. Store pages in `pages/` and register their paths in `app.json`.
 
-A page can use one `.ink` file or several files at the same path: `.wxml`, `.wxss`, `.js`, and `.json`. If both forms exist at the same path, AIUI loads the `.ink` file first.
+A page can use one `.ink` file or several files at the same path: `.wxml`, `.wxss`, `.js`, and `.json`. Use one format per route and list the path without the extension in `app.json`.
 
 A single `.ink` file is a convenient place to start: it can hold the page's logic, content, and styles together.
 
@@ -46,9 +46,15 @@ An `.ink` file can contain these parts:
 - `<page>` or `<widget>`: The interface structure. A file can use only one of these root elements.
 - `<style>`: Interface styles, such as text size.
 
-Here's a simple page: it displays a message, and tapping the text changes it to “Updated”.
+To try this in the [Quick Start](./quickstart/index.en-US.md) project, replace the contents of `pages/index/index.ink` with the following code.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Greeting"
+}
+</script>
+
 <script setup>
 export default {
   data: { message: 'Hello AIUI' },
@@ -64,19 +70,20 @@ export default {
 
 <style>
 text {
+  margin: 24px;
   font-size: 32rpx;
 }
 </style>
 ```
 
-This example doesn't need a separate `<script def>` section. For now, focus on what the page displays and what happens when you tap it.
+Run `aix check .` and then `aix preview .` from the folder containing `app.json`. Open the URL printed in the terminal. Click `Hello AIUI` to see it change to `Updated`. Press `Ctrl+C` to stop the preview.
 
 ## What Other Files and Folders Might You See?
 
 As you add features, a project can also contain:
 
-- **`widgets/`**: Stores Widgets, which are small independent interfaces, such as a weather or device-status view. Widgets use `.ink` files and must be declared in `app.json`; see [Widget Development](/AIUI/framework/open-agent-format-widget) for configuration.
-- **`workers/`**: Stores Agent Workers, which are background scripts without an interface. They can perform a one-time task or maintain a shared task while Pages or Widgets are open; see [Agent Worker Development](/AIUI/framework/open-agent-format-agent-worker) for details.
+- **`widgets/`**: Stores Widgets, which are small independent interfaces, such as a weather or device-status view. Widgets use `.ink` files and must be declared in `app.json`; see [Widget Development](../1-framework/open-agent-format/widget.en-US.md) for configuration.
+- **`workers/`**: Stores Agent Workers, which are background scripts without an interface. They can perform a one-time task or maintain a shared task while Pages or Widgets are open; see [Agent Worker Development](../1-framework/open-agent-format/agent-worker.en-US.md) for details.
 - **`components/`**: Stores reusable interface components, such as a status card.
 - **`assets/`**: Stores resources such as images and audio.
 - **`app.wxss`**: Defines styles shared by Pages and Widgets.
@@ -109,6 +116,6 @@ Widgets and Agent Workers are optional; you can omit their folders and configura
 ## Where to Go Next
 
 - Ready to create a project? Start with the [AIUI Studio quick start](./quickstart/quickstart.en-US.md).
-- Want to learn about project configuration? Read [app.json](/AIUI/framework/open-agent-format-app-json).
-- Want to learn about images and audio files? Read [Assets](/AIUI/framework/open-agent-format-assets).
-- Want to add a small interface or a background task? Read [Widget Development](/AIUI/framework/open-agent-format-widget) and [Agent Worker Development](/AIUI/framework/open-agent-format-agent-worker).
+- Want to learn about project configuration? Read [app.json](../1-framework/open-agent-format/app-json.en-US.md).
+- Want to learn about images and audio files? Read [Assets](../1-framework/open-agent-format/assets.en-US.md).
+- Want to add a small interface or a background task? Read [Widget Development](../1-framework/open-agent-format/widget.en-US.md) and [Agent Worker Development](../1-framework/open-agent-format/agent-worker.en-US.md).

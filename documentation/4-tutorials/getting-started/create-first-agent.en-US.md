@@ -1,12 +1,12 @@
 # Create Your First AIUI Agent
 
-Build a page that displays `Hello, AIUI!` in the browser. You need Node.js 20 or later and npm.
+Build a page that displays `Hello, AIUI!` in the browser. You need Node.js 20 or later, npm, and an internet connection. You can run this example without glasses or a Rokid account.
 
 ## Create the Project
 
 <!-- aiui-tutorial-step -->
 
-Run the following commands from the directory where you keep your projects. The first command creates `hello-aiui` with a starter app and home page.
+Run the following commands from the directory where you keep your projects. The first command creates `hello-aiui` with a starter app and home page. If the scaffold suggests `npm start`, skip it. You’ll use the AIX CLI below.
 
 ```bash
 npm create @yodaos-pkg/aiui-agent@latest hello-aiui
@@ -35,9 +35,15 @@ In `app.json`, check that `pages` lists `pages/index/index` without a file exten
 
 <!-- aiui-tutorial-step -->
 
-Replace the contents of `pages/index/index.ink` with the following code. In this file, `<script setup>` defines the message, `<page>` displays it, and `<style>` centers it.
+Replace the contents of `pages/index/index.ink` with the following code. `<script def>` sets the page title, `<script setup>` defines the message, `<page>` displays it, and `<style>` centers it.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Hello, AIUI!"
+}
+</script>
+
 <script setup>
 export default {
   data: {
@@ -78,12 +84,13 @@ Install the AIX CLI and start the preview from `hello-aiui`. Keep the preview ru
 
 ```bash
 npm install -g @yodaos-pkg/aix-cli
+aix check .
 aix preview .
 ```
 
 <!-- /aiui-tutorial-step -->
 
-Look for `Hello, AIUI!` in the center of the page. If you see a different page, check the working directory and the `pages` entry in `app.json`. Press `Ctrl+C` in the terminal to stop the preview.
+The check should report `0 diagnostic(s)`. If you get `AIX050`, check that you copied the `<script def>` block with its title. Look for `Hello, AIUI!` in the center of the preview. If you see a different page, check the working directory and the `pages` entry in `app.json`. Press `Ctrl+C` in the terminal to stop the preview.
 
 ## Add an Interaction
 

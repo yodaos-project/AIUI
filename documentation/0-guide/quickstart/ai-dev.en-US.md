@@ -1,33 +1,32 @@
 # Developing with AI
 
-In Rokid AIUI agent development, using AI-assisted development has become the standard way to improve efficiency. By introducing the **AIUI Agent Development Skill**, you can enable your AI assistant to deeply understand AIUI framework conventions, component APIs, and best practices.
+Use `aiui-dev` to give your coding assistant the project structure, components, and APIs it needs to build AIUI pages. Try it by turning the home page from [Quick Start](./index.en-US.md) into a counter.
 
 ## Install the Skill
 
-You can use the [vercel-labs/skills](https://github.com/vercel-labs/skills) ecosystem to integrate AIUI development capabilities into your project with a single command:
+You need Git and a coding assistant that supports skills. Skills CLI 1.13.0 requires Node.js 22.20.0 or later. Check your version with `node -v`. In the folder containing `app.json`, run the following commands and select your assistant when prompted.
 
 ```bash
-# Install the AIUI-related Skill into the current project
-npx skills add https://github.com/jsar-project/AIUI/tree/main/skills/aiui-dev
+npx skills add https://github.com/yodaos-project/AIUI/tree/main/skills/aiui-dev --project
+npx skills list --project
 ```
+
+Check that `aiui-dev` appears in the project’s skill list. If it’s missing, check that you ran both commands in the same project directory. In [AIUI Studio](./quickstart.en-US.md), sign in with a Rokid account and enable the built-in skill in AIUI CODING.
 
 ## Features and Usage
 
-`aiui-dev` is a professional Skill for AIUI agent development. It provides a complete AIUI development context for coding agents, so the AI does not just generate generic frontend code, but can assist according to AIUI project structure, page conventions, component systems, and design constraints.
+Open your assistant in the project and specify the file, interaction, and expected result. Try this prompt.
+
+> Use `aiui-dev` to turn `pages/index/index.ink` into a counter starting at 0. Keep the page title. Add two buttons. Increase adds 1 and Decrease subtracts 1. Update the displayed count after each click.
+
+Review the changes and run `aix check .`, then `aix preview .` in the project root. Open the printed URL. Click **Increase** and **Decrease** to verify that the count goes from 0 to 1 and back to 0. If it stays at 0, compare the `bindtap` bindings and `setData()` calls with the [interactive counter](../../4-tutorials/interface/build-interactive-counter.en-US.md). Stop the preview with `Ctrl+C`.
 
 ### Core Capabilities
-- **Understand AIUI project structure**: Recognizes core directories and configuration files such as `AGENTS.md`, `app.json`, `app.js`, `pages/`, `widgets/`, `workers/`, and `assets/`, helping you scaffold or organize AIUI projects.
-- **Generate standards-compliant page code**: Understands the recommended `.ink` single-file component structure in AIUI, including `<script def>`, `<script setup>`, `<page>`, and `<style>`, making it suitable for directly generating page prototypes and business pages.
-- **Handle page configuration and data modeling**: Can help you design page input structures and UI component contracts based on fields such as `page.json`, `description`, `schema`, and `data` in page definitions.
-- **Write AIUI templates and styles**: Familiar with WXML data binding, conditional rendering, built-in components, and WXSS/Flexbox layout rules, allowing it to generate AIUI page structures and style code more accurately.
-- **Use built-in AIUI components and APIs**: Covers common component capabilities as well as Web APIs and `wx.*` compatible APIs for scenarios such as network requests, voice, camera, Canvas, storage, and routing.
-- **Follow AIUI design guidelines**: Understands AIUI constraints around sizing, card-based layout, primary colors, border radius, borders, and visual limitations for wearable scenarios, helping you generate interfaces that better fit the device experience.
-- **Assist with debugging and migration**: Can provide advice that is closer to the actual runtime when troubleshooting AIUI pages, completing API calls, or migrating WeChat Mini Program-style code to AIUI.
+
+- Find a Page, Widget, or Agent Worker using the paths in `app.json`.
+- Write page configuration, data bindings, event handlers, and layout in an `.ink` file.
+- Look up components, Web APIs, compatible `wx.*` APIs, and design guidelines for monochrome and full-color glasses.
 
 ### Install into a Coding Agent
-You can install this Skill into the coding agent you are using through the `skills` command. `skills` supports project-level or global installation, and also supports installing into different agents.
 
-- Use the `npx skills add ...` command above to install `aiui-dev` into the current project.
-- If you want to learn about supported agents, installation methods, parameter options, and more usage details for `skills`, refer to [skills - npm](https://www.npmjs.com/package/skills).
-
-After installation, the AI assistant can help you with page generation, API integration, style authoring, troubleshooting, and design alignment based on AIUI-specific context.
+The `--project` flag installs the skill in the current project. See the [Skills CLI](https://github.com/vercel-labs/skills) for other installation options and supported assistants. For device debugging, package optimization, or cloud integration, [choose a skill by task](../../7-tools/skills.en-US.md).

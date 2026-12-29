@@ -19,6 +19,20 @@ The first command installs the CLI. The second confirms that `aix` runs. To see 
 
 These commands work with a project directory or `.aix` file on your computer. They do not need a connected device.
 
+### `aix check <INPUT_DIR>`
+
+Check a source directory before packaging. Run these commands from the parent directory of `my-agent`. Use `.` instead of `./my-agent` if you are already in the folder containing `app.json`.
+
+```bash
+aix check ./my-agent
+aix check ./my-agent --format json
+```
+
+By default, the CLI reports checks and diagnostics as text. With `--format json`, a clean project returns `{"diagnostics":[]}`. Errors cause a nonzero exit status. Use the file path and code to locate the problem.
+
+- `AIX016` can indicate a missing page. If you use `.ink` files and see errors about missing `.json` and `.wxml` files, check that the [registered path](../1-framework/open-agent-format/app-json.en-US.md) matches the `.ink` file without its extension.
+- For `AIX050` on a `.ink` page, provide a nonempty `description` or `navigationBarTitleText` in [`<script def>`](../1-framework/open-agent-format/page-definition.en-US.md).
+
 ### `aix pack <INPUT_DIR>`
 
 Package a project directory as an `.aix` file. `<INPUT_DIR>` is the directory path. For example, run the following from the parent directory of `my-agent`:
@@ -147,7 +161,7 @@ These commands preview a project on your computer without a connected device. Br
 
 ### `aix preview <INPUT>`
 
-Preview a source directory or `.aix` package. By default, the CLI starts a local server and prints its address. Open that address in a browser, or add `--launch` to open your default browser automatically.
+Preview a source directory or `.aix` package. Run one command at a time. By default, the CLI starts a local server and prints its URL. Open it in a browser or use `--launch` to open the default browser automatically. Wait for **Preview ready** and check the page. Press `Ctrl+C` to stop the server before starting another preview.
 
 ```bash
 aix preview bundle.aix

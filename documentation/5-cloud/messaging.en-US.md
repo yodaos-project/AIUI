@@ -12,6 +12,8 @@ The message cache endpoint lets a server store one message for the current accou
 
 ### Use the npm package
 
+From your server project, [install SDK 1.2.0 from source](./overview.en-US.md#install-the-npm-package). Version 1.0.0 lacks `saveTemporaryMessage()`. Set `AIUI_ENDPOINT` to the service origin for your environment and `ACCOUNT_ACCESS_TOKEN` to the account credential.
+
 ```js
 import { CloudIntegration } from '@yodaos-pkg/cloud-integration'
 
@@ -64,15 +66,9 @@ Use `const messages = cloud.connectMessages({ accountId, agentId })` to create a
 
 Set three server-side environment variables. Use `AIUI_AGENT_ID` for the agent ID, `AIUI_REALTIME_SK` for the corresponding developer secret key (SK), and `ROKID_ACCOUNT_ID` for the target Rokid account ID. Before publication, the agent can send only to its developer. A published agent can also send to linked users.
 
-Use Node.js 20 or later with `@yodaos-pkg/cloud-integration` 1.2.0 or later. The SDK uses built-in `fetch` and the Node.js `ws` client. The standard browser WebSocket API cannot set custom handshake headers. Connect from your server and keep the SK out of web pages, agents, client bundles, and logs.
+In your Node.js 20 or later server project, [install SDK 1.2.0 from source](./overview.en-US.md#install-the-npm-package). Version 1.0.0 lacks `connectMessages()`. The SDK uses the Node.js `ws` client because browser WebSockets cannot set custom handshake headers. Keep the SK out of web pages, agents, client bundles, and logs.
 
-```bash
-npm install @yodaos-pkg/cloud-integration@^1.2.0
-```
-
-To use a local checkout instead, run `npm pack ./packages/cloud-integration` from the AIUI repository root. In your server project, run `npm install` with the path to the generated `.tgz` file.
-
-Save the following as `messages.mjs`. Use a dedicated test account and agent to avoid replacing an active connection or consuming unrelated messages.
+Save the code below as `messages.mjs` in that same directory. Use a dedicated test account and agent to avoid replacing an active connection or consuming unrelated messages.
 
 ```js
 import { randomUUID } from 'node:crypto'

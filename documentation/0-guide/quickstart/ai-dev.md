@@ -1,33 +1,32 @@
 # 使用 AI 开发
 
-在 Rokid AIUI 智能体开发中，利用 AI 辅助开发已经成为提升效率的标准方式。通过引入 **AIUI Agent 开发 Skill**，你可以让 AI 助手深度理解 AIUI 框架规范、组件 API 及最佳实践。
+用 `aiui-dev` 让编码助手按 AIUI 的项目结构、组件和 API 编写页面。下面沿用[快速开始](./index.md)的本地项目，在计数器上练习描述需求和验证改动。
 
 ## 安装 Skill
 
-你可以利用 [vercel-labs/skills](https://github.com/vercel-labs/skills) 生态，通过一行命令将 AIUI 的开发能力集成到你的项目中：
+准备支持 Skills 的编码助手和 Git。在包含 `app.json` 的项目目录运行以下命令，按提示选择编码助手。Skills CLI 1.13.0 需要 Node.js 22.20.0 或更高版本，可先用 `node -v` 检查。
 
 ```bash
-# 将 AIUI 相关 Skill 安装到当前项目
-npx skills add https://github.com/jsar-project/AIUI/tree/main/skills/aiui-dev
+npx skills add https://github.com/yodaos-project/AIUI/tree/main/skills/aiui-dev --project
+npx skills list --project
 ```
+
+确认项目技能列表中有 `aiui-dev`。如果没找到，检查两条命令是否在同一个项目目录下运行。使用 [AIUI Studio](./quickstart.md) 时，可以登录 Rokid 账号，在 AIUI CODING 中下载并启用内置技能。
 
 ## 功能介绍与使用
 
-`aiui-dev` 是一套面向 AIUI 智能体开发的专业 Skill。它为 Coding Agent 提供了完整的 AIUI 开发上下文，让 AI 不只是生成通用前端代码，而是能够按照 AIUI 的项目结构、页面规范、组件体系和设计约束来协助开发。
+在项目中打开编码助手，写明目标文件、交互行为和预期结果。例如，发送以下提示。
+
+> 使用 `aiui-dev`，把 `pages/index/index.ink` 改成从 0 开始的计数器。保留页面标题，加上「增加」和「减少」两个按钮。点击「增加」加 1，点击「减少」减 1，每次点击后立即显示新数值。
+
+检查修改后，在项目根目录运行 `aix check .` 和 `aix preview .`。打开终端打印的地址，依次点击「增加」「减少」，确认计数从 0 变成 1 再回到 0。如果数值不变，对照[交互计数器示例](../../4-tutorials/interface/build-interactive-counter.md)检查 `bindtap` 和 `setData()`。按 `Ctrl+C` 停止预览。
 
 ### 核心功能
-- **理解 AIUI 项目结构**：识别 `AGENTS.md`、`app.json`、`app.js`、`pages/`、`widgets/`、`workers/` 和 `assets/` 等核心目录与配置，帮助你搭建或整理 AIUI 工程。
-- **生成符合规范的页面代码**：理解 AIUI 推荐的 `.ink` 单文件组件结构，包括 `<script def>`、`<script setup>`、`<page>` 和 `<style>`，适合直接产出页面原型和业务页面。
-- **掌握页面配置与数据描述**：能基于 `page.json` 或页面定义中的 `description`、`schema`、`data` 等字段，帮助你设计页面输入数据结构和 UI 组件契约。
-- **编写 AIUI 模板与样式**：熟悉 WXML 数据绑定、条件渲染、内置组件，以及 WXSS/Flexbox 布局规则，能更准确地生成 AIUI 页面结构与样式代码。
-- **使用 AIUI 内置组件与 API**：覆盖常见组件能力，以及 Web API 和 `wx.*` 兼容 API，例如网络请求、语音、相机、Canvas、存储、路由等场景。
-- **遵循 AIUI 设计规范**：理解 AIUI 在尺寸、卡片式布局、主色、圆角、边框和可穿戴场景视觉限制上的约束，帮助你生成更贴合设备体验的界面。
-- **辅助调试与迁移**：在排查 AIUI 页面问题、补全接口调用、或将微信小程序风格代码迁移到 AIUI 时，能提供更贴近实际运行环境的建议。
+
+- 根据 `app.json` 注册的路径，定位 Page、Widget 或 Agent Worker。
+- 在 `.ink` 文件中编写页面配置、数据绑定、事件处理和布局。
+- 查阅组件、Web API、`wx.*` 兼容 API 以及单色和全彩眼镜的设计规范。
 
 ### 安装到 Coding Agent
-你可以通过 `skills` 命令将这个 Skill 安装到你正在使用的 Coding Agent 中。`skills` 支持项目级或全局安装，也支持安装到不同的 Agent。
 
-- 使用上面的 `npx skills add ...` 命令即可将 `aiui-dev` 安装到当前项目。
-- 如果你希望了解 `skills` 的适用 Agent、安装方式、参数选项和更多用法，请参考 [skills - npm](https://www.npmjs.com/package/skills)。
-
-安装后，AI 助手就能基于 AIUI 的专有上下文来协助你完成页面生成、接口调用、样式编写、问题排查和设计对齐等开发工作。
+上面的 `--project` 将技能安装到当前项目。其他安装范围和支持的编码助手见 [Skills CLI](https://github.com/vercel-labs/skills)。需要排查真机问题、优化包体或接入云服务时，可以[按任务选择其他技能](../../7-tools/skills.md)。

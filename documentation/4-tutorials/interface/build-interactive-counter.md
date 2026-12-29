@@ -1,6 +1,6 @@
 # 构建一个交互式计数器
 
-沿用[创建第一个 AIUI 智能体](../getting-started/create-first-agent.md)中的项目。替换 `pages/index/index.ink` 中的三个区块，把欢迎页面改成交互计数器。
+可以沿用[快速开始](../../0-guide/quickstart/index.md)的 `my-agent`，也可以使用[创建第一个 AIUI 智能体](../getting-started/create-first-agent.md)中的 `hello-aiui`。按 `Ctrl+C` 停止预览。打开 `pages/index/index.ink`，保留 `<script def>`，按以下步骤替换其余三个区块。
 
 ## 添加页面状态
 
@@ -79,12 +79,13 @@ export default {
 
 <!-- /aiui-tutorial-step -->
 
-在项目目录启动预览，然后打开终端打印的地址。
+保存文件，在包含 `app.json` 的目录检查项目并启动预览，打开终端打印的地址。
 
 ```bash
+aix check .
 aix preview .
 ```
 
-计数从 `0` 开始。点击**增加**后应显示 `1`，再点击**减少**应回到 `0`。预览结束后，在终端按 `Ctrl+C` 停止服务。要了解显示值如何更新，参阅[数据绑定](/AIUI/framework/wxml/data-binding)。
+计数从 `0` 开始。点击**增加**后应显示 `1`，再点击**减少**应回到 `0`。如果点击没有反应，核对按钮的 `bindtap` 值和 `<script setup>` 中的方法名是否一致。按 `Ctrl+C` 停止预览。要了解显示值如何更新，参阅[数据绑定](../../1-framework/wxml/data-binding.md)。
 
-接下来可以[使用 AIUI Studio 在眼镜上调试](../../0-guide/debug/real_device_debug.md)，或[用 AIX CLI 打包智能体](../delivery/package-an-aix.md)。
+接下来可以[使用 AIUI Studio 在眼镜上调试](../../0-guide/debug/real_device_debug.md)，或[用 AIX CLI 打包智能体](../delivery/package-an-aix.md)。如果使用的是 `my-agent`，把打包命令中的 `hello-aiui` 换成 `my-agent`。

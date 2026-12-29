@@ -12,6 +12,8 @@
 
 ### 使用 npm 包
 
+在服务端项目中[从源码安装 SDK 1.2.0](./overview.md#安装-npm-包)。1.0.0 不提供 `saveTemporaryMessage()`。将 `AIUI_ENDPOINT` 设为部署环境的服务地址，`ACCOUNT_ACCESS_TOKEN` 设为账号凭据。
+
 ```js
 import { CloudIntegration } from '@yodaos-pkg/cloud-integration'
 
@@ -64,15 +66,9 @@ curl --location 'https://<aiui-host>/metis/openApi/v1/cacheAIUIMessage' \
 
 准备智能体 ID、该智能体对应的开发者密钥（SK）和目标 Rokid 账号 ID，分别设为服务端环境变量 `AIUI_AGENT_ID`、`AIUI_REALTIME_SK` 和 `ROKID_ACCOUNT_ID`。智能体上架前只能发送给开发者本人，上架后还可发送给已绑定的用户。
 
-使用 Node.js 20 或更高版本和 `@yodaos-pkg/cloud-integration` 1.2.0 或更高版本。SDK 使用内置 `fetch` 和 Node.js 的 `ws` 客户端。浏览器标准 WebSocket 不能自定义握手请求头。请在服务端建立连接，切勿把 SK 放进网页、智能体、客户端包或日志。
+在使用 Node.js 20 或更高版本的服务端项目中[从源码安装 SDK 1.2.0](./overview.md#安装-npm-包)。1.0.0 不提供 `connectMessages()`。浏览器标准 WebSocket 无法自定义握手请求头，因此 SDK 使用 Node.js 的 `ws` 客户端。切勿把 SK 放进网页、智能体、客户端包或日志。
 
-```bash
-npm install @yodaos-pkg/cloud-integration@^1.2.0
-```
-
-也可以从本地源码安装。在 AIUI 仓库根目录运行 `npm pack ./packages/cloud-integration`，然后在服务端项目中运行 `npm install`，参数为生成的 `.tgz` 文件路径。
-
-将以下代码保存为 `messages.mjs`。使用专门的测试账号和智能体，避免挤掉已有连接或消费其他业务的未读消息。
+在同一目录下将以下代码保存为 `messages.mjs`。使用专门的测试账号和智能体，避免挤掉已有连接或消费其他业务的未读消息。
 
 ```js
 import { randomUUID } from 'node:crypto'

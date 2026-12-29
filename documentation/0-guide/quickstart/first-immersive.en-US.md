@@ -1,126 +1,67 @@
 # Immersive AIUI
 
-If you want AIUI to carry a more complete interaction flow instead of just placing UI inside chat messages, the best place to start is with immersive AIUI. Its core characteristic is that the main interaction happens inside a standalone interface, where the AI and the user continuously collaborate around that interface.
+Build a standalone card table for Dou Dizhu. You can inspect your hand, request a hint, and play a pair on the same page. This example updates the status text using a fixed hand and hint. It requires no game server or model.
 
-Immersive AIUI describes how the agent opens and presents its own interface. Use [spatial mode (WebXR)](../../3-api/webxr.en-US.md) to place that page's models, text, and panels in space.
+Immersive AIUI describes how an agent opens a standalone interface. To anchor models, text, or panels in space, see [spatial mode (WebXR)](../../3-api/webxr.en-US.md).
 
 ## 1. First Understand How It Differs from Conversational AIUI
 
-The biggest difference between immersive AIUI and conversational AIUI is not that one has a "larger page" or a "more complex interface," but that they differ in how they are invoked and how their context model works.
+The [weather card](./first-chat.en-US.md) shows a result within a conversation. A card table works well on a standalone page because the hand and controls stay visible across turns.
 
 ### Difference 1: It Is Not a Page Tool, but the Entire Agent Is Invoked Directly
 
-Conversational AIUI usually declares a page as a callable tool through `description` and `schema.data` in the page's `script def`. The model decides when to call that card or piece of UI based on the current context.
-
-Immersive AIUI is different. It does not need to define a page as an independent tool. Instead, it invokes the entire agent directly through the agent's own description. Once invoked, the runtime enters the first page configured in `app.json`, and that page becomes the starting point of the immersive interaction.
-
-A minimal entry relationship can be understood like this:
-
-```md
-# AGENTS.md
-
-## Description
-一个适合在斗地主场景中被直接调起的智能体，提供完整的牌桌界面、状态反馈和持续交互能力。
-```
-
-```json
-{
-  "pages": [
-    "pages/landlord/index"
-  ],
-  "window": {
-    "navigationBarTitleText": "斗地主"
-  }
-}
-```
-
-In other words, in immersive AIUI, what actually gets invoked is the entire agent rather than a single page tool. The page is simply the entry point that carries the experience after the agent starts.
+When the agent opens, `entryPagePath` in `app.json` selects the default page. If omitted, the first entry in `pages` is the default. Describe the agent’s purpose in [AGENTS.md](../../1-framework/open-agent-format/agents.en-US.md) and configure its entry page in [app.json](../../1-framework/open-agent-format/app-json.en-US.md).
 
 ### Difference 2: It Has an Independent Context, and Voice Interaction Must Be Implemented by the Developer
 
-Conversational AIUI usually takes place inside an existing chat context, where many conversation capabilities already come for free.
-
-Immersive AIUI, by contrast, runs as an independent context. If developers still need capabilities such as ASR, LLM, and TTS, they must connect the entire voice interaction pipeline themselves through APIs like `SSE`, `WebSocket`, and `fetch`, including:
-
-- Capturing user input
-- Sending the input to the model or backend service
-- Receiving streaming results
-- Updating UI state
-- Driving speech playback or follow-up actions
-
-This increases implementation cost, but its biggest advantage is also its high degree of customization. You can organize voice, interface, state, and interaction entirely according to your own product rhythm, without being constrained by the chat container itself.
-
-Common target forms for immersive AIUI include:
-
-- A Landlord game interface
-- A task panel
-- A game or training interface
-- A tool interface with a long operation flow
-
-In these scenarios, what users focus on is no longer "what the AI said," but "what is currently happening on the interface."
+This example uses buttons. To let players ask for a hint aloud and hear a suggestion, add [speech recognition, a language model, and speech synthesis](../basic/ai/index.en-US.md) to the page.
 
 ## 2. Create a Basic Project
 
-You can also start by creating an AIUI project with the scaffolding tool:
+You need Node.js 20 or later, npm, and an internet connection. Local preview requires no glasses or Rokid account. Use a new project to keep your weather card intact. Run these commands from the directory where you keep your projects. Skip the last line if you already have the AIX CLI.
 
 ```bash
-npm create @yodaos-pkg/aiui-agent my-aiui-immersive-agent
+npm create @yodaos-pkg/aiui-agent@latest my-aiui-immersive-agent
+cd my-aiui-immersive-agent
+npm install -g @yodaos-pkg/aix-cli
 ```
 
-After initialization, you can still use a single-file `.ink` component to organize your first immersive page:
-
-```text
-├── app.js
-├── app.json
-├── AGENTS.md
-├── pages
-│   └── landlord
-│       └── index.ink
-```
+Check that the first entry in the scaffold’s `app.json` under `pages` is `pages/index/index`. Keep this entry for the table.
 
 ## 3. Build a Minimal Interface with `.ink`
 
-Using the Landlord game as an example, first create a basic interface that includes a desk area, a hand area, and an action area. Here, the `.ink` page is only responsible for carrying the immersive interface itself and no longer declares itself as an independent page tool:
+Replace the entire contents of `pages/index/index.ink` with the code below. Both sevens have the same rank, so the list uses each card’s `id` as its `ink:key`.
 
 ```html
 <script def>
 {
-  "navigationBarTitleText": "斗地主"
+  "navigationBarTitleText": "Dou Dizhu"
 }
 </script>
 
 <script setup>
 export default {
   data: {
-    roomId: '',
-    playerName: '你',
-    statusText: '等待用户操作',
-    selectedCards: ['7', '7'],
+    statusText: 'Your turn',
     handCards: ['3', '4', '5', '7', '7', '9', '10', 'J', 'Q']
-  },
-
-  onLoad(query) {
-    this.setData({
-      roomId: query.roomId || 'room-demo',
-      playerName: query.playerName || '你'
-    });
+      .map((rank, id) => ({ id, rank }))
   },
 
   playCards() {
     this.setData({
-      statusText: '已提交当前出牌：一对 7'
+      statusText: 'Played a pair of 7s'
     });
   },
 
   passTurn() {
     this.setData({
-      statusText: '本轮选择不要'
+      statusText: 'Passed'
     });
   },
 
   askAgentTip() {
     this.setData({
-      statusText: 'AI 正在分析当前牌面，建议先出一对 7'
+      statusText: 'Try a pair of 7s'
     });
   }
 };
@@ -129,8 +70,8 @@ export default {
 <page>
   <view class="table">
     <view class="desk-area">
-      <text class="section-title">牌桌区域</text>
-      <text class="desk-cards">上家出牌：6 6</text>
+      <text class="section-title">Table</text>
+      <text class="desk-cards">Last play: 6 6</text>
     </view>
 
     <view class="status-area">
@@ -138,22 +79,22 @@ export default {
     </view>
 
     <view class="hand-area">
-      <text class="section-title">{{ playerName }}的手牌</text>
+      <text class="section-title">Your hand</text>
       <view class="cards">
         <text
           class="card"
           ink:for="{{ handCards }}"
-          ink:key="*this"
+          ink:key="id"
         >
-          {{ item }}
+          {{ item.rank }}
         </text>
       </view>
     </view>
 
     <view class="action-area">
-      <button bindtap="playCards">出牌</button>
-      <button bindtap="passTurn">不要</button>
-      <button bindtap="askAgentTip">提示</button>
+      <button bindtap="playCards">Play</button>
+      <button bindtap="passTurn">Pass</button>
+      <button bindtap="askAgentTip">Hint</button>
     </view>
   </view>
 </page>
@@ -162,15 +103,15 @@ export default {
 .table {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 20px;
+  gap: 8px;
+  padding: 12px;
 }
 
 .desk-area,
 .status-area,
 .hand-area,
 .action-area {
-  padding: 16px;
+  padding: 8px;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.05);
 }
@@ -183,15 +124,16 @@ export default {
 .desk-cards,
 .status-text {
   display: block;
-  margin-top: 8px;
+  margin-top: 4px;
   font-size: 14px;
 }
 
 .cards {
   display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 8px;
 }
 
 .card {
@@ -200,38 +142,35 @@ export default {
   text-align: center;
   line-height: 48px;
   border-radius: 8px;
-  background: #ffffff;
-  color: #111827;
+  border: 1px solid currentColor;
 }
 
 .action-area {
   display: flex;
+  flex-direction: row;
   gap: 12px;
+  justify-content: center;
+}
+
+button {
+  width: 112px;
 }
 </style>
 ```
 
-This `.ink` file places the core skeleton of the entire immersive interface in one place. For beginners, this makes it easier to build the right intuition: the focus of immersive AIUI is not a single message, but organizing interaction around a persistent interface. The page here is only the entry of the interface and is not responsible for declaring itself as a page-level tool.
-
 ## 4. How Does This Interface Work?
 
-In this example:
+Run these commands from the project directory containing `app.json`.
 
-- `statusText` expresses the current interface state
-- `handCards` renders the hand area
-- `playCards`, `passTurn`, and `askAgentTip` simulate actions and AI collaboration
+```bash
+aix check .
+aix preview .
+```
 
-That means user actions, AI suggestions, and state changes on the interface all continue to happen around this single page.
+Open the URL printed in the terminal and use **Blank** for the full-screen preview. Look for nine cards and three buttons. Click **Hint**, **Play**, and **Pass** in order. The `statusText` value should change to “Try a pair of 7s”, “Played a pair of 7s”, and “Passed”.
+
+If the table appears but a button does nothing, check that its `bindtap` value matches the method name in `<script setup>`. Stop the preview with `Ctrl+C`, save your changes, and run `aix preview .` again.
 
 ## 5. Which Scenarios Should You Start With?
 
-If this is your first immersive AIUI project, it is recommended to start with these scenarios:
-
-- Landlord or other turn-based mini-games
-- Task execution panels
-- Device control panels
-- Tool interfaces with longer workflows
-- Interactive interfaces that need continuous state feedback
-
-What these scenarios have in common is that they involve more interaction steps, more continuous state, and an interface that is itself the core of the experience.
-
+Task dashboards, device controls, and multi-step workflows also suit a standalone page. Next, try [navigating between pages](../../4-tutorials/interface/navigate-between-pages.en-US.md) or [test the layout and controls on glasses](../debug/cli_device_debug.en-US.md).
