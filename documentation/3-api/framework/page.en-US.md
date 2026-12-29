@@ -1,4 +1,5 @@
 # Page
+<!-- aiui-stability: module=2 -->
 
 `Page` is used to register a page in an agent. The logic for each page is exported as a configuration object through `export default`.
 
@@ -136,6 +137,7 @@ Queries all matching entities in the current page entity tree.
 - Throws immediately for an invalid selector
 
 ### World Awareness
+<!-- aiui-stability: module=2 -->
 
 `World Awareness` is the page-scoped environment-awareness capability set. It allows the current page to receive spatial orientation, stability changes, and head-gesture signals directly.
 
@@ -272,6 +274,7 @@ Runs when the host sends a message to the current page. `event.data` can contain
 Runs when network status changes. `event.online` is a boolean and `event.status` is `'online'` or `'offline'`; `event.networkType` reports the network type, `event.validated` reports internet validation, and `event.transport` is `'direct'` or `'proxy'`. Online status does not guarantee request success. See [Events](/AIUI/framework/open-agent-format-page-events) and [navigator.connection](/AIUI/api/weixin-compatible-apis-navigator) for recovery.
 
 ### System Status Bar
+<!-- aiui-stability: module=2 -->
 
 #### `this.setPreferredStatusBarVisibility(visibility)`
 

@@ -1,4 +1,5 @@
 # Console
+<!-- aiui-stability: module=2 -->
 
 AIUI provides a set of console logging APIs that follow Web standards. Developers can output information during debugging through the global `console` object.
 

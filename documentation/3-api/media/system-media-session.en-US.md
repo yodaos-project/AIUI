@@ -1,4 +1,5 @@
 # System playback info (MediaSessionAccess)
+<!-- aiui-stability: module=1.2 -->
 
 Use `MediaSessionAccess` to display the title, artist, album, and playback state for the current Bluetooth audio on a page. Access is scoped to the current Agent session.
 

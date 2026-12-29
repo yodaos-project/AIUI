@@ -1,4 +1,5 @@
 # Absolute Orientation Sensor
+<!-- aiui-stability: module=2 -->
 
 The absolute orientation sensor is used to obtain the device's current spatial heading and pose. It is suitable for scenarios such as head direction awareness, pose-driven interaction, and spatial UI alignment.
 

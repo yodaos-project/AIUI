@@ -54,6 +54,7 @@ wx.navigateTo({
 ## API Reference
 
 ### `window`
+<!-- aiui-stability: module=2 -->
 
 #### `window.open(url, target?)`
 
@@ -67,6 +68,7 @@ Opens a declared Widget. The equivalent global function `open(url, target?)` is 
 Returns `undefined`. A `TypeError` is thrown synchronously when `url` is not a string or is empty after trimming.
 
 ### `wx`
+<!-- aiui-stability: module=2 -->
 
 #### `wx.navigateTo(options)`
 

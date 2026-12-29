@@ -1,4 +1,5 @@
 # Cancellation and timeouts
+<!-- aiui-stability: module=2 -->
 
 Pass an `AbortSignal` to [fetch](/AIUI/api/network-https) and other APIs that accept cancellation. Use an `AbortController` for user cancellation and `AbortSignal.timeout()` to limit the wait.
 

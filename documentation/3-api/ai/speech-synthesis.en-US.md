@@ -1,4 +1,5 @@
 # Speech Synthesis
+<!-- aiui-stability: module=2 -->
 
 Speech synthesis converts text into spoken output. It is well suited for welcome messages, spoken replies, navigation prompts, status reminders, and similar scenarios. AIUI provides two independent methods: `speechSynthesis.speak()` generates and plays speech directly, with all `speak()` requests sharing a runtime-managed speech player; `speechSynthesis.synthesize()` only creates a generation task and does not play it automatically, leaving playback timing and state to a caller-created `SpeechAudioPlayer`.
 
@@ -227,6 +228,7 @@ Creates an independent streaming speech-generation task without starting playbac
 The task dispatches `chunk`, `end`, `error`, and `abort` events and exposes the matching `onchunk`, `onend`, `onerror`, and `onabort` properties. A `chunk` event contains `audio: Uint8Array` and `cues: readonly SpeechSynthesisCue[]`.
 
 ### `new SpeechAudioPlayer(task, options?)`
+<!-- aiui-stability: module=2 -->
 
 Creates an independent player that consumes the specified `SpeechSynthesisTask`. It is only used with tasks from `synthesize()` and neither represents nor controls the shared speech player inside `speak()`. `options.trackMode` can be `'hidden'` or `'showing'`.
 

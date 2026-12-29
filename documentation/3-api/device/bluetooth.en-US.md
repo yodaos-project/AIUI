@@ -1,4 +1,5 @@
 # Bluetooth
+<!-- aiui-stability: module=2 -->
 
 AIUI provides Bluetooth capabilities based on `navigator.bluetooth`, suitable for discovering nearby BLE devices, establishing connections, reading services and characteristics, and receiving notification updates.
 

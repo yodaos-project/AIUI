@@ -1,4 +1,5 @@
 # Widget
+<!-- aiui-stability: module=2 -->
 
 The Widget API manages a Widget's data, dimensions, and display state. The runtime creates a Widget instance from its `app.json` declaration and `.ink` entry. Use these capabilities through `this` in the entry script.
 

@@ -1,4 +1,5 @@
 # 视频播放
+<!-- aiui-stability: module=2 -->
 
 `wx.createVideoContext()` 用于从页面脚本控制已经渲染的 `<video>` 组件。组件负责展示媒体，`VideoContext` 负责播放、暂停、跳转和重新加载。
 

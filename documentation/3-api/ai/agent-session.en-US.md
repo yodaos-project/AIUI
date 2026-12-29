@@ -1,4 +1,5 @@
 # Agent Sessions
+<!-- aiui-stability: module=2 -->
 
 Use `getApp().getAgent()` to publish background data, send user messages, send cards, call remote tools, and read resources in the current Agent session. It does not create a model or a new conversation.
 
@@ -282,6 +283,7 @@ Read-only, runtime-generated identifier scoped to the connection and App.
 Unsupported operations reject with `NotSupportedError`; closed sessions reject with `InvalidStateError`. Other errors include `NotAllowedError`, `AbortError`, `TimeoutError`, `NetworkError`, `DataError`, and `QuotaExceededError`.
 
 ### `Environment`
+<!-- aiui-stability: module=2 -->
 
 #### `theme`
 

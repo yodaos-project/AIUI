@@ -1,4 +1,5 @@
 # App
+<!-- aiui-stability: module=2 -->
 
 `App` 用于注册一个智能体应用。
 

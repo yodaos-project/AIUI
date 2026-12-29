@@ -1,4 +1,5 @@
 # 编码 (Encoding)
+<!-- aiui-stability: module=2 -->
 
 AIUI 提供了一套遵循 Web 标准的文本编码与解码接口，主要用于在字符串和字节数据之间完成转换。最常见的场景包括：
 

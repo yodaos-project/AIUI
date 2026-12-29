@@ -1,4 +1,5 @@
 # Component
+<!-- aiui-stability: module=2 -->
 
 `Component` represents the runtime instance object exposed by an AIUI custom component.
 

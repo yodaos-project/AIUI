@@ -1,4 +1,5 @@
 # Entity
+<!-- aiui-stability: module=2 -->
 
 `Entity` 表示 AIUI 页面实体树中暴露出来的节点包装对象。
 

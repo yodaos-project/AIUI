@@ -54,6 +54,7 @@ wx.navigateTo({
 ## API Reference
 
 ### `window`
+<!-- aiui-stability: module=2 -->
 
 #### `window.open(url, target?)`
 
@@ -67,6 +68,7 @@ wx.navigateTo({
 返回 `undefined`。如果 `url` 不是字符串或去除首尾空格后为空，会同步抛出 `TypeError`。
 
 ### `wx`
+<!-- aiui-stability: module=2 -->
 
 #### `wx.navigateTo(options)`
 

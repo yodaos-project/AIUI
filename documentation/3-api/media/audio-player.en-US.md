@@ -1,4 +1,5 @@
 # Audio Playback
+<!-- aiui-stability: module=2 -->
 
 Audio playback is intended for background music, complete voice clips, local audio files, and audio data that arrives over time. AIUI provides regular file playback and streaming playback through `AudioPlayer`.
 

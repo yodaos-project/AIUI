@@ -1,4 +1,5 @@
 # OPFS
+<!-- aiui-stability: module=2 -->
 
 `navigator.storage` 提供当前 Agent 私有的 Origin Private File System（OPFS）。适合保存文件、二进制资源、离线缓存和体积超过简单键值数据的持久化内容。这棵文件树由同一 Agent 的 Page 和 Agent Worker 共享。
 

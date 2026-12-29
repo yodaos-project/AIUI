@@ -1,4 +1,5 @@
 # Media Library
+<!-- aiui-stability: module=2 -->
 
 `navigator.mediaLibrary` lists and reads images and audio from the system media library and saves new assets. Use it to browse existing media or save a captured image or recording.
 

@@ -1,4 +1,5 @@
 # 取消操作与设置超时
+<!-- aiui-stability: module=2 -->
 
 将 `AbortSignal` 传给 [fetch](/AIUI/api/network-https) 等支持取消的 API。用 `AbortController` 响应用户取消，用 `AbortSignal.timeout()` 限制等待时间。
 

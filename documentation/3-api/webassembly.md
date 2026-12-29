@@ -1,4 +1,5 @@
 # WebAssembly
+<!-- aiui-stability: module=2 -->
 
 使用全局 `WebAssembly` 对象加载计算模块、调用导出函数，并把 JavaScript 函数、内存、表和全局变量作为导入资源。原生与 Web 环境提供相同的受支持 API 子集。
 

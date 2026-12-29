@@ -2,7 +2,7 @@
 
 AIUI assigns stability levels to modules. When choosing an API, start with the module’s level to understand how likely the API’s signature or behavior is to change.
 
-Members inherit their module’s level by default. An explicit level overrides that default only for the member it describes. For example, a method’s level has no effect on the constructor, other members, or the module itself.
+Members inherit their module’s level by default. If a page covers several modules, check the level of each module separately. An explicit level overrides the default only for the member it describes. For example, a method’s level has no effect on the constructor, other members, or the module itself.
 
 If a module has no assigned level, only members with an explicit level are classified. **Do not assume an unclassified API is stable.**
 
@@ -23,6 +23,8 @@ Levels 1.0, 1.1, and 1.2 are all experimental. A label of 1 leaves the developme
 ## Stability overview
 
 **Platform support** tells you which devices or environments provide a feature. **Added in** identifies the first AIUI version to include it. Neither determines stability.
+
+The table lists members with individual ratings and the versions that introduced them.
 
 | Entry | Added in |
 | --- | --- |

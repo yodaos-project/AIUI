@@ -1,4 +1,5 @@
 # 蓝牙
+<!-- aiui-stability: module=2 -->
 
 AIUI 提供基于 `navigator.bluetooth` 的蓝牙能力，适合发现附近 BLE 设备、建立连接、读取服务和特征值，以及接收通知更新。
 

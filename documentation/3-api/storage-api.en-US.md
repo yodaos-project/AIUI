@@ -1,4 +1,5 @@
 # localStorage
+<!-- aiui-stability: module=2 -->
 
 AIUI provides a set of local storage APIs that follow the Web Storage API standard. The most commonly used one is `localStorage`, which you can use to persist data on the user's device.
 

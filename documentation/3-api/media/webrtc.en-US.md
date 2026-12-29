@@ -1,4 +1,5 @@
 # WebRTC
+<!-- aiui-stability: module=1 -->
 
 Use `RTCPeerConnection` to transmit live audio between two peers and `RTCDataChannel` to exchange text and binary messages. WebRTC in AIUI 0.22 supports audio tracks only. It cannot send or receive video tracks.
 

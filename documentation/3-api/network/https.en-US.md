@@ -1,4 +1,5 @@
 # HTTPS
+<!-- aiui-stability: module=2 -->
 
 In AIUI, `HTTPS` is used for request-oriented communication over HTTP / HTTPS. The most common pattern is "send one request, then wait for the server response", but that does not mean the response body must always be consumed all at once.
 
@@ -385,6 +386,7 @@ Consumes the request body and returns a Promise for `FormData`. It supports `mul
 Returns a `ReadableStream<string>` of UTF-8 text chunks; a request with no body yields an empty stream. The body must not already be locked or consumed, and cannot be used by another reader at the same time.
 
 ### `Blob`, `File`, and `FormData`
+<!-- aiui-stability: module=2 -->
 
 - `new Blob(parts, options?)` creates immutable binary data and supports `arrayBuffer()`, `bytes()`, `text()`, `stream()`, and `slice()`.
 - `new File(parts, name, options?)` adds `name` and `lastModified` to `Blob` data.
@@ -519,6 +521,7 @@ Creates a response representing a network error. These methods do not send netwo
 Returns a `ReadableStream<string>` of UTF-8 text chunks; a response with no body yields an empty stream. The body must not already be locked or consumed; read failures are reported by the stream.
 
 ### wx APIs
+<!-- aiui-stability: module=2 -->
 
 Calling `abort()` on a pending request invokes `fail` and `complete`; handle cancellation in the failure callback.
 

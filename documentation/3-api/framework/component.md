@@ -1,4 +1,5 @@
 # Component
+<!-- aiui-stability: module=2 -->
 
 `Component` 表示 AIUI 自定义组件在运行时暴露出来的实例对象。
 

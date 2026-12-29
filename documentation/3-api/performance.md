@@ -1,4 +1,5 @@
 # 性能测量
+<!-- aiui-stability: module=2 -->
 
 `performance` 用于测量代码运行时间和记录关键时间点。它适合定位“哪一步比较慢”，不用于获取当前日期或 Unix 时间戳。
 
@@ -92,6 +93,7 @@ observer.observe({ type: 'measure', buffered: true });
 返回 `Promise<MemoryMeasurement>`。结果包含总字节数 `bytes` 和分项信息 `breakdown`。
 
 ### `PerformanceObserver`
+<!-- aiui-stability: module=1.2 -->
 
 #### `new PerformanceObserver(callback)`
 

@@ -92,6 +92,7 @@ wx.exitMiniProgram({
 ## API Reference
 
 ### `wx`
+<!-- aiui-stability: module=2 -->
 
 #### `wx.canIUse(schema)`
 

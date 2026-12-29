@@ -1,4 +1,5 @@
 # Crypto
+<!-- aiui-stability: module=2 -->
 
 Use the global `crypto` object or `import crypto from 'crypto'` for secure random values, SHA digests, and HMAC. Encryption, decryption, RSA, ECDSA, and JWK key formats are currently unsupported.
 
@@ -63,6 +64,7 @@ Returns a securely generated v4 UUID string.
 Fills and returns the same integer TypedArray, including BigInt integer arrays. Floating-point arrays and ordinary arrays are unsupported. Requests above 65,536 bytes throw `QuotaExceededError`.
 
 ### `SubtleCrypto`
+<!-- aiui-stability: module=2 -->
 
 #### `subtle.digest(algorithm, data)`
 

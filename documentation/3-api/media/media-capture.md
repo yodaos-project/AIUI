@@ -1,4 +1,5 @@
 # 媒体采集
+<!-- aiui-stability: module=2 -->
 
 AIUI 可以调用摄像头和麦克风，让智能体拍照、扫码、读取眼前的文字，或录制音视频流。本文先从常见任务开始，再在 API Reference 中说明每个字段和方法。
 
@@ -796,6 +797,7 @@ Web `ImageCapture.takePhoto(settings)` 与 `wx` `CameraContext.takePhoto(options
 类型为 `boolean`，默认值为 `true`。设为 `true` 时，拍照前显示系统相机预览，适合需要用户确认取景的场景；设为 `false` 时直接完成拍摄，适合扫码或由智能体连续处理图像的流程。
 
 ### `ImageCapture`
+<!-- aiui-stability: module=2 -->
 
 #### `new ImageCapture(videoTrack)`
 
@@ -832,6 +834,7 @@ bitmap.close();
 `Canvas` 是 AIUI 提供的离屏画布，不需要创建 DOM 元素。`ImageBitmap` 本身不提供 `arrayBuffer()`；需要原始像素时，将它绘制到离屏画布，再通过 `getImageData()` 读取。示例中的 `buffer` 是独立的 `ArrayBuffer`，像素按 RGBA 顺序排列，每个通道占 1 字节，因此总字节数为 `width * height * 4`。它不是 JPEG 或 PNG 文件字节。
 
 ### `MediaRecorder`
+<!-- aiui-stability: module=1.2 -->
 
 #### `new MediaRecorder(stream, options?)`
 
@@ -914,6 +917,7 @@ const recorder = new MediaRecorder(stream, { mimeType });
 录制过程中发生错误时触发。错误会结束当前录制会话并使录制器回到 `'inactive'`；应用应停止不再使用的媒体轨道并向用户提供重试入口。
 
 ### `wx.media`
+<!-- aiui-stability: module=2 -->
 
 #### `wx.media.createCameraContext()`
 
@@ -924,6 +928,7 @@ const recorder = new MediaRecorder(stream, { mimeType });
 返回当前 AIUI 应用可用的 `RecorderManager`。wasm32 目标、`app.config.lifetime === 'cut'`、没有当前应用实例或当前运行环境不支持录音能力时返回 `undefined`；开始录音前应检查返回值并先注册所需回调。
 
 ### `CameraContext`
+<!-- aiui-stability: module=2 -->
 
 #### `CameraContext.takePhoto(options)`
 
@@ -936,6 +941,7 @@ const recorder = new MediaRecorder(stream, { mimeType });
 | `options` | `object` | 是 | 拍照设置。字段及默认值与 Web 写法一致，见[拍照设置](#拍照设置)。 |
 
 ### `RecorderManager`
+<!-- aiui-stability: module=1.2 -->
 
 #### `start(options)`
 

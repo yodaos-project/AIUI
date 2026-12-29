@@ -1,4 +1,5 @@
 # Entity
+<!-- aiui-stability: module=2 -->
 
 `Entity` represents the node wrapper object exposed from the AIUI page entity tree.
 

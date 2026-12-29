@@ -1,4 +1,5 @@
 # AgentWorker
+<!-- aiui-stability: module=2 -->
 
 `AgentWorker` 表示一个后台任务实例。入口脚本默认导出对象中的字段和方法会复制到该实例，并在调用 `onOpen(event)` 时作为 `this` 使用。
 

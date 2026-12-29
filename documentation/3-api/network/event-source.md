@@ -1,4 +1,5 @@
 # Event Source
+<!-- aiui-stability: module=1.2 -->
 
 在 AIUI 中，`EventSource` 适合“由服务端持续向前端单向推送增量内容”的通信模式。
 
@@ -109,6 +110,7 @@ source.onerror = () => {
 `EventSource.CONNECTING`（0）包含等待重连，`OPEN`（1）表示连接已打开，`CLOSED`（2）表示已关闭。消息的 `lastEventId` 是事件流最近收到的事件 ID。
 
 ### wx APIs
+<!-- aiui-stability: module=2 -->
 
 #### `wx.createEventSource(options)`
 

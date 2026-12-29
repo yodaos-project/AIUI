@@ -1,4 +1,5 @@
 # AgentWorker
+<!-- aiui-stability: module=2 -->
 
 `AgentWorker` is a background-task instance. Fields and methods from the entry module's default-exported object are copied onto this instance, which becomes `this` when `onOpen(event)` runs.
 

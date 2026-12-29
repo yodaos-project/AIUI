@@ -1,4 +1,5 @@
 # 系统播放信息（MediaSessionAccess）
+<!-- aiui-stability: module=1.2 -->
 
 用 `MediaSessionAccess` 在页面显示当前蓝牙音频的曲目标题、艺人、专辑和播放状态。访问权限仅在当前 Agent 会话内有效。
 

@@ -1,4 +1,5 @@
 # GPXDocument
+<!-- aiui-stability: module=2 -->
 
 `GPXDocument` 用于读取、创建和修改 GPX 路线数据。你可以在内存中添加起点、终点、途经点和轨迹点，再把结果导出为 GPX XML，交给地图组件显示或保存到文件。
 

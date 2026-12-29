@@ -1,4 +1,5 @@
 # Accelerometer
+<!-- aiui-stability: module=2 -->
 
 The accelerometer is used to read acceleration changes along the device's three axes. It is suitable for detecting movement, shaking, gait, and pose change trends.
 

@@ -1,4 +1,5 @@
 # WebSocket
+<!-- aiui-stability: module=2 -->
 
 `WebSocket` is suitable for scenarios where the client and server need bidirectional real-time communication. Compared with `HTTPS` and `SSE`, it is better for frequent message exchange, low-latency interaction, and continuous communication after a connection is established.
 
@@ -145,6 +146,7 @@ Creates a synthetic event. The optional `CloseEventInit` dictionary accepts `bub
 | `wasClean` | `boolean` | Read-only flag indicating whether the connection closed cleanly. Defaults to `false`. |
 
 ### wx APIs
+<!-- aiui-stability: module=2 -->
 
 #### `wx.connectSocket(options)` / `wx.createSocket(options)`
 

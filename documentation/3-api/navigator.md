@@ -1,4 +1,5 @@
 # Navigator
+<!-- aiui-stability: module=2 -->
 
 提供运行环境中的 `navigator` 相关能力，作为宿主标识、语言偏好、运行时版本与设备邻接能力的统一入口。
 
@@ -211,6 +212,7 @@ console.log('SN:', serialNumber);
 - **相关文档**：[BatteryManager](/AIUI/api/device-battery-manager)。
 
 ### `NetworkInformation`
+<!-- aiui-stability: module=2 -->
 
 #### `connection.validated`
 

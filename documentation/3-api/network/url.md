@@ -1,4 +1,5 @@
 # URL
+<!-- aiui-stability: module=2 -->
 
 AIUI 提供了一套遵循 Web 标准的 URL 解析和处理接口。你可以使用这些接口方便地解析、构造和修改 URL 及其查询参数。
 
@@ -110,6 +111,7 @@ if (URL.canParse('/items', 'https://example.com')) {
 - 支持 `for...of` 直接遍历键值对。
 
 ### 对象 URL
+<!-- aiui-stability: module=1.2 -->
 
 #### `URL.createObjectURL(object)`
 

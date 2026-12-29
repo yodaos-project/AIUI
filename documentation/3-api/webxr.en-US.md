@@ -1,4 +1,5 @@
 # Spatial mode (WebXR)
+<!-- aiui-stability: module=1 -->
 
 WebXR places a Page's models, text, and panels in space so users can see them from different angles as they turn their heads. Switching modes preserves page data, scroll position, and [model](/AIUI/components/model) playback.
 

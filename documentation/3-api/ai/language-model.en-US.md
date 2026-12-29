@@ -1,4 +1,5 @@
 # Large Language Model
+<!-- aiui-stability: module=2 -->
 
 Large language models are used for tasks such as question answering, summarization, extraction, rewriting, generation, and reasoning. In AIUI, they typically serve as the core understanding and generation capability of an agent.
 

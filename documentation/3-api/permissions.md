@@ -1,4 +1,5 @@
 # 权限状态
+<!-- aiui-stability: module=2 -->
 
 使用 `navigator.permissions.query()` 读取定位、摄像头和麦克风的当前权限状态，并监听后续变化。查询只读本地状态，不弹出授权界面，也不会开始采集。
 

@@ -1,4 +1,5 @@
 # 条码 (BarcodeDetector)
+<!-- aiui-stability: module=2 -->
 
 提供基于 Web 标准的条码识别相关接口。条码检测 API（Barcode Detection API）能够在图像中检测线性和二维条形码。
 
