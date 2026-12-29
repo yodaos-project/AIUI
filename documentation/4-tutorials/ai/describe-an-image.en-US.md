@@ -9,6 +9,12 @@ Ask the model to describe a bundled image in one sentence. Use a model that acce
 Save the complete example as `pages/index/index.ink` in your project. The PNG import gives you a `Blob`. Encode it as a data URL and add it to the same `user` message’s `content` array as the text question.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Image Description"
+}
+</script>
+
 <script setup>
 import photo, { mimeType } from '../../assets/photo.png';
 
@@ -74,4 +80,4 @@ export default {
 
 Tap “Describe image” and check whether the response mentions the main object in your image. Replace the file with an image of a different object, reload, and check whether the description changes.
 
-See [LanguageModel](/AIUI/api/ai-language-model) for session methods.
+See [LanguageModel](../../3-api/ai/language-model.en-US.md) for session methods.

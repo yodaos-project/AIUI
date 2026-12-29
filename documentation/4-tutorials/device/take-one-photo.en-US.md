@@ -23,6 +23,12 @@ Add `CAMERA` to the `permissions` array in `app.json` and keep the project’s e
 Save the example as the project home page at `pages/index/index.ink`. Get a video track from `getUserMedia()` and use `ImageCapture.takePhoto()` to get the encoded photo as a `Blob`. Stop all tracks when you finish using the stream.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Take a Photo"
+}
+</script>
+
 <script setup>
 export default {
   data: { capturing: false, status: '' },

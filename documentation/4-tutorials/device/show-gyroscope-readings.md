@@ -9,6 +9,12 @@
 将示例保存为项目首页 `pages/index/index.ink`。在 `reading` 事件中检查 `hasReading`，再读取 `x`、`y`、`z`。页面显示时开始采样，隐藏或卸载时停止。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "陀螺仪"
+}
+</script>
+
 <script setup>
 export default {
   data: { status: '', axes: '' },
@@ -72,4 +78,4 @@ export default {
 
 在设备上打开页面，先保持静止，再缓慢转动设备。转动时至少一个轴的读数应变化，停稳后应接近零。
 
-读数和采样方法参见[陀螺仪](/AIUI/api/device-gyroscope)。
+读数和采样方法参见[陀螺仪](../../3-api/device/gyroscope.md)。

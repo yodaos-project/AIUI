@@ -9,6 +9,12 @@ Read the current battery level when the user taps a button and display it as a p
 In an existing AIUI project, save the example as the home page at `pages/index/index.ink`. The call to `navigator.getBattery()` returns a battery manager. Its `level` is between `0` and `1`. Multiply it by `100` to get a percentage. The page shows a message if battery information is unavailable.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Battery Level"
+}
+</script>
+
 <script setup>
 export default {
   data: { result: 'Battery level unread' },

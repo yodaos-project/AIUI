@@ -21,7 +21,7 @@ WXSS supports generated `::before` and `::after` boxes on single-line `<text>` e
 
 ## Trigger animations from text changes
 
-Use `event-trigger` and `animation-trigger` to replay generated-box animations when text or attribute-generated content changes. Replays animate only `transform` and `opacity`; see [Animations and transforms](/AIUI/framework/wxss-animation) for examples and lifecycle.
+Use `event-trigger` and `animation-trigger` to replay generated-box animations when text or attribute-generated content changes. Replays animate only `transform` and `opacity`; see [Animations and transforms](./animation.en-US.md) for examples and lifecycle.
 
 ## Current limits
 

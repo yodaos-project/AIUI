@@ -182,12 +182,12 @@ AIUI 当前提供两种常见入口：
 - 需要服务端主动长期单向推送，而不是由一次请求触发返回时
 - 需要客户端与服务端保持双向实时通信时
 
-如果你需要服务端单向持续推送，继续参考 [Event Source](/AIUI/api/network-event-source)。如果需要双向实时通信，改用 [WebSocket](/AIUI/api/network-websocket)。
+如果你需要服务端单向持续推送，继续参考 [Event Source](/AIUI/api/network-event-source)。如果需要双向实时通信，改用 [WebSocket](./websocket.md)。
 
 ## 继续阅读
 
 - **[Event Source](/AIUI/api/network-event-source)**：查看服务端单向流式推送的典型使用方式。
-- **[WebSocket](/AIUI/api/network-websocket)**：查看双向实时长连接场景如何设计与管理。
+- **[WebSocket](./websocket.md)**：查看双向实时长连接场景如何设计与管理。
 - **[微信小程序兼容 API](/AIUI/api/weixin-compatible-apis)**：查看 AIUI 支持的 wx API 列表。
 
 需要为请求设置时限或响应页面取消操作时，可以通过 `fetch` 选项传入信号。详见[取消操作与超时](/AIUI/api/network-abort)。

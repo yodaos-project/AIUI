@@ -12,10 +12,10 @@ Performance work starts with observable data. In AIUI, the most useful metrics u
 
 ## How To Use These Metrics
 
-- First decide whether the issue belongs to [Startup Performance](/AIUI/guide/performance-startup) or [Runtime Performance](/AIUI/guide/performance-runtime)
+- First decide whether the issue belongs to [Startup Performance](./startup.en-US.md) or [Runtime Performance](./runtime.en-US.md)
 - Establish baselines for critical flows instead of relying only on subjective feel
 - Review page metrics together with request metrics so the bottleneck is not misidentified
 
 ## Next Step
 
-For deeper issue isolation, continue with [Performance Diagnostics](/AIUI/guide/performance-tool).
+For deeper issue isolation, continue with [Performance Diagnostics](./tool.en-US.md).

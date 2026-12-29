@@ -23,6 +23,12 @@
 将示例保存为项目首页 `pages/index/index.ink`。通过 `getUserMedia()` 获取一条视频轨道，再用 `ImageCapture.takePhoto()` 得到编码后的 `Blob`。使用完毕后停止流中的所有轨道。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "拍照"
+}
+</script>
+
 <script setup>
 export default {
   data: { capturing: false, status: '' },

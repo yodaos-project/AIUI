@@ -32,6 +32,6 @@ Use `<point>` to display a spherical marker at the center of a 3D preview.
 
 Set the base color with CSS `color`. Use `transform: scale(...)` to resize the marker on the page.
 
-See [WXSS properties](/AIUI/framework/wxss-property) for lighting and [Animations and transforms](/AIUI/framework/wxss-animation) for mesh animation.
+See [WXSS properties](../1-framework/wxss/property.en-US.md) for lighting and [Animations and transforms](../1-framework/wxss/animation.en-US.md) for mesh animation.
 
 For the other shapes, see [Box](/AIUI/components/box), [Sphere](/AIUI/components/sphere), [Plane](/AIUI/components/plane), and [Line](/AIUI/components/line).

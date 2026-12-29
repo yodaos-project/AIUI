@@ -35,6 +35,6 @@ Use `<sphere>` to display a sphere, or only a section of its surface.
 
 Set the base color with CSS `color`.
 
-See [WXSS properties](/AIUI/framework/wxss-property) for lighting and [Animations and transforms](/AIUI/framework/wxss-animation) for mesh animation.
+See [WXSS properties](../1-framework/wxss/property.en-US.md) for lighting and [Animations and transforms](../1-framework/wxss/animation.en-US.md) for mesh animation.
 
 For the other shapes, see [Box](/AIUI/components/box), [Plane](/AIUI/components/plane), [Line](/AIUI/components/line), and [Point](/AIUI/components/point).

@@ -12,10 +12,10 @@
 
 ## 如何使用这些数据
 
-- 先区分问题发生在 [启动性能](/AIUI/guide/performance-startup) 还是 [运行时性能](/AIUI/guide/performance-runtime)
+- 先区分问题发生在 [启动性能](./startup.md) 还是 [运行时性能](./runtime.md)
 - 对关键链路建立基线，避免只凭主观体感判断快慢
 - 把页面级指标和接口级指标一起看，避免误判瓶颈位置
 
 ## 下一步
 
-需要进一步定位具体问题时，继续参考 [性能诊断工具](/AIUI/guide/performance-tool)。
+需要进一步定位具体问题时，继续参考 [性能诊断工具](./tool.md)。

@@ -9,6 +9,12 @@ Transcribe an existing recording. Save a few seconds of clear speech as `assets/
 Save the complete example as `pages/index/index.ink` in your project. Import the recording and write it as a `Blob` to `session.audio`. Call `close()` to signal the end of the input. In each `result` event, read the finalized sentences from the accumulated results and display them.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Audio Transcription"
+}
+</script>
+
 <script setup>
 import recording from '../../assets/recording.wav';
 
@@ -84,4 +90,4 @@ export default {
 
 Tap “Transcribe recording” and compare the displayed text with the recording. This example reads the file directly and needs no microphone access.
 
-See [Speech Recognition](/AIUI/api/ai-speech-recognition) for events and return values.
+See [Speech Recognition](../../3-api/ai/speech-recognition.en-US.md) for events and return values.

@@ -166,7 +166,7 @@ console.log('Skia:', skiaVersion);
 #### `navigator.bluetooth`
 
 - **Type**: `Bluetooth`.
-- **Description**: Bluetooth capability entry point for device discovery, connections, and GATT services. The object is mounted on `navigator`, but operations still depend on host capabilities, permissions, and device state. See [Bluetooth](/AIUI/api/device-bluetooth).
+- **Description**: Bluetooth capability entry point for device discovery, connections, and GATT services. The object is mounted on `navigator`, but operations still depend on host capabilities, permissions, and device state. See [Bluetooth](./device/bluetooth.en-US.md).
 
 ```javascript
 const bluetooth = navigator.bluetooth;

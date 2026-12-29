@@ -9,6 +9,12 @@ Add a PNG to your agent project and display it on a page.
 Create `assets/` at the root of your AIUI project and save any PNG as `assets/logo.png`. Save the example as the home page at `pages/index/index.ink`. The leading `/` in `src` refers to the package root. With `aspectFit`, the entire image fits within the specified area and keeps its proportions.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Bundled Image"
+}
+</script>
+
 <script setup>
 export default {};
 </script>

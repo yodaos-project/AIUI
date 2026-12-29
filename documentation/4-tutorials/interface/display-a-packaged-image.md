@@ -9,6 +9,12 @@
 在项目根目录新建 `assets/`，把任意 PNG 保存为 `assets/logo.png`。将下列示例保存为首页 `pages/index/index.ink`。 `src` 开头的 `/` 表示应用包根目录。`aspectFit` 会在指定大小的区域内完整显示图片并保持比例。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "本地图片"
+}
+</script>
+
 <script setup>
 export default {};
 </script>

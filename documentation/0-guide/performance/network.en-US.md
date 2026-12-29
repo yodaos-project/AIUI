@@ -11,9 +11,9 @@ Poor network experience is not only about slow requests. It also includes whethe
 
 ## Common Optimization Directions
 
-- Build a consistent request layer based on [Usage](/AIUI/guide/basic-network-usage)
+- Build a consistent request layer based on [Usage](../basic/network/usage.en-US.md)
 - When using [HTTPS](/AIUI/api/network-https), handle timeouts, status errors, and degraded messaging explicitly
-- For real-time streaming flows, evaluate recovery behavior for [Event Source](/AIUI/api/network-event-source) or [WebSocket](/AIUI/api/network-websocket)
+- For real-time streaming flows, evaluate recovery behavior for [Event Source](/AIUI/api/network-event-source) or [WebSocket](../../3-api/network/websocket.en-US.md)
 
 ## Verification Tips
 

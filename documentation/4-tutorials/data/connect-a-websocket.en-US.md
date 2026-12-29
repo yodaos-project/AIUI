@@ -26,5 +26,5 @@ socket.addEventListener('close', () => {
 
 <!-- /aiui-tutorial-step -->
 
-See [WebSocket](/AIUI/api/network-websocket) for reconnection and protocol guidance.
+See [WebSocket](../../3-api/network/websocket.en-US.md) for reconnection and protocol guidance.
 

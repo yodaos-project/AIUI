@@ -9,6 +9,12 @@
 将完整示例保存为项目中的 `pages/index/index.ink`。每次点击都创建一条新的 `SpeechSynthesisUtterance`。将按钮上的音色 ID 赋给 `utterance.voice`，然后调用 `speak()`。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "选择音色"
+}
+</script>
+
 <script setup>
 export default {
   previewVoice(event) {
@@ -33,4 +39,4 @@ export default {
 
 点击第一个按钮，等播报结束后点击第二个按钮。两次应听到相同的句子，并能辨别音色变化。
 
-接口和当前能力参见[语音播报](/AIUI/api/ai-speech-synthesis)。
+接口和当前能力参见[语音播报](../../3-api/ai/speech-synthesis.md)。

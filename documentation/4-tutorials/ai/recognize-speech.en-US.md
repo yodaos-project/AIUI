@@ -25,4 +25,4 @@ recognition.start();
 
 <!-- /aiui-tutorial-step -->
 
-See [Speech Recognition](/AIUI/api/ai-speech-recognition) for streamed audio and capability negotiation.
+See [Speech Recognition](../../3-api/ai/speech-recognition.en-US.md) for streamed audio and capability negotiation.

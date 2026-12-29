@@ -41,6 +41,7 @@ export default {};
 ```html
 <script def>
 {
+  "navigationBarTitleText": "今日路线",
   "usingComponents": {
     "route-card": "components/route-card"
   }

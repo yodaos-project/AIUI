@@ -21,7 +21,7 @@ WXSS 支持在单行 `<text>` 上使用生成的 `::before` 与 `::after` 盒子
 
 ## 由文字变化触发动画
 
-通过 `event-trigger` 和 `animation-trigger` 在文字或属性内容变化时重播生成盒子的动画。重播仅对 `transform` 与 `opacity` 生效，示例与生命周期见[动画与变换](/AIUI/framework/wxss-animation)。
+通过 `event-trigger` 和 `animation-trigger` 在文字或属性内容变化时重播生成盒子的动画。重播仅对 `transform` 与 `opacity` 生效，示例与生命周期见[动画与变换](./animation.md)。
 
 ## 当前边界
 

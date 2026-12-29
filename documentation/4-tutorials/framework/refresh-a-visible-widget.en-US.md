@@ -92,6 +92,12 @@ export default {
 Save the example as the project home page at `pages/index/index.ink`. Use `_widget` to open the registered overlay Widget when the button is tapped.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Clock Widget"
+}
+</script>
+
 <script setup>
 export default {
   openClock() {

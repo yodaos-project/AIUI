@@ -9,6 +9,12 @@
 将示例保存为项目首页 `pages/index/index.ink`。显示页面时，从 `navigator.onLine` 读取当前状态。之后用 `onNetworkStatus()` 提供的 `event.online` 更新同一个字段。在线状态仅反映网络连接，接口请求仍要独立处理失败。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "网络状态"
+}
+</script>
+
 <script setup>
 export default {
   data: { online: false },

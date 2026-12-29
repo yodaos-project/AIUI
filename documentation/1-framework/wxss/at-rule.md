@@ -136,6 +136,6 @@
 
 *更多 @规则 的使用详情，请参考 [MDN CSS At-rules](https://developer.mozilla.org/zh-CN/docs/Web/CSS/At-rule)。*
 
-`@import` 导入后，在 WXML 中使用 `class="container flex-center"` 组合类；不支持示例框架中的 `composes`。`@keyframes` 的并发、事件与重播说明见[动画与变换](/AIUI/framework/wxss-animation)。
+`@import` 导入后，在 WXML 中使用 `class="container flex-center"` 组合类；不支持示例框架中的 `composes`。`@keyframes` 的并发、事件与重播说明见[动画与变换](./animation.md)。
 
 不支持的 at 规则会被跳过，它后面的规则仍然生效。

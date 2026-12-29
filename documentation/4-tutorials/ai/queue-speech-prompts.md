@@ -9,6 +9,12 @@
 将完整示例保存为项目中的 `pages/index/index.ink`。用 `speak(utterance, "enqueue")` 将每条提示按调用顺序添加到共享队列。`speak()` 返回后就可以添加下一条，队列会安排播放顺序。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "语音提示"
+}
+</script>
+
 <script setup>
 export default {
   speakInstructions() {
@@ -34,4 +40,4 @@ export default {
 
 点击「播放两条提示」，先听到「第一步」，等这条播完再听到「第二步」。交换两个 `speak()` 调用的位置，重载后确认播报顺序也随之交换。
 
-接口和当前能力参见[语音播报](/AIUI/api/ai-speech-synthesis)。
+接口和当前能力参见[语音播报](../../3-api/ai/speech-synthesis.md)。

@@ -90,7 +90,7 @@ A `--key` shares the random base within one element. Equal ranges and steps prod
 
 Random animation endpoints are resolved before interpolation and stay stable during that playback. Each event-triggered replay gets its own random context without changing retained older instances. Expressions in custom properties are resolved at the consuming property.
 
-Cross-element sharing, `element-shared`, fixed random sources, and full random-cache semantics are not supported. See [Animations and transforms](/AIUI/framework/wxss-animation) for replay examples.
+Cross-element sharing, `element-shared`, fixed random sources, and full random-cache semantics are not supported. See [Animations and transforms](./animation.en-US.md) for replay examples.
 
 ## 2. Visual Effects
 
@@ -151,7 +151,7 @@ The `filter` property accepts a list of these functions. Use `filter: none` to c
 `blur()` accepts a nonnegative length and defaults to `0px`. `drop-shadow()` takes two offset lengths, an optional nonnegative blur length, and an optional color placed before or after the lengths; the blur defaults to `0px` and the color defaults to `currentColor`. In a filter list with `saturate()` or an active `sepia()` or `hue-rotate()`, the optional third drop-shadow length is the blur's standard deviation. `sepia(0)` and whole turns of `hue-rotate()` leave the other filters' behavior unchanged.
 
 ### `linear()`
-A piecewise linear easing function for `animation-timing-function` and `transition-timing-function`. See [Animations and transforms](/AIUI/framework/wxss-animation) for the stop syntax and rules.
+A piecewise linear easing function for `animation-timing-function` and `transition-timing-function`. See [Animations and transforms](./animation.en-US.md) for the stop syntax and rules.
 
 ```css
 .fade {

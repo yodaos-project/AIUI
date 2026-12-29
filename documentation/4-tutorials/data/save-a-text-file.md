@@ -9,6 +9,12 @@
 在已有 AIUI 项目中，将下列示例保存为首页 `pages/index/index.ink`。 在支持 OPFS 的运行环境中，`getDirectory()` 返回智能体的私有根目录。`truncate(0)` 清空写入缓冲区，覆盖旧文件时能去掉之前的内容。`close()` 提交写入，之后即可从文件句柄读回内容。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "保存便签"
+}
+</script>
+
 <script setup>
 export default {
   data: { result: '尚未保存' },

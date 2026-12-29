@@ -194,33 +194,30 @@ In this mode:
 
 - `type: 'image'` only works with image assets and returns `ImageData`
 - `type: 'sound'` only works with audio assets and returns `Sound`
-- `type: 'audio'` and `type: 'video'` work with audio and video assets and return a playback source string
+- In AIUI 0.22.1 and later, `type: 'audio'` and `type: 'video'` return playback source strings for audio and video assets
 - Unsupported types or mismatched asset types cause module loading to fail
 
-The default exports of `with { type: 'audio' }` and `with { type: 'video' }` are playback source strings that can be assigned directly to `AudioPlayer.src` or `<video src>`, both in source preview and after packaging. The following example shows the difference between ordinary and typed imports:
+To support AIUI 0.22.0, import the named `path` export in `pages/index/index.ink`. Assign `tone` to `AudioPlayer.src` and bind `clip` to the `src` of `<video>`.
 
 ```javascript
-import clip from '../assets/clip.mp4' with { type: 'video', progressive: 'prefer' };
-import tone from '../assets/tone.mp3' with { type: 'audio' };
-import clipBlob from '../assets/clip.mp4'; // ordinary import: Blob
-
-console.log(clipBlob instanceof Blob); // true
-// clip and tone are playback source strings.
+import { path as tone } from '../../assets/tone.mp3';
+import { path as clip } from '../../assets/clip.mp4';
 ```
 
-`clipBlob` remains a `Blob`: use `arrayBuffer()` or `setBuffer()` where the format is supported, but do not use it as a string `src`. `clip` and `tone` are playback source strings that can be assigned directly to `AudioPlayer.src` or `<video src>`.
+Starting in AIUI 0.22.1, you can replace both lines with these typed imports. Each default export is a playback source string. On 0.22.0, these imports prevent the source preview from starting even if you omit `progressive`.
 
-In TypeScript, when a string is required, use `String()` on the typed default export or the named `path` export.
-
-```ts
-import tone from '../assets/tone.mp3' with { type: 'audio' };
-
-player.src = String(tone); // or use the named `path` export
+```javascript
+import tone from '../../assets/tone.mp3' with { type: 'audio' };
+import clip from '../../assets/clip.mp4' with { type: 'video', progressive: 'prefer' };
 ```
+
+In TypeScript, use `path` directly or convert a typed default export to a string with `String(tone)` or `String(clip)`.
 
 ## Prepare media for progressive playback
 
-`progressive: 'prefer'` is an optional hint for `type: 'audio'` and `type: 'video'` imports that helps optimize packaged playback. Whether or not you include it, pass the default export directly to `AudioPlayer.src` or `<video src>`. The hint applies to H.264 MP4 and AAC-LC M4A.
+AIUI 0.22.1 adds the optional `progressive: 'prefer'` hint to `type: 'audio'` and `type: 'video'` imports. It requests progressive playback optimization for packaged AAC-LC M4A or H.264 MP4 files. Use the same `src` binding with or without the hint.
+
+Run `aix runtime current` to check the runtime version used for local previews.
 
 ## Notes
 

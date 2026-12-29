@@ -105,10 +105,10 @@ The methods do not share task state: a task created by `synthesize()` does not j
 
 ## Read Next
 
-- **[Speech Recognition](/AIUI/api/ai-speech-recognition)**: Learn how to convert user speech into text.
-- **[Large Language Model](/AIUI/api/ai-language-model)**: Learn how to generate reply content that can be spoken aloud.
+- **[Speech Recognition](./speech-recognition.en-US.md)**: Learn how to convert user speech into text.
+- **[Large Language Model](./language-model.en-US.md)**: Learn how to generate reply content that can be spoken aloud.
 
-`SpeechAudioPlayer.textTrack` cues retain identity across lists and ID lookup. Keep a cue object to edit it or remove it by identity. See [AudioPlayer](/AIUI/api/media-audio-player) for the full text-track API.
+`SpeechAudioPlayer.textTrack` cues retain identity across lists and ID lookup. Keep a cue object to edit it or remove it by identity. See [AudioPlayer](../media/audio-player.en-US.md) for the full text-track API.
 
 ## API Reference
 

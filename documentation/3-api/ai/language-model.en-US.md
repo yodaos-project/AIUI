@@ -197,8 +197,8 @@ const result = await session.prompt('帮我查询一下杭州今天天气');
 
 ## Read Next
 
-- **[Speech Recognition](/AIUI/api/ai-speech-recognition)**: Learn how to pass user voice input to the model.
-- **[Speech Synthesis](/AIUI/api/ai-speech-synthesis)**: Learn how to speak model replies to the user.
+- **[Speech Recognition](./speech-recognition.en-US.md)**: Learn how to pass user voice input to the model.
+- **[Speech Synthesis](./speech-synthesis.en-US.md)**: Learn how to speak model replies to the user.
 
 ## API Reference
 

@@ -60,13 +60,13 @@ Along with displaying and binding data, WXML can show content based on state, di
 - Use `ink:for` to show a list and access the current item through `item` and `index`.
 - Use attributes such as `bindtap` to connect event handlers.
 
-For example, a weather page can show “Loading” during a request, then show the result. See the [WXML Introduction](/AIUI/framework/wxml-intro) for details.
+For example, a weather page can show “Loading” during a request, then show the result. See the [WXML Introduction](../../1-framework/wxml/intro.en-US.md) for details.
 
 ## What Can WXSS Do?
 
 WXSS sets colors, text, spacing, and layout using syntax similar to CSS. You can use class selectors, `class` and `style`, and `@import` to include a stylesheet.
 
-WXSS supports the responsive `rpx` unit: it scales with the viewport width, which equals `750rpx`. Verify the result in the actual container and on the target device. See the [WXSS Introduction](/AIUI/framework/wxss-intro) for more.
+WXSS supports the responsive `rpx` unit: it scales with the viewport width, which equals `750rpx`. Verify the result in the actual container and on the target device. See the [WXSS Introduction](../../1-framework/wxss/intro.en-US.md) for more.
 
 ## Should I Use a Page or a Widget?
 

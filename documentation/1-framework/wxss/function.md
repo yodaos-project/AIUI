@@ -90,7 +90,7 @@ random(--key, min, max, step)
 
 动画中的随机端点在插值前确定，并在该次播放期间保持稳定。每次事件触发的重播会获得独立的随机上下文，保留下来的旧实例不会改变。自定义属性中的表达式会在使用它的属性处解析。
 
-当前支持范围不包含跨元素共享、`element-shared`、固定随机源或随机缓存语义。动画重播示例见[动画与变换](/AIUI/framework/wxss-animation)。
+当前支持范围不包含跨元素共享、`element-shared`、固定随机源或随机缓存语义。动画重播示例见[动画与变换](./animation.md)。
 
 ## 2. 视觉效果
 
@@ -151,7 +151,7 @@ random(--key, min, max, step)
 `blur()` 接受非负长度，默认为 `0px`。`drop-shadow()` 接受两个偏移长度、一个可选的非负模糊长度和一个可选颜色，颜色可以放在长度之前或之后；模糊长度默认为 `0px`，颜色默认为 `currentColor`。在含有 `saturate()` 或会产生效果的 `sepia()`、`hue-rotate()` 的滤镜列表中，`drop-shadow()` 的可选第三个长度表示模糊的标准差。`sepia(0)` 和整圈的 `hue-rotate()` 保持其他滤镜的行为不变。
 
 ### `linear()`
-分段线性缓动函数，用于 `animation-timing-function` 和 `transition-timing-function`。节点语法与取值规则见[动画与变换](/AIUI/framework/wxss-animation)。
+分段线性缓动函数，用于 `animation-timing-function` 和 `transition-timing-function`。节点语法与取值规则见[动画与变换](./animation.md)。
 
 ```css
 .fade {

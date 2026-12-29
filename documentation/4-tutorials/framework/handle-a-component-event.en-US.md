@@ -41,6 +41,7 @@ In an existing AIUI project, save the example as the home page at `pages/index/i
 ```html
 <script def>
 {
+  "navigationBarTitleText": "Confirmation",
   "usingComponents": {
     "confirm-button": "components/confirm-button"
   }

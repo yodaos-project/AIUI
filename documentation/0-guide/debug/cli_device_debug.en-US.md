@@ -1,6 +1,6 @@
 # Real-Device Debugging (CLI)
 
-Use the command line workflow when you want to install a locally edited AIUI project on glasses and check a page or Widget immediately. The `aix` command communicates with the device over ADB. If you build in AIUI Studio and update the glasses resource package through the phone app, see [Real-Device Debugging (AIUI Studio)](/AIUI/guide/debug-real_device_debug).
+Use the command line workflow when you want to install a locally edited AIUI project on glasses and check a page or Widget immediately. The `aix` command communicates with the device over ADB. If you build in AIUI Studio and update the glasses resource package through the phone app, see [Real-Device Debugging (AIUI Studio)](./real_device_debug.en-US.md).
 
 The examples use `./my-agent` for a local project directory and `pages/index/index` for a page path. Replace them with paths from your project.
 

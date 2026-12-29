@@ -39,6 +39,6 @@ Use `<plane>` to display a flat rectangle in the XY plane of a page. Both sides 
 
 Set the base color with CSS `color`. Animate `-ink-mesh-transform` to tilt the plane around its center.
 
-See [WXSS properties](/AIUI/framework/wxss-property) for lighting and [Animations and transforms](/AIUI/framework/wxss-animation) for mesh animation.
+See [WXSS properties](../1-framework/wxss/property.en-US.md) for lighting and [Animations and transforms](../1-framework/wxss/animation.en-US.md) for mesh animation.
 
 For the other shapes, see [Box](/AIUI/components/box), [Sphere](/AIUI/components/sphere), [Line](/AIUI/components/line), and [Point](/AIUI/components/point).

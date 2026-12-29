@@ -18,13 +18,10 @@
 
 ## 播放包内视频
 
-使用类型化视频导入可以直接把播放来源字符串交给 `<video>` 的 `src`：
+将 H.264 视频保存为 `assets/clip.mp4`。在 `pages/index/index.ink` 中导入 `path`，即可在 AIUI 0.22.0 及更高版本中绑定视频地址。普通导入的默认导出是 `Blob`，不能直接绑定到 `src`。
 
 ```javascript
-import clip from '../assets/clip.mp4' with { type: 'video', progressive: 'prefer' };
-import clipBlob from '../assets/clip.mp4'; // ordinary import: Blob
-
-console.log(clipBlob instanceof Blob); // true
+import { path as clip } from '../../assets/clip.mp4';
 
 export default {
   data: { clip },
@@ -35,17 +32,21 @@ export default {
 <video src="{{clip}}" preload="metadata"></video>
 ```
 
-`with { type: 'video' }` 的默认导出是播放来源字符串，可以直接赋给 `<video src>`，在源码预览和打包后都可使用。
+从 AIUI 0.22.1 起，可以将上面的 `import` 行替换为以下写法。`type: 'video'` 的默认导出是播放来源字符串。可选的 `progressive: 'prefer'` 提示打包工具为 H.264 MP4 优化分段播放。
 
-普通导入的 `clipBlob` 仍是 `Blob`，不能直接作为字符串 `src` 使用。`progressive: 'prefer'` 是可选的打包播放优化提示；无论是否声明，都直接传递默认导出。
+```javascript
+import clip from '../../assets/clip.mp4' with { type: 'video', progressive: 'prefer' };
+```
 
-TypeScript 中，需要字符串时，对类型化的默认导出使用 `String()`，或使用 `path` 命名导出。
+在 0.22.0 上预览源码时，请保留 `path` 写法。即使去掉 `progressive`，类型化导入也会导致页面启动失败。
+
+在 TypeScript 中，可直接使用 `path`。如果使用 0.22.1 及更高版本的类型化导入，可用 `String()` 转换默认导出。
 
 ```ts
-import clip from '../assets/clip.mp4' with { type: 'video' };
+import clip from '../../assets/clip.mp4' with { type: 'video' };
 
 export default {
-  data: { clipSrc: String(clip) }, // bind to <video src>
+  data: { clip: String(clip) },
 };
 ```
 
@@ -89,13 +90,13 @@ export default {
 
 在 Page 中使用此示例，并在按钮回调中处理授权失败。离开页面时停止轨道并释放对象 URL。详见[媒体采集](/AIUI/api/media-media-capture)。
 
-使用 WXSS 的 `object-fit` 与 `object-position` 控制页内视频画面和封面的排版。详见 [WXSS 属性](/AIUI/framework/wxss-property)。
+使用 WXSS 的 `object-fit` 与 `object-position` 控制页内视频画面和封面的排版。详见 [WXSS 属性](../1-framework/wxss/property.md)。
 
 ## 属性
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `src` | String | `""` | 视频资源地址。支持相对路径、包根路径、HTTP/HTTPS URL，以及 `type: 'video'` 类型化导入得到的来源字符串。 |
+| `src` | String | `""` | 支持相对路径、包根路径、HTTP/HTTPS URL 和视频文件的 `path` 命名导出。AIUI 0.22.1 起还支持 `type: 'video'` 导入的默认导出。 |
 | `poster` | String | `""` | 视频画面可用前显示的图片。 |
 | `autoplay` | Boolean | `false` | 是否自动播放。 |
 | `loop` | Boolean | `false` | 是否循环播放。 |

@@ -135,6 +135,6 @@ To bundle a font with your application, follow the setup and preview steps in [C
 
 *For more details about at-rules, see [MDN CSS At-rules](https://developer.mozilla.org/en-US/docs/Web/CSS/At-rule).*
 
-After `@import`, combine classes in WXML with `class="container flex-center"`; framework-specific `composes` is unsupported. See [Animations and transforms](/AIUI/framework/wxss-animation) for concurrent keyframes, events, and replay.
+After `@import`, combine classes in WXML with `class="container flex-center"`; framework-specific `composes` is unsupported. See [Animations and transforms](./animation.en-US.md) for concurrent keyframes, events, and replay.
 
 An unsupported at-rule is skipped, and the rules after it still apply.

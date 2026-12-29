@@ -266,7 +266,7 @@ console.log(bounds.width, bounds.height); // 10, 20
 
 #### `window.matchMedia(query)`
 
-计算逗号分隔的查询列表。任意一项匹配时，整组匹配。整体结果变化时，返回对象会触发 `change`。详见 [WXSS 媒体查询](/AIUI/framework/wxss-at-rule)。
+计算逗号分隔的查询列表。任意一项匹配时，整组匹配。整体结果变化时，返回对象会触发 `change`。详见 [WXSS 媒体查询](../1-framework/wxss/at-rule.md)。
 
 #### `new MediaQueryListEvent(type, init?)`
 

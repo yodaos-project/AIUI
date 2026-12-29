@@ -23,6 +23,12 @@
 将完整示例保存为项目中的 `pages/index/index.ink`。在点击回调中调用 `recognition.start()`。启用 `interimResults` 后，服务可以多次修订同一句。每次取累计列表中的最后一项并替换显示，用 `isFinal` 标记这句是否已经定稿。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "实时转写"
+}
+</script>
+
 <script setup>
 export default {
   data: { listening: false, transcript: '', status: '' },
@@ -90,4 +96,4 @@ export default {
 
 点击「开始识别」，慢慢说一句较长的话。说完前应能看到带有「识别中」标记的文字，结果修订时原来的文字会被替换。服务确认句子后，标记变为「已确认」。
 
-事件和返回值参见[语音识别](/AIUI/api/ai-speech-recognition)。
+事件和返回值参见[语音识别](../../3-api/ai/speech-recognition.md)。

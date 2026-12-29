@@ -41,6 +41,7 @@ export default {
 ```html
 <script def>
 {
+  "navigationBarTitleText": "确认消息",
   "usingComponents": {
     "confirm-button": "components/confirm-button"
   }

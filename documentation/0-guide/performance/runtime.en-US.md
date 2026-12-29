@@ -125,7 +125,7 @@ Prefer `ArrayBuffer` for binary audio, image, and sensor data instead of convert
 
 Rule of thumb: every inbound and outbound queue needs a limit and a predefined action: wait, combine, drop, or fail.
 
-See [WebSocket](/AIUI/api/network-websocket) and [Event Source](/AIUI/api/network-event-source) for complete APIs.
+See [WebSocket](../../3-api/network/websocket.en-US.md) and [Event Source](/AIUI/api/network-event-source) for complete APIs.
 
 ### Read Network Streams Sequentially
 
@@ -195,7 +195,7 @@ The five-second buffer is only an example and should be tuned on target devices.
 
 Rule of thumb: append in order, bound buffered duration, call `finish()` at the end, and call `destroy()` after cancellation or playback completion.
 
-See [Audio Playback](/AIUI/api/media-audio-player) for complete APIs.
+See [Audio Playback](../../3-api/media/audio-player.en-US.md) for complete APIs.
 
 ### Upload Recording Chunks as They Arrive
 
@@ -371,4 +371,4 @@ Also check whether:
 - outbound, upload, and playback queues have explicit limits when the network slows down;
 - timers, connections, camera, or microphone work continues after repeatedly entering and leaving a Page.
 
-Do not compare only one sample. Repeat the same workload and compare medians or percentiles. Continue with [Performance Metrics](/AIUI/guide/performance-data) to establish a baseline. If the problem occurs before the first meaningful frame, see [Startup Performance](/AIUI/guide/performance-startup).
+Do not compare only one sample. Repeat the same workload and compare medians or percentiles. Continue with [Performance Metrics](./data.en-US.md) to establish a baseline. If the problem occurs before the first meaningful frame, see [Startup Performance](./startup.en-US.md).
