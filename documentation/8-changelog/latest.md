@@ -1,11 +1,3 @@
-# v0.22.1
-
-## 导入包内音视频
-
-从 AIUI 0.22.1 起，`with { type: 'audio' }` 和 `with { type: 'video' }` 的默认导出可直接用作播放地址。打包 AAC-LC M4A 或 H.264 MP4 时，还可添加 `progressive: 'prefer'` 提示优化分段播放。
-
-运行 `aix runtime current` 检查预览版本。若需兼容 0.22.0，请使用 [`path` 命名导出](../1-framework/open-agent-format/module.md)。0.22.0 支持分段播放，但预览源码时无法加载带有上述导入属性的模块。
-
 # v0.22.0
 
 AIUI 0.22 新增三维模型、基础几何体与空间模式。智能体还可以显示正在播放的曲目。这次更新也改进了页面复用、断线重连和分段媒体播放，并扩展了 WXSS 的选择器、渐变、滤镜和媒体查询。
