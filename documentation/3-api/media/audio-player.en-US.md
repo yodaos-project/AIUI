@@ -10,36 +10,40 @@ Audio playback is intended for background music, complete voice clips, local aud
 
 ## Play Bundled Audio
 
-Use a typed audio import to pass a playback source string directly to `player.src`:
+Save an AAC-LC audio file as `assets/tone.m4a`. In `pages/index/index.ink`, import `path` for playback on AIUI 0.22.0 and later. Without import attributes, the default export is a `Blob`, which you cannot assign directly to `player.src`.
 
 ```javascript
-import tone from '../assets/tone.mp3' with { type: 'audio', progressive: 'prefer' };
-import toneBlob from '../assets/tone.mp3'; // ordinary import: Blob
-
-console.log(toneBlob instanceof Blob); // true
+import { path as tone } from '../../assets/tone.m4a';
 
 const player = new AudioPlayer();
 player.src = tone;
 player.play();
 ```
 
-The default export of `with { type: 'audio' }` is a playback source string that can be assigned directly to `AudioPlayer.src`, both in source preview and after packaging.
+On AIUI 0.22.1 and later, you can replace the `import` line with the following statement. The `type: 'audio'` default export is a playback source string. The optional `progressive: 'prefer'` hint requests progressive playback optimization for packaged AAC-LC M4A files.
 
-The ordinary `toneBlob` import remains a `Blob`: read bytes with `arrayBuffer()` or pass them to `setBuffer()` where the format is supported, but do not use it as a string `src`. `progressive: 'prefer'` is an optional hint for packaged playback optimization; pass the default export directly to `src` either way.
+```javascript
+import tone from '../../assets/tone.m4a' with { type: 'audio', progressive: 'prefer' };
+```
 
-In TypeScript, when a string is required, use `String()` on the typed default export or the named `path` export.
+Keep the `path` import for 0.22.0. Typed imports prevent the source preview from starting even if you omit `progressive`.
+
+In TypeScript, use `path` directly. For typed imports on 0.22.1 or later, convert the default export with `String()`.
 
 ```ts
-import tone from '../assets/tone.mp3' with { type: 'audio' };
+import { AudioPlayer } from 'audio';
+import tone from '../../assets/tone.m4a' with { type: 'audio' };
 
-player.src = String(tone); // or use the named `path` export
+const player = new AudioPlayer();
+player.src = String(tone);
+player.play();
 ```
 
 ## File Playback
 
 If you need to play a complete audio file, prefer file playback mode. This path is better suited for background music, complete voice clips, or local audio assets that already exist as files.
 
-- Use `src` with a local path, a network URL, or a playback source string from a typed `type: 'audio'` import.
+- Set `src` to a local path, a network URL, or the named `path` export of a bundled audio file.
 - A local path can be either a relative path or a project-root absolute path, for example `/assets/intro.ogg`.
 - An ordinary import returns a `Blob` that cannot be assigned directly to a string `src`; read it with `arrayBuffer()` or call `setBuffer()` where the format is supported. See above for typed imports.
 - For a local `.ogg` file, you can assign it directly to `src`.
@@ -63,7 +67,7 @@ player.onEnded(() => {
 ### Example: Play Local Ogg Data with `setBuffer()`
 
 ```javascript
-import introOgg from '../assets/intro.ogg';
+import introOgg from '../../assets/intro.ogg';
 
 const player = new AudioPlayer();
 const bytes = new Uint8Array(await introOgg.arrayBuffer());
@@ -129,7 +133,7 @@ track.addEventListener('cuechange', () => {
 });
 ```
 
-The same cue preserves its identity across `cues`, `activeCues`, and `getCueById()`. Modify its text or times after reading it, and pass that same object to `removeCue()`. Generated subtitles on `SpeechAudioPlayer` follow the same rule; see [Speech synthesis](/AIUI/api/ai-speech-synthesis).
+The same cue preserves its identity across `cues`, `activeCues`, and `getCueById()`. Modify its text or times after reading it, and pass that same object to `removeCue()`. Generated subtitles on `SpeechAudioPlayer` follow the same rule; see [Speech synthesis](../ai/speech-synthesis.en-US.md).
 
 ## API Reference
 
@@ -162,8 +166,8 @@ The current documentation explicitly covers these `AudioPlayer` format and input
 
 #### `src`
 - **Type**: `String`
-- **Description**: The URL or path of the audio resource. Supports local relative paths, application-root paths such as `/assets/music.mp3`, network URLs, and playback source strings from `type: 'audio'` imports. An ordinary import default-exports a `Blob` that cannot be assigned directly to `src`; use a typed import or `setBuffer()` instead.
-- **Example**: `player.src = "/assets/music.mp3";` or `player.src = tone;` (where `tone` comes from a `type: 'audio'` import)
+- **Description**: Accepts relative paths, application-root paths such as `/assets/music.mp3`, network URLs, and the named `path` export. AIUI 0.22.1 and later also accept the default export of a `type: 'audio'` import. You cannot assign a `Blob` directly to `src`.
+- **Example**: `player.src = "/assets/music.mp3";` or `player.src = tone;` (using the `path` import above)
 
 #### `startTime`
 - **Type**: `Number`

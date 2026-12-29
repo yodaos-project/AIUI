@@ -41,6 +41,6 @@
 
 用 CSS `color` 设置长方体底色。用 `-ink-mesh-transform: rotateY(30deg)` 设置初始朝向。
 
-灯光与网格动画见[WXSS 属性](/AIUI/framework/wxss-property)和[动画与变换](/AIUI/framework/wxss-animation)。
+灯光与网格动画见[WXSS 属性](../1-framework/wxss/property.md)和[动画与变换](../1-framework/wxss/animation.md)。
 
 其他几何体见[球体](/AIUI/components/sphere)、[平面](/AIUI/components/plane)、[线段](/AIUI/components/line)和[点标记](/AIUI/components/point)。

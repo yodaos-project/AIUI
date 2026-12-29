@@ -92,6 +92,12 @@ export default {
 将示例保存为项目首页 `pages/index/index.ink`。点击按钮时用 `_widget` 打开已注册的叠加 Widget。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "时钟组件"
+}
+</script>
+
 <script setup>
 export default {
   openClock() {

@@ -60,13 +60,13 @@ export default {
 - 用 `ink:for` 展示列表，并通过 `item` 和 `index` 访问当前项。
 - 用 `bindtap` 等属性关联事件处理函数。
 
-例如，天气请求期间可以显示“加载中”，成功后再显示结果。详细写法见 [WXML 介绍](/AIUI/framework/wxml-intro)。
+例如，天气请求期间可以显示“加载中”，成功后再显示结果。详细写法见 [WXML 介绍](../../1-framework/wxml/intro.md)。
 
 ## WXSS 能做什么？
 
 WXSS 用于设置颜色、文字、间距和布局，写法与 CSS 类似。你可以使用类选择器、`class` 和 `style`，也可以用 `@import` 引入样式文件。
 
-WXSS 支持响应式单位 `rpx`：它随视口宽度缩放，`750rpx` 等于视口宽度。请结合实际容器和设备验证显示效果。更多用法见 [WXSS 介绍](/AIUI/framework/wxss-intro)。
+WXSS 支持响应式单位 `rpx`：它随视口宽度缩放，`750rpx` 等于视口宽度。请结合实际容器和设备验证显示效果。更多用法见 [WXSS 介绍](../../1-framework/wxss/intro.md)。
 
 ## Page 和 Widget 怎么选择？
 

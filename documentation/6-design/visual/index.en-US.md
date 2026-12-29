@@ -6,8 +6,8 @@ AIUI provides visual guidelines by display type. Choose the specification for yo
 
 | Type | Target Devices | Core Constraints |
 | --- | --- | --- |
-| [Monochrome](/AIUI/design/visual-monochrome) | Single-green displays on RokidGlasses1 / RokidGlasses2 | One green channel, reference canvas 480 × 352, hierarchy through monochrome opacity and outlines |
-| [Full Color](/AIUI/design/visual-full-color) | Rokid Color | Full-screen reference 480 × 352; card reference width 480, adaptive height, white text with color accents, transparent containers and clear outlines |
+| [Monochrome](./monochrome.en-US.md) | Single-green displays on RokidGlasses1 / RokidGlasses2 | One green channel, reference canvas 480 × 352, hierarchy through monochrome opacity and outlines |
+| [Full Color](./full-color.en-US.md) | Rokid Color | Full-screen reference 480 × 352; card reference width 480, adaptive height, white text with color accents, transparent containers and clear outlines |
 
 Both display types use a pure black page background, which appears transparent on the glasses. Full color adds hue distinctions while retaining the need to limit large fills, preserve readable text sizes, and verify against real backgrounds.
 
@@ -19,12 +19,12 @@ Prefer theme tokens, and inspect custom styles, images, and Canvas content separ
 
 ## Guidelines and Design Sources
 
-This directory provides visual specifications for developers. The repository-level `design/monochrome/` folder retains monochrome design sources and previews, while `design/fullcolor/design.md` provides full-color YAML tokens and Markdown guidance. See [Full Color](/AIUI/design/visual-full-color) for full-color dimensions, palettes, typography, and component baselines.
+This directory provides visual specifications for developers. The repository-level `design/monochrome/` folder retains monochrome design sources and previews, while `design/fullcolor/design.md` provides full-color YAML tokens and Markdown guidance. See [Full Color](./full-color.en-US.md) for full-color dimensions, palettes, typography, and component baselines.
 
 ## Read Next
 
-- [Monochrome](/AIUI/design/visual-monochrome)
-- [Full Color](/AIUI/design/visual-full-color)
+- [Monochrome](./monochrome.en-US.md)
+- [Full Color](./full-color.en-US.md)
 - [Full-Color Glasses Adaptation Guide](/AIUI/guide/framework/full-color)
-- [Full-Color Optimization Guide](/AIUI/guide/performance-full-color)
+- [Full-Color Optimization Guide](../../0-guide/performance/full-color.en-US.md)
 - [Interaction Design](/AIUI/design/interaction)

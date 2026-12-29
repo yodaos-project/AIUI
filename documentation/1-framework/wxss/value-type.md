@@ -106,4 +106,4 @@
 
 *更多关于值类型的详细说明，请参考 [MDN CSS 数据类型](https://developer.mozilla.org/zh-CN/docs/Web/CSS/CSS_Types)。*
 
-随机数字、长度、时间和百分比的支持范围见[函数 `random()`](/AIUI/framework/wxss-function)。`calc()`、`min()`、`max()` 和 `clamp()` 的语法边界见[函数](/AIUI/framework/wxss-function)。
+随机数字、长度、时间和百分比的支持范围见[函数 `random()`](./function.md)。`calc()`、`min()`、`max()` 和 `clamp()` 的语法边界见[函数](./function.md)。

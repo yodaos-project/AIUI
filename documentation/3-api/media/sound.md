@@ -25,7 +25,7 @@ click.play();
 ## 适用场景
 
 - 需要一个更轻量的本地音效播放接口时，优先使用 `Sound`。
-- 需要更完整的播放控制能力时，使用[音频播放](/AIUI/api/media-audio-player)。
+- 需要更完整的播放控制能力时，使用[音频播放](./audio-player.md)。
 - 需要录音或使用摄像头时，查看[媒体采集](/AIUI/api/media-media-capture)。
 
 ## API Reference

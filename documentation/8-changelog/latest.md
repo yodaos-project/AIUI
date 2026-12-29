@@ -1,3 +1,11 @@
+# v0.22.1
+
+## 导入包内音视频
+
+从 AIUI 0.22.1 起，`with { type: 'audio' }` 和 `with { type: 'video' }` 的默认导出可直接用作播放地址。打包 AAC-LC M4A 或 H.264 MP4 时，还可添加 `progressive: 'prefer'` 提示优化分段播放。
+
+运行 `aix runtime current` 检查预览版本。若需兼容 0.22.0，请使用 [`path` 命名导出](../1-framework/open-agent-format/module.md)。0.22.0 支持分段播放，但预览源码时无法加载带有上述导入属性的模块。
+
 # v0.22.0
 
 AIUI 0.22 新增三维模型、基础几何体与空间模式。智能体还可以显示正在播放的曲目。这次更新也改进了页面复用、断线重连和分段媒体播放，并扩展了 WXSS 的选择器、渐变、滤镜和媒体查询。
@@ -150,7 +158,7 @@ export default {
 
 场景里的灯光用 WXSS 配置。在 `:root` 上设置 `-ink-scene-light-ambient-intensity`、`-ink-scene-light-sky-color`、`-ink-scene-light-ground-color`、`-ink-scene-light-hemisphere-intensity`、`-ink-scene-light-direction`、`-ink-scene-light-directional-color` 和 `-ink-scene-light-directional-intensity`，可以叠加环境光、半球光和平行光。强度范围为 `0` 到 `16`，设为 `0` 即关闭对应灯光。空间 Page、glTF 模型和基础几何体共用这些灯光。
 
-属性说明见[长方体](/AIUI/components/box)、[球体](/AIUI/components/sphere)、[平面](/AIUI/components/plane)、[线段](/AIUI/components/line)和[点标记](/AIUI/components/point)，灯光与网格动画见[属性](/AIUI/framework/wxss-property)和[动画与变换](/AIUI/framework/wxss-animation)。
+属性说明见[长方体](/AIUI/components/box)、[球体](/AIUI/components/sphere)、[平面](/AIUI/components/plane)、[线段](/AIUI/components/line)和[点标记](/AIUI/components/point)，灯光与网格动画见[属性](../1-framework/wxss/property.md)和[动画与变换](../1-framework/wxss/animation.md)。
 
 ## 用关系选择器匹配元素
 
@@ -167,7 +175,7 @@ export default {
 
 相邻兄弟组合器 `+` 只命中紧接着的下一个同级元素，通用兄弟组合器 `~` 命中其后所有同级元素。`:nth-child(2n of .active, [data-pinned])` 之类的写法只统计符合条件的同级元素。`:first-of-type`、`:last-of-type`、`:nth-of-type()` 和 `:nth-last-of-type()` 按标签名计数，`:focus-within` 匹配获得焦点的元素及其祖先。
 
-元素结构变化时，只有受影响的 `:has()` 规则会重新匹配。详见[选择器](/AIUI/framework/wxss-selector)和[伪类](/AIUI/framework/wxss-pseudo-class)。
+元素结构变化时，只有受影响的 `:has()` 规则会重新匹配。详见[选择器](../1-framework/wxss/selector.md)和[伪类](../1-framework/wxss/pseudo-class.md)。
 
 ## 在样式中检测功能支持
 
@@ -202,7 +210,7 @@ if (CSS.supports('display', 'grid')) {
 
 `filter` 支持 `grayscale()`、`saturate()`、`sepia()`、`hue-rotate()`、`invert()`、`opacity()`、`contrast()`、`brightness()` 和 `blur()`，多个滤镜按声明顺序应用。
 
-`background` 可以用逗号分隔多层背景，最上层写在最前面，用 `/` 把尺寸紧跟在位置之后。位置值支持贴边关键字加偏移量，例如 `right 10px bottom 5px`。详见[属性](/AIUI/framework/wxss-property)和[函数](/AIUI/framework/wxss-function)。
+`background` 可以用逗号分隔多层背景，最上层写在最前面，用 `/` 把尺寸紧跟在位置之后。位置值支持贴边关键字加偏移量，例如 `right 10px bottom 5px`。详见[属性](../1-framework/wxss/property.md)和[函数](../1-framework/wxss/function.md)。
 
 ## 性能与体验
 
@@ -220,7 +228,7 @@ if (CSS.supports('display', 'grid')) {
 
 - **确认弹窗。**用 `<modal>` 在当前页面上显示确认框，例如在删除内容前请用户确认。A2UI 弹窗也使用半透明背景遮罩。
 - **请求支持超时和取消。**用 `AbortSignal.timeout()` 设置等待时限，用 `AbortSignal.any()` 合并多个取消条件，也可用 `AbortSignal.abort()` 创建已取消的信号。`FormData` 保留传入的 `File` 对象，遍历表单时按需读取条目。详见 [HTTPS](/AIUI/api/network-https)。
-- **WebSocket 发送与关闭。**可以直接发送类型化数组或 `DataView` 的切片。连接关闭时会报告关闭码、原因和是否正常关闭。详见 [WebSocket](/AIUI/api/network-websocket)。
+- **WebSocket 发送与关闭。**可以直接发送类型化数组或 `DataView` 的切片。连接关闭时会报告关闭码、原因和是否正常关闭。详见 [WebSocket](../3-api/network/websocket.md)。
 - **开放服务初始化错误。**等待 `createOpenAPI()` 时，如果获取服务清单或请求头失败，会抛出带数字 `code` 的 `OpenServiceError`。已有代码可以改用 `error.name` 和 `error.code` 判断原因，用 `error.message` 显示提示。详见 [Open Services](/AIUI/api/open-services)。
 - **媒体接口。**包内 `.mp4` 可作为 `Blob` 导入。`wx.speech.startRecognition()` 返回 `undefined`，识别结果通过 `success` 回调接收。
 - **样式与组件。**新增字间距、`font` 简写、字号关键字、`hwb()` 颜色和动画暂停控制。WXSS 支持 `:is()`、`:where()`、`:nth-last-child()` 和属性比较等选择器、逗号分隔或按视口宽高比匹配的媒体查询，以及 `place-items` 和 `place-self`。修复了选择器优先级、命名插槽、开关样式和饼图外侧数值标签的格式。
@@ -338,7 +346,7 @@ export class SampleStats {
 console.log(SampleStats.sumAbove(new Float64Array([1, 3, 5]), 2)); // 8
 ```
 
-不能加速时默认执行原来的 JavaScript。注解、函数写法和更多场景见 [JavaScript](/AIUI/guide/runtime-js)。
+不能加速时默认执行原来的 JavaScript。注解、函数写法和更多场景见 [JavaScript](../0-guide/runtime/js.md)。
 
 ## 逐步更新单文件界面
 
@@ -469,7 +477,7 @@ export default {
 
 ## 升级时需要注意
 
-- **拆分长时间同步计算**：每个实例默认有 2,000 ms 同步 JavaScript 执行预算；超时会中断脚本并请求关闭实例，交还控制权后的异步等待不计入。批量计算应分批并让出事件循环，详见 [JavaScript](/AIUI/guide/runtime-js)。
+- **拆分长时间同步计算**：每个实例默认有 2,000 ms 同步 JavaScript 执行预算；超时会中断脚本并请求关闭实例，交还控制权后的异步等待不计入。批量计算应分批并让出事件循环，详见 [JavaScript](../0-guide/runtime/js.md)。
 - **保留监听器的回调引用**：事件支持 `capture`、`once`、`passive` 和 `AbortSignal`。移除时须传入原回调及相同的 capture；省略回调不再清空全部监听器，详见[事件](/AIUI/framework/open-agent-format-page-events)。
 - **使用正确的模块复用入口**：`WebAssembly.validate()` 和 `compile()` 不再接收已编译 Module，请使用 `instantiate(module)`。共享内存、线程、SIMD、memory64 和 WASI 仍不可用。
 

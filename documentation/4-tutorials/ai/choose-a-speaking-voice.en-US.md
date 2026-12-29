@@ -9,6 +9,12 @@ Offer two voices for the same spoken line. Use a runtime whose speech synthesis 
 Save the complete example as `pages/index/index.ink` in your project. Each tap creates a new `SpeechSynthesisUtterance`. Assign the button’s voice ID to `utterance.voice` and call `speak()`.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Voice Selection"
+}
+</script>
+
 <script setup>
 export default {
   previewVoice(event) {
@@ -33,4 +39,4 @@ export default {
 
 Tap the first button and wait for it to finish, then tap the second. Listen for the same sentence in two distinct voices.
 
-See [Speech Synthesis](/AIUI/api/ai-speech-synthesis) for the API and available features.
+See [Speech Synthesis](../../3-api/ai/speech-synthesis.en-US.md) for the API and available features.

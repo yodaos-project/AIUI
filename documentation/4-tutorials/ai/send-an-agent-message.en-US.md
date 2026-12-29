@@ -9,6 +9,12 @@ Let the user tap a page button to send a preset question to the current Agent co
 Save the complete example as `pages/index/index.ink` in your project. Get the current session with `getApp().getAgent()`. Check for the `conversation.sendMessage` operation and `text` content support, then send a message with `role: "user"`. When the promise resolves, the conversation has acknowledged the message. A reply can arrive later.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Send a Message"
+}
+</script>
+
 <script setup>
 export default {
   data: { sending: false, status: '' },

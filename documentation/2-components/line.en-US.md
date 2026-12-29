@@ -32,6 +32,6 @@ Use `<line>` to connect 3D points with segments that have a thickness in scene u
 
 Set the base color with CSS `color`. Use `transform: rotateZ(...)` to turn it in the page plane.
 
-See [WXSS properties](/AIUI/framework/wxss-property) for lighting and [Animations and transforms](/AIUI/framework/wxss-animation) for mesh animation.
+See [WXSS properties](../1-framework/wxss/property.en-US.md) for lighting and [Animations and transforms](../1-framework/wxss/animation.en-US.md) for mesh animation.
 
 For the other shapes, see [Box](/AIUI/components/box), [Sphere](/AIUI/components/sphere), [Plane](/AIUI/components/plane), and [Point](/AIUI/components/point).

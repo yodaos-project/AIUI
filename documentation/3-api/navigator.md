@@ -166,7 +166,7 @@ console.log('Skia:', skiaVersion);
 #### `navigator.bluetooth`
 
 - **类型**：`Bluetooth`。
-- **说明**：蓝牙能力入口，用于发现设备、建立连接和访问 GATT 服务。对象会挂载在 `navigator` 上，但具体操作仍取决于宿主能力、权限和设备状态；完整接口见[蓝牙](/AIUI/api/device-bluetooth)。
+- **说明**：蓝牙能力入口，用于发现设备、建立连接和访问 GATT 服务。对象会挂载在 `navigator` 上，但具体操作仍取决于宿主能力、权限和设备状态；完整接口见[蓝牙](./device/bluetooth.md)。
 
 ```javascript
 const bluetooth = navigator.bluetooth;

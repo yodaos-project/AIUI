@@ -11,5 +11,5 @@
 - [函数](./function.md)：了解支持的 CSS 函数（如 calc, var）。
 - [@规则](./at-rule.md)：了解支持的 @ 规则（如 @import, @media）。
 
-- [动画与变换](/AIUI/framework/wxss-animation)：多动画并发、动画事件和文字变化触发的装饰。
-- [随机值 `random()`](/AIUI/framework/wxss-function)：语法、稳定取值和每次重播的随机上下文。
+- [动画与变换](./animation.md)：多动画并发、动画事件和文字变化触发的装饰。
+- [随机值 `random()`](./function.md)：语法、稳定取值和每次重播的随机上下文。

@@ -9,6 +9,12 @@ Write a text file to the current agent’s private file system and read it back 
 In an existing AIUI project, save the example as the home page at `pages/index/index.ink`. In a runtime with OPFS support, `getDirectory()` returns the agent’s private root directory. Use `truncate(0)` to clear the buffer before replacing an existing file. `close()` commits the write so you can read it back from the file handle.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Save a Note"
+}
+</script>
+
 <script setup>
 export default {
   data: { result: 'No note saved' },

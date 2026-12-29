@@ -9,6 +9,12 @@
 将一张清晰的二维码图片保存到 AIUI 项目的 `assets/qr.png`。将下列示例保存为首页 `pages/index/index.ink`。从 `.ink` 文件导入的 PNG 是 `Blob`，可以直接传给 `detect()`。将 `formats` 设为 `['qr_code']`，并从检测结果的 `rawValue` 读取原始文本。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "识别二维码"
+}
+</script>
+
 <script setup>
 import { BarcodeDetector } from 'barcode';
 import qrImage from '../../assets/qr.png';

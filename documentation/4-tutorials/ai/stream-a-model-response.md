@@ -9,6 +9,12 @@
 在已有 AIUI 项目中，将下列示例保存为首页 `pages/index/index.ink`。 在已配置语言模型的运行环境中，`promptStreaming()` 返回可逐次读取的流。每次 `read()` 返回的 `value` 是新增的文本，将它追加到现有回复中。收到 `done: true` 后结束读取。示例在请求结束或页面卸载时销毁会话。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "模型回复"
+}
+</script>
+
 <script setup>
 export default {
   data: { generating: false, answer: '', status: '' },
@@ -75,4 +81,4 @@ export default {
 
 点击「生成回复」。模型分多段返回时，页面应在显示「生成完成」前逐段增加文本。生成结束后再次点击，页面会从空白开始显示新回复。
 
-会话和流的完整接口参见 [LanguageModel](/AIUI/api/ai-language-model)。
+会话和流的完整接口参见 [LanguageModel](../../3-api/ai/language-model.md)。

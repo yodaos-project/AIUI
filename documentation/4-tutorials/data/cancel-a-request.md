@@ -2,6 +2,20 @@
 
 为一个耗时的读取请求提供「取消」按钮，让用户可以停止等待。
 
+## 声明网络权限
+
+<!-- aiui-tutorial-step -->
+
+在 `app.json` 的 `permissions` 数组中加入 `INTERNET`，保留已有权限和其他配置。如果还没有 `permissions` 字段，按下例添加。
+
+```json
+{
+  "permissions": ["INTERNET"]
+}
+```
+
+<!-- /aiui-tutorial-step -->
+
 ## 将取消信号传给 fetch
 
 <!-- aiui-tutorial-step -->
@@ -9,6 +23,12 @@
 在已有 AIUI 项目中，将下列示例保存为首页 `pages/index/index.ink`。 将示例 URL 换成一个几秒后才响应的 HTTPS GET 接口。每次请求都创建一个新的 `AbortController`，把它的 `signal` 传给 `fetch()`。点击「取消」时，调用同一个控制器的 `abort()`。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "取消请求"
+}
+</script>
+
 <script setup>
 export default {
   data: { pending: false, status: '等待发起请求' },

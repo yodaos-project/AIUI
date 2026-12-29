@@ -34,7 +34,7 @@ This file documents the verified media playback, capture, recording, and library
 
 - `AudioPlayer` is the general-purpose playback API for full audio files and streaming audio data.
 - Assigning `currentTime` performs a real seek in seconds. Observe seek completion events when UI work depends on it; seekable streaming ranges depend on the player/source.
-- For file playback, set `player.src` to a relative local path, a project-root absolute path such as `/assets/intro.ogg`, or the playback source string from a `type: 'audio'` import.
+- For file playback, set `player.src` to a relative local path, a project-root absolute path such as `/assets/intro.ogg`, or the named `path` export of a bundled audio file.
 - Local path handling explicitly covers leading-slash asset paths in the agent package.
 - Network URLs are supported for `src`, but local packaged assets remain the preferred choice for bundled media.
 - Streaming playback is enabled through the constructor `options` object and currently documented for `format: 'pcm'` and `format: 'ogg_opus'`.
@@ -42,26 +42,33 @@ This file documents the verified media playback, capture, recording, and library
 
 ### Bundled audio playback
 
-On `with { type: 'audio' }` imports, the default export is a playback source string that can be assigned directly to `player.src`, in source preview and after packaging. An ordinary untyped import returns a `Blob` and exposes `mimeType` and `path`; read it with `arrayBuffer()` or pass its bytes to `setBuffer()` where supported, but do not assign it directly to string `src`.
-
-`progressive: 'prefer'` is an optional hint for packaged playback optimization; the default export is still passed directly to `player.src`.
-
-In TypeScript, when a string is required, use `String()` on the typed default export or the named `path` export.
+Save an AAC-LC audio file as `assets/tone.m4a`. In `pages/index/index.ink`, import `path` for playback on AIUI 0.22.0 and later. Without import attributes, the default export is a `Blob`, which you cannot assign directly to `player.src`.
 
 ```javascript
-import tone from '../assets/tone.mp3' with { type: 'audio', progressive: 'prefer' };
-import toneBlob from '../assets/tone.mp3'; // ordinary import: Blob
-
-console.log(toneBlob instanceof Blob); // true
+import { path as tone } from '../../assets/tone.m4a';
 
 const player = new AudioPlayer();
 player.src = tone;
 player.play();
 ```
 
+On AIUI 0.22.1 and later, you can replace the `import` line with the following statement. The `type: 'audio'` default export is a playback source string. The optional `progressive: 'prefer'` hint requests progressive playback optimization for packaged AAC-LC M4A files.
+
+```javascript
+import tone from '../../assets/tone.m4a' with { type: 'audio', progressive: 'prefer' };
+```
+
+Keep the `path` import for 0.22.0. Typed imports prevent the source preview from starting even if you omit `progressive`.
+
+In TypeScript, use `path` directly. For typed imports on 0.22.1 or later, convert the default export with `String()`.
+
 ```ts
-import tone from '../assets/tone.mp3' with { type: 'audio' };
-player.src = String(tone); // or use the named `path` export
+import { AudioPlayer } from 'audio';
+import tone from '../../assets/tone.m4a' with { type: 'audio' };
+
+const player = new AudioPlayer();
+player.src = String(tone);
+player.play();
 ```
 
 ### Example

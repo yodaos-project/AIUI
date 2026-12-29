@@ -2,7 +2,7 @@
 
 Already have an agent for monochrome glasses and want it to work well on full-color glasses too? You can usually keep the agent description, application logic, and data services, then adapt the interface to the display capability and available space.
 
-This guide covers Rokid Color (Chinese name: 乐奇全彩眼镜) and walks through color, layout, and device testing. For specific design requirements, see the [Full-Color Visual Guidelines](/AIUI/design/visual-full-color); for experience improvements, see the [Full-Color Optimization Guide](/AIUI/guide/performance-full-color).
+This guide covers Rokid Color (Chinese name: 乐奇全彩眼镜) and walks through color, layout, and device testing. For specific design requirements, see the [Full-Color Visual Guidelines](../../6-design/visual/full-color.en-US.md); for experience improvements, see the [Full-Color Optimization Guide](../performance/full-color.en-US.md).
 
 ## Before You Start: What Changes with Full Color?
 
@@ -22,7 +22,7 @@ Dimensions in the table are logical design units. WXSS examples use `px`; do not
 
 ## Step 1: Reuse Your Project
 
-Adding full-color support usually does not require a new agent. Keep shared functionality in one project, provide styles for the different display capabilities, package one AIX, and test separately on monochrome and full-color devices. Follow the [existing submission and publishing workflow](/AIUI/guide/bundle-publish).
+Adding full-color support usually does not require a new agent. Keep shared functionality in one project, provide styles for the different display capabilities, package one AIX, and test separately on monochrome and full-color devices. Follow the [existing submission and publishing workflow](../bundle/publish.en-US.md).
 
 Keep status text, task results, and interaction flows in shared logic. Keep palettes, icon assets, and compact layouts in the presentation layer. Consider a separate agent when the product positioning or core functionality itself needs to be independent.
 
@@ -30,7 +30,7 @@ Keep status text, task results, and interaction flows in shared logic. Keep pale
 
 Theme tokens are reusable style variables. The built-in full-color theme provides a black page background, white text, color accents, transparent cards, and default typography and component styles. Reuse tokens such as `--color-text-primary`, `--color-text-secondary`, `--color-primary`, and `--card-border-color` to reduce hardcoded green colors and fixed fills.
 
-After applying the theme, check inline styles, custom components, Canvas content, and images: they may still contain hardcoded colors, text that is too small, or large filled areas. The theme also does not automatically fit all content to its container. See the [Full-Color Visual Guidelines](/AIUI/design/visual-full-color) for key tokens.
+After applying the theme, check inline styles, custom components, Canvas content, and images: they may still contain hardcoded colors, text that is too small, or large filled areas. The theme also does not automatically fit all content to its container. See the [Full-Color Visual Guidelines](../../6-design/visual/full-color.en-US.md) for key tokens.
 
 ## Step 3: Adjust Color and Layout Separately
 
@@ -120,4 +120,4 @@ Show the result and actions the user needs most first. For longer content, provi
 4. On the target glasses, verify voice input, confirmation, back navigation, scrolling, and readability against different real backgrounds and lighting conditions.
 5. Repackage and update the glasses resources after changes, and confirm that the device is running the adapted version.
 
-Simulation helps check layout and logic. Use [Real-Device Debugging](/AIUI/guide/debug-real_device_debug) to assess see-through rendering, color visibility, and device interaction. For further troubleshooting, see the [Full-Color Optimization Guide](/AIUI/guide/performance-full-color) and [FAQ](/AIUI/guide/faq).
+Simulation helps check layout and logic. Use [Real-Device Debugging](../debug/real_device_debug.en-US.md) to assess see-through rendering, color visibility, and device interaction. For further troubleshooting, see the [Full-Color Optimization Guide](../performance/full-color.en-US.md) and [FAQ](/AIUI/guide/faq).

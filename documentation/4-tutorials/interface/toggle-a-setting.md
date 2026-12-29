@@ -9,6 +9,12 @@
 在已有 AIUI 项目中，将下列示例保存为首页 `pages/index/index.ink`。 用 `checked` 绑定当前状态，并通过 `bindchange` 读取 `event.detail.value`。这个值是切换后的布尔值。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "提醒设置"
+}
+</script>
+
 <script setup>
 export default {
   data: { remindersEnabled: false },

@@ -23,6 +23,12 @@ Add `RECORD_AUDIO` to the `permissions` array in `app.json` and keep your existi
 Save the complete example as `pages/index/index.ink` in your project. Call `recognition.start()` from the tap handler. With `interimResults` enabled, the service can revise the same sentence several times. Use the last item in the accumulated results to replace the displayed text, and use `isFinal` to tell when that sentence is final.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Live Transcript"
+}
+</script>
+
 <script setup>
 export default {
   data: { listening: false, transcript: '', status: '' },
@@ -90,4 +96,4 @@ export default {
 
 Tap “Start recognition” and say a long sentence slowly. Before you finish, look for text marked “Interim.” Revisions replace the previous text. When the service finalizes the sentence, the label changes to “Final.”
 
-See [Speech Recognition](/AIUI/api/ai-speech-recognition) for events and return values.
+See [Speech Recognition](../../3-api/ai/speech-recognition.en-US.md) for events and return values.

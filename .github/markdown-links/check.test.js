@@ -120,3 +120,51 @@ test('reports broken relative destinations, including missing assets and referen
     'docs/index.md:8: "./gone" does not point to a tracked file or directory',
   ].join('\n'));
 });
+
+test('checks published pages against localized TOC routes and explicit docId aliases', t => {
+  const toc = locale => JSON.stringify([{
+    id: '3-api', slug: 'api', children: [
+      {
+        id: 'network', sourcePath: '3-api/network', children: [
+          { id: 'websocket' },
+          { id: 'event-source', docId: 'network-event-source' },
+        ],
+      },
+      { id: 'media', children: [{ id: 'overview', docPath: `3-api/media${locale}.md` }] },
+      { id: 'device', children: [{ id: 'sensor', slug: 'motion' }] },
+    ],
+  }]);
+  const { status, stderr } = check(t, {
+    'documentation/toc.json': toc(''),
+    'documentation/toc.en-US.json': toc('.en-US'),
+    'documentation/3-api/network.md': [
+      '[Legacy link](/AIUI/api/network-websocket?lang=zh-CN#send)',
+      '[Route](/aiui/api/network/websocket?lang=zh-CN#send)',
+      '[Alias](/AIUI/api/network-event-source)',
+      '[Section](/AIUI/api/)',
+      '[Category](/AIUI/api/device)',
+      '[Slug](/AIUI/api/device/motion)',
+      '[Editor](/AIUI/editor)',
+      '`[Inline](/AIUI/api/network-websocket)`',
+      '~~~md',
+      '[Example](/aiui/api/network-websocket)',
+      '~~~',
+    ].join('\n'),
+    'documentation/3-api/media.en-US.md': [
+      '[Broken][ws]',
+      '',
+      '[ws]: /aiui/api/network-websocket#send',
+      '[unused]: /AIUI/api/missing',
+    ].join('\n'),
+    'documentation/3-api/device/index.md': '[Broken](/AIUI/api/device/sensor)',
+    'documentation/3-api/network/websocket.md': '[Overview](/AIUI/api/media/overview)',
+    'documentation/3-api/unlisted.md': '[Draft](/AIUI/api/not-published)',
+  });
+  assert.equal(status, 1);
+  const problem = 'does not match a documentation route or docId in the TOC';
+  assert.equal(stderr.trim(), [
+    `documentation/3-api/device/index.md:1: "/AIUI/api/device/sensor" ${problem}`,
+    `documentation/3-api/media.en-US.md:3: "/aiui/api/network-websocket#send" ${problem}`,
+    `documentation/3-api/network.md:1: "/AIUI/api/network-websocket?lang=zh-CN#send" ${problem}`,
+  ].join('\n'));
+});

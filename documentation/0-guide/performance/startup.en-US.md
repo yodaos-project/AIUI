@@ -167,4 +167,4 @@ The runtime can currently parse the `subpackages` and `preloadRule` fields in `a
 
 Until the runtime provides complete subpackage scheduling, improve startup by simplifying the entry page, reducing initial-screen components and synchronous initialization, and controlling initial data and resource costs.
 
-Continue with [Performance Metrics](/AIUI/guide/performance-data) to establish a performance baseline. If the problem mainly occurs after the page is visible, see [Runtime Performance](/AIUI/guide/performance-runtime).
+Continue with [Performance Metrics](./data.en-US.md) to establish a performance baseline. If the problem mainly occurs after the page is visible, see [Runtime Performance](./runtime.en-US.md).

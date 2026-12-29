@@ -1,6 +1,6 @@
 # Real-Device Debugging with AIUI Studio
 
-Install the version you saved in AIUI Studio and check that the agent opens on your glasses. You need the agent project in Studio and Rokid Glasses connected to the Hi Rokid app. To install from a local project through ADB, follow the [command-line device guide](/AIUI/guide/debug-cli_device_debug).
+Install the version you saved in AIUI Studio and check that the agent opens on your glasses. You need the agent project in Studio and Rokid Glasses connected to the Hi Rokid app. To install from a local project through ADB, follow the [command-line device guide](./cli_device_debug.en-US.md).
 
 ## 1. Package and Save the AIX
 

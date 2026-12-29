@@ -1,3 +1,11 @@
+# v0.22.1
+
+## Import bundled audio and video
+
+Starting in AIUI 0.22.1, the default exports of `with { type: 'audio' }` and `with { type: 'video' }` are playback source strings. Add `progressive: 'prefer'` to request progressive playback optimization for packaged AAC-LC M4A or H.264 MP4 files.
+
+Run `aix runtime current` to check the preview version. To support 0.22.0, use the [named `path` export](../1-framework/open-agent-format/module.en-US.md). Version 0.22.0 supports progressive playback, but its source preview cannot load modules that use these attributes.
+
 # v0.22.0
 
 AIUI 0.22 adds 3D models, primitive geometry, and spatial mode. Agents can also show what's playing. This release improves template reuse, event stream reconnection, and playback of packaged media fragments, and expands WXSS selectors, gradients, filters, and media queries.
@@ -150,7 +158,7 @@ The component shows its child nodes when the geometry cannot render. Use CSS `co
 
 Configure the scene lighting in WXSS. Set `-ink-scene-light-ambient-intensity`, `-ink-scene-light-sky-color`, `-ink-scene-light-ground-color`, `-ink-scene-light-hemisphere-intensity`, `-ink-scene-light-direction`, `-ink-scene-light-directional-color`, and `-ink-scene-light-directional-intensity` on `:root` to combine ambient, hemisphere, and directional lights. Intensities range from `0` to `16`, and `0` turns that light off. A spatial Page, its glTF models, and its primitives all share these lights.
 
-See [Box](/AIUI/components/box), [Sphere](/AIUI/components/sphere), [Plane](/AIUI/components/plane), [Line](/AIUI/components/line), and [Point](/AIUI/components/point) for the attributes, and [Properties](/AIUI/framework/wxss-property) and [Animation and transforms](/AIUI/framework/wxss-animation) for lighting and mesh animation.
+See [Box](/AIUI/components/box), [Sphere](/AIUI/components/sphere), [Plane](/AIUI/components/plane), [Line](/AIUI/components/line), and [Point](/AIUI/components/point) for the attributes, and [Properties](../1-framework/wxss/property.en-US.md) and [Animation and transforms](../1-framework/wxss/animation.en-US.md) for lighting and mesh animation.
 
 ## Match elements with relational selectors
 
@@ -167,7 +175,7 @@ See [Box](/AIUI/components/box), [Sphere](/AIUI/components/sphere), [Plane](/AIU
 
 The adjacent sibling combinator `+` reaches only the next element sibling, while the subsequent sibling combinator `~` reaches every following sibling. Filtered forms such as `:nth-child(2n of .active, [data-pinned])` count only the siblings that match. `:first-of-type`, `:last-of-type`, `:nth-of-type()`, and `:nth-last-of-type()` count by tag name, and `:focus-within` matches a focused element and its ancestors.
 
-When the element structure changes, only the affected `:has()` rules are re-matched. See [Selectors](/AIUI/framework/wxss-selector) and [Pseudo-classes](/AIUI/framework/wxss-pseudo-class).
+When the element structure changes, only the affected `:has()` rules are re-matched. See [Selectors](../1-framework/wxss/selector.en-US.md) and [Pseudo-classes](../1-framework/wxss/pseudo-class.en-US.md).
 
 ## Detect feature support in styles
 
@@ -202,7 +210,7 @@ A gradient stop can take two positions, so `red 0% 40%` holds red between them, 
 
 `filter` supports `grayscale()`, `saturate()`, `sepia()`, `hue-rotate()`, `invert()`, `opacity()`, `contrast()`, `brightness()`, and `blur()`, and applies multiple filters in declaration order.
 
-`background` accepts comma-separated layers with the topmost layer first, and a `/` places the size right after the position. Position values accept an edge keyword with an offset, such as `right 10px bottom 5px`. See [Properties](/AIUI/framework/wxss-property) and [Functions](/AIUI/framework/wxss-function).
+`background` accepts comma-separated layers with the topmost layer first, and a `/` places the size right after the position. Position values accept an edge keyword with an offset, such as `right 10px bottom 5px`. See [Properties](../1-framework/wxss/property.en-US.md) and [Functions](../1-framework/wxss/function.en-US.md).
 
 ## Performance and experience
 
@@ -220,7 +228,7 @@ A gradient stop can take two positions, so `red 0% 40%` holds red between them, 
 
 - **Confirmation dialogs.** Use `<modal>` to show a dialog over the current page, such as a prompt to confirm deletion. A2UI dialogs also use a translucent backdrop.
 - **Request timeouts and cancellation.** Use `AbortSignal.timeout()` to set a deadline, `AbortSignal.any()` to combine cancellation conditions, or `AbortSignal.abort()` to create an already aborted signal. `FormData` preserves the `File` objects passed to it and reads entries as you iterate. See [HTTPS](/AIUI/api/network-https).
-- **WebSocket sends and close events.** WebSocket accepts typed array and `DataView` slices directly. Close events report the code, reason, and whether the connection closed cleanly. See [WebSocket](/AIUI/api/network-websocket).
+- **WebSocket sends and close events.** WebSocket accepts typed array and `DataView` slices directly. Close events report the code, reason, and whether the connection closed cleanly. See [WebSocket](../3-api/network/websocket.en-US.md).
 - **Open Services initialization errors.** When fetching the service manifest or headers fails, awaiting `createOpenAPI()` throws an `OpenServiceError` with a numeric `code`. Check `error.name` and `error.code` in existing handlers, and use `error.message` for display. See [Open Services](/AIUI/api/open-services).
 - **Media APIs.** Import a bundled `.mp4` as a `Blob`. `wx.speech.startRecognition()` returns `undefined` and delivers results to the `success` callback.
 - **Styles and components.** Added letter spacing, the `font` shorthand, font-size keywords, `hwb()` colors, and animation pause control. WXSS supports selectors such as `:is()`, `:where()`, `:nth-last-child()`, and attribute comparisons, plus comma-separated and viewport aspect-ratio media queries, `place-items`, and `place-self`. Fixed selector specificity, named slots, switch styling, and the formatting of pie chart labels outside the slices.
@@ -338,7 +346,7 @@ export class SampleStats {
 console.log(SampleStats.sumAbove(new Float64Array([1, 3, 5]), 2)); // 8
 ```
 
-When a call cannot be accelerated, it runs the original JavaScript by default. See [JavaScript](/AIUI/guide/runtime-js) for both forms and more examples.
+When a call cannot be accelerated, it runs the original JavaScript by default. See [JavaScript](../0-guide/runtime/js.en-US.md) for both forms and more examples.
 
 ## Update a Single-File Interface Incrementally
 
@@ -469,7 +477,7 @@ Only the focused foreground `_blank` page can use this capability. A successfull
 
 ## When Upgrading
 
-- **Split Long Synchronous Work**: Each instance has a default 2,000 ms synchronous JavaScript budget. Exceeding it interrupts scripts and requests instance closure; asynchronous waiting after yielding control is excluded. Batch computations and yield the event loop. See [JavaScript](/AIUI/guide/runtime-js).
+- **Split Long Synchronous Work**: Each instance has a default 2,000 ms synchronous JavaScript budget. Exceeding it interrupts scripts and requests instance closure; asynchronous waiting after yielding control is excluded. Batch computations and yield the event loop. See [JavaScript](../0-guide/runtime/js.en-US.md).
 - **Retain Listener Callbacks**: Events support `capture`, `once`, `passive`, and `AbortSignal`. Removal requires the original callback and matching capture value; omitting it no longer clears all listeners. See [Events](/AIUI/framework/open-agent-format-page-events).
 - **Use the Module Reuse Entry Point**: `WebAssembly.validate()` and `compile()` no longer accept compiled Modules. Use `instantiate(module)`. Shared memory, threads, SIMD, memory64, and WASI remain unavailable.
 

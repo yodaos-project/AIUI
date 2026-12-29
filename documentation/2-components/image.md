@@ -48,7 +48,7 @@
 }
 ```
 
-用 WXSS 的 `object-fit` 和 `object-position` 控制缩放和对齐，详见 [WXSS 属性](/AIUI/framework/wxss-property)。需要修改图片本身时，使用[图像处理](/AIUI/api/image-processing)。
+用 WXSS 的 `object-fit` 和 `object-position` 控制缩放和对齐，详见 [WXSS 属性](../1-framework/wxss/property.md)。需要修改图片本身时，使用[图像处理](/AIUI/api/image-processing)。
 
 ## 属性
 

@@ -194,33 +194,30 @@ console.log(click instanceof Sound);
 
 - `type: 'image'` 仅适用于图片资源，默认导出为 `ImageData`
 - `type: 'sound'` 仅适用于音频资源，默认导出为 `Sound`
-- `type: 'audio'` 和 `type: 'video'` 适用于音频和视频资源，默认导出可直接用于播放的来源字符串
+- AIUI 0.22.1 起，`type: 'audio'` 和 `type: 'video'` 分别为音频和视频提供播放来源字符串
 - 不支持的类型或不匹配的资源类型会导致模块加载失败
 
-`with { type: 'audio' }` 和 `with { type: 'video' }` 的默认导出是播放来源字符串，可以直接赋给 `AudioPlayer.src` 或 `<video src>`，在源码预览和打包后都可使用。普通导入与类型化导入的区别如下：
+若需兼容 AIUI 0.22.0，在 `pages/index/index.ink` 中从项目的 `assets/` 目录导入媒体文件的 `path` 命名导出。将 `tone` 赋给 `AudioPlayer.src`，将 `clip` 绑定到 `<video>` 的 `src`。
 
 ```javascript
-import clip from '../assets/clip.mp4' with { type: 'video', progressive: 'prefer' };
-import tone from '../assets/tone.mp3' with { type: 'audio' };
-import clipBlob from '../assets/clip.mp4'; // ordinary import: Blob
-
-console.log(clipBlob instanceof Blob); // true
-// clip and tone are playback source strings.
+import { path as tone } from '../../assets/tone.mp3';
+import { path as clip } from '../../assets/clip.mp4';
 ```
 
-`clipBlob` 仍是 `Blob`，可以通过 `arrayBuffer()` 读取字节，或在支持的格式下交给 `setBuffer()`，但不能直接作为字符串 `src`。`clip` 和 `tone` 是播放来源字符串，可以直接赋给 `AudioPlayer.src` 或 `<video src>`。
+从 AIUI 0.22.1 起，也可以将上面两行替换为以下类型化导入。默认导出是播放来源字符串。用 0.22.0 预览源码时，这些导入会导致页面启动失败，仅删除 `progressive` 也无法解决。
 
-TypeScript 中，需要字符串时，对类型化的默认导出使用 `String()`，或使用 `path` 命名导出。
-
-```ts
-import tone from '../assets/tone.mp3' with { type: 'audio' };
-
-player.src = String(tone); // or use the named `path` export
+```javascript
+import tone from '../../assets/tone.mp3' with { type: 'audio' };
+import clip from '../../assets/clip.mp4' with { type: 'video', progressive: 'prefer' };
 ```
+
+在 TypeScript 中，可直接使用 `path`。若类型化导入的默认导出需要转为字符串，使用 `String(tone)` 或 `String(clip)`。
 
 ## 准备分段播放的媒体
 
-`progressive: 'prefer'` 是 `type: 'audio'` 和 `type: 'video'` 导入的可选提示，用于优化打包后的播放。无论是否声明该提示，默认导出都直接赋给 `AudioPlayer.src` 或 `<video src>`。该提示适用于 H.264 MP4 和 AAC-LC M4A。
+AIUI 0.22.1 起，可在 `type: 'audio'` 或 `type: 'video'` 导入中添加 `progressive: 'prefer'`，提示打包工具为 AAC-LC M4A 或 H.264 MP4 优化分段播放。它不改变 `src` 的用法。
+
+运行 `aix runtime current` 查看本地预览使用的运行时版本。
 
 ## 补充说明
 

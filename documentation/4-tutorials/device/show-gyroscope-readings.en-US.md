@@ -9,6 +9,12 @@ Use a gyroscope to see how fast the device is rotating around each axis. This ex
 Save the example as the project home page at `pages/index/index.ink`. In the `reading` handler, check `hasReading` before reading `x`, `y`, and `z`. Start sampling when the page appears and stop when it is hidden or unloaded.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Gyroscope"
+}
+</script>
+
 <script setup>
 export default {
   data: { status: '', axes: '' },
@@ -72,4 +78,4 @@ export default {
 
 Open the page on the device. Hold it still, then rotate it slowly. At least one axis reading should change during the turn and return close to zero when the device is still.
 
-See [Gyroscope](/AIUI/api/device-gyroscope) for readings and sampling methods.
+See [Gyroscope](../../3-api/device/gyroscope.en-US.md) for readings and sampling methods.

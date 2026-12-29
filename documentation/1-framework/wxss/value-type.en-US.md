@@ -106,4 +106,4 @@ A value generated dynamically through a function.
 
 *For more details about value types, see [MDN CSS data types](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Types).*
 
-See [`random()` functions](/AIUI/framework/wxss-function) for supported random numbers, lengths, times, and percentages. See [Functions](/AIUI/framework/wxss-function) for the syntax limits of `calc()`, `min()`, `max()`, and `clamp()`.
+See [`random()` functions](./function.en-US.md) for supported random numbers, lengths, times, and percentages. See [Functions](./function.en-US.md) for the syntax limits of `calc()`, `min()`, `max()`, and `clamp()`.

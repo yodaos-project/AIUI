@@ -9,6 +9,12 @@ Ask a follow-up that depends on information from the previous turn. This example
 Save the complete example as `pages/index/index.ink` in your project. Wait for the first `prompt()` to finish, then send the follow-up through the same `session`. The session includes completed turns in the context for subsequent requests.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Follow-up Questions"
+}
+</script>
+
 <script setup>
 export default {
   data: { busy: false, answer: '' },
@@ -56,4 +62,4 @@ export default {
 
 Tap “Ask for the gate” and check whether the response contains `H42`. Change the gate in the first prompt to `B17`, reload, and check that the response follows the new input.
 
-See [LanguageModel](/AIUI/api/ai-language-model) for session methods.
+See [LanguageModel](../../3-api/ai/language-model.en-US.md) for session methods.

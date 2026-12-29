@@ -62,12 +62,12 @@ eventSource.onError((error) => {
 - 只是调用普通接口时
 - 需要客户端向服务端持续发送实时消息时
 
-如果只需要一次请求一次返回，改用 [HTTPS](/AIUI/api/network-https)。如果需要双向实时通信，改用 [WebSocket](/AIUI/api/network-websocket)。
+如果只需要一次请求一次返回，改用 [HTTPS](/AIUI/api/network-https)。如果需要双向实时通信，改用 [WebSocket](./websocket.md)。
 
 ## 继续阅读
 
 - **[HTTPS](/AIUI/api/network-https)**：查看普通请求响应场景的使用方式。
-- **[WebSocket](/AIUI/api/network-websocket)**：查看双向实时长连接场景如何设计与管理。
+- **[WebSocket](./websocket.md)**：查看双向实时长连接场景如何设计与管理。
 - **[微信小程序兼容 API](/AIUI/api/weixin-compatible-apis)**：查看 AIUI 支持的 wx API 列表。
 
 ## 断线后继续接收更新

@@ -2,6 +2,20 @@
 
 Give users a Cancel button so they can stop waiting for a slow read request.
 
+## Declare Network Permission
+
+<!-- aiui-tutorial-step -->
+
+Add `INTERNET` to the `permissions` array in `app.json`. Keep existing permissions and other settings. If the field is missing, add it as shown below.
+
+```json
+{
+  "permissions": ["INTERNET"]
+}
+```
+
+<!-- /aiui-tutorial-step -->
+
 ## Pass the Cancellation Signal to fetch
 
 <!-- aiui-tutorial-step -->
@@ -9,6 +23,12 @@ Give users a Cancel button so they can stop waiting for a slow read request.
 In an existing AIUI project, save the example as the home page at `pages/index/index.ink`. Replace the example URL with an HTTPS GET endpoint that takes a few seconds to respond. Create a fresh `AbortController` for each request and pass its `signal` to `fetch()`. When the user taps Cancel, call `abort()` on that same controller.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Cancel a Request"
+}
+</script>
+
 <script setup>
 export default {
   data: { pending: false, status: 'Ready to send' },

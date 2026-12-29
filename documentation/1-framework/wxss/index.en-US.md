@@ -11,5 +11,5 @@ Use WXSS to style pages and components. In an `.ink` file, write CSS-style rules
 - [Functions](./function.en-US.md): Learn the supported CSS functions such as `calc()` and `var()`.
 - [At-rules](./at-rule.en-US.md): Learn the supported at-rules such as `@import` and `@media`.
 
-- [Animations and transforms](/AIUI/framework/wxss-animation): concurrent animations, events, and decorations triggered by text changes.
-- [Random values with `random()`](/AIUI/framework/wxss-function): syntax, stable values, and per-replay random contexts.
+- [Animations and transforms](./animation.en-US.md): concurrent animations, events, and decorations triggered by text changes.
+- [Random values with `random()`](./function.en-US.md): syntax, stable values, and per-replay random contexts.

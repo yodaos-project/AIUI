@@ -81,7 +81,7 @@ Removing an animation or node, or setting `display: none`, cancels active playba
 
 `animation-trigger: --name replay` restarts playback on the owning `<text>` element's generated pseudo-element. One instance is retained by default. The extension `-ink-animation-trigger-instance-limit` accepts integers from `1` to `32`, discarding the oldest instance at the limit. Each replay captures its anchor after layout, so later text changes do not move older effects.
 
-This feature targets single-line `<text>`. Generated boxes animate only `transform` and `opacity` and are not queryable Entity nodes. See [Pseudo-elements](/AIUI/framework/wxss-pseudo-element) for details. To vary sizes or endpoints for each replay, use [`random()` on the functions page](/AIUI/framework/wxss-function), keeping literal fallbacks.
+This feature targets single-line `<text>`. Generated boxes animate only `transform` and `opacity` and are not queryable Entity nodes. See [Pseudo-elements](./pseudo-element.en-US.md) for details. To vary sizes or endpoints for each replay, use [`random()` on the functions page](./function.en-US.md), keeping literal fallbacks.
 
 ## Animatable properties
 
@@ -106,7 +106,7 @@ The `margin` and `padding` shorthands expand to their four sides, so each side a
 
 A shorter shadow list is padded with transparent zero-size shadows, and a shorter filter list with neutral functions taken from the longer list; each pair of present filters must use the same function. Incompatible track lists, filter lists, clip shapes, and units use discrete interpolation. When the renderer switches between its single-shadow path and an ordered filter chain, a list with multiple shadows, or a shadow combined with a blur or color adjustment on the single-shadow path, switches discretely at 50% of the eased progress; the same fallback applies when padding a list would replace a shadow on the single-shadow path. If the easing keeps the ordered chain active throughout a segment, matching filters continue to interpolate.
 
-See [Properties](/AIUI/framework/wxss-property) for the accepted values of each property.
+See [Properties](./property.en-US.md) for the accepted values of each property.
 
 ## 2D transforms
 
@@ -185,7 +185,7 @@ Set `animation-play-state: paused` to hold the current progress, then change it 
 
 ## Animate scene lighting
 
-Use `-ink-scene-light-*` properties inside `@keyframes` to change a color, intensity, or direction over time. Configure the initial light in [Properties](/AIUI/framework/wxss-property):
+Use `-ink-scene-light-*` properties inside `@keyframes` to change a color, intensity, or direction over time. Configure the initial light in [Properties](./property.en-US.md):
 
 ```css
 :root {

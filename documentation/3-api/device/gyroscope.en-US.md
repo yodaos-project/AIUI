@@ -41,8 +41,8 @@ sensor.start();
 
 ## Continue Reading
 
-- **[Absolute Orientation Sensor](/AIUI/api/device-absolute-orientation-sensor)**: Learn about spatial heading and pose capabilities.
-- **[Accelerometer](/AIUI/api/device-accelerometer)**: Learn about motion and acceleration capabilities.
+- **[Absolute Orientation Sensor](./absolute-orientation-sensor.en-US.md)**: Learn about spatial heading and pose capabilities.
+- **[Accelerometer](./accelerometer.en-US.md)**: Learn about motion and acceleration capabilities.
 
 Before the first valid reading, readings and `timestamp` are `null`, not `0`. Read them in a `reading` callback and check `hasReading`. `stop()` does not guarantee that previous readings are cleared; use `activated` to check current sampling activity.
 
