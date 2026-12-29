@@ -42,7 +42,7 @@ This file documents the verified media playback, capture, recording, and library
 
 ### Bundled audio playback
 
-Save an AAC-LC audio file as `assets/tone.m4a`. In `pages/index/index.ink`, import `path` for playback on AIUI 0.22.0 and later. Without import attributes, the default export is a `Blob`, which you cannot assign directly to `player.src`.
+Save an AAC-LC audio file as `assets/tone.m4a`. In `pages/index/index.ink`, import the named `path` for a portable playback source. Without import attributes, the default export is a `Blob`, which you cannot assign directly to `player.src`.
 
 ```javascript
 import { path as tone } from '../../assets/tone.m4a';
@@ -52,15 +52,15 @@ player.src = tone;
 player.play();
 ```
 
-On AIUI 0.22.1 and later, you can replace the `import` line with the following statement. The `type: 'audio'` default export is a playback source string. The optional `progressive: 'prefer'` hint requests progressive playback optimization for packaged AAC-LC M4A files.
+If the source loader supports typed media imports, you can replace the import above with the following line. The `type: 'audio'` default export is a playback source string. The optional `progressive: 'prefer'` hint requests progressive playback optimization for packaged AAC-LC M4A files.
 
 ```javascript
 import tone from '../../assets/tone.m4a' with { type: 'audio', progressive: 'prefer' };
 ```
 
-Keep the `path` import for 0.22.0. Typed imports prevent the source preview from starting even if you omit `progressive`.
+If source preview rejects `type: 'audio'`, switch to the [named `path` import](../framework.md#bundled-media). Omitting `progressive` alone leaves the typed import in place.
 
-In TypeScript, use `path` directly. For typed imports on 0.22.1 or later, convert the default export with `String()`.
+In TypeScript, use `path` directly. Apply `String()` only to the typed default export when the declaration infers a `Blob`.
 
 ```ts
 import { AudioPlayer } from 'audio';
@@ -364,7 +364,7 @@ try {
 
 ## System playback
 
-From 0.22.0 use read-only system playback access for Bluetooth track metadata. Declare `MEDIA_CONTENT_CONTROL` in `app.json.permissions`. Call from a foreground tap and handle rejection in the caller.
+Use read-only system playback access for Bluetooth track metadata. Declare `MEDIA_CONTENT_CONTROL` in `app.json.permissions`. Request access from a foreground tap and handle rejection in the caller.
 
 ```javascript
 async function readTrack() {

@@ -16,8 +16,11 @@ Only the following selector categories are currently documented as supported:
 - **Grouping combinator**: `A, B`
 - **Descendant combinator**: `A B`
 - **Child combinator**: `A > B`
-- **0.22** also supports adjacent and later siblings (`+`, `~`), attribute comparisons, `:is()`, `:where()`, `:not()`, `:focus-within`, `:has(> .selected)`, `:nth-child(2n of .active)`, `:nth-last-child()` and first/last/nth-of-type selectors.
-- **Documented pseudo-classes**: `:active`, `:hover`, `:focus`, `:first-child`, `:last-child`, `:nth-child(n)` (including `odd` / `even`), and `:disabled`.
+- **Sibling combinators** match the next sibling (`A + B`) or any later sibling (`A ~ B`).
+- **Attribute selectors** support attribute comparisons.
+- **Logical and relational pseudo-classes** include `:is()`, `:where()`, `:not()` and `:has(> .selected)`.
+- **State pseudo-classes** include `:active`, `:hover`, `:focus`, `:focus-within` and `:disabled`.
+- **Structural pseudo-classes** include `:first-child`, `:last-child`, `:nth-child(n)` (including `odd` / `even`), `:nth-child(2n of .active)`, `:nth-last-child()` and first/last/nth-of-type selectors.
 - **Generated text boxes**: `::before` / `::after` on single-line `<text>` only; see [animation](./animation.md#generated-text-decorations).
 
 Authoring rules:
@@ -27,11 +30,11 @@ Authoring rules:
 - Use type selectors only when the rule truly applies to all instances of a component tag.
 - Do not generate selector categories that are not listed in this file.
 
-Check a declaration with `CSS.supports('display', 'grid')` or use `@supports (display: grid)`. In 0.22, `@media` accepts width, height, resolution and aspect-ratio conditions, ranges such as `(400px < width <= 800px)`, and logical `and`, `or` and `not`.
+Check a declaration with `CSS.supports('display', 'grid')` or use `@supports (display: grid)`. Use `@media` for width, height, resolution and aspect-ratio conditions, ranges such as `(400px < width <= 800px)`, and logical `and`, `or` and `not`.
 
 ## Confirmed Layout Properties
 
-In 0.22 use `aspect-ratio: 16 / 9` with one auto dimension, `object-fit: cover` and `object-position: center top` for thumbnails. Layout shorthands include `flex-flow`, `grid`, `grid-template`, `place-items`, `place-content` and `place-self`. For scene lighting, mesh motion and positioned depth see [surfaces](./surfaces.md).
+For thumbnails, use `aspect-ratio: 16 / 9` with one auto dimension, `object-fit: cover` and `object-position: center top`. Layout shorthands include `flex-flow`, `grid`, `grid-template`, `place-items`, `place-content` and `place-self`. For scene lighting, mesh motion and positioned depth see [surfaces](./surfaces.md).
 
 ### Flexbox
 
@@ -109,7 +112,7 @@ Confirmed color and background properties:
 - `color`
 - `background-color`
 - `background`, `background-image` and `background-size`. Layer backgrounds with commas, front first. Use linear or radial gradients and double-position stops, e.g. `linear-gradient(to right, red 0% 40%, blue 40% 100%)`.
-- `hwb()`, space-separated `rgb()` / `hsl()` with slash alpha, and percentage `opacity` in 0.22
+- `hwb()`, space-separated `rgb()` / `hsl()` with slash alpha, and percentage `opacity`
 - `background-position`
 - Custom properties such as `--token-name`
 - `var(--token-name)` references
@@ -164,7 +167,7 @@ Confirmed transition and animation properties:
 - `transition-duration`
 - `transition-timing-function`
 - `transition-delay`
-- `animation-play-state` (0.22), `animation`, `animation-name`, `animation-duration`, `animation-timing-function`, `animation-delay`, `animation-iteration-count`, `animation-direction`, and `animation-fill-mode`
+- `animation-play-state`, `animation`, `animation-name`, `animation-duration`, `animation-timing-function`, `animation-delay`, `animation-iteration-count`, `animation-direction`, and `animation-fill-mode`
 
 Read [animation.md](./animation.md) for concurrent keyframes, timing, animation
 events, and text-triggered replay. Generated-text properties `content`,
@@ -191,11 +194,11 @@ After `@import`, combine classes with `class="container flex-center"` in WXML;
 
 ## Bundled Fonts
 
-Put the font in the package and register it in `app.json`, for example `"fonts": [{ "family": "Demo Font", "src": "assets/fonts/DemoFont-Regular.woff2" }]`. Match the path and its capitalization from the project root. Use `font-family: 'Demo Font', sans-serif` in WXSS. WOFF2 support starts with AIUI 0.21, including `@font-face`. Use TTF when targeting AIUI 0.20. Reopen the full project after changing font registration and verify the packaged font and glyph coverage on the target.
+Put the font in the package and register it in `app.json`, for example `"fonts": [{ "family": "Demo Font", "src": "assets/fonts/DemoFont-Regular.woff2" }]`. Match the path and its capitalization from the project root. Use `font-family: 'Demo Font', sans-serif` in WXSS. You can also load WOFF2 through `@font-face`. If the target cannot decode WOFF2, bundle a TTF file and update the font path. Reopen the full project after changing font registration and verify the packaged font and glyph coverage on the target.
 
 ## Calculated and Random Values
 
-AIUI 0.22 supports nested `calc()`, `min()`, `max()` and three-argument `clamp()`. Use compatible lengths or percentages for sizes, margins, padding, gaps and insets. Put spaces around binary `+` and `-`. Multiply by a unitless factor on either side and divide only by a nonzero unitless number.
+Combine nested `calc()`, `min()`, `max()` and three-argument `clamp()` for responsive layouts. Use compatible lengths or percentages for sizes, margins, padding, gaps and insets. Put spaces around binary `+` and `-`. Multiply by a unitless factor on either side and divide only by a nonzero unitless number.
 
 ```css
 .panel {

@@ -195,7 +195,7 @@ console.log(text);
 
 Create a connection with `new WebSocket(url, protocols?)`. Important members are `url`, `readyState`, `protocol`, `extensions`, `bufferedAmount`, `binaryType`, `send(data)`, and `close(code?, reason?)`.
 
-Handle `open`, `message`, `error`, and `close` through event listeners or `onopen`, `onmessage`, `onerror`, and `onclose`. A message event exposes `data`; close events expose `code`, `reason`, and `wasClean`.
+Handle `open`, `message`, `error`, and `close` through event listeners or `onopen`, `onmessage`, `onerror`, and `onclose`. A message event exposes `data`. Close events expose `code`, `reason`, and `wasClean`. When you send a typed array or DataView, the socket sends only the bytes in the view.
 
 ```javascript
 const socket = new WebSocket('wss://example.com/events');
@@ -210,7 +210,11 @@ Close the socket when its owning Page, Widget, or task no longer needs it.
 
 ## `EventSource`
 
-Use `new EventSource(url)` for a one-way server-sent event stream over GET. Pass an absolute HTTP or HTTPS URL. Relative URLs and other schemes throw `SyntaxError`. Read `event.data` in `onmessage` and handle connection state through `onopen`, `onerror`, and `readyState` (`0` connecting, `1` open, `2` closed). In 0.22 transient failures can reconnect automatically. Check `EventSource.CONNECTING` before showing a retry state and avoid opening duplicate streams. A server-supplied ID can resume via `Last-Event-ID`. Allow that header for cross-origin Web requests. Call `close()` during cleanup. With `wx.createEventSource()` implement reconnection yourself. For custom request methods, headers, or payloads, use [`wx.createEventSource()`](./wx.md#networking-factory-methods).
+Use `new EventSource(url)` for a one-way server-sent event stream over GET. Pass an absolute HTTP or HTTPS URL. Relative URLs and other schemes throw `SyntaxError`. Read `event.data` in `onmessage` and handle connection state through `onopen`, `onerror`, and `readyState` (`0` connecting, `1` open, `2` closed).
+
+The stream can reconnect automatically after a transient failure. Check for `readyState === EventSource.CONNECTING` before offering a retry to avoid opening duplicate streams. A server-supplied ID can resume the stream via `Last-Event-ID`. Allow that header for cross-origin Web requests. Call `close()` during cleanup.
+
+For custom request methods, headers, or payloads, use [`wx.createEventSource()`](./wx.md#networking-factory-methods) and implement reconnection yourself.
 
 ## `File` and `FormData`
 
@@ -348,8 +352,8 @@ performance.clearMeasures();
 - For streamed text, pair `response.body.getReader()` with `TextDecoder.decode(value, { stream: true })` and a final empty `decode()` flush.
 - Do not mix `getReader()` with `text()`, `json()`, or `arrayBuffer()` on the same body unless you deliberately use `response.clone()`.
 
-## Other 0.22 APIs
+## Cancellation, Events and Observation
 
-Combine cancellation sources with `AbortSignal.any([controller.signal, AbortSignal.timeout(5000)])` and pass the result as the request signal. `AbortSignal.abort(reason)` creates an already aborted signal. WebSocket sends respect typed array and DataView slices. Inspect `code`, `reason` and `wasClean` on close.
+Combine cancellation sources with `AbortSignal.any([controller.signal, AbortSignal.timeout(5000)])` and pass the result as the request signal. `AbortSignal.abort(reason)` creates an already aborted signal.
 
 Use `new CustomEvent(name, { detail })` for custom payloads. `Entity.matches()` and `Entity.closest()` test selectors. Scope queries with `:scope`. Performance entries can be monitored with `PerformanceObserver`.

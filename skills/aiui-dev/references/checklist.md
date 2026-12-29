@@ -5,7 +5,7 @@ Use this checklist after generating or modifying an AIUI agent and before declar
 ## 1. Required Project Checks
 
 - [ ] `AGENTS.md`, `app.json`, and every referenced source or asset file exist.
-- [ ] `app.json` is valid JSON and uses current field names, including `agentWorkers` rather than `workers`.
+- [ ] `app.json` is valid JSON and declares any Agent Workers under `agentWorkers`.
 - [ ] Every Page route declared in `pages` resolves to exactly one source structure: either one `.ink` file or same-basename `.json`, `.wxml`, `.wxss`, and `.js` or `.ts` logic.
 - [ ] Every route's own `description ?? navigationBarTitleText` is nonblank. Check both the definition and any `schema.data.required` entries.
 - [ ] WXML imports resolve at the package root or relative to their importer. Template calls pass all local fields explicitly.
@@ -53,7 +53,7 @@ Use this checklist after generating or modifying an AIUI agent and before declar
 
 - [ ] Every component, attribute, property, event, and method is present in `components.md` or verified against the current implementation.
 - [ ] Every selector and style property is supported by `wxss.md`; browser-only CSS is not assumed.
-- [ ] In 0.22, check nested math for compatible types, spaces around binary `+` / `-`, unitless factors and nonzero unitless divisors. Experimental `random()` declarations have literal fallbacks.
+- [ ] Nested math uses compatible types, spaces around binary `+` / `-`, unitless factors and nonzero unitless divisors. Experimental `random()` declarations have literal fallbacks.
 - [ ] Animation timing, concurrency, generated-text decorations, and cancellation follow [animation.md](./animation.md). Keep 2D transforms separate from mesh motion.
 - [ ] Layout uses Flexbox, Grid, percentages, constraints, and content sizing appropriately instead of relying on one test resolution.
 - [ ] Text remains readable, important content is not clipped, and long or empty content has a deliberate state.
@@ -65,7 +65,7 @@ Use this checklist after generating or modifying an AIUI agent and before declar
 
 ## 6. API and Data Checks
 
-- [ ] Every runtime API is documented in the matching `references/apis/` domain file or was verified against the runtime types and implementation for the project's target release.
+- [ ] Every runtime API is documented in the matching `references/apis/` domain file or was verified against the project's runtime types and implementation.
 - [ ] Arguments, optional fields, defaults, return values, events, and errors match the verified contract.
 - [ ] Browser or WeChat overloads not implemented by AIUI are not generated.
 - [ ] External and render-time data is checked before use; missing optional data has a safe fallback.
@@ -81,12 +81,12 @@ Apply only the rows used by the agent:
 | Microphone or recording | Declare `RECORD_AUDIO`; start capture from a valid user interaction; stop all tracks; close recorder, writer, and audio context. |
 | Media recording format | Use static `MediaRecorder.isTypeSupported(mimeType)`; handle unsupported target formats. |
 | System playback | Declare `MEDIA_CONTENT_CONTROL`. Check foreground interaction, absent metadata, denial and handle cleanup on every exit. |
-| Bundled audio/video playback | Check `aix runtime current`. Use the named `path` export for 0.22.0. Typed `audio` and `video` imports and `progressive: 'prefer'` require 0.22.1 or later. Verify metadata and playback progress in source preview and after packaging. |
+| Bundled audio/video playback | Use the named `path` export for portability. For [typed imports](./framework.md#bundled-media), check loader support, match `audio` or `video` to the file and omit `progressive` or set it to `'prefer'`. Verify metadata and playback progress in source preview and after packaging. |
 | Recording source selection | Set `captureSource` / `microphoneMode` in `getUserMedia()`; handle `OverconstrainedError`; omit microphone mode and enabled echo cancellation for system audio; use Web capture because wx recording has no source selection parameters. |
 | Web Audio microphone analysis | Do not connect to `context.destination` unless playback is intended; disconnect nodes and close the context. |
 | Location | Declare `GEOLOCATION`; handle permission and timeout errors; clear every watch ID. |
 | BLE client | Check availability; stop scans; remove listeners; disconnect GATT when finished. |
-| Speech recognition | No separate `SPEECH_RECOGNITION` permission; microphone capture still needs `RECORD_AUDIO`. Check supported formats and capabilities; serialize audio writes; close the writer for a final result; stop captured tracks. |
+| Speech recognition | Declare `RECORD_AUDIO` for microphone capture. Speech recognition has no separate `SPEECH_RECOGNITION` permission. Check supported formats and capabilities, serialize audio writes, close the writer for a final result and stop captured tracks. |
 | Network status | Treat online / connection metadata as hints; handle actual request errors and remove connectivity listeners. |
 | Stream pipelines | Await writes and pipe completion; handle backpressure, cancellation, and errors; BYOB transfers input buffers, so use returned views. |
 | Language model image input | Use a supported `image_url` value and reject empty URLs; keep text and image parts in the documented message shape. |
@@ -101,7 +101,7 @@ Use the validation commands already provided by the agent repository. At minimum
 - [ ] Parse or type-check JavaScript/TypeScript entry files and `<script setup>` code.
 - [ ] Run the project's focused build, package, lint, type-check, or test command.
 - [ ] Confirm the output package contains each declared Page, Widget, Worker, component, and asset.
-- [ ] Search generated code for stale fields and unsupported registrations such as `workers`, `Page(`, `Widget(`, and hardcoded Widget root dimensions.
+- [ ] Check for the invalid `workers` field, unsupported `Page(` or `Widget(` registrations, and hardcoded Widget root dimensions.
 - [ ] Review validation output and distinguish new failures from repository baseline failures.
 
 When a runnable preview or target is available:

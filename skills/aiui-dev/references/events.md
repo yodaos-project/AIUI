@@ -7,7 +7,7 @@ without filtering `event.keyword` by default. When the source matters, known
 values include `乐奇`, `Hi Rokid`, and `clickAiAssist` for touch wakeup.
 Call `event.preventDefault()` only when replacing the default action.
 
-## Rokid Ring in 0.22
+## Rokid Ring Gestures
 
 A focused, interactive foreground Page can receive `onRingEvent(event)` without XR. Handle one phase (`keydown` or `keyup`) so `Swipe`, `Tap`, `DoubleTap`, `Snap`, `Fist`, `Pinch` or `DrawCircle` runs once. Inspect `event.code` and `event.parameters`. Call `event.preventDefault()` synchronously to take over a gesture. Focus changes can prevent delivery of the second phase. See [spatial sessions](./surfaces.md#spatial-sessions) for controller input.
 

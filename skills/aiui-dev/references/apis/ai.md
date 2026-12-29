@@ -409,8 +409,8 @@ player.play();
 
 ## `SpeechRecognition`
 
-Speech recognition no longer requires a separate `SPEECH_RECOGNITION`
-permission. Capturing microphone audio still requires declaring `RECORD_AUDIO`
+Speech recognition has no separate `SPEECH_RECOGNITION` permission.
+Capturing microphone audio requires declaring `RECORD_AUDIO`
 and obtaining platform authorization. External-audio sessions do not open the
 microphone themselves.
 

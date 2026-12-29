@@ -2,7 +2,7 @@
 
 Use this page to choose a domain reference. The domain files contain the actual signatures, parameters, return values, events, errors, permissions, lifecycle requirements, and examples.
 
-Verify undocumented symbols and overloads against the AIUI types and documentation for the project's target release. A familiar API name can expose a smaller contract in AIUI.
+Verify undocumented symbols and overloads against the project's AIUI types and runtime documentation. A familiar API name can expose a smaller contract in AIUI.
 
 ## Domain Routing
 
@@ -23,6 +23,7 @@ Verify undocumented symbols and overloads against the AIUI types and documentati
 | Language model, image input, speech synthesis, `SpeechRecognition`, `SpeechRecognitionSession` | [AI and speech APIs](./ai.md) |
 | Current Agent session, conversation, context, remote tools and resources | [Agent Sessions](./agent-session.md) |
 | BLE client, accelerometer, orientation, gyroscope | [device APIs](./device.md) |
+| Choosing between positioning, navigation and route files | [Geography and location](./geo/index.md) |
 | `navigator.maps`, system navigation and rerouting | [System navigation](./geo/maps.md) |
 | `navigator.geolocation`, `Geocoder`, coordinates, addresses | [Geolocation API](./geo/geolocation.md) |
 | GPX route parsing, creation, and export | [GPXDocument API](./geo/gpx-document.md) |

@@ -193,7 +193,7 @@ current tree rather than retaining an Entity removed by a condition.
 
 ## Named WXML templates
 
-From 0.22.0, put a reusable fragment at the top level of a WXML file such as `templates/fare.wxml`.
+Define a reusable fragment at the top level of a WXML file such as `templates/fare.wxml`.
 
 ```xml
 <template name="fare"><text>{{currency}} {{amount}}</text></template>
@@ -314,8 +314,8 @@ grant operating system permission; handle denial and unavailable hardware at
 the API call.
 
 Speech recognition has no separate `SPEECH_RECOGNITION` permission. Microphone
-capture still requires `RECORD_AUDIO`; external-audio recognition sessions do
-not open the microphone themselves.
+capture requires `RECORD_AUDIO`. External-audio recognition sessions do not
+open the microphone themselves.
 
 ## Agent Worker Development
 
@@ -377,23 +377,25 @@ Workers provide timers, Promise, `console`, `performance`, `fetch`, `WebSocket`,
 - For bundled fonts, follow the [WXSS font registration guide](./wxss.md#bundled-fonts).
 - Prefer source paths and the project packaging workflow; do not assume direct access to arbitrary device files.
 
-To support AIUI 0.22.0, import the named `path` export in `pages/index/index.ink`. Assign `tone` to `AudioPlayer.src` and bind `clip` to the `src` of `<video>`.
+### Bundled Media
+
+For portable playback, import the named `path` export in `pages/index/index.ink`. Assign `tone` to `AudioPlayer.src` and bind `clip` to the `src` of `<video>`.
 
 ```javascript
 import { path as tone } from '../../assets/tone.mp3';
 import { path as clip } from '../../assets/clip.mp4';
 ```
 
-Starting in AIUI 0.22.1, you can replace both lines with these typed imports. Each default export is a playback source string. On 0.22.0, these imports prevent the source preview from starting even if you omit `progressive`.
+When the source loader supports media import attributes, you can use typed imports instead. Match `type` to the file. Each default export is a playback source string.
 
 ```javascript
 import tone from '../../assets/tone.mp3' with { type: 'audio' };
 import clip from '../../assets/clip.mp4' with { type: 'video', progressive: 'prefer' };
 ```
 
-AIUI 0.22.1 adds the optional `progressive: 'prefer'` hint to `type: 'audio'` and `type: 'video'` imports. It requests progressive playback optimization for packaged AAC-LC M4A or H.264 MP4 files. Use the same `src` binding with or without the hint.
+To request progressive playback optimization for packaged AAC-LC M4A or H.264 MP4 files, add `progressive: 'prefer'` to the typed import. Otherwise omit the hint. The `src` binding stays the same.
 
-0.22.0 can already play progressively packaged media. Source import syntax and package delivery are separate. Match the type to the file, omit the hint or use exactly `'prefer'`, and keep ordinary imports when you need bytes. Verify playback after packing as well as in source preview.
+Test source preview and packaged playback separately. A player can handle progressively packaged media even if the source loader rejects typed imports. Static imports resolve before Page code runs, so a runtime check cannot recover from a rejected import. If support is uncertain, use the named `path` form.
 
 TypeScript wildcard declarations describe the ordinary default as `Blob` even when the **typed** runtime default is a string. Use named `path` directly or apply `String(tone)` to a typed default. Converting an ordinary Blob to a string does not produce a source path.
 
