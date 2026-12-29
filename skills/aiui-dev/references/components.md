@@ -1,6 +1,6 @@
 # AIUI Built-in Components
 
-This index is aligned with `ink/packages/ink-builtin-components/src/lib.rs`. It lists every authorable registered tag. Read the linked detail before generating component-specific attributes, events, methods, or behavior.
+Use this index for built-in tags. For WXML `import` and named `template` syntax see [the framework](./framework.md#named-wxml-templates). Read the linked detail before generating component-specific attributes, events, methods, or behavior.
 
 ## View Containers
 
@@ -14,6 +14,7 @@ This index is aligned with `ink/packages/ink-builtin-components/src/lib.rs`. It 
 | `<swiper-item>` | Child page container used with `<swiper>`. | [Swiper](./components/swiper.md) |
 | `<fragment>` | View-compatible grouping container. | [View aliases](./components/view.md#aliases) |
 | `<slot>` | View-backed slot placeholder used in component composition. | [View aliases](./components/view.md#aliases) |
+| `<modal>` | In-page dialog with a dismiss event. | [Dialogs](./surfaces.md#dialogs) |
 | `<card>` | Cover, title, body, and footer composition. | [Card](./components/card.md) |
 
 ## Date
@@ -84,9 +85,9 @@ This index is aligned with `ink/packages/ink-builtin-components/src/lib.rs`. It 
 | --- | --- | --- |
 | `<a2ui>` | A2UI command stream rendered as an interface surface. | [A2UI](./components/a2ui.md) |
 
-## Internal Registration
+## Spatial content
 
-`#text` is also registered by the runtime but represents parsed text nodes. It must not be written directly in WXML or `.ink` templates and is therefore excluded from the 37 authorable tags above.
+See [models and primitives](./surfaces.md#models-and-primitives) for `<model>`, `<box>`, `<plane>`, `<sphere>`, `<line>` and `<point>`.
 
 ## Shared Rules
 

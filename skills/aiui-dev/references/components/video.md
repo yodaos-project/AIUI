@@ -18,7 +18,7 @@
 
 ## Play Bundled Video
 
-Save an H.264 video as `assets/clip.mp4`. In `pages/index/index.ink`, import `path` to bind the video source on AIUI 0.22.0 and later. Without import attributes, the default export is a `Blob`, which you cannot bind directly to `src`.
+Save an H.264 video as `assets/clip.mp4`. In `pages/index/index.ink`, import the named `path` for a portable playback source. Without import attributes, the default export is a `Blob`, which you cannot bind directly to `src`.
 
 ```javascript
 import { path as clip } from '../../assets/clip.mp4';
@@ -32,15 +32,15 @@ export default {
 <video src="{{clip}}" preload="metadata"></video>
 ```
 
-On AIUI 0.22.1 and later, you can replace the `import` line with the following statement. The `type: 'video'` default export is a playback source string. The optional `progressive: 'prefer'` hint requests progressive playback optimization for packaged H.264 MP4 files.
+If the source loader supports typed media imports, you can replace the import above with the following line. The `type: 'video'` default export is a playback source string. The optional `progressive: 'prefer'` hint requests progressive playback optimization for packaged H.264 MP4 files.
 
 ```javascript
 import clip from '../../assets/clip.mp4' with { type: 'video', progressive: 'prefer' };
 ```
 
-Keep the `path` import for 0.22.0. Typed imports prevent the source preview from starting even if you omit `progressive`.
+If source preview rejects `type: 'video'`, switch to the [named `path` import](../framework.md#bundled-media). Omitting `progressive` alone leaves the typed import in place.
 
-In TypeScript, use `path` directly. For typed imports on 0.22.1 or later, convert the default export with `String()`.
+In TypeScript, use `path` directly. Apply `String()` only to the typed default export when the declaration infers a `Blob`.
 
 ```ts
 import clip from '../../assets/clip.mp4' with { type: 'video' };
@@ -54,7 +54,7 @@ export default {
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `src` | String | `""` | Accepts relative paths, application-root paths, HTTP/HTTPS URLs, and the named `path` export. AIUI 0.22.1 and later also accept the default export of a `type: 'video'` import. |
+| `src` | String | `""` | Accepts relative paths, application-root paths, HTTP/HTTPS URLs, the named `path` export, or the default export of a `type: 'video'` import. |
 | `poster` | String | `""` | Image shown before video frames are available. |
 | `autoplay` | Boolean | `false` | Whether playback starts automatically. |
 | `loop` | Boolean | `false` | Whether playback loops. |

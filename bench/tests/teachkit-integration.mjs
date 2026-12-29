@@ -3,6 +3,7 @@ import test from 'node:test';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { git, temporary } from '../teachkit/regressions.mjs';
 import * as bench from '../teachkit.mjs';
 import { infer } from '../src/infer.js';
@@ -18,16 +19,38 @@ function run(cwd, argv, code = 0) {
   return code === 2 ? result.stderr : JSON.parse(result.stdout);
 }
 
+function assertEmptyStateReplay(first, versions) {
+  assert.equal(first.key, '056');
+  assert.equal(first.source.kind, 'internal-reproduction');
+  assert.deepEqual(first.results.control, { publicValid: true, before: true, after: true, versions,
+    requiredFailure: false, regressionFailure: false, aboutFailure: false });
+  assert.deepEqual(first.results.removed, { publicValid: true, before: true, after: false, versions,
+    requiredFailure: true, regressionFailure: false, aboutFailure: false });
+  assert.deepEqual(first.results.regression, { publicValid: true, before: false, after: false, versions,
+    requiredFailure: false, regressionFailure: true, aboutFailure: true });
+}
+
+test('056 replays the pinned v4 to v5 empty-state fix independently of the current grader', () => temporary(async dir => {
+  const revision = 'bcb0853fc08e40d3e1792e4360efd8fc4df634f9';
+  const entry = 'bench/teachkit/regressions.mjs';
+  const files = git('.', 'ls-tree', '-r', '--name-only', revision, '--',
+    entry, 'bench/package.json', 'bench/src', 'bench/tasks/modify/056-filter-results');
+  for (const file of files.trim().split('\n')) put(dir, file, git('.', 'show', revision + ':' + file));
+  // The replay reads the solution from the working directory. Pin its input too.
+  const fixtures = 'bench/tests/fixtures/scenario-solutions.json';
+  const solution = text => JSON.parse(text)['056-filter-results'];
+  assert.deepEqual(solution(readFileSync(fixtures, 'utf8')), solution(git('.', 'show', revision + ':' + fixtures)));
+  const historical = await import(pathToFileURL(join(dir, entry)));
+  const [first] = await historical.replay('056');
+  assertEmptyStateReplay(first, [4, 5]);
+}));
+
 test('historical reproductions use benchmark evidence without a feedback ledger', () => {
   const report = run('.', ['learn']);
   assert.equal(report.passed, true);
   assert.equal(report.results.length, 2);
-  const first = report.results[0];
-  assert.equal(first.key, '056');
-  assert.equal(first.source.kind, 'internal-reproduction');
-  assert.deepEqual(first.results.removed, { publicValid: true, before: true, after: false, versions: [4, 5],
-    requiredFailure: true, regressionFailure: false, aboutFailure: false });
-  assert.equal(first.results.regression.regressionFailure, true);
+  assert.equal(bench.GRADING_VERSION, 6);
+  assertEmptyStateReplay(report.results[0], [4, 6]);
   const audio = report.results[1];
   assert.equal(audio.source.kind, 'public-issue');
   assert.equal(audio.results.length, 4);

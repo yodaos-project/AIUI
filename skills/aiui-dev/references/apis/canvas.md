@@ -391,7 +391,7 @@ Return behavior:
 Argument behavior:
 
 - Prefer an `ImageData`, encoded-image `Blob`, or open `ImageBitmap`.
-- A legacy raw object requires `width`, `height`, and `data` as an ArrayBuffer or byte typed array; do not confuse raw pixels with encoded photo bytes.
+- A raw pixel object requires `width`, `height`, and `data`. Supply the pixel data as an ArrayBuffer or byte typed array. Decode encoded photos before using this form.
 - `OffscreenCanvas`, `VideoFrame`, and HTML/SVG image, video, or Canvas elements are outside the supported input surface.
 
 Return behavior:
@@ -405,4 +405,8 @@ Return behavior:
 
 Error behavior:
 
-- Invalid inputs, closed bitmaps, malformed images, and missing legacy raw-object fields can fail; handle synchronous errors and Promise rejection.
+- Handle synchronous errors and Promise rejection for invalid inputs, closed bitmaps, malformed images and incomplete raw pixel objects.
+
+## Image processing
+
+Start with `createImageProcessor(source)` for a Blob, ImageBitmap or ImageData. Chain crop, rotation, resize or grayscale operations and await `toImageBitmap()` to run them. Encode a processed bitmap with `createImageBlob()` for saving or uploading. Release the bitmap after use.

@@ -28,6 +28,7 @@ import { validateScenario } from './scenario.js';
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const categories = new Set(['create', 'modify', 'fix', 'migrate', 'constraint', 'design']);
 const checks = new Set([
+  'editScope', 'namedFragment', 'responsiveWidth', 'mediaExports', 'pageInput', 'playbackSession',
   'file', 'route', 'widget', 'worker', 'permission', 'template',
   'behavior', 'workerBehavior', 'locationBehavior', 'watchBehavior',
   'storageBehavior', 'overlayBehavior', 'voiceBehavior',
@@ -36,6 +37,11 @@ const checks = new Set([
 // Fields used as workspace-relative paths by a check. Presence is type-specific;
 // optional path fields are still validated whenever a task supplies them.
 const pathFields = {
+  namedFragment: ['path', 'templatePath'],
+  responsiveWidth: ['path'],
+  mediaExports: ['path'],
+  pageInput: ['path'],
+  playbackSession: ['path'],
   file: ['path'],
   route: ['value'],
   widget: ['path'],
@@ -80,6 +86,13 @@ function validateCheck(taskId, check) {
   }
   for (const field of new Set([...(pathFields[check.type] || []), ...optionalPaths])) {
     validateCheckPath(taskId, check, field);
+  }
+  if (check.type === 'editScope') {
+    if (!Array.isArray(check.editable) || !check.editable.length) throw new Error(`missing editable files in ${taskId}`);
+    for (const path of check.editable) validateCheckPath(taskId, { path }, 'path');
+  }
+  if (check.type === 'mediaExports' && !['portable', 'typed'].includes(check.mode)) {
+    throw new Error(`invalid media exports mode in ${taskId}`);
   }
   if (check.type === 'scenario') validateScenario(check, (item, field) => validateCheckPath(taskId, item, field));
   if (check.type === 'template' && check.attributes !== undefined && (

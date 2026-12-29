@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "082-fluid-card",
+  "category": "design",
+  "difficulty": "medium",
+  "description": "AIUI 0.22.0. Fix the Trip card width. Edit only pages/index/index.wxss. Keep a single .card rule with just width. Use one responsive clamp() expression with calc() inside. The preferred width is half the viewport width after subtracting 32px from the full viewport. Clamp to a minimum of 120px and a maximum of 300px. Use only px, vw, numbers, parentheses and arithmetic in calc().",
+  "aiuiVersion": "0.22.0",
+  "workspace": "./workspace",
+  "grading": {
+    "required": [
+      {
+        "id": "fluid-width",
+        "type": "responsiveWidth",
+        "path": "pages/index/index.wxss"
+      }
+    ],
+    "regression": [
+      {
+        "id": "scope",
+        "type": "editScope",
+        "editable": [
+          "pages/index/index.wxss"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "id": "no-dom",
+        "type": "noDom"
+      }
+    ]
+  }
+}

@@ -3,7 +3,7 @@
 This file documents the verified media playback, capture, recording, and library APIs available to AIUI agent code.
 
 - Common scope, entry points, and authoring rules live in [apis.md](./index.md).
-- Keep examples aligned with the current local-file-focused implementation.
+- Use bundled sources when offline playback matters.
 
 ## `AudioPlayer`
 
@@ -42,7 +42,7 @@ This file documents the verified media playback, capture, recording, and library
 
 ### Bundled audio playback
 
-Save an AAC-LC audio file as `assets/tone.m4a`. In `pages/index/index.ink`, import `path` for playback on AIUI 0.22.0 and later. Without import attributes, the default export is a `Blob`, which you cannot assign directly to `player.src`.
+Save an AAC-LC audio file as `assets/tone.m4a`. In `pages/index/index.ink`, import the named `path` for a portable playback source. Without import attributes, the default export is a `Blob`, which you cannot assign directly to `player.src`.
 
 ```javascript
 import { path as tone } from '../../assets/tone.m4a';
@@ -52,15 +52,15 @@ player.src = tone;
 player.play();
 ```
 
-On AIUI 0.22.1 and later, you can replace the `import` line with the following statement. The `type: 'audio'` default export is a playback source string. The optional `progressive: 'prefer'` hint requests progressive playback optimization for packaged AAC-LC M4A files.
+If the source loader supports typed media imports, you can replace the import above with the following line. The `type: 'audio'` default export is a playback source string. The optional `progressive: 'prefer'` hint requests progressive playback optimization for packaged AAC-LC M4A files.
 
 ```javascript
 import tone from '../../assets/tone.m4a' with { type: 'audio', progressive: 'prefer' };
 ```
 
-Keep the `path` import for 0.22.0. Typed imports prevent the source preview from starting even if you omit `progressive`.
+If source preview rejects `type: 'audio'`, switch to the [named `path` import](../framework.md#bundled-media). Omitting `progressive` alone leaves the typed import in place.
 
-In TypeScript, use `path` directly. For typed imports on 0.22.1 or later, convert the default export with `String()`.
+In TypeScript, use `path` directly. Apply `String()` only to the typed default export when the declaration infers a `Blob`.
 
 ```ts
 import { AudioPlayer } from 'audio';
@@ -361,3 +361,21 @@ try {
   console.error('Media library unavailable:', error);
 }
 ```
+
+## System playback
+
+Use read-only system playback access for Bluetooth track metadata. Declare `MEDIA_CONTENT_CONTROL` in `app.json.permissions`. Request access from a foreground tap and handle rejection in the caller.
+
+```javascript
+async function readTrack() {
+  const access = await navigator.requestMediaSessionAccess();
+  try {
+    const session = await access.getActiveSession();
+    return session?.metadata?.title ?? null;
+  } finally {
+    access.close();
+  }
+}
+```
+
+The snapshot may be null. Metadata and individual title, artist and album fields can also be null. `playbackState` is `playing`, `paused` or `none`. For live updates, keep the handle, read again on `change`, then close on unload or revocation. Observe `navigator.permissions.query({ name: 'system-media-session' })` without prompting. Clear stale data on `NotAllowedError` and disable unavailable controls on `NotSupportedError`. After closing, obtain a new handle before reading again.

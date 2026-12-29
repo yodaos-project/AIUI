@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "081-shared-trip",
+  "category": "modify",
+  "difficulty": "medium",
+  "description": "AIUI 0.22.0. Replace duplicated trip labels in both existing multi-file Pages with a shared named WXML template called tripLabel in templates/trip.wxml. The template contains one text element bound to its local label. In each Page WXML use a top-level import and one unconditional call with a literal template name. Pass the trip object, spread it, or map trip.label to label explicitly. Keep the label live. Use only import and template at the Page top level. Change only these three WXML files.",
+  "aiuiVersion": "0.22.0",
+  "workspace": "./workspace",
+  "grading": {
+    "required": [
+      {
+        "id": "shared-0",
+        "type": "namedFragment",
+        "path": "pages/index/index.wxml",
+        "templatePath": "templates/trip.wxml"
+      },
+      {
+        "id": "shared-1",
+        "type": "namedFragment",
+        "path": "pages/detail/index.wxml",
+        "templatePath": "templates/trip.wxml"
+      }
+    ],
+    "regression": [
+      {
+        "id": "scope",
+        "type": "editScope",
+        "editable": [
+          "pages/detail/index.wxml",
+          "pages/index/index.wxml",
+          "templates/trip.wxml"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "id": "no-dom",
+        "type": "noDom"
+      }
+    ]
+  }
+}

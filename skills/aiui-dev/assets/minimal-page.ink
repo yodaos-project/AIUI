@@ -1,5 +1,6 @@
 <script def>
 {
+  "description": "Displays a greeting.",
   "navigationBarTitleText": "AIUI"
 }
 </script>

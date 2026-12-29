@@ -1,5 +1,4 @@
 ---
-version: beta
 name: Rokid AIUI Monochrome-Green Scientific Interface
 target:
   devices: ["RokidGlasses1", "RokidGlasses2"]
@@ -8,11 +7,9 @@ target:
 
 description: >
   Rokid AIUI's monochrome-green visual language for transparent AR glasses.
-  The system keeps the hardware constraint of a single luminous green channel,
-  while shifting the visual grammar toward a restrained instrument-like interface:
-  thin structural lines, sparse low-luminance fills, and compact technical typography.
-  Information hierarchy is created through luminance, typography, line treatment,
-  and whitespace rather than large filled cards or decorative chrome.
+  Use thin structural lines, sparse low-luminance fills, and compact technical
+  typography. Vary brightness, spacing, and line weight to distinguish information
+  on a single luminous green channel.
 
 constraints:
   - "Single-green display only. All visible pixels are expressed through one green channel at different luminance levels."
@@ -144,9 +141,7 @@ components:
     padding: "{spacing.md}"
 
   card:
-    description: >
-      Backward-compatible alias for panel. Existing card-based layouts may keep
-      the component name, but new designs should visually follow panel rules.
+    description: "Alias for panel. Use the same frame, spacing and tint."
     backgroundColor: "{colors.surface}"
     borderColor: "{colors.line-muted}"
     borderWidth: "{border-width.default}"
@@ -280,7 +275,7 @@ components:
 
 This specification defines the visual language for Rokid AIUI on **RokidGlasses1 / RokidGlasses2**, using the **480 × 352 px** single-green transparent display.
 
-The hardware constraint remains fundamental: the display exposes one luminous green channel over a transparent black floor. The new visual direction treats that constraint as a **luminance, line, and whitespace system**. Interfaces should feel precise, lightweight, technical, and spatial — closer to a scientific instrument or mission-control overlay than a stack of conventional UI cards.
+The display exposes one luminous green channel. Black pixels are transparent. Use brightness, line weight and whitespace to group information while keeping the physical scene visible.
 
 The visual system is built from four primitives:
 
@@ -371,7 +366,7 @@ The palette is a single green channel based on `#40ff5e`.
 
 ## 3. Typography
 
-The new direction removes the old dependency on bold monospace headings. Typography should feel closer to a technical instrument panel: compact, measured, and information-dense.
+Use medium-weight sans-serif headings and reserve monospace for data and technical labels.
 
 ### Font strategy
 
@@ -413,7 +408,7 @@ Do not require a branded font file for the core system.
 - Safe vertical inset: **12px**
 - Effective default content width: **448px**
 
-The system still supports scrollable content where required, but the preferred experience is to reveal the minimum actionable information in the initial field of view.
+Show the information needed for the first action in the initial field of view. Allow scrolling for additional details.
 
 ### Spacing scale
 
@@ -445,8 +440,6 @@ Do not force a spatial visualization into a card list when the relationships are
 | `{rounded.md}` | 6px | Panels and local groupings |
 | `{rounded.full}` | 9999px | Circular marker / pill only |
 
-The visual system should no longer default every container to a 12px radius.
-
 ### Borders
 
 - Default: 1px.
@@ -459,7 +452,7 @@ The visual system should no longer default every container to a 12px radius.
 
 ### Panel / Card
 
-`panel` is the preferred new term. `card` remains as a compatibility alias.
+`card` is an alias for `panel` in this design system. Both use the same visual rules.
 
 Default:
 
@@ -671,56 +664,7 @@ Prefer one of:
 
 Avoid large generic spinners when the task can expose meaningful progress.
 
-## 11. Backward Compatibility
-
-Existing AIUI pages and documentation may continue to reference old token/component names.
-
-### Compatibility mapping
-
-| Existing name | New behavior |
-|---|---|
-| `card` | Alias of `panel`; use sparse 1px frame |
-| `card-highlight` | 12% local tint + stronger 1px frame |
-| `border-default` | Replace with `line-default` |
-| `border-muted` | Replace with `line-muted` |
-| `border-accent` | Replace with `line-strong` |
-| `primary-60` | Migrate to `primary-72` for readable text or `primary-48` for structure |
-| `primary-40` | Migrate to `primary-48` for structure or `primary-24` for guides |
-| `primary-08` | Migrate to `primary-06` / `primary-12` depending on surface state |
-| 12px universal radius | Migrate to 4px controls / 6px panels |
-| 2px normal card border | Migrate to 1px; keep 2px for strong focus |
-| bold monospace heading | Migrate to 500 sans; keep mono for data/logs |
-
-Implementations may keep legacy CSS variables temporarily, but new components should consume the new semantic tokens.
-
-## 12. Migration from the Alpha Visual Language
-
-The previous monochrome specification centered the UI on bright outlined cards. The new system keeps the same hardware and runtime foundations while changing the visual grammar.
-
-### Change summary
-
-**Old:** 4-level green opacity ladder  
-**New:** 6-level luminance ladder with tighter separation between readable content, structure, and atmosphere.
-
-**Old:** 12px radius across most controls and cards  
-**New:** 2 / 4 / 6px functional radius scale.
-
-**Old:** 2px normal card outline, 4px strong outline  
-**New:** 1px default structural line, 2px reserved for strong focus.
-
-**Old:** 40% highlighted surface  
-**New:** 12% maximum normal local selection tint.
-
-**Old:** bold monospace titles as a major identity cue  
-**New:** compact medium-weight sans for UI hierarchy; monospace is reserved for data and technical metadata.
-
-**Old:** card-first vertical composition  
-**New:** open-field composition with panels only where grouping is necessary.
-
-**Old:** component depth through filled surfaces and border weight  
-**New:** depth through local tint, luminance, line pattern, and whitespace.
-
-## 13. Do's and Don'ts
+## 11. Do's and Don'ts
 
 ### Do
 
@@ -748,9 +692,9 @@ The previous monochrome specification centered the UI on bright outlined cards. 
 - Don't reduce critical text or interaction boundaries to trace-level luminance.
 - Don't let visual experimentation reduce task legibility.
 
-## 14. Acceptance Checklist
+## 12. Acceptance Checklist
 
-A new AIUI screen is visually conformant when:
+Check each screen against these criteria.
 
 - [ ] It fits the 480 × 352 reference canvas or has an explicit overflow strategy.
 - [ ] Primary readable text is at least 72% green luminance.

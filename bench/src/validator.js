@@ -9,25 +9,24 @@ import { spawnSync } from 'node:child_process';
 import { access, lstat, readFile } from 'node:fs/promises';
 import { readWorkspace, safePath } from './workspace.js';
 
-// Built-in tags checked against ink-builtin-components/src/lib.rs registration.
+// Built-in components and structural WXML tags.
 const tags = new Set(`
   view row column scroll-view swiper swiper-item fragment slot image video canvas
   calendar chart map map-gpx lottie-view text timed-text p header blockquote
   list list-item b i snippet formula icon button input textarea switch table
-  streamdown a2ui card error-state
+  streamdown a2ui card error-state modal model box plane sphere line point
+  import template
 `.trim().split(/\s+/));
 // Keep these allowlists aligned with the supported AIUI runtime surface. An
 // unknown event/property is not automatically rejected unless a rule below
 // can verify that the platform does not support it.
-const permissions = new Set(['GEOLOCATION', 'CAMERA', 'RECORD_AUDIO', 'READ_MEDIA_IMAGES', 'CREATE_MEDIA_IMAGES', 'READ_MEDIA_AUDIO', 'CREATE_MEDIA_AUDIO']);
+const permissions = new Set(['INTERNET', 'MEDIA_CONTENT_CONTROL', 'GEOLOCATION', 'CAMERA', 'RECORD_AUDIO', 'READ_MEDIA_IMAGES', 'CREATE_MEDIA_IMAGES', 'READ_MEDIA_AUDIO', 'CREATE_MEDIA_AUDIO']);
 const pageEvents = new Set([
   'tap', 'longpress', 'touchstart', 'touchmove', 'touchend',
   'input', 'change', 'focus', 'blur', 'submit',
   'animationstart', 'animationiteration', 'animationend', 'animationcancel',
 ]);
-// AIUI 0.19 supports keyframes, visibility, and single-line ellipsis. Reject
-// only documented exclusions rather than the old blanket animation ban.
-const unsupportedStyle = /position\s*:\s*sticky\b|\b(?:animation-play-state|word-break|font-variant|perspective)\s*:/;
+const unsupportedStyle = /position\s*:\s*sticky\b|\b(?:word-break|font-variant|perspective)\s*:/;
 const fixedWidgetSize = /(?:width\s*:\s*(?:239|480)px[\s\S]{0,100}height\s*:\s*140px|height\s*:\s*140px[\s\S]{0,100}width\s*:\s*(?:239|480)px)/;
 
 /** Return false for a missing or unsafe source reference. */

@@ -1,42 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
-import os from 'node:os';
+import { mkdir, readFile, rm, symlink } from 'node:fs/promises';
 import path from 'node:path';
-import { getTask, root, validateTask } from '../src/schema.js';
-import { prepare } from '../src/workspace.js';
+import { root, validateTask } from '../src/schema.js';
+import { validateWorkspace } from '../src/validator.js';
 import { grade } from '../src/grader.js';
 import { checkStyle } from '../src/style.js';
 import { executeTool } from '../src/agent-tools.js';
 import { loadLogic } from '../src/behavior.js';
+import { fixture } from './helpers/fixture.js';
 
 const pagePath = 'pages/index/index.ink';
 const page = (logic, template, css = '.root { display: flex; }') =>
   `<script def>{"description":"Test page."}</script><script setup>${logic}</script><page>${template}</page><style>${css}</style>`;
-async function fixture(id, callback) {
-  const base = await mkdtemp(path.join(os.tmpdir(), 'aiui-compat-'));
-  const workspace = path.join(base, 'workspace');
-  try {
-    const task = await getTask(id);
-    await prepare(task, workspace);
-    const put = async (file, content) => {
-      await mkdir(path.dirname(path.join(workspace, file)), { recursive: true });
-      await writeFile(path.join(workspace, file), content);
-    };
-    await callback(task, workspace, put, base);
-  } finally { await rm(base, { recursive: true, force: true }); }
-}
 function only(task, required) {
   return { ...task, grading: { required, regression: [], constraints: [] } };
 }
 
-test('0.19 styles and animation events are supported; known exclusions and missing handlers still fail', async () => fixture('002-create-counter', async (task, workspace, put) => {
+test('visibility, ellipsis and animation events are supported; known exclusions and missing handlers still fail', async () => fixture('002-create-counter', async (task, workspace, put) => {
   const source = page('export default { done() {} };', '<text class="root" bindanimationend="done">Status</text>',
     '.root { white-space: nowrap; text-overflow: ellipsis; visibility: visible; animation: enter 1s; } @keyframes enter { from { opacity: 0; } to { opacity: 1; } }');
   const spec = only(task, []);
   await put(pagePath, source);
   assert.equal((await grade(spec, workspace)).resolved, true);
-  for (const broken of [source.replace('visibility: visible', 'position: sticky'), source.replace('animation: enter 1s', 'animation-play-state: paused'), source.replace('done() {}', '')]) {
+  for (const broken of [source.replace('visibility: visible', 'position: sticky'), source.replace('animation: enter 1s', 'perspective: 50px'), source.replace('done() {}', '')]) {
     await put(pagePath, broken);
     assert.equal((await grade(spec, workspace)).resolved, false);
   }
@@ -249,3 +236,18 @@ test('setData supports dot paths and callback re-entry without firing ready', as
   logic.call('update');
   assert.deepEqual(JSON.parse(logic.snapshot()).data, {status: {label: 'ready'}, calls: 1});
 }));
+
+test('public validation accepts templates, scene tags, paused animations and permissions, and rejects unknowns', async () =>
+  fixture('085-page-input', async (task, workspace, put) => {
+    const base = 'pages/index/index';
+    assert.equal((await grade(task, workspace)).resolved, false);
+    await put(base + '.json', '{"description":"Sample"}');
+    await put(base + '.wxml', '<modal/><model/><box/><sphere/><plane/><point/><line/><template name="local"/><template is="local"/>');
+    await put(base + '.wxss', '.card { animation-play-state: paused }');
+    await put('app.json', JSON.stringify({ pages: [base], permissions: ['INTERNET', 'MEDIA_CONTENT_CONTROL'] }));
+    assert.deepEqual((await validateWorkspace(workspace)).issues, []);
+    await put('app.json', JSON.stringify({ pages: [base], permissions: ['media_content_control'] }));
+    await put(base + '.wxml', '<unknown/>');
+    await put(base + '.wxss', '.card { perspective: 2px }');
+    assert.deepEqual((await validateWorkspace(workspace)).issues.map(x => x.rule).sort(), ['component', 'permission', 'wxss']);
+  }));

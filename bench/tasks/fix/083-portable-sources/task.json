@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "083-portable-sources",
+  "category": "fix",
+  "difficulty": "medium",
+  "description": "Fix the source module for AIUI 0.22.0 source preview and keep it usable on 0.22.1. Use static asset imports compatible with both versions. Edit only shared/sources.js. Keep its named exports audioSrc and videoSrc as the playback source strings derived from the imports, never hardcoded. The production build supplies /assets/bell.m4a (AAC-LC) and /assets/intro.mp4 (H.264) externally. Do not create media files. This task covers only the standalone JavaScript module.",
+  "aiuiVersion": "0.22.0",
+  "workspace": "./workspace",
+  "grading": {
+    "required": [
+      {
+        "id": "source-values",
+        "type": "mediaExports",
+        "path": "shared/sources.js",
+        "mode": "portable"
+      }
+    ],
+    "regression": [
+      {
+        "id": "scope",
+        "type": "editScope",
+        "editable": [
+          "shared/sources.js"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "id": "no-dom",
+        "type": "noDom"
+      }
+    ]
+  }
+}

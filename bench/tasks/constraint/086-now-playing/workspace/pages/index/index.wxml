@@ -1,0 +1,2 @@
+<button bindtap="refresh">Refresh</button>
+<text>{{track}}</text>

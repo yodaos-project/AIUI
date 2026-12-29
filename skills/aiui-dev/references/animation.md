@@ -36,7 +36,8 @@ effects retain their final values without continuously requesting frames.
 - Duration / delay use `ms` or `s`; delay may be negative, duration may not.
 - Iteration count accepts numbers or `infinite`; direction is `normal`, `reverse`, `alternate`, or `alternate-reverse`.
 - Fill mode is `none`, `forwards`, `backwards`, or `both`.
-- Timing supports `linear`, the `ease` family, `cubic-bezier()`, `step-start`, `step-end`, and `steps()`. `steps(n, jump-none)` requires `n >= 2`; other steps require positive integers.
+- Use `animation-play-state: paused` to hold progress, including during a delay, and `running` to resume. Supply one value per animation if needed.
+- Timing supports `linear`, piecewise `linear()`, the `ease` family, `cubic-bezier()`, `step-start`, `step-end`, and `steps()`. `steps(n, jump-none)` requires `n >= 2`; other steps require positive integers.
 - Zero duration or iteration count completes after delay without continuous playback.
 
 ```xml
@@ -135,6 +136,4 @@ radii, background-position, visibility, opacity, and 2D transform/origin can
 animate. Keep endpoint transform types and order compatible for continuous
 interpolation; incompatible values switch at the interval midpoint.
 
-3D transforms, perspective, a third transform-origin component, and
-`animation-play-state` are unsupported. Min/max sizes, flex/grid controls, gap,
-shadow, filter, clip, and outline do not interpolate.
+Min/max sizes, gap, flex/grid, outline, box-shadow, filter and clip-path also support interpolation with compatible endpoints. Keep ordinary transforms 2D. For meshes use [scene properties](./surfaces.md).
