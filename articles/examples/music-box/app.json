@@ -1,5 +1,0 @@
-{
-  "engine": ">=0.22.0",
-  "pages": ["pages/index/index"],
-  "window": { "navigationBarTitleText": "Music box" }
-}
