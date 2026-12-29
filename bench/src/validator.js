@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { access, lstat, readFile } from 'node:fs/promises';
 import { readWorkspace, safePath } from './workspace.js';
 
-// Built-in tags and WXML structural elements accepted by AIUI 0.22.
+// Built-in components and structural WXML tags.
 const tags = new Set(`
   view row column scroll-view swiper swiper-item fragment slot image video canvas
   calendar chart map map-gpx lottie-view text timed-text p header blockquote
@@ -26,7 +26,6 @@ const pageEvents = new Set([
   'input', 'change', 'focus', 'blur', 'submit',
   'animationstart', 'animationiteration', 'animationend', 'animationcancel',
 ]);
-// AIUI 0.22 also supports pausing individual animations.
 const unsupportedStyle = /position\s*:\s*sticky\b|\b(?:word-break|font-variant|perspective)\s*:/;
 const fixedWidgetSize = /(?:width\s*:\s*(?:239|480)px[\s\S]{0,100}height\s*:\s*140px|height\s*:\s*140px[\s\S]{0,100}width\s*:\s*(?:239|480)px)/;
 

@@ -167,7 +167,7 @@ OpenAI 运行记录 token 用量，费用显示为 `N/A`，因为 Benchmark 尚�
 { "id": "body-copy", "type": "style", "path": "pages/index/index.ink", "className": "title", "tag": "text", "binding": "title", "declarations": { "font-size": "14px", "color": "rgba(64,255,94,0.72)" } }
 ```
 
-检查器读取 Page/Widget 样式，要求 class 应用在真实模板节点上，且所有同 class 节点都通过。支持标签、class、ID、复合及后代选择器、`:root`、逗号列表、优先级和源码顺序、内联声明、`!important`、静态自定义属性与 `var()`、文字属性继承，以及常见 padding/margin/border/radius/font/纯色 background 简写。忽略注释和脚本，规范化 token 格式，并检查选中节点上的文字/绑定。检查默认状态，不应用 `:active`/`:hover`/`:focus` 覆盖；keyframes 和 font-face 定义不参与此级联。没有渲染视口时，各媒体条件分支必须对待查属性达成一致；条件有分歧或语法超出支持范围时，返回 `passed: null` 和未验证原因，不能算作任务通过。`required.unverified`、`regression.unverified`、`constraints.unverified` 区分证据缺失和已确认的不符。validator 接受 AIUI 0.19 已记录的动画、visibility 和省略号属性，同时保留明确不支持的规则。实际动画、焦点状态、布局、设备渲染及感知质量仍需独立执行证据；评分仍限定在 fixture 内容 class 上，无法识别任意结构重写。
+检查器读取 Page/Widget 样式，要求 class 应用在真实模板节点上，且所有同 class 节点都通过。支持标签、class、ID、复合及后代选择器、`:root`、逗号列表、优先级和源码顺序、内联声明、`!important`、静态自定义属性与 `var()`、文字属性继承，以及常见 padding/margin/border/radius/font/纯色 background 简写。忽略注释和脚本，规范化 token 格式，并检查选中节点上的文字/绑定。检查默认状态，不应用 `:active`/`:hover`/`:focus` 覆盖；keyframes 和 font-face 定义不参与此级联。没有渲染视口时，各媒体条件分支必须对待查属性达成一致；条件有分歧或语法超出支持范围时，返回 `passed: null` 和未验证原因，不能算作任务通过。`required.unverified`、`regression.unverified`、`constraints.unverified` 区分证据缺失和已确认的不符。validator 接受 AIUI 已记录的动画、visibility 和省略号属性，同时保留明确不支持的规则。实际动画、焦点状态、布局、设备渲染及感知质量仍需独立执行证据；评分仍限定在 fixture 内容 class 上，无法识别任意结构重写。
 
 ### 多阶段场景检查
 
@@ -224,9 +224,11 @@ npm run --silent bench -- grade 087-create-greeting --workspace /tmp/aiui-greeti
 | constraint | `010-constraint-location`、`011-constraint-no-dom`、`049-no-dom-activate`、`050-no-dom-refresh`、`086-now-playing` |
 | design | `051-design-canvas`、`052-design-typography`、`053-design-button`、`054-design-list`、`055-design-error-state`、`076-widget-relative-layout`、`077-fullcolor-theme`、`082-fluid-card` |
 
-评分版本 6 新增 081–086。历史 001–080 的题面和项目不变。公共校验现接受 0.22 模板、弹窗和三维标签、动画暂停、`INTERNET` 与 `MEDIA_CONTENT_CONTROL`。跨版本比较请在相同判分器上重跑，单列新增题。
+评分版本 6 新增 081–086。历史 001–080 的题面和项目不变。[公共校验](./tests/compatibility.test.js)接受命名模板、弹窗和三维标签、动画暂停、`INTERNET` 与 `MEDIA_CONTENT_CONTROL`。跨版本比较请在相同判分器上重跑，单列新增题。
 
-[专项测试](./tests/release-022.test.js)覆盖明确限定的 WXML 结构、按 px 和 vw 系数计算的宽度、JS 模块导出、页面输入与模拟播放句柄。媒体题使用 Node 的实验性 VM 模块与合成资源验证导入属性和导出值，不含实际媒体文件。建议用 Node.js 26，至少使用支持 `with` 导入属性的 Node.js 20.10。评测代码仅适用于可信的本地环境，不能验证真机播放、布局或授权。
+专项测试覆盖[命名模板与数据绑定](./tests/template.test.js)、[按 px 和 vw 系数计算的宽度](./tests/style.test.js)、[媒体导入与导出值](./tests/media-exports.test.js)、[页面输入定义](./tests/page-input.test.js)和[系统播放会话生命周期](./tests/playback-session.test.js)。[任务结构和工作区测试](./tests/schema-workspace.test.js)还会检查可编辑文件范围。
+
+媒体题使用 Node 的实验性 VM 模块与合成资源验证导入属性和导出值，不含实际媒体文件。建议用 Node.js 26，至少使用支持 `with` 导入属性的 Node.js 20.10。评测代码仅适用于可信的本地环境，不能验证真机播放、布局或授权。
 
 现有 86 个任务覆盖 Page 状态和事件处理、Widget、Worker、定位、媒体库、存储、Overlay、语音事件、迁移、平台边界、设计选择、多阶段流程、异步竞态、生命周期清理、失败恢复及多文件回归。validator 只检查已确认的 manifest/源码关系和 AIUI 规则，不会拒绝所有未知 API、事件或 WXSS 属性。设备权限、渲染、焦点、媒体、传感器和视觉质量需要额外运行时验证。比较多轮结果时，应固定模型、skill 版本和测试框架版本。
 

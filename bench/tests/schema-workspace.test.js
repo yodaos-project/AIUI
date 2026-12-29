@@ -4,7 +4,8 @@ import { lstat, mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import os from 'node:os';
 import path from 'node:path';
 import { loadTasks, validateTask } from '../src/schema.js';
-import { prepare } from '../src/workspace.js';
+import { checkEditScope, prepare } from '../src/workspace.js';
+import { fixture } from './helpers/fixture.js';
 
 const taskJson = (id, category, check = null) => ({
   schemaVersion: 1, id, category, difficulty: 'easy', description: 'Fixture', aiuiVersion: 'current', workspace: './workspace',
@@ -62,3 +63,27 @@ test('prepare rejects existing and dangling source symlinks before copying', asy
     assert.equal(await absent(path.join(destination, 'app.json')), false);
   } finally { await rm(root, { recursive: true, force: true }); }
 });
+
+test('schema rejects unsafe edit paths, incomplete fragments and unknown media modes', () => {
+  const directory = path.join(os.tmpdir(), 'create', 'fixture');
+  for (const [check, message] of [
+    [{ type: 'editScope', editable: ['../outside'] }, /unsafe check path/],
+    [{ type: 'namedFragment', path: 'a' }, /missing templatePath/],
+    [{ type: 'mediaExports', path: 'shared/sources.js', mode: 'auto' }, /invalid media exports mode/],
+  ]) {
+    const task = taskJson('fixture', 'create', { id: 'invalid', ...check });
+    assert.throws(() => validateTask(task, directory), message);
+  }
+});
+
+test('edit scope preserves files outside the declared paths', async () =>
+  fixture('085-page-input', async (task, workspace, put) => {
+    const { editable } = task.grading.regression.find(check => check.type === 'editScope');
+    const check = () => checkEditScope(workspace, path.join(task.directory, 'workspace'), editable);
+    await put('pages/index/index.json', '{}');
+    assert.equal(await check(), true);
+    await put('app.js', 'export default { extra: true };');
+    await assert.rejects(check(), /Unexpected edit to app.js/);
+    await rm(path.join(workspace, 'app.js'));
+    await assert.rejects(check(), { code: 'ENOENT' });
+  }));

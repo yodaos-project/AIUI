@@ -7,67 +7,18 @@
  */
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
-import { readWorkspace } from './workspace.js';
+import { checkEditScope, readWorkspace } from './workspace.js';
 import { loadLogic } from './behavior.js';
 import { validateWorkspace } from './validator.js';
-import { checkStyle } from './style.js';
+import { checkResponsiveWidth, checkStyle } from './style.js';
 import { runScenario } from './scenario.js';
 import { readSource } from './source.js';
-import { checkScope, checkFragment, checkWidth, checkMedia, checkInput, checkSession } from './release-022.js';
+import { boundButtonHandler, checkNamedFragment, checkTemplate } from './template.js';
+import { checkMediaExports } from './media-exports.js';
+import { checkPageInput } from './page-input.js';
+import { checkPlaybackSession } from './playback-session.js';
 
 export const GRADING_VERSION = 6;
-
-/**
- * Find the tap handler for a button with the requested visible label. The
- * lightweight tag walk supports a handler on the button or a wrapping node
- * and ignores > inside quoted attributes; it is not a full template parser.
- * @returns {string | null} Bound handler name, if a matching button exists.
- */
-function boundButtonHandler(source, label) {
-  const normalize = value => value.replace(/\s+/g, ' ').trim().toLowerCase();
-  const wanted = normalize(label);
-  const escaped = wanted.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const wordMatch = /^[a-z0-9 ]+$/.test(wanted) ? new RegExp(`(?:^|[^a-z0-9])${escaped}(?=$|[^a-z0-9])`) : null;
-
-  const matchesLabel = text => {
-    const actual = normalize(text);
-    return actual === wanted || (wordMatch ? wordMatch.test(actual) : actual.includes(wanted));
-  };
-
-  const stack = [];
-  const tags = /<(?:"[^"]*"|'[^']*'|[^'">])*>/g;
-  let previous = 0;
-
-  for (const match of source.matchAll(tags)) {
-    const text = source.slice(previous, match.index);
-    for (const node of stack) {
-      if (node.tag === 'button') node.text += text;
-    }
-
-    const token = match[0];
-    const close = token.match(/^<\/([A-Za-z][\w-]*)\s*>/);
-    if (close) {
-      while (stack.length) {
-        const node = stack.pop();
-        if (node.tag === 'button' && matchesLabel(node.text) && node.handler) {
-          return node.handler;
-        }
-        if (node.tag === close[1].toLowerCase()) break;
-      }
-      previous = match.index + token.length;
-      continue;
-    }
-
-    const open = token.match(/^<([A-Za-z][\w-]*)\b/);
-    if (open && !/\/\s*>$/.test(token)) {
-      const ownHandler = token.match(/\b(?:bind|catch)tap\s*=\s*(["'])([A-Za-z_$][\w$]*)\1/i)?.[2];
-      const ancestorHandler = [...stack].reverse().find(node => node.handler)?.handler;
-      stack.push({ tag: open[1].toLowerCase(), text: '', handler: ownHandler || ancestorHandler });
-    }
-    previous = match.index + token.length;
-  }
-  return null;
-}
 
 /** Compare a displayed numeric/string state after string conversion. */
 function sameDisplayValue(actual, expected) {
@@ -115,23 +66,24 @@ async function hasDomSource(workspace, directory = '') {
  * @param {{id: string, type: string, [key: string]: unknown}} check
  * @param {string} workspace Prepared project root.
  * @param {object | null} manifest Parsed app.json from validateWorkspace.
- * @returns {Promise<boolean>}
+ * @param {string | undefined} fixture Starting project for edit scope checks.
+ * @returns {Promise<boolean | object>}
  */
 async function evaluate(check, workspace, manifest, fixture) {
   const read = relative => readSource(workspace, relative);
   switch (check.type) {
     case 'editScope':
-      return checkScope(workspace, fixture, check.editable);
+      return checkEditScope(workspace, fixture, check.editable);
     case 'namedFragment':
-      return checkFragment(check, workspace);
+      return checkNamedFragment(check, workspace);
     case 'responsiveWidth':
-      return checkWidth(await read(check.path));
+      return checkResponsiveWidth(await read(check.path));
     case 'mediaExports':
-      return checkMedia(await read(check.path), check.mode);
+      return checkMediaExports(await read(check.path), check.mode);
     case 'pageInput':
-      return checkInput(JSON.parse(await read(check.path)));
+      return checkPageInput(JSON.parse(await read(check.path)));
     case 'playbackSession':
-      return checkSession(check, workspace, manifest);
+      return checkPlaybackSession(check, workspace, manifest);
     case 'file':
       await read(check.path);
       return true;
@@ -172,26 +124,8 @@ async function evaluate(check, workspace, manifest, fixture) {
       const style = source.match(/<style[^>]*>([\s\S]*?)<\/style>/)?.[1] || '';
       return /width\s*:\s*100%/.test(style) && /height\s*:\s*100%/.test(style);
     }
-    case 'template': {
-      const source = await read(check.path);
-      if (check.attributes) {
-        const template = source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<!--[\s\S]*?-->/g, '');
-        const nodes = [...template.matchAll(/<([a-z][\w-]*)\b((?:"[^"]*"|'[^']*'|[^'">])*)>/g)];
-        if (!nodes.some(match => {
-          if (check.tag && match[1] !== check.tag) return false;
-          const attributes = Object.fromEntries([...match[2].matchAll(/([\w:-]+)\s*=\s*(["'])(.*?)\2/g)].map(attr => [attr[1], attr[3]]));
-          return Object.entries(check.attributes).every(([name, value]) => attributes[name] === value);
-        })) return false;
-      }
-      if (check.tag && !new RegExp(`<${check.tag}(?=[\\s/>])`).test(source)) return false;
-      if (check.text && !source.includes(check.text)) return false;
-      if (check.binding) {
-        const bindings = [...source.matchAll(/\{\{([^}]*)\}\}/g)];
-        if (!bindings.some(match => new RegExp(`\\b${check.binding}\\b`).test(match[1]))) return false;
-      }
-      if (check.event && !new RegExp(`(?:bind|catch)tap=["']${check.event}["']`).test(source)) return false;
-      return !check.eventLabel || Boolean(boundButtonHandler(source, check.eventLabel));
-    }
+    case 'template':
+      return checkTemplate(await read(check.path), check);
     case 'behavior': {
       const logic = await loadLogic(workspace, check.path);
       const calls = check.calls || [];
