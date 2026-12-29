@@ -1,4 +1,5 @@
 # GPXDocument
+<!-- aiui-stability: module=2 -->
 
 `GPXDocument` reads, creates, and edits GPX route data. Add start, end, waypoint, and track points in memory, then export the result as GPX XML for a map component or file.
 

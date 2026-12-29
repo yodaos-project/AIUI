@@ -1,4 +1,5 @@
 # WebRTC
+<!-- aiui-stability: module=1 -->
 
 用 `RTCPeerConnection` 在两个端点之间传输实时音频，用 `RTCDataChannel` 收发文本和二进制消息。AIUI 0.22 的 WebRTC 只支持音频轨道，不能发送或接收视频轨道。
 

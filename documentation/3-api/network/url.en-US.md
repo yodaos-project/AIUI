@@ -1,4 +1,5 @@
 # URL
+<!-- aiui-stability: module=2 -->
 
 AIUI provides a set of URL parsing and handling interfaces that follow Web standards. You can use these interfaces to conveniently parse, construct, and modify URLs and their query parameters.
 
@@ -110,6 +111,7 @@ The `URLSearchParams` interface defines methods for working with URL query param
 - Supports direct key-value iteration with `for...of`.
 
 ### Object URLs
+<!-- aiui-stability: module=1.2 -->
 
 #### `URL.createObjectURL(object)`
 

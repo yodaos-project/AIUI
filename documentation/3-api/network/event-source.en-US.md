@@ -1,4 +1,5 @@
 # Event Source
+<!-- aiui-stability: module=1.2 -->
 
 In AIUI, `EventSource` is suitable for communication patterns where the server continuously pushes incremental content to the frontend in a one-way stream.
 
@@ -109,6 +110,7 @@ Opens an SSE connection with GET. Pass an absolute HTTP or HTTPS URL. Relative U
 `EventSource.CONNECTING` (0) includes waiting to retry, `OPEN` (1) means connected, and `CLOSED` (2) means closed. A message's `lastEventId` gives the last event ID observed by the stream.
 
 ### wx APIs
+<!-- aiui-stability: module=2 -->
 
 #### `wx.createEventSource(options)`
 

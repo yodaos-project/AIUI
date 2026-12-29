@@ -48,6 +48,7 @@ Used to reference the value of a custom property, also known as a CSS variable.
 ```
 
 ## Random values with `random()`
+<!-- aiui-stability: member=1 -->
 
 `random()` generates values for supported numeric properties, such as decorative offsets, opacity, and animation duration. Use [Crypto](/AIUI/api/crypto) when you need secure random bytes.
 

@@ -1,4 +1,5 @@
 # Navigator
+<!-- aiui-stability: module=2 -->
 
 Provides `navigator`-related capabilities in the runtime environment as the unified entry point for host identity, language preferences, runtime versions, and device-adjacent capabilities.
 
@@ -210,6 +211,7 @@ console.log('SN:', serialNumber);
 - **Description**: Asynchronously resolves a host-backed battery manager for reading battery level, charging state, and estimated remaining time, and for observing changes. The Promise rejects when the host registers no battery capability. See [BatteryManager](/AIUI/api/device-battery-manager).
 
 ### `NetworkInformation`
+<!-- aiui-stability: module=2 -->
 
 #### `connection.validated`
 

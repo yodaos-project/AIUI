@@ -1,4 +1,5 @@
 # Geolocation
+<!-- aiui-stability: module=2 -->
 
 使用 `navigator.geolocation` 可以获取当前位置或持续接收位置变化，两种方式返回的经纬度都使用 WGS-84 坐标系。
 

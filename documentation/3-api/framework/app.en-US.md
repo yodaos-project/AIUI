@@ -1,4 +1,5 @@
 # App
+<!-- aiui-stability: module=2 -->
 
 `App` is used to register an agent application.
 

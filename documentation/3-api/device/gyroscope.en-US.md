@@ -1,4 +1,5 @@
 # Gyroscope
+<!-- aiui-stability: module=2 -->
 
 The gyroscope is used to obtain the device's rotational velocity along three axes. It is suitable for scenarios such as head-motion interaction, turning detection, rotation control, and pose change compensation.
 

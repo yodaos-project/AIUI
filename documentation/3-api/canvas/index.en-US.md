@@ -1,4 +1,5 @@
 # Canvas
+<!-- aiui-stability: module=2 -->
 
 AIUI provides Canvas 2D drawing interfaces that follow Web standards. For a page `<canvas>`, obtain the drawing context with `wx.createCanvasContext('myCanvas')` after the component has mounted, then call `ctx.flush()` after drawing. Pass the element ID without a `#` prefix.
 
@@ -165,6 +166,7 @@ For reusable crop, rotate, resize, or grayscale steps, use [image processing](/A
 ## API Reference
 
 ### `createImageBitmap()`
+<!-- aiui-stability: module=2 -->
 
 #### `createImageBitmap(source, options?)`
 

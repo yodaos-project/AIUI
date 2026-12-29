@@ -1,4 +1,5 @@
 # Speech Recognition
+<!-- aiui-stability: module=2 -->
 
 Speech recognition converts what the user says in real time into text. It is suitable for voice input, voice commands, hands-free input, and conversational interaction.
 
@@ -426,6 +427,7 @@ Provides a `SpeechRecognitionErrorEvent`. Its `error` is a stable error category
 Indicate the end of speech, sound, audio capture, and the complete recognition session, respectively. Use `end` as the final lifecycle signal for restoring UI state.
 
 ### `SpeechRecognitionSession`
+<!-- aiui-stability: module=2 -->
 
 A one-shot ASR session for application-provided audio that inherits from `EventTarget`. It does not request microphone permission or create a recorder. Create a new instance for every recognition task.
 

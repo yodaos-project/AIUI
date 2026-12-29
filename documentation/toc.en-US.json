@@ -592,6 +592,10 @@
     "label": "API",
     "children": [
       {
+        "id": "stability",
+        "label": "Stability index"
+      },
+      {
         "id": "framework",
         "label": "Framework",
         "expanded": true,

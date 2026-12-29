@@ -1,4 +1,5 @@
 # Page
+<!-- aiui-stability: module=2 -->
 
 `Page` 用于注册智能体中的一个页面。每个页面的逻辑通过 `export default` 导出一个配置对象。
 
@@ -135,6 +136,7 @@ this.postMessage(
 - 非法 selector 会直接抛错
 
 ### 环境感知
+<!-- aiui-stability: module=2 -->
 
 `World Awareness` 是页面级的环境感知能力，用来让当前页面直接接入空间朝向、稳定性变化和头部手势等环境感知信息。
 
@@ -271,6 +273,7 @@ Page 生命周期描述单个页面从创建、显示、首次渲染到隐藏和
 连接状态变化时调用。`event.online` 为布尔值，`event.status` 为 `'online'` 或 `'offline'`；`event.networkType` 表示网络类型，`event.validated` 表示是否通过联网验证，`event.transport` 为 `'direct'` 或 `'proxy'`。在线状态不保证请求成功；连接切换及恢复方式见[事件](/AIUI/framework/open-agent-format-page-events)和 [navigator.connection](/AIUI/api/weixin-compatible-apis-navigator)。
 
 ### 系统状态栏
+<!-- aiui-stability: module=2 -->
 
 #### `this.setPreferredStatusBarVisibility(visibility)`
 

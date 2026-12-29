@@ -1,4 +1,5 @@
 # 空间模式（WebXR）
+<!-- aiui-stability: module=1 -->
 
 WebXR 让 Page 的模型、文字和面板保持在空间中的位置。用户转头时可以从不同角度观看。切换空间模式会保留当前页面的数据、滚动位置和[模型](/AIUI/components/model)的播放状态。
 

@@ -1,4 +1,5 @@
 # 语音识别
+<!-- aiui-stability: module=2 -->
 
 语音识别用于把用户实时说出的内容转换成文本，适合语音输入、语音命令、免手输入和对话式交互等场景。
 
@@ -426,6 +427,7 @@ document.querySelector('#cancel').addEventListener('click', () => recognition.ab
 分别表示语音、声音、音频采集和整个识别会话结束。`end` 是恢复界面状态的最终生命周期信号。
 
 ### `SpeechRecognitionSession`
+<!-- aiui-stability: module=2 -->
 
 用于识别应用外部传入音频的一次性 ASR 会话，继承自 `EventTarget`。它不请求麦克风权限，也不创建录音器；每个识别任务应创建新实例。
 

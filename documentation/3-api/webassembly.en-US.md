@@ -1,4 +1,5 @@
 # WebAssembly
+<!-- aiui-stability: module=2 -->
 
 Use the global `WebAssembly` object to load computational modules, call exports, and import JavaScript functions, memory, tables, and globals. Native and Web environments provide the same supported API subset.
 

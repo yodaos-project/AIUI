@@ -1,4 +1,5 @@
 # Image processing
+<!-- aiui-stability: module=1.2 -->
 
 Use `createImageProcessor()` to combine cropping, rotation, resizing, and color conversion. Define the steps once to produce several versions of an image. The steps run when you call `toImageBitmap()`.
 

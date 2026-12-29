@@ -1,4 +1,5 @@
 # Media Capture
+<!-- aiui-stability: module=2 -->
 
 AIUI can use the camera and microphone so an agent can take photos, scan codes, read nearby text, or record audio and video streams. This page starts with common tasks and then documents every field and method in the API Reference.
 
@@ -796,6 +797,7 @@ Use `'wide'` for scanning and `'telephoto'` for reading agents or AI image under
 Type: `boolean`. Default: `true`. Set it to `true` to show the system camera preview before capture when the user should confirm framing. Set it to `false` to capture directly in scanning or agent-driven image-processing flows.
 
 ### `ImageCapture`
+<!-- aiui-stability: module=2 -->
 
 #### `new ImageCapture(videoTrack)`
 
@@ -832,6 +834,7 @@ bitmap.close();
 `Canvas` is an offscreen canvas provided by AIUI and does not require a DOM element. `ImageBitmap` does not provide `arrayBuffer()` itself. To obtain raw pixels, draw the bitmap to the offscreen canvas and read it with `getImageData()`. The `buffer` in this example is an independent `ArrayBuffer`. Its pixels are stored in RGBA order with one byte per channel, so the total byte length is `width * height * 4`. It does not contain JPEG or PNG file bytes.
 
 ### `MediaRecorder`
+<!-- aiui-stability: module=1.2 -->
 
 #### `new MediaRecorder(stream, options?)`
 
@@ -914,6 +917,7 @@ Dispatched after recording stops and the remaining `dataavailable` data has been
 Dispatched when an error occurs during recording. The error ends the current recording session and returns the recorder to `'inactive'`. Stop media tracks that are no longer needed and provide a retry path to the user.
 
 ### `wx.media`
+<!-- aiui-stability: module=2 -->
 
 #### `wx.media.createCameraContext()`
 
@@ -924,6 +928,7 @@ Returns a `CameraContext` available to the current AIUI application. It returns 
 Returns a `RecorderManager` available to the current AIUI application. It returns `undefined` on wasm32, when `app.config.lifetime === 'cut'`, when no current app exists, or when audio recording is unavailable in the current environment. Check the result and register the required callbacks before recording.
 
 ### `CameraContext`
+<!-- aiui-stability: module=2 -->
 
 #### `CameraContext.takePhoto(options)`
 
@@ -936,6 +941,7 @@ A failure during capture rejects the promise.
 | `options` | `object` | Yes | Photo settings. Fields and defaults match the Web API; see [Photo Capture Settings](#photo-capture-settings). |
 
 ### `RecorderManager`
+<!-- aiui-stability: module=1.2 -->
 
 #### `start(options)`
 

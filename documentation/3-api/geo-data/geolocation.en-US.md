@@ -1,4 +1,5 @@
 # Geolocation
+<!-- aiui-stability: module=2 -->
 
 Use `navigator.geolocation` to get the current position or receive position updates. Both operations report latitude and longitude in the WGS-84 coordinate system.
 

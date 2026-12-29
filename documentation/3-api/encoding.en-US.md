@@ -1,4 +1,5 @@
 # Encoding
+<!-- aiui-stability: module=2 -->
 
 AIUI provides text encoding and decoding APIs that follow Web standards. They are mainly used to convert between strings and byte data. Common scenarios include:
 

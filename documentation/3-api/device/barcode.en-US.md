@@ -1,4 +1,5 @@
 # Barcode (BarcodeDetector)
+<!-- aiui-stability: module=2 -->
 
 Provides Web-standard interfaces for barcode recognition. The Barcode Detection API can detect linear and two-dimensional barcodes in images.
 

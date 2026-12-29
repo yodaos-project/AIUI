@@ -1,4 +1,5 @@
 # System Navigation
+<!-- aiui-stability: module=1.2 -->
 
 Use `navigator.maps` to start system navigation and change the destination or travel mode. It is useful when an agent needs to guide someone to a place.
 

@@ -1,4 +1,5 @@
 # 图像处理
+<!-- aiui-stability: module=1.2 -->
 
 用 `createImageProcessor()` 组合裁剪、旋转、缩放和颜色转换。一次定义处理步骤，就可以从同一张图片生成不同版本。调用 `toImageBitmap()` 时才执行这些步骤。
 

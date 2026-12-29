@@ -1,4 +1,5 @@
 # Performance Measurement
+<!-- aiui-stability: module=2 -->
 
 Use `performance` to measure code execution time and record important points on a timeline. It helps identify which step is slow; it is not a clock for the current date or Unix timestamp.
 
@@ -92,6 +93,7 @@ Every entry contains `name`, `entryType`, `startTime`, and `duration`, and suppo
 Returns a `Promise<MemoryMeasurement>`. The result contains total bytes in `bytes` and detailed parts in `breakdown`.
 
 ### `PerformanceObserver`
+<!-- aiui-stability: module=1.2 -->
 
 #### `new PerformanceObserver(callback)`
 

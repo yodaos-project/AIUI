@@ -1,4 +1,5 @@
 # OPFS
+<!-- aiui-stability: module=2 -->
 
 `navigator.storage` exposes an Origin Private File System (OPFS) private to the current Agent. Use it for files, binary assets, offline caches, and persistent content that does not fit simple key-value storage. The tree is shared by the Pages and Agent Workers of the same Agent.
 

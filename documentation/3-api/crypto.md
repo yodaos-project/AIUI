@@ -1,4 +1,5 @@
 # 加密 (Crypto)
+<!-- aiui-stability: module=2 -->
 
 通过全局 `crypto` 对象或 `import crypto from 'crypto'` 使用安全随机数、SHA 摘要和 HMAC。当前不支持加解密、RSA、ECDSA 或 JWK 密钥格式。
 
@@ -63,6 +64,7 @@ console.log(await crypto.subtle.verify('HMAC', imported, signature, data));
 填充并返回同一个整数 TypedArray，包括 BigInt 整数数组。浮点数组和普通数组不受支持；单次超过 65,536 字节会抛出 `QuotaExceededError`。
 
 ### `SubtleCrypto`
+<!-- aiui-stability: module=2 -->
 
 #### `subtle.digest(algorithm, data)`
 

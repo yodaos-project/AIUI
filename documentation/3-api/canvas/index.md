@@ -1,4 +1,5 @@
 # 画布 (Canvas)
+<!-- aiui-stability: module=2 -->
 
 AIUI 提供了一套遵循 Web 标准的 Canvas 2D 绘图接口。绘制页面中的 `<canvas>` 时，在组件挂载后通过 `wx.createCanvasContext('myCanvas')` 获取绘图上下文，绘制后调用 `ctx.flush()` 提交。参数是元素 ID，不带 `#` 前缀。
 
@@ -164,6 +165,7 @@ bitmap.close();
 ## API Reference
 
 ### `createImageBitmap()`
+<!-- aiui-stability: module=2 -->
 
 #### `createImageBitmap(source, options?)`
 

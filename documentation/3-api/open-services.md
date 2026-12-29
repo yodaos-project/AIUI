@@ -1,4 +1,5 @@
 # 开放服务
+<!-- aiui-stability: module=2 -->
 
 AIUI 允许开发者通过 `createOpenAPI` 调用 Rokid 云平台提供的多种智能服务，以增强智能体的能力。
 

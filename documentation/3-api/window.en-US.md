@@ -1,4 +1,5 @@
 # Window
+<!-- aiui-stability: module=2 -->
 
 `Window` represents the current AIUI Agent window. The global `window` object lets an Agent read the window dimensions, open a configured Widget, or request that the current Agent close.
 
@@ -160,6 +161,7 @@ Encodes a binary string as Base64.
 See [Base64 encoding](/AIUI/api/encoding) for whitespace, padding, and character handling.
 
 ### `createImageBlob(source, options?)`
+<!-- aiui-stability: module=2 -->
 
 Asynchronously encodes an `ImageBitmap` as a PNG or JPEG `Blob`. `source` must be
 open when called. Images without stable readable pixels reject
@@ -174,6 +176,7 @@ with `NotSupportedError`, and a full encoding queue rejects with `EncodingError`
 **Return value**: `Promise<Blob>` whose `type` reports the actual output format.
 
 ### `CustomEvent`
+<!-- aiui-stability: module=1.2 -->
 
 #### `new CustomEvent(type, init?)`
 
@@ -184,10 +187,12 @@ Creates an event of the given type. `init.detail` is the value received by liste
 Read-only. Returns the original value, preserving object identity.
 
 #### `initCustomEvent(type, bubbles?, cancelable?, detail?)`
+<!-- aiui-stability: member=3 -->
 
-The legacy method reinitializes the event outside dispatch. Prefer the constructor for new code.
+Existing code can call this method to reinitialize an event when it is not being dispatched. In new code, create the event with [`new CustomEvent(type, init)`](#new-customeventtype-init).
 
 ### `DOMRect` and `DOMRectReadOnly`
+<!-- aiui-stability: module=1.2 -->
 
 #### Constructors
 
@@ -202,6 +207,7 @@ The legacy method reinitializes the event outside dispatch. Prefer the construct
 The `dom` module also exports the `DOMRect` and `DOMRectReadOnly` constructors.
 
 ### `DOMPoint` and `DOMPointReadOnly`
+<!-- aiui-stability: module=1.2 -->
 
 #### Constructors
 
@@ -218,6 +224,7 @@ The `dom` module also exports the `DOMRect` and `DOMRectReadOnly` constructors.
 - `toJSON()` returns a plain object with `x`, `y`, `z`, and `w`.
 
 ### `DOMQuad`
+<!-- aiui-stability: module=1.2 -->
 
 #### Constructor
 
@@ -245,6 +252,7 @@ console.log(bounds.width, bounds.height); // 10, 20
 ```
 
 ### Timers
+<!-- aiui-stability: module=2 -->
 
 #### `setTimeout(callback, delay?, ...args)`
 
@@ -255,6 +263,7 @@ Queues the callback after the delay and forwards extra arguments in order. Clear
 Repeats the callback with the same supplied arguments. Clear the returned timer ID with `clearInterval()`.
 
 ### Media query events
+<!-- aiui-stability: module=2 -->
 
 #### `window.matchMedia(query)`
 
@@ -265,6 +274,7 @@ Evaluates a comma-separated query list. It matches if any entry matches. The ret
 Creates an event with `media` and `matches`, which default to an empty string and `false`. The optional `bubbles`, `cancelable`, and `composed` flags default to `false`. When `cancelable` is `true`, calling `preventDefault()` sets `defaultPrevented`.
 
 ### `CSS.supports()`
+<!-- aiui-stability: module=1.2 -->
 
 #### `CSS.supports(property, value)`
 

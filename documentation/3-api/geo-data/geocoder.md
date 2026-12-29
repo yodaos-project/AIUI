@@ -1,4 +1,5 @@
 # Geocoder
+<!-- aiui-stability: module=2 -->
 
 `Geocoder` 根据已有的 WGS-84 经纬度查询地址，也称为反向地理编码。智能体可以用它为地点卡片显示城市名、街道或完整地址。
 

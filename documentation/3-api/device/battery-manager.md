@@ -1,4 +1,5 @@
 # BatteryManager
+<!-- aiui-stability: module=2 -->
 
 `navigator.getBattery()` 用于读取宿主提供的电池状态，并通过 `BatteryManager` 监听充电状态、电量与预计时长变化。
 

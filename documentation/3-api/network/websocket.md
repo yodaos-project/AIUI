@@ -1,4 +1,5 @@
 # WebSocket
+<!-- aiui-stability: module=2 -->
 
 `WebSocket` 适合客户端与服务端需要双向实时通信的场景。和 `HTTPS`、`SSE` 相比，它更适合频繁收发消息、低延迟互动、连接建立后持续通信的业务。
 
@@ -145,6 +146,7 @@ socket.addEventListener('close', ({ code, reason, wasClean }) => {
 | `wasClean` | `boolean` | 只读标志，指示连接是否正常关闭，默认值为 `false`。 |
 
 ### wx APIs
+<!-- aiui-stability: module=2 -->
 
 #### `wx.connectSocket(options)` / `wx.createSocket(options)`
 

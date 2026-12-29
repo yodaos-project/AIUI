@@ -1,4 +1,5 @@
 # Streams
+<!-- aiui-stability: module=2 -->
 
 Use the Streams API to process data as it arrives. It lets an application read, transform, or write chunks before the complete content is available, which is useful for large files, live text, and audio data.
 

@@ -1,4 +1,5 @@
 # Window（窗口）
+<!-- aiui-stability: module=2 -->
 
 `Window` 表示当前 AIUI 智能体的窗口。通过全局 `window` 对象，可以读取窗口尺寸、打开已配置的 Widget 或请求关闭当前智能体。
 
@@ -159,6 +160,7 @@ target.dispatchEvent(new CustomEvent('selectionchange', {
 关于空白、填充和字符范围，详见 [Base64 编码](/AIUI/api/encoding)。
 
 ### `createImageBlob(source, options?)`
+<!-- aiui-stability: module=2 -->
 
 将 `ImageBitmap` 异步编码为 PNG 或 JPEG `Blob`。`source` 必须在调用时处于打开
 状态；像素无法稳定读取的图像会以 `NotSupportedError`
@@ -173,6 +175,7 @@ reject，编码队列已满时会以 `EncodingError` reject。
 **返回值**：`Promise<Blob>`，其 `type` 表示实际输出格式。
 
 ### `CustomEvent`
+<!-- aiui-stability: module=1.2 -->
 
 #### `new CustomEvent(type, init?)`
 
@@ -183,10 +186,12 @@ reject，编码队列已满时会以 `EncodingError` reject。
 只读，返回传入的原始值，对象身份保持一致。
 
 #### `initCustomEvent(type, bubbles?, cancelable?, detail?)`
+<!-- aiui-stability: member=3 -->
 
-旧版方法，可在事件派发之外重新初始化事件。新代码应使用构造器。
+现有代码可以在事件派发之外调用此方法重新初始化事件。新代码请用 [`new CustomEvent(type, init)`](#new-customeventtype-init) 创建事件。
 
 ### `DOMRect` 和 `DOMRectReadOnly`
+<!-- aiui-stability: module=1.2 -->
 
 #### 构造函数
 
@@ -201,6 +206,7 @@ reject，编码队列已满时会以 `EncodingError` reject。
 `dom` 模块也导出 `DOMRect` 和 `DOMRectReadOnly` 构造器。
 
 ### `DOMPoint` 和 `DOMPointReadOnly`
+<!-- aiui-stability: module=1.2 -->
 
 #### 构造函数
 
@@ -217,6 +223,7 @@ reject，编码队列已满时会以 `EncodingError` reject。
 - `toJSON()` 返回包含 `x`、`y`、`z` 和 `w` 的普通对象。
 
 ### `DOMQuad`
+<!-- aiui-stability: module=1.2 -->
 
 #### 构造函数
 
@@ -244,6 +251,7 @@ console.log(bounds.width, bounds.height); // 10, 20
 ```
 
 ### 定时器
+<!-- aiui-stability: module=2 -->
 
 #### `setTimeout(callback, delay?, ...args)`
 
@@ -254,6 +262,7 @@ console.log(bounds.width, bounds.height); // 10, 20
 重复调用回调，每次传入同一组参数。可用 `clearInterval()` 清除返回的定时器 ID。
 
 ### 媒体查询事件
+<!-- aiui-stability: module=2 -->
 
 #### `window.matchMedia(query)`
 
@@ -264,6 +273,7 @@ console.log(bounds.width, bounds.height); // 10, 20
 创建带 `media` 和 `matches` 的事件，默认值为空字符串和 `false`。可选的 `bubbles`、`cancelable` 和 `composed` 均默认为 `false`。当 `cancelable` 为 `true` 时，调用 `preventDefault()` 会将 `defaultPrevented` 设为 `true`。
 
 ### `CSS.supports()`
+<!-- aiui-stability: module=1.2 -->
 
 #### `CSS.supports(property, value)`
 

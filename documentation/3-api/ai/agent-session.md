@@ -1,4 +1,5 @@
 # Agent 会话
+<!-- aiui-stability: module=2 -->
 
 通过 `getApp().getAgent()` 向当前 Agent 会话发布背景数据、发送用户消息、发送卡片，以及调用远端工具和读取资源。它不会创建模型或新对话。
 
@@ -282,6 +283,7 @@ if (resource) console.log(await agent.readResource(resource.uri));
 不支持的操作以 `NotSupportedError` 拒绝，关闭的会话以 `InvalidStateError` 拒绝。其他错误包括 `NotAllowedError`、`AbortError`、`TimeoutError`、`NetworkError`、`DataError`、`QuotaExceededError`。
 
 ### `Environment`
+<!-- aiui-stability: module=2 -->
 
 #### `theme`
 

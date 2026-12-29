@@ -1,4 +1,5 @@
 # Audio Processing (Web Audio)
+<!-- aiui-stability: module=2 -->
 
 Audio processing is intended for scenarios that generate, capture, or modify sound in real time. AIUI uses the Web Audio API to generate sounds, process PCM audio, connect microphone input, adjust volume, apply filters, and inspect waveform or frequency data.
 

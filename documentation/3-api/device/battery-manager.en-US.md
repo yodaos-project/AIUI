@@ -1,4 +1,5 @@
 # BatteryManager
+<!-- aiui-stability: module=2 -->
 
 Use `navigator.getBattery()` to read host-provided battery status and a `BatteryManager` to observe charging state, level, and estimated-time changes.
 

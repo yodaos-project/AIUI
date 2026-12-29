@@ -1,4 +1,5 @@
 # Video Playback
+<!-- aiui-stability: module=2 -->
 
 Use `wx.createVideoContext()` to control a rendered `<video>` component from page script. The component displays media, while `VideoContext` controls playback, pause, seeking, and reload.
 

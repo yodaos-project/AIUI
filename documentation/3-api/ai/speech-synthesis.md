@@ -1,4 +1,5 @@
 # 语音播报
+<!-- aiui-stability: module=2 -->
 
 语音播报用于把文本内容转换成语音输出，适合欢迎语、回复播报、导航提示、状态提醒等场景。AIUI 提供两种彼此独立的方法：`speechSynthesis.speak()` 生成语音后直接播放，所有 `speak()` 请求共享一个由运行时管理的语音播放器；`speechSynthesis.synthesize()` 只创建语音生成任务，不会自动播放，播放时机和状态由调用方创建的 `SpeechAudioPlayer` 控制。
 
@@ -227,6 +228,7 @@ player.play();
 任务会分发 `chunk`、`end`、`error` 与 `abort` 事件，也可以使用对应的 `onchunk`、`onend`、`onerror` 与 `onabort` 属性。`chunk` 事件包含 `audio: Uint8Array` 和 `cues: readonly SpeechSynthesisCue[]`。
 
 ### `new SpeechAudioPlayer(task, options?)`
+<!-- aiui-stability: module=2 -->
 
 创建一个消费指定 `SpeechSynthesisTask` 的独立播放器。它只用于 `synthesize()` 生成的任务，不代表也不控制 `speak()` 内部共享的语音播放器。`options.trackMode` 可设为 `'hidden'` 或 `'showing'`。
 

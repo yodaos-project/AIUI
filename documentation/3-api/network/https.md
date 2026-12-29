@@ -1,4 +1,5 @@
 # HTTPS
+<!-- aiui-stability: module=2 -->
 
 在 AIUI 中，`HTTPS` 用于基于 HTTP / HTTPS 的请求式通信。最常见的形式是“发起一次请求，再等待服务端返回响应”，但这并不意味着响应体一定要一次性读完。
 
@@ -385,6 +386,7 @@ console.log(headers.get('content-type'));
 返回逐段输出 UTF-8 文本的 `ReadableStream<string>`；没有请求体时返回空流。调用前请求体不能被锁定或消费，其他读取方法也不能同时使用该请求体。
 
 ### `Blob`、`File` 与 `FormData`
+<!-- aiui-stability: module=2 -->
 
 - `new Blob(parts, options?)` 创建一组不可变的二进制数据，支持 `arrayBuffer()`、`bytes()`、`text()`、`stream()` 和 `slice()`。
 - `new File(parts, name, options?)` 在 `Blob` 基础上增加 `name` 和 `lastModified`。
@@ -519,6 +521,7 @@ console.log(buffer.byteLength);
 返回逐段输出 UTF-8 文本的 `ReadableStream<string>`；没有响应体时返回空流。调用前响应体不能被锁定或消费；读取失败会通过流报告。
 
 ### wx APIs
+<!-- aiui-stability: module=2 -->
 
 调用 `abort()` 取消尚未完成的请求时，会调用 `fail` 和 `complete`；应在失败回调中处理取消。
 

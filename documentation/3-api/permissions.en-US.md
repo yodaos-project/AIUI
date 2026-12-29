@@ -1,4 +1,5 @@
 # Permission State
+<!-- aiui-stability: module=2 -->
 
 Use `navigator.permissions.query()` to read the current geolocation, camera, or microphone permission state and observe changes. Queries read local state without showing a permission dialog or starting capture.
 

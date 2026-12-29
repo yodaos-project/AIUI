@@ -1,4 +1,5 @@
 # 控制台 (Console)
+<!-- aiui-stability: module=2 -->
 
 AIUI 提供了一套遵循 Web 标准的控制台日志输出接口。开发者可以通过全局 `console` 对象在调试过程中输出信息。
 

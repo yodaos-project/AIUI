@@ -1,4 +1,5 @@
 # Open Services
+<!-- aiui-stability: module=2 -->
 
 AIUI allows developers to use `createOpenAPI` to call a variety of intelligent services provided by the Rokid cloud platform, extending the capabilities of an agent.
 

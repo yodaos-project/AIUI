@@ -1,4 +1,5 @@
 # Widget
+<!-- aiui-stability: module=2 -->
 
 Widget API 用于管理 Widget 自己的数据、尺寸和显示状态。Widget 实例由运行时根据 `app.json` 和 `.ink` 入口创建，开发者通过入口脚本中的 `this` 使用这些能力。
 

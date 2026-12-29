@@ -1,4 +1,5 @@
 # Short Sound Effects (Sound)
+<!-- aiui-stability: module=2 -->
 
 Short sound effects are intended for brief sounds that need frequent replay, such as button clicks, prompts, and status feedback. AIUI provides dedicated local short-sound playback through `Sound`.
 

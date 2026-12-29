@@ -1,4 +1,5 @@
 # Geocoder
+<!-- aiui-stability: module=2 -->
 
 `Geocoder` looks up an address from known WGS-84 coordinates. This is called reverse geocoding. An agent can use it to display a city, street, or full address on a place card.
 
