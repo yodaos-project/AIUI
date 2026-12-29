@@ -19,6 +19,20 @@ aix --help
 
 这组命令在电脑上处理工程目录或 `.aix` 包，无需连接设备。
 
+### `aix check <INPUT_DIR>`
+
+打包前先检查源码目录。从 `my-agent` 的上一级目录运行以下命令。如果已在包含 `app.json` 的项目根目录，将 `./my-agent` 换成 `.`。
+
+```bash
+aix check ./my-agent
+aix check ./my-agent --format json
+```
+
+默认以文本显示各项检查及诊断结果。使用 `--format json` 时，没有问题的项目会输出 `{"diagnostics":[]}`。存在错误时命令以非零状态退出。根据文件路径和错误码定位问题。
+
+- `AIX016` 可能是页面文件缺失。使用 `.ink` 时，如果提示找不到 `.json` 和 `.wxml`，先核对[注册路径](../1-framework/open-agent-format/app-json.md)是否与去掉扩展名的 `.ink` 文件路径一致。
+- 如果 `.ink` 页面报 `AIX050`，在 [`<script def>`](../1-framework/open-agent-format/page-definition.md) 中填写非空的 `description` 或 `navigationBarTitleText`。
+
 ### `aix pack <INPUT_DIR>`
 
 将工程目录打包成 `.aix`。`<INPUT_DIR>` 是目录路径。例如，从 `my-agent` 的上一级目录运行：
@@ -147,7 +161,7 @@ aix widget-layout --clear --yes
 
 ### `aix preview <INPUT>`
 
-预览源码目录或 `.aix` 包。默认启动本地服务并打印访问地址；复制到浏览器即可打开。`--launch` 则直接打开默认浏览器。
+预览源码目录或 `.aix` 包。每次选择一条命令运行。CLI 默认启动本地服务并打印访问地址，在浏览器中打开即可。加上 `--launch` 会自动打开默认浏览器。出现 **Preview ready** 后检查页面。启动下一次预览前，按 `Ctrl+C` 停止服务。
 
 ```bash
 aix preview bundle.aix

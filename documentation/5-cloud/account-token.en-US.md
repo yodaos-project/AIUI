@@ -4,7 +4,7 @@
 
 ## Use the npm package
 
-The deployment environment provides the service origin; the SDK does not assume a universal host:
+In your server project, [install SDK 1.2.0 from source](./overview.en-US.md#install-the-npm-package). Version 1.0.0 lacks `getToken()`. Set `AIUI_ENDPOINT` to the service origin for your deployment and `ACCOUNT_ACCESS_TOKEN` to the account credential.
 
 ```js
 import { CloudIntegration } from '@yodaos-pkg/cloud-integration'

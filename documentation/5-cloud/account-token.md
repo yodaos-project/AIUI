@@ -4,7 +4,7 @@
 
 ## 使用 npm 包
 
-服务地址由部署环境提供，SDK 不会假设一个通用 host：
+在服务端项目中[从源码安装 SDK 1.2.0](./overview.md#安装-npm-包)。1.0.0 不提供 `getToken()`。将 `AIUI_ENDPOINT` 设为部署环境的服务地址，`ACCOUNT_ACCESS_TOKEN` 设为账号凭据。
 
 ```js
 import { CloudIntegration } from '@yodaos-pkg/cloud-integration'

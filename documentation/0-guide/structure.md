@@ -31,9 +31,9 @@ my-agent/
 
 ## 页面放在哪里？
 
-**Page（页面）**承载用户看到的界面和操作流程。项目通常把页面放在 `pages/` 目录，并在 `app.json` 中声明页面路径。
+**Page**（页面）定义用户能看到的内容和可执行的操作。通常把页面文件放在 `pages/` 目录，并在 `app.json` 中注册路径。
 
-页面可以使用一个 `.ink` 文件，也可以使用同一路径下的 `.wxml`、`.wxss`、`.js` 和 `.json` 多个文件。如果同一路径同时存在这两种页面，AIUI 会优先加载 `.ink` 文件。
+页面可以使用一个 `.ink` 文件，也可以使用同一路径下的 `.wxml`、`.wxss`、`.js` 和 `.json` 多个文件。同一路径选择一种写法即可，在 `app.json` 中注册时省略文件扩展名。
 
 对于刚开始学习的读者，`.ink` 文件比较容易阅读：页面的逻辑、内容和样式可以放在同一个文件里。
 
@@ -46,9 +46,15 @@ my-agent/
 - `<page>` 或 `<widget>`：用户看到的界面结构。一个文件只能选择其中一种根节点。
 - `<style>`：界面的样式，例如文字大小。
 
-下面是一个简单页面：它显示一段文字，点击文字后，内容会变成“已更新”。
+在[快速开始](./quickstart/index.md)的项目中，把 `pages/index/index.ink` 的全部内容替换为以下代码。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "问候语"
+}
+</script>
+
 <script setup>
 export default {
   data: { message: 'Hello AIUI' },
@@ -64,19 +70,20 @@ export default {
 
 <style>
 text {
+  margin: 24px;
   font-size: 32rpx;
 }
 </style>
 ```
 
-这个例子没有单独配置 `<script def>`：你可以先关注页面显示什么，以及点击后发生了什么。
+在包含 `app.json` 的目录依次运行 `aix check .` 和 `aix preview .`。打开终端打印的地址，点击 `Hello AIUI`，确认文字变为「已更新」。按 `Ctrl+C` 停止预览。
 
 ## 还有哪些常见目录和文件？
 
 随着功能增加，项目也可以包含下面这些部分：
 
-- **`widgets/`**：存放 Widget（小尺寸独立界面），例如快速查看天气或设备状态的界面。Widget 使用 `.ink` 文件，需要在 `app.json` 中声明；具体配置见 [Widget 开发](/AIUI/framework/open-agent-format-widget)。
-- **`workers/`**：存放 Agent Worker（不显示界面的后台脚本）。它可以处理一次任务，或在页面、Widget 打开期间维护共享任务；具体用法见 [Agent Worker 开发](/AIUI/framework/open-agent-format-agent-worker)。
+- **`widgets/`**：存放 Widget（小尺寸独立界面），例如快速查看天气或设备状态的界面。Widget 使用 `.ink` 文件，需要在 `app.json` 中声明；具体配置见 [Widget 开发](../1-framework/open-agent-format/widget.md)。
+- **`workers/`**：存放 Agent Worker（不显示界面的后台脚本）。它可以处理一次任务，或在页面、Widget 打开期间维护共享任务；具体用法见 [Agent Worker 开发](../1-framework/open-agent-format/agent-worker.md)。
 - **`components/`**：存放可以在界面中复用的组件，例如状态卡片。
 - **`assets/`**：存放图片、音频等资源。
 - **`app.wxss`**：定义页面和 Widget 可以共用的样式。
@@ -109,6 +116,6 @@ Widget 和 Agent Worker 是可选的，不需要时可以不创建对应目录�
 ## 接下来做什么？
 
 - 想动手创建项目？从 [AIUI Studio 快速入门](./quickstart/quickstart.md)开始。
-- 想了解项目配置？阅读 [app.json](/AIUI/framework/open-agent-format-app-json)。
-- 想了解图片和音频等文件？阅读[资源（Assets）](/AIUI/framework/open-agent-format-assets)。
-- 想添加小尺寸界面或后台任务？分别阅读 [Widget 开发](/AIUI/framework/open-agent-format-widget)和 [Agent Worker 开发](/AIUI/framework/open-agent-format-agent-worker)。
+- 想了解项目配置？阅读 [app.json](../1-framework/open-agent-format/app-json.md)。
+- 想了解图片和音频等文件？阅读[资源（Assets）](../1-framework/open-agent-format/assets.md)。
+- 想添加小尺寸界面或后台任务？分别阅读 [Widget 开发](../1-framework/open-agent-format/widget.md)和 [Agent Worker 开发](../1-framework/open-agent-format/agent-worker.md)。

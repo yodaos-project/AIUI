@@ -1,6 +1,6 @@
 # Build an Interactive Counter
 
-Start with the project from [Create Your First AIUI Agent](../getting-started/create-first-agent.en-US.md). Replace the three sections of `pages/index/index.ink` to turn the welcome screen into a counter.
+Use the `my-agent` project from [Quick Start](../../0-guide/quickstart/index.en-US.md) or `hello-aiui` from [Create Your First AIUI Agent](../getting-started/create-first-agent.en-US.md). Stop the preview with `Ctrl+C`. In `pages/index/index.ink`, keep `<script def>` and replace the other three sections as shown below.
 
 ## Add Page State
 
@@ -79,12 +79,13 @@ Replace the CSS inside `<style>`. Flexbox arranges the counter within the availa
 
 <!-- /aiui-tutorial-step -->
 
-Start the preview from the project directory and open the URL printed in the terminal.
+Save the file. From the folder containing `app.json`, check the project, start the preview, and open the URL printed in the terminal.
 
 ```bash
+aix check .
 aix preview .
 ```
 
-The counter starts at `0`. Click **Increase** to see `1`, then click **Decrease** to return to `0`. Press `Ctrl+C` in the terminal to stop the preview. See [data binding](/AIUI/framework/wxml/data-binding) for the complete binding rules.
+The counter starts at `0`. Click **Increase** to see `1`, then click **Decrease** to return to `0`. If a click has no effect, compare the `bindtap` value with the corresponding method name in `<script setup>`. Press `Ctrl+C` to stop the preview. See [data binding](../../1-framework/wxml/data-binding.en-US.md) for the complete binding rules.
 
-Next, [test on glasses with AIUI Studio](../../0-guide/debug/real_device_debug.en-US.md) or [package your agent with the AIX CLI](../delivery/package-an-aix.en-US.md).
+Next, [test on glasses with AIUI Studio](../../0-guide/debug/real_device_debug.en-US.md) or [package your agent with the AIX CLI](../delivery/package-an-aix.en-US.md). If you started with `my-agent`, substitute it for `hello-aiui` in the packaging commands.

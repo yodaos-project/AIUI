@@ -6,17 +6,29 @@ AIUI Cloud 为第三方系统提供连接 Rokid 云服务和 Glasses 设备的�
 
 可以在 Node.js 服务中使用 `@yodaos-pkg/cloud-integration`，也可以在其他服务端环境直接调用 HTTPS 接口。实时接收需要支持设置握手请求头的 WebSocket 客户端。
 
-两种方式遵循相同的接口契约。账号接口使用 `access_token`，通知下发使用 Rokid 账号 SK；它们是不同的服务端凭据，不应混用。
+账号查询和消息暂存使用 `access_token`，通知下发使用 Rokid 账号 SK，实时消息使用智能体的开发者 SK。三种凭据不能混用。
 
 ## 安装 npm 包
 
-请使用 Node.js 20 或更高版本。实时消息推送需要 SDK 1.2.0 或更高版本。
+准备 Node.js 20 或更高版本。在**服务端项目目录**中，根据所需功能选择一种安装方式。
+
+**仅下发眼镜通知**时，可使用 npm 上的 1.0.0。这个版本只提供 `sendNotification()`。
 
 ```bash
-npm install @yodaos-pkg/cloud-integration
+npm install @yodaos-pkg/cloud-integration@1.0.0
 ```
 
-以下配置适用于账号查询、消息暂存和眼镜通知。
+**查询账号、暂存消息或收发实时消息**时，使用 [AIUI 仓库](https://github.com/yodaos-project/AIUI)中的 1.2.0 源码包。它也支持通知。假设已将仓库下载到与服务端项目同级的 `AIUI` 目录，运行以下命令。
+
+```bash
+npm pack ../AIUI/packages/cloud-integration
+npm install ./yodaos-pkg-cloud-integration-1.2.0.tgz
+npm ls @yodaos-pkg/cloud-integration
+```
+
+仓库位置不同时，调整第一行的路径。`npm pack` 在当前目录生成压缩包，第二行的文件名以实际输出为准。本例中 `npm ls` 应列出 `@yodaos-pkg/cloud-integration@1.2.0`。如果仍显示 1.0.0，检查是否在运行脚本的服务端项目中安装了该压缩包。
+
+以下配置使用 1.2.0，适用于系统智能体的账号查询、消息暂存和眼镜通知。
 
 ```js
 import { CloudIntegration } from '@yodaos-pkg/cloud-integration'
@@ -34,7 +46,7 @@ const cloud = new CloudIntegration({
 
 ## 安装 Cloud Integration Skill
 
-`aiui-cloud-integration` Skill 为 AI 编码助手提供 HTTPS、WebSocket、页面跳转和错误处理的集成上下文。可以通过以下命令添加：
+如果用编码助手处理 HTTPS、WebSocket、页面跳转和错误处理，可以选装 `aiui-cloud-integration`。先确认满足 [Skills CLI 的安装要求](../0-guide/quickstart/ai-dev.md#安装-skill)，再在服务端项目中运行以下命令。
 
 ```bash
 npx skills add https://github.com/yodaos-project/AIUI/tree/main/skills/aiui-cloud-integration
