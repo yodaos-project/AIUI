@@ -1,11 +1,3 @@
-# v0.22.1
-
-## Import bundled audio and video
-
-Starting in AIUI 0.22.1, the default exports of `with { type: 'audio' }` and `with { type: 'video' }` are playback source strings. Add `progressive: 'prefer'` to request progressive playback optimization for packaged AAC-LC M4A or H.264 MP4 files.
-
-Run `aix runtime current` to check the preview version. To support 0.22.0, use the [named `path` export](../1-framework/open-agent-format/module.en-US.md). Version 0.22.0 supports progressive playback, but its source preview cannot load modules that use these attributes.
-
 # v0.22.0
 
 AIUI 0.22 adds 3D models, primitive geometry, and spatial mode. Agents can also show what's playing. This release improves template reuse, event stream reconnection, and playback of packaged media fragments, and expands WXSS selectors, gradients, filters, and media queries.
