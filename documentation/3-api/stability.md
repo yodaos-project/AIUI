@@ -24,9 +24,141 @@ AIUI 按模块标注稳定性。选择 API 时，先看模块的等级，了解�
 
 **平台支持**说明哪些设备或运行环境可以使用该功能。**引入版本**表示 AIUI 从哪个版本开始提供该功能。两者都不能用来判断稳定性。
 
-下表列出有单独标注的成员及其引入版本。
+下表按功能列出所有已标注的模块，每个模块对应一页或一个小节。成员只列出[单独标注的条目](#单独标注的成员)。点击条目查看说明，点击版本查看依据。
 
-| 条目 | 引入版本 |
+引入版本以发布记录为准。无法确认引入版本时，用**已见于**标出目前有记录可查的最早可用版本。模块版本只针对核心功能，个别成员可能在后续版本加入。0.0.0 为内测版。
+
+### 框架与路由
+
+| 模块 | 引入版本 |
+| --- | --- |
+| [App](./framework/app.md) | [0.0.0](../8-changelog/latest.md#v000内测版本) |
+| [Page](./framework/page.md) | [0.0.0](../8-changelog/latest.md#v000内测版本) |
+| [Page 环境感知](./framework/page.md#环境感知) | [0.16.0](../8-changelog/latest.md#v0160) |
+| [Page 系统状态栏](./framework/page.md#系统状态栏) | [0.20.0](https://github.com/yodaos-project/AIUI/blob/07db37b3f3ea44cc4efe669cd3456b0221195189/documentation/8-changelog/latest.md#v0200) |
+| [Widget](./framework/widget.md) | [0.18.0](../8-changelog/latest.md#v0180) |
+| [AgentWorker](./framework/agent-worker.md) | 已见于 [0.18.0](../8-changelog/latest.md#v0180) |
+| [Component](./framework/component.md) | [0.15.0](../8-changelog/latest.md#v0150) |
+| [Entity](./framework/entity.md) | 已见于 [0.15.0](https://github.com/yodaos-project/AIUI/blob/v0.15.0/documentation/3-api/framework/entity.md) |
+| [Widget 路由（`window.open()`）](./route.md#window) | 已见于 [0.18.0](../8-changelog/latest.md#v0180) |
+| [`wx` 页面路由](./route.md#wx) | 已见于 [0.14.0](https://github.com/yodaos-project/AIUI/blob/v0.14.0/documentation/3-api/route.md) |
+
+### 窗口与运行环境
+
+| 模块 | 引入版本 |
+| --- | --- |
+| [Window](./window.md) | 已见于 [0.14.0](https://github.com/yodaos-project/AIUI/blob/v0.14.0/documentation/3-api/framework/global.md) |
+| [`createImageBlob()`](./window.md#createimageblobsource-options) | [0.19.0](../8-changelog/latest.md#v0190) |
+| [`CustomEvent`](./window.md#customevent) | [0.22.0](../8-changelog/latest.md#v0220) |
+| [`DOMRect` 和 `DOMRectReadOnly`](./window.md#domrect-和-domrectreadonly) | [0.22.0](../8-changelog/latest.md#v0220)（可写），只读返回值已见于 [0.14.0](https://github.com/yodaos-project/AIUI/blob/v0.14.0/documentation/3-api/device/barcode.md#实例方法) |
+| [`DOMPoint` 和 `DOMPointReadOnly`](./window.md#dompoint-和-dompointreadonly) | 已见于 [0.22.0](../8-changelog/latest.md#v0220) |
+| [`DOMQuad`](./window.md#domquad) | 已见于 [0.22.0](../8-changelog/latest.md#v0220) |
+| [定时器](./window.md#定时器) | 已见于 [0.14.0](https://github.com/yodaos-project/AIUI/blob/v0.14.0/documentation/3-api/framework/global.md#定时器-timers) |
+| [媒体查询事件（`matchMedia()`）](./window.md#媒体查询事件) | 已见于 [0.20.0](https://github.com/yodaos-project/AIUI/blob/v0.20.0/documentation/0-guide/framework/full-color.md#4-仅在资源或逻辑需要时查询能力) |
+| [`CSS.supports()`](./window.md#csssupports) | 已见于 [0.22.0](../8-changelog/latest.md#v0220) |
+| [Navigator](./navigator.md) | 已见于 [0.1.1](../8-changelog/latest.md#v011) |
+| [`NetworkInformation`](./navigator.md#networkinformation) | [0.19.0](../8-changelog/latest.md#v0190) |
+
+### 多媒体
+
+| 模块 | 引入版本 |
+| --- | --- |
+| [音频播放（`AudioPlayer`）](./media/audio-player.md) | 已见于 [0.1.1](../8-changelog/latest.md#v011) |
+| [短音效（`Sound`）](./media/sound.md) | 已见于 [0.1.0](../8-changelog/latest.md#v010) |
+| [音频处理（Web Audio）](./media/web-audio.md) | 已见于 [0.14.0](https://github.com/yodaos-project/AIUI/blob/v0.14.0/documentation/3-api/media/audio.md) |
+| [视频播放（`VideoContext`）](./media/video.md) | [0.17.0](../8-changelog/latest.md#v0170) |
+| [媒体采集（`MediaDevices`、流与轨道）](./media/media-capture.md) | [0.17.0](../8-changelog/latest.md#v0170) |
+| [`ImageCapture`](./media/media-capture.md#imagecapture) | 已见于 [0.17.0](https://github.com/yodaos-project/AIUI/blob/v0.17.0/documentation/3-api/media/media-capture.md#拍摄照片) |
+| [`MediaRecorder`](./media/media-capture.md#mediarecorder) | [0.17.0](../8-changelog/latest.md#v0170) |
+| [`wx.media` 工厂方法](./media/media-capture.md#wxmedia) | 已见于 [0.14.0](https://github.com/yodaos-project/AIUI/blob/v0.14.0/skills/aiui-dev/apis-wx.md#wxmedia) |
+| [`CameraContext`](./media/media-capture.md#cameracontext) | 已见于 [0.14.0](https://github.com/yodaos-project/AIUI/blob/v0.14.0/documentation/3-api/media/camera.md#cameracontext) |
+| [`RecorderManager`](./media/media-capture.md#recordermanager) | 已见于 [0.14.0](https://github.com/yodaos-project/AIUI/blob/v0.14.0/documentation/3-api/media/recorder.md#recordermanager) |
+| [WebRTC](./media/webrtc.md) | [0.19.0](https://github.com/yodaos-project/AIUI/blob/83563212a9f3c0167e3984557b4a099d33c21e0d/documentation/8-changelog/latest.md#v0190) |
+| [媒体库（`navigator.mediaLibrary`）](./media/media-library.md) | 已见于 [0.20.0](../8-changelog/latest.md#v0200) |
+| [系统播放信息（`MediaSessionAccess`）](./media/system-media-session.md) | 已见于 [0.22.0](../8-changelog/latest.md#v0220) |
+
+### 网络
+
+| 模块 | 引入版本 |
+| --- | --- |
+| [HTTPS（`fetch()`）](./network/https.md) | [0.0.0](../8-changelog/latest.md#v000内测版本) |
+| [`Blob`、`File` 与 `FormData`](./network/https.md#blobfile-与-formdata) | `Blob` 已见于 [0.14.0](https://github.com/yodaos-project/AIUI/blob/v0.14.0/samples/capabilities/pages/image_apis/index.ink#L153-L155)，文件与表单已见于 [0.18.0](../8-changelog/latest.md#v0180) |
+| [`wx.request()` / `RequestTask`](./network/https.md#wx-apis) | 已见于 [0.14.0](https://github.com/yodaos-project/AIUI/blob/v0.14.0/documentation/3-api/weixin-compatible-apis/networking.md#wxrequestobject-object) |
+| [取消操作（`AbortSignal`、`AbortController`）](./network/abort.md) | 信号已见于 [0.16.0](https://github.com/yodaos-project/AIUI/blob/v0.16.0/documentation/3-api/network/https.md#optionssignal)，控制器已见于 [0.18.0](https://github.com/yodaos-project/AIUI/blob/v0.18.0/documentation/0-guide/performance/runtime.md#按顺序读取网络数据流) |
+| [`EventSource`](./network/event-source.md) | 已见于 [0.14.0](https://github.com/yodaos-project/AIUI/blob/v0.14.0/documentation/3-api/network/https-sse.md#sse-示例) |
+| [`wx.createEventSource()` / `EventSourceTask`](./network/event-source.md#wx-apis) | 已见于 [0.14.0](https://github.com/yodaos-project/AIUI/blob/v0.14.0/documentation/3-api/weixin-compatible-apis/networking.md#eventsource) |
+| [WebSocket](./network/websocket.md) | [0.0.0](../8-changelog/latest.md#v000内测版本) |
+| [`wx.connectSocket()` / `wx.createSocket()` / `SocketTask`](./network/websocket.md#wx-apis) | 已见于 [0.14.0](https://github.com/yodaos-project/AIUI/blob/v0.14.0/documentation/3-api/weixin-compatible-apis/networking.md#websocket) |
+| [`URL` 与 `URLSearchParams`](./network/url.md) | 已见于 [0.14.0](https://github.com/yodaos-project/AIUI/blob/v0.14.0/documentation/3-api/network/url.md) |
+| [对象 URL](./network/url.md#对象-url) | 已见于 [0.17.0](https://github.com/yodaos-project/AIUI/blob/v0.17.0/samples/capabilities/pages/scanner/index.ink#L71-L94) |
+| [数据流（Streams）](./network/streams.md) | 已见于 [0.16.0](../8-changelog/latest.md#v0160) |
+
+### 设备与位置
+
+| 模块 | 引入版本 |
+| --- | --- |
+| [蓝牙（Bluetooth）](./device/bluetooth.md) | 已见于 [0.1.0](../8-changelog/latest.md#v010) |
+| [条码识别（`BarcodeDetector`）](./device/barcode.md) | 已见于 [0.1.0](../8-changelog/latest.md#v010) |
+| [绝对方向传感器（`AbsoluteOrientationSensor`）](./device/absolute-orientation-sensor.md) | [0.15.0](../8-changelog/latest.md#v0150) |
+| [加速度计（`Accelerometer`）](./device/accelerometer.md) | 已见于 [0.1.0](../8-changelog/latest.md#v010) |
+| [陀螺仪（`Gyroscope`）](./device/gyroscope.md) | 已见于 [0.1.0](../8-changelog/latest.md#v010) |
+| [`BatteryManager`](./device/battery-manager.md) | [0.17.0](../8-changelog/latest.md#v0170) |
+| [系统导航（`navigator.maps`）](./geo-data/maps.md) | [0.21.0](../8-changelog/latest.md#v0210) |
+| [Geolocation](./geo-data/geolocation.md) | 已见于 [0.14.0](https://github.com/yodaos-project/AIUI/blob/v0.14.0/samples/capabilities/pages/geolocation/index.ink#L154-L160) |
+| [`Geocoder`](./geo-data/geocoder.md) | [0.21.0](../8-changelog/latest.md#v0210) |
+| [`GPXDocument`](./geo-data/gpx-document.md) | 已见于 [0.17.0](https://github.com/yodaos-project/AIUI/blob/v0.17.0/samples/capabilities/pages/map/index.ink#L27-L33) |
+
+### AI 与语音
+
+| 模块 | 引入版本 |
+| --- | --- |
+| [语音识别（`SpeechRecognition`）](./ai/speech-recognition.md) | 已见于 [0.1.0](../8-changelog/latest.md#v010) |
+| [`SpeechRecognitionSession`](./ai/speech-recognition.md#speechrecognitionsession) | 已见于 [0.18.0](../8-changelog/latest.md#v0180) |
+| [语音播报（`speechSynthesis`）](./ai/speech-synthesis.md) | 已见于 [0.1.0](../8-changelog/latest.md#v010) |
+| [`SpeechAudioPlayer`](./ai/speech-synthesis.md#new-speechaudioplayertask-options) | 已见于 [0.17.0](https://github.com/yodaos-project/AIUI/blob/v0.17.0/documentation/3-api/ai/speech-synthesis.md#new-speechaudioplayertask-options) |
+| [大语言模型（`LanguageModel`）](./ai/language-model.md) | 已见于 [0.1.0](../8-changelog/latest.md#v010) |
+| [Agent 会话（`AgentSession`、`Conversation`）](./ai/agent-session.md) | [0.20.0](https://github.com/yodaos-project/AIUI/blob/07db37b3f3ea44cc4efe669cd3456b0221195189/documentation/8-changelog/latest.md#v0200) |
+| [`Environment`](./ai/agent-session.md#environment-1) | 已见于 [0.20.0](https://github.com/yodaos-project/AIUI/blob/v0.20.0/documentation/3-api/ai/agent-session.md#environment-1) |
+
+### 存储与编码
+
+| 模块 | 引入版本 |
+| --- | --- |
+| [`localStorage`](./storage-api.md) | [0.0.0](../8-changelog/latest.md#v000内测版本) |
+| [OPFS](./storage/opfs.md) | [0.17.0](../8-changelog/latest.md#v0170) |
+| [编码（Encoding）](./encoding.md) | 已见于 [0.14.0](https://github.com/yodaos-project/AIUI/blob/v0.14.0/documentation/3-api/encoding.md) |
+
+### 图形与空间
+
+| 模块 | 引入版本 |
+| --- | --- |
+| [Canvas 2D](./canvas/index.md) | 已见于 [0.14.0](https://github.com/yodaos-project/AIUI/blob/v0.14.0/documentation/3-api/canvas/index.md#canvasrenderingcontext2d) |
+| [`createImageBitmap()`](./canvas/index.md#createimagebitmap) | 已见于 [0.14.0](https://github.com/yodaos-project/AIUI/blob/v0.14.0/samples/capabilities/pages/image_apis/index.ink#L153-L160) |
+| [图像处理（`ImageProcessor`）](./canvas/image-processing.md) | 已见于 [0.22.0](../8-changelog/latest.md#v0220) |
+| [空间模式（WebXR）](./webxr.md) | [0.22.0](../8-changelog/latest.md#v0220) |
+
+### 权限、安全与运行时
+
+| 模块 | 引入版本 |
+| --- | --- |
+| [权限状态（`navigator.permissions`）](./permissions.md) | [0.20.0](https://github.com/yodaos-project/AIUI/blob/07db37b3f3ea44cc4efe669cd3456b0221195189/documentation/8-changelog/latest.md#v0200) |
+| [`Crypto`](./crypto.md) | 已见于 [0.14.0](https://github.com/yodaos-project/AIUI/blob/v0.14.0/documentation/3-api/crypto.md#crypto) |
+| [`SubtleCrypto`](./crypto.md#subtlecrypto) | 已见于 [0.14.0](https://github.com/yodaos-project/AIUI/blob/v0.14.0/documentation/3-api/crypto.md#subtlecrypto) |
+| [WebAssembly](./webassembly.md) | 已见于 [0.15.0](https://github.com/yodaos-project/AIUI/blob/v0.15.0/documentation/1-framework/open-agent-format/module.md#使用-webassembly) |
+| [控制台（Console）](./console.md) | 已见于 [0.14.0](https://github.com/yodaos-project/AIUI/blob/v0.14.0/documentation/3-api/console.md) |
+| [性能测量（`performance`）](./performance.md) | 已见于 [0.14.0](https://github.com/yodaos-project/AIUI/blob/v0.14.0/documentation/3-api/performance.md) |
+| [`PerformanceObserver`](./performance.md#performanceobserver) | 已见于 [0.22.0](../8-changelog/latest.md#v0220) |
+
+### 开放服务与兼容接口
+
+| 模块 | 引入版本 |
+| --- | --- |
+| [开放服务（`createOpenAPI()`）](./open-services.md) | 已见于 [0.14.0](https://github.com/yodaos-project/AIUI/blob/v0.14.0/documentation/3-api/open-services.md) |
+| [`wx.canIUse()` / `wx.exitMiniProgram()`](./weixin-compatible-apis.md#wx) | 已见于 [0.14.0](https://github.com/yodaos-project/AIUI/blob/v0.14.0/documentation/3-api/weixin-compatible-apis/base.md)（[退出示例](https://github.com/yodaos-project/AIUI/blob/v0.14.0/samples/capabilities/pages/close/index.ink#L29-L33)） |
+
+### 单独标注的成员
+
+| 成员 | 引入版本 |
 | --- | --- |
 | [WXSS `random()`](../1-framework/wxss/function.md#随机值-random) | [0.19.0](../8-changelog/latest.md#v0190) |
 | [`initCustomEvent()`](./window.md#initcustomeventtype-bubbles-cancelable-detail) | [0.22.0](../8-changelog/latest.md#v0220) |
