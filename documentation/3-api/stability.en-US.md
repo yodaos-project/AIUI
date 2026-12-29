@@ -1,8 +1,10 @@
 # API stability index
 
-A stability label tells you how likely an API’s signature or behavior is to change and helps you decide whether to use it in new code.
+AIUI assigns stability levels to modules. When choosing an API, start with the module’s level to understand how likely the API’s signature or behavior is to change.
 
-Each label applies only to the entry it appears under. For example, the Legacy label on `initCustomEvent()` does not apply to the `CustomEvent` constructor. **Do not assume an unlabeled API is stable.**
+Members inherit their module’s level by default. An explicit level overrides that default only for the member it describes. For example, a method’s level has no effect on the constructor, other members, or the module itself.
+
+If a module has no assigned level, only members with an explicit level are classified. **Do not assume an unclassified API is stable.**
 
 ## Stability levels
 
@@ -20,9 +22,9 @@ Levels 1.0, 1.1, and 1.2 are all experimental. A label of 1 leaves the developme
 
 ## Stability overview
 
-**Platform support** tells you which devices or environments provide a feature. The **version in parentheses** is the first AIUI release to include it. Neither determines stability.
+**Platform support** tells you which devices or environments provide a feature. **Added in** identifies the first AIUI version to include it. Neither determines stability.
 
-| Entry | Stability |
+| Entry | Added in |
 | --- | --- |
-| [WXSS `random()`](../1-framework/wxss/function.en-US.md#random-values-with-random) ([0.19.0](../8-changelog/latest.en-US.md#v0190)) | 1 — Experimental |
-| [`initCustomEvent()`](./window.en-US.md#initcustomeventtype-bubbles-cancelable-detail) ([0.22.0](../8-changelog/latest.en-US.md#v0220)) | 3 — Legacy |
+| [WXSS `random()`](../1-framework/wxss/function.en-US.md#random-values-with-random) | [0.19.0](../8-changelog/latest.en-US.md#v0190) |
+| [`initCustomEvent()`](./window.en-US.md#initcustomeventtype-bubbles-cancelable-detail) | [0.22.0](../8-changelog/latest.en-US.md#v0220) |

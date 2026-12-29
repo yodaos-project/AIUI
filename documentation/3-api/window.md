@@ -183,10 +183,9 @@ reject，编码队列已满时会以 `EncodingError` reject。
 只读，返回传入的原始值，对象身份保持一致。
 
 #### `initCustomEvent(type, bubbles?, cancelable?, detail?)`
+<!-- aiui-stability: member=3 -->
 
-> [稳定性 3 — 旧版](./stability.md)
-
-可在事件派发之外重新初始化事件。新代码请用 [`new CustomEvent(type, init)`](#new-customeventtype-init) 创建事件。
+现有代码可以在事件派发之外调用此方法重新初始化事件。新代码请用 [`new CustomEvent(type, init)`](#new-customeventtype-init) 创建事件。
 
 ### `DOMRect` 和 `DOMRectReadOnly`
 

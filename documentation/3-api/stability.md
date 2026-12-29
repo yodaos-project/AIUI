@@ -1,8 +1,10 @@
 # API 稳定性分级
 
-稳定性标记说明 API 的调用方式或行为发生变化的风险，帮助你判断新代码是否适合使用它。
+AIUI 按模块标注稳定性。选择 API 时，先看模块的等级，了解调用方式或行为发生变化的风险。
 
-标记只适用于所在的条目。例如，`initCustomEvent()` 下的「旧版」标记不适用于 `CustomEvent` 构造器。**未标注不代表已稳定。**
+成员默认沿用模块的等级。成员有单独标注时，以该成员的等级为准。例如，给一个方法单独分级，不会改变构造器、其他成员或整个模块的等级。
+
+模块尚未分级时，只有单独标注的成员有等级。**未分级不代表已稳定。**
 
 ## 稳定性等级
 
@@ -20,9 +22,9 @@
 
 ## 已标注条目速查
 
-**平台支持**说明哪些设备或运行环境可以使用该功能。括号中的**引入版本**表示 AIUI 从哪个版本开始提供该功能。两者都不能用来判断稳定性。
+**平台支持**说明哪些设备或运行环境可以使用该功能。**引入版本**表示 AIUI 从哪个版本开始提供该功能。两者都不能用来判断稳定性。
 
-| 条目 | 稳定性 |
+| 条目 | 引入版本 |
 | --- | --- |
-| [WXSS `random()`](../1-framework/wxss/function.md#随机值-random)（[0.19.0](../8-changelog/latest.md#v0190)） | 1 — 实验性 |
-| [`initCustomEvent()`](./window.md#initcustomeventtype-bubbles-cancelable-detail)（[0.22.0](../8-changelog/latest.md#v0220)） | 3 — 旧版 |
+| [WXSS `random()`](../1-framework/wxss/function.md#随机值-random) | [0.19.0](../8-changelog/latest.md#v0190) |
+| [`initCustomEvent()`](./window.md#initcustomeventtype-bubbles-cancelable-detail) | [0.22.0](../8-changelog/latest.md#v0220) |

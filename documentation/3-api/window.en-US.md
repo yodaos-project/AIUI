@@ -184,10 +184,9 @@ Creates an event of the given type. `init.detail` is the value received by liste
 Read-only. Returns the original value, preserving object identity.
 
 #### `initCustomEvent(type, bubbles?, cancelable?, detail?)`
+<!-- aiui-stability: member=3 -->
 
-> [Stability 3 — Legacy](./stability.en-US.md)
-
-Reinitializes an event outside dispatch. In new code, create the event with [`new CustomEvent(type, init)`](#new-customeventtype-init).
+Existing code can call this method to reinitialize an event when it is not being dispatched. In new code, create the event with [`new CustomEvent(type, init)`](#new-customeventtype-init).
 
 ### `DOMRect` and `DOMRectReadOnly`
 
