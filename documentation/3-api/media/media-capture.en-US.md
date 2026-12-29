@@ -416,6 +416,12 @@ Each `dataavailable` event provides an encoded video chunk. Combine the complete
 Pass the `MediaStream` to `URL.createObjectURL(stream)` and bind the resulting object URL to the `<video>` component’s `src`. Declare `CAMERA` in the `permissions` array in `app.json`, then use this camera preview example as a Page, such as `pages/index/index.ink`.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Camera Preview"
+}
+</script>
+
 <script setup>
 export default {
   data: { opening: false, previewSrc: '', error: '' },
@@ -489,6 +495,12 @@ By the time the `stop` event fires, the final recording chunk has arrived. Combi
 Declare `CAMERA` and `RECORD_AUDIO` in the `permissions` array in `app.json`, then use this recording and playback example as a Page. The example records as `video/mp4` and controls playback with the [video playback API](/AIUI/api/media-video).
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Record and Play Video"
+}
+</script>
+
 <script setup>
 export default {
   data: { phase: 'idle', playbackSrc: '', error: '' },

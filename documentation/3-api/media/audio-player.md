@@ -10,36 +10,40 @@
 
 ## 播放包内音频
 
-使用类型化音频导入可以直接把播放来源字符串交给 `player.src`：
+将 AAC-LC 音频保存为 `assets/tone.m4a`。在 `pages/index/index.ink` 中导入 `path`，即可在 AIUI 0.22.0 及更高版本中播放。普通导入的默认导出是 `Blob`，不能直接赋给 `player.src`。
 
 ```javascript
-import tone from '../assets/tone.mp3' with { type: 'audio', progressive: 'prefer' };
-import toneBlob from '../assets/tone.mp3'; // ordinary import: Blob
-
-console.log(toneBlob instanceof Blob); // true
+import { path as tone } from '../../assets/tone.m4a';
 
 const player = new AudioPlayer();
 player.src = tone;
 player.play();
 ```
 
-`with { type: 'audio' }` 的默认导出是播放来源字符串，可以直接赋给 `AudioPlayer.src`，在源码预览和打包后都可使用。
+从 AIUI 0.22.1 起，可以将上面的 `import` 行替换为以下写法。`type: 'audio'` 的默认导出是播放来源字符串。可选的 `progressive: 'prefer'` 提示打包工具为 AAC-LC M4A 优化分段播放。
 
-普通导入的 `toneBlob` 仍是 `Blob`，可以通过 `arrayBuffer()` 读取字节，或在支持的格式下交给 `setBuffer()`，但不能直接作为字符串 `src` 使用。`progressive: 'prefer'` 是可选的打包播放优化提示；无论是否声明，都直接传递默认导出。
+```javascript
+import tone from '../../assets/tone.m4a' with { type: 'audio', progressive: 'prefer' };
+```
 
-TypeScript 中，需要字符串时，对类型化的默认导出使用 `String()`，或使用 `path` 命名导出。
+在 0.22.0 上预览源码时，请保留 `path` 写法。即使去掉 `progressive`，类型化导入也会导致页面启动失败。
+
+在 TypeScript 中，可直接使用 `path`。如果使用 0.22.1 及更高版本的类型化导入，可用 `String()` 转换默认导出。
 
 ```ts
-import tone from '../assets/tone.mp3' with { type: 'audio' };
+import { AudioPlayer } from 'audio';
+import tone from '../../assets/tone.m4a' with { type: 'audio' };
 
-player.src = String(tone); // or use the named `path` export
+const player = new AudioPlayer();
+player.src = String(tone);
+player.play();
 ```
 
 ## 文件播放
 
 如果你要播放一个完整的音频文件，优先使用文件播放模式。这种方式更适合背景音乐、完整语音内容或已经落盘的本地音频资源。
 
-- 使用 `src` 设置本地路径、网络 URL，或 `type: 'audio'` 类型化导入得到的来源字符串。
+- 将 `src` 设为本地路径、网络 URL 或包内音频的 `path` 命名导出。
 - 本地路径既可以是相对路径，也可以是相对于项目根目录解析的绝对路径，例如 `/assets/intro.ogg`。
 - 普通导入得到的是 `Blob`，不能直接赋给字符串 `src`；可以用 `arrayBuffer()` 读取，或在支持的格式下调用 `setBuffer()`。类型化导入的写法见上文。
 - 如果是本地 `.ogg` 文件，可直接设置到 `src`。
@@ -63,7 +67,7 @@ player.onEnded(() => {
 ### 示例：通过 `setBuffer()` 播放本地 Ogg 文件数据
 
 ```javascript
-import introOgg from '../assets/intro.ogg';
+import introOgg from '../../assets/intro.ogg';
 
 const player = new AudioPlayer();
 const bytes = new Uint8Array(await introOgg.arrayBuffer());
@@ -129,7 +133,7 @@ track.addEventListener('cuechange', () => {
 });
 ```
 
-同一个 cue 在 `cues`、`activeCues` 和 `getCueById()` 中保持对象身份。读取后可以修改文字或时间，再把同一个对象交给 `removeCue()`。`SpeechAudioPlayer` 的生成字幕也遵循此规则，见[语音播报](/AIUI/api/ai-speech-synthesis)。
+同一个 cue 在 `cues`、`activeCues` 和 `getCueById()` 中保持对象身份。读取后可以修改文字或时间，再把同一个对象交给 `removeCue()`。`SpeechAudioPlayer` 的生成字幕也遵循此规则，见[语音播报](../ai/speech-synthesis.md)。
 
 ## API Reference
 
@@ -162,8 +166,8 @@ new AudioPlayer(options)
 
 #### `src`
 - **类型**: `String`
-- **说明**: 音频资源的 URL 或路径。支持本地相对路径、应用根路径（例如 `/assets/music.mp3`）、网络 URL，以及 `type: 'audio'` 类型化导入得到的来源字符串。普通导入默认导出为 `Blob`，不能直接赋给 `src`；请改用类型化导入或 `setBuffer()`。
-- **示例**: `player.src = "/assets/music.mp3";` 或 `player.src = tone;`（`tone` 来自 `type: 'audio'` 导入）
+- **说明**: 支持本地相对路径、应用根路径（例如 `/assets/music.mp3`）、网络 URL 和包内音频的 `path` 命名导出。AIUI 0.22.1 起还支持 `type: 'audio'` 导入的默认导出。普通导入的 `Blob` 不能直接赋给 `src`。
+- **示例**: `player.src = "/assets/music.mp3";` 或 `player.src = tone;`（`tone` 来自上面的 `path` 导入）
 
 #### `startTime`
 - **类型**: `Number`

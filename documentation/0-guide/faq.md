@@ -6,9 +6,9 @@
 
 第一次使用 AIUI 时，建议按以下顺序阅读：
 
-1. 阅读[介绍](/AIUI/guide/quickstart-intro)，了解 AIUI 的适用场景。
-2. 完成[快速入门](/AIUI/guide/quickstart-quickstart)，熟悉开发、调试与发布流程。
-3. 根据产品形态选择[对话式 AIUI](/AIUI/guide/quickstart-first-chat)或[沉浸式 AIUI](/AIUI/guide/quickstart-first-immersive)。
+1. 阅读[介绍](./quickstart/intro.md)，了解 AIUI 的适用场景。
+2. 完成[快速入门](./quickstart/quickstart.md)，熟悉开发、调试与发布流程。
+3. 根据产品形态选择[对话式 AIUI](./quickstart/first-chat.md)或[沉浸式 AIUI](./quickstart/first-immersive.md)。
 4. 阅读[项目结构](/AIUI/guide/structure)，了解项目文件如何组织。
 
 ## 对话式 AIUI 和沉浸式 AIUI 有什么区别？
@@ -23,11 +23,11 @@
 
 ## 遇到运行或显示问题时如何排查？
 
-先确认项目结构和相关 API 用法是否符合当前文档，再使用[网页端模拟调试](/AIUI/guide/debug-web_debug)快速检查逻辑和界面。涉及设备能力、平台差异或真实运行环境的问题，应继续使用[真机调试](/AIUI/guide/debug-real_device_debug)验证。
+先确认项目结构和相关 API 用法是否符合当前文档，再使用[网页端模拟调试](./debug/web_debug.md)快速检查逻辑和界面。涉及设备能力、平台差异或真实运行环境的问题，应继续使用[真机调试](./debug/real_device_debug.md)验证。
 
 ## 如何打包和发布智能体？
 
-请先了解 [AIX](/AIUI/guide/bundle-aix) 包格式，再根据[提审与发布](/AIUI/guide/bundle-publish)完成发布流程。需要在本地处理包文件时，可参考[命令行工具](/AIUI/guide/bundle-cli)。
+请先了解 [AIX](./bundle/aix.md) 包格式，再根据[提审与发布](./bundle/publish.md)完成发布流程。需要在本地处理包文件时，可参考[命令行工具](./bundle/cli.md)。
 
 ## 全彩眼镜需要单独创建智能体吗？
 
@@ -35,11 +35,11 @@
 
 ## 全彩规范适用于哪款设备？
 
-当前全彩规范面向乐奇全彩眼镜，英文名为 Rokid Color，二者是同一设备的中英文名称。全屏参考尺寸为 480 × 352；卡片容器参考宽 480，高度随内容自适应，布局应适应实际可用尺寸。RokidGlasses1 / RokidGlasses2 的单绿色显示继续参考 [Monochrome](/AIUI/design/visual-monochrome)。设备相关 API 与交互仍需分别验证，不要因为支持全彩就假定其他硬件能力一致。
+当前全彩规范面向乐奇全彩眼镜，英文名为 Rokid Color，二者是同一设备的中英文名称。全屏参考尺寸为 480 × 352；卡片容器参考宽 480，高度随内容自适应，布局应适应实际可用尺寸。RokidGlasses1 / RokidGlasses2 的单绿色显示继续参考 [Monochrome](../6-design/visual/monochrome.md)。设备相关 API 与交互仍需分别验证，不要因为支持全彩就假定其他硬件能力一致。
 
 ## 适配全彩只需要换颜色吗？
 
-还需要检查内容空间、字号、图标、内外边距、焦点态和资源。全彩文字为 14～24 dp，图标不小于 12 × 12；单色页面中的小字号、大面积填充和长页面不能直接照搬。内置主题提供默认样式，但不会自动修正自定义布局、图片或 Canvas。数值要求见[全彩视觉规范](/AIUI/design/visual-full-color)。
+还需要检查内容空间、字号、图标、内外边距、焦点态和资源。全彩文字为 14～24 dp，图标不小于 12 × 12；单色页面中的小字号、大面积填充和长页面不能直接照搬。内置主题提供默认样式，但不会自动修正自定义布局、图片或 Canvas。数值要求见[全彩视觉规范](../6-design/visual/full-color.md)。
 
 ## 如何判断当前是全彩还是单色？
 
@@ -47,7 +47,7 @@
 
 ## 为什么黑底、深色文字或半透明内容在眼镜上看不清？
 
-纯黑在眼镜上显示为透明，不能遮住真实世界；过暗的颜色也不适合承载关键内容。优先使用白色正文与清晰亮色，可见内容 alpha 建议不低于 40%，避免对整个卡片叠加透明度。最外层卡片无边框；内部卡片描边为 1px 白色，默认 alpha 30%，选中或聚焦时为 100%。30% 的内部卡片边框不受前景 40% 建议下限约束；分割线仍为 1px、alpha 40%。请在不同真实背景和光照下验证，优化方法见[全彩优化指南](/AIUI/guide/performance-full-color)。
+纯黑在眼镜上显示为透明，不能遮住真实世界；过暗的颜色也不适合承载关键内容。优先使用白色正文与清晰亮色，可见内容 alpha 建议不低于 40%，避免对整个卡片叠加透明度。最外层卡片无边框；内部卡片描边为 1px 白色，默认 alpha 30%，选中或聚焦时为 100%。30% 的内部卡片边框不受前景 40% 建议下限约束；分割线仍为 1px、alpha 40%。请在不同真实背景和光照下验证，优化方法见[全彩优化指南](./performance/full-color.md)。
 
 ## 内容超出可用空间，或者切到沉浸式后，应该怎么处理？
 

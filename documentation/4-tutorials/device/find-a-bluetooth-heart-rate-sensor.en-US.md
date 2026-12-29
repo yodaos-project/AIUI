@@ -9,6 +9,12 @@ Scan for a nearby device that advertises the Bluetooth Heart Rate service. You n
 Save the example as the project home page at `pages/index/index.ink`. Call `scanDevices()` from the tap handler with `services: ["heart_rate"]`. Call `stop()` after the first match or after eight seconds.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Heart Rate Sensors"
+}
+</script>
+
 <script setup>
 export default {
   data: { scanning: false, status: '' },
@@ -73,4 +79,4 @@ export default {
 
 Start advertising on the heart-rate strap, then tap “Find heart-rate sensor.” The page should display the matched device’s name, or its ID if it has no name. Turn off the strap and repeat. If no other matching device is nearby, the page should report that no device was found when the scan ends.
 
-See [Bluetooth](/AIUI/api/device-bluetooth) for scan options.
+See [Bluetooth](../../3-api/device/bluetooth.en-US.md) for scan options.

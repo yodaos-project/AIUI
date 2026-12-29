@@ -9,6 +9,12 @@
 将完整示例保存为项目中的 `pages/index/index.ink`。导入 PNG 会得到一个 `Blob`。将它编码成 Data URL，与文本问题一起放进同一条 `user` 消息的 `content` 数组。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "图片描述"
+}
+</script>
+
 <script setup>
 import photo, { mimeType } from '../../assets/photo.png';
 
@@ -74,4 +80,4 @@ export default {
 
 点击「描述图片」，检查回复是否提到图中的主要物体。将文件替换为一张内容明显不同的图片，重载后再次请求，检查描述是否随图片变化。
 
-会话方法参见 [LanguageModel](/AIUI/api/ai-language-model)。
+会话方法参见 [LanguageModel](../../3-api/ai/language-model.md)。

@@ -1,6 +1,6 @@
 # Full-Color Optimization Guide
 
-Full-color optimization makes results easier to read and actions easier to complete using a 480 × 352 full-screen reference or a 480-wide card reference with adaptive height, while keeping the agent responsive. First establish compatibility with the [Full-Color Glasses Adaptation Guide](/AIUI/guide/framework/full-color), then refine the experience using the [Full-Color Visual Guidelines](/AIUI/design/visual-full-color).
+Full-color optimization makes results easier to read and actions easier to complete using a 480 × 352 full-screen reference or a 480-wide card reference with adaptive height, while keeping the agent responsive. First establish compatibility with the [Full-Color Glasses Adaptation Guide](/AIUI/guide/framework/full-color), then refine the experience using the [Full-Color Visual Guidelines](../../6-design/visual/full-color.en-US.md).
 
 ## Reduce Information Before Adjusting Typography
 
@@ -45,7 +45,7 @@ Do not assume that temple input mappings match another model. Verify interaction
 
 Full color does not require more animation, images, or continuous refresh. Show useful results first and load decorative assets as needed. Avoid loading every palette variant together.
 
-Coalesce state updates when newer values replace older ones, and avoid relaying out an entire page for every streamed character. Bound lists and caches. Pause unnecessary refresh, animation, and media when hidden, and release listeners and resources on unload. See [Runtime Performance](/AIUI/guide/performance-runtime) and [Startup Performance](/AIUI/guide/performance-startup).
+Coalesce state updates when newer values replace older ones, and avoid relaying out an entire page for every streamed character. Bound lists and caches. Pause unnecessary refresh, animation, and media when hidden, and release listeners and resources on unload. See [Runtime Performance](./runtime.en-US.md) and [Startup Performance](./startup.en-US.md).
 
 ## Verify Improvements with the Same Inputs
 
@@ -59,4 +59,4 @@ Record the target model, system and runtime versions, agent package version, inp
 | Repeated scrolling, navigation, and back actions | Stable focus, smooth interaction, and no unnecessary background work |
 | Monochrome, full color, and unknown-capability fallback | Consistent shared flows, readable assets, and essential actions |
 
-Use simulation to investigate layout and logic quickly. Confirm color, see-through readability, actual interaction, and performance through [Real-Device Debugging](/AIUI/guide/debug-real_device_debug). A single desktop preview or successful package build does not establish that optimization is complete.
+Use simulation to investigate layout and logic quickly. Confirm color, see-through readability, actual interaction, and performance through [Real-Device Debugging](../debug/real_device_debug.en-US.md). A single desktop preview or successful package build does not establish that optimization is complete.

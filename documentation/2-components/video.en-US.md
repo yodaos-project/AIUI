@@ -18,13 +18,10 @@
 
 ## Play Bundled Video
 
-Use a typed video import to pass a playback source string directly to `<video src>`:
+Save an H.264 video as `assets/clip.mp4`. In `pages/index/index.ink`, import `path` to bind the video source on AIUI 0.22.0 and later. Without import attributes, the default export is a `Blob`, which you cannot bind directly to `src`.
 
 ```javascript
-import clip from '../assets/clip.mp4' with { type: 'video', progressive: 'prefer' };
-import clipBlob from '../assets/clip.mp4'; // ordinary import: Blob
-
-console.log(clipBlob instanceof Blob); // true
+import { path as clip } from '../../assets/clip.mp4';
 
 export default {
   data: { clip },
@@ -35,17 +32,21 @@ export default {
 <video src="{{clip}}" preload="metadata"></video>
 ```
 
-The default export of `with { type: 'video' }` is a playback source string that can be assigned directly to `<video src>`, both in source preview and after packaging.
+On AIUI 0.22.1 and later, you can replace the `import` line with the following statement. The `type: 'video'` default export is a playback source string. The optional `progressive: 'prefer'` hint requests progressive playback optimization for packaged H.264 MP4 files.
 
-The ordinary `clipBlob` import remains a `Blob` and is not directly assignable to the string `src`. `progressive: 'prefer'` is an optional hint for packaged playback optimization; pass the default export directly to `src` either way.
+```javascript
+import clip from '../../assets/clip.mp4' with { type: 'video', progressive: 'prefer' };
+```
 
-In TypeScript, when a string is required, use `String()` on the typed default export or the named `path` export.
+Keep the `path` import for 0.22.0. Typed imports prevent the source preview from starting even if you omit `progressive`.
+
+In TypeScript, use `path` directly. For typed imports on 0.22.1 or later, convert the default export with `String()`.
 
 ```ts
-import clip from '../assets/clip.mp4' with { type: 'video' };
+import clip from '../../assets/clip.mp4' with { type: 'video' };
 
 export default {
-  data: { clipSrc: String(clip) }, // bind to <video src>
+  data: { clip: String(clip) },
 };
 ```
 
@@ -89,13 +90,13 @@ export default {
 
 Render this example from a Page, and handle permission errors in the button handler. Stop the stream tracks and revoke its URL when leaving. See [Media Capture](/AIUI/api/media-media-capture).
 
-Use WXSS `object-fit` and `object-position` to control how inline frames and posters fit. See [WXSS properties](/AIUI/framework/wxss-property).
+Use WXSS `object-fit` and `object-position` to control how inline frames and posters fit. See [WXSS properties](../1-framework/wxss/property.en-US.md).
 
 ## Properties
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `src` | String | `""` | Video resource URL or path. Accepts relative paths, application-root paths, HTTP/HTTPS URLs, and playback source strings from `type: 'video'` imports. |
+| `src` | String | `""` | Accepts relative paths, application-root paths, HTTP/HTTPS URLs, and the named `path` export. AIUI 0.22.1 and later also accept the default export of a `type: 'video'` import. |
 | `poster` | String | `""` | Image shown before video frames are available. |
 | `autoplay` | Boolean | `false` | Whether playback starts automatically. |
 | `loop` | Boolean | `false` | Whether playback loops. |

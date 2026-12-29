@@ -122,7 +122,7 @@ WXSS 的 `background-image` 可以通过 `url()` 引用图片，并遵循相同�
 
 ## 通过 ES Modules 导入资源
 
-组件的 `src` 与 JavaScript 的资源模块导入是两种不同的使用方式。`src` 接受地址字符串；ES Module 导入在模块执行时产生 JavaScript 对象：普通导入产生 `Blob`、`ImageData` 或 `Sound` 等对象，而类型化的音频或视频导入产生可直接作为播放来源的字符串。
+组件的 `src` 接受地址字符串。普通资源导入默认导出 `Blob`，还提供 `mimeType` 和 `path` 两个命名导出。
 
 ```javascript
 import icon, { mimeType, path } from '../../assets/logo.png';
@@ -134,28 +134,23 @@ console.log(path);
 
 ### 导入可播放的音频或视频
 
-默认情况下，直接导入 `.mp4` 或 `.mp3` 等媒体资源会得到 `Blob`，同时可使用 `mimeType` 和 `path` 命名导出。`Blob` 可以通过 `arrayBuffer()` 读取，或在支持的音频播放场景下把字节交给 `setBuffer()`，但不能直接赋给 `AudioPlayer.src` 或 `<video src>` 这类字符串来源。
-
-可以使用 import attributes 获取可直接用于播放的来源字符串：
+若需兼容 AIUI 0.22.0，在 `pages/home/index.ink` 中从项目的 `assets/` 目录导入媒体文件的 `path` 命名导出。将 `tone` 赋给 `AudioPlayer.src`，将 `clip` 绑定到 `<video>` 的 `src`。
 
 ```javascript
-import clip from '../assets/clip.mp4' with { type: 'video', progressive: 'prefer' };
-import tone from '../assets/tone.mp3' with { type: 'audio' };
-import clipBlob from '../assets/clip.mp4'; // ordinary import: Blob
-
-console.log(clipBlob instanceof Blob); // true
-// clip and tone are playback source strings.
+import { path as tone } from '../../assets/tone.mp3';
+import { path as clip } from '../../assets/clip.mp4';
 ```
 
-`with { type: 'audio' }` 和 `with { type: 'video' }` 的默认导出可以直接赋给 `AudioPlayer.src` 或 `<video src>`，在源码预览和打包后都可使用。`progressive: 'prefer'` 是可选的打包播放优化提示；无论是否声明，都直接传递默认导出。
+从 AIUI 0.22.1 起，也可以将上面两行替换为以下类型化导入。默认导出是播放来源字符串。用 0.22.0 预览源码时，这些导入会导致页面启动失败，仅删除 `progressive` 也无法解决。
 
-TypeScript 中，需要字符串时，对类型化的默认导出使用 `String()`，或使用 `path` 命名导出。
-
-```ts
-import tone from '../assets/tone.mp3' with { type: 'audio' };
-
-player.src = String(tone); // or use the named `path` export
+```javascript
+import tone from '../../assets/tone.mp3' with { type: 'audio' };
+import clip from '../../assets/clip.mp4' with { type: 'video', progressive: 'prefer' };
 ```
+
+AIUI 0.22.1 起，可在 `type: 'audio'` 或 `type: 'video'` 导入中添加 `progressive: 'prefer'`，提示打包工具为 AAC-LC M4A 或 H.264 MP4 优化分段播放。它不改变 `src` 的用法。
+
+在 TypeScript 中，可直接使用 `path`。若类型化导入的默认导出需要转为字符串，使用 `String(tone)` 或 `String(clip)`。
 
 模块导入路径相对于发起 `import` 的 JavaScript 或 TypeScript 文件解析，并且只用于包内资源。支持的扩展名和类型化导入方式（包括 TypeScript 用法）请查看[模块](/AIUI/framework/open-agent-format-module)。
 
@@ -180,4 +175,4 @@ player.src = String(tone); // or use the named `path` export
 - [`<image>`](/AIUI/components/image)
 - [`<video>`](/AIUI/components/video)
 - [`<lottie-view>`](/AIUI/components/lottie-view)
-- [音频播放](/AIUI/api/media-audio-player)
+- [音频播放](../../3-api/media/audio-player.md)

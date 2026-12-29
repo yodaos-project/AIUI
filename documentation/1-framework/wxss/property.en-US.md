@@ -208,7 +208,7 @@ The `filter` property accepts a list of these functions. Use `filter: none` to c
 }
 ```
 
-See [Functions](/AIUI/framework/wxss-function) for the accepted values and limits of each function.
+See [Functions](./function.en-US.md) for the accepted values and limits of each function.
 
 ### Gradients
 
@@ -273,7 +273,7 @@ Scene lighting properties light a spatial scene. Declared on `:root`, they light
 }
 ```
 
-Colors accept CSS color values. Intensities range from `0` to `16`, and setting an intensity to `0` turns the light off. With no lighting properties, meshes use the built-in studio lighting and GUI panels display their authored colors. See [Animations and transforms](/AIUI/framework/wxss-animation) for lighting animation.
+Colors accept CSS color values. Intensities range from `0` to `16`, and setting an intensity to `0` turns the light off. With no lighting properties, meshes use the built-in studio lighting and GUI panels display their authored colors. See [Animations and transforms](./animation.en-US.md) for lighting animation.
 
 ---
 
@@ -298,4 +298,4 @@ Colors accept CSS color values. Intensities range from `0` to `16`, and setting 
 
 `text-overflow: ellipsis` applies to width-constrained single-line text; it does not implement multiline clamping. Each border side supports its own width, style, color, and shorthand. `!important` participates in cascade priority and can prevent keyframe overrides.
 
-Sizes, margin / padding / gap, and insets accept `calc()`, `min()`, `max()`, and `clamp()`. See [Functions](/AIUI/framework/wxss-function) for syntax limits and random values, and [Animations and transforms](/AIUI/framework/wxss-animation) for concurrent animations and events.
+Sizes, margin / padding / gap, and insets accept `calc()`, `min()`, `max()`, and `clamp()`. See [Functions](./function.en-US.md) for syntax limits and random values, and [Animations and transforms](./animation.en-US.md) for concurrent animations and events.

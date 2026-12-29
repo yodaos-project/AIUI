@@ -9,6 +9,12 @@
 在已有 AIUI 项目中，将下列示例保存为首页 `pages/index/index.ink`。 `navigator.getBattery()` 返回电池管理器。`level` 的范围是 `0` 到 `1`，乘以 `100` 后即可转换成百分比。运行环境缺少电池能力时，页面会显示提示。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "剩余电量"
+}
+</script>
+
 <script setup>
 export default {
   data: { result: '尚未读取电量' },

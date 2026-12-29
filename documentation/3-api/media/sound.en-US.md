@@ -25,7 +25,7 @@ click.play();
 ## Use Cases
 
 - If you need a lighter local sound effect playback API, prefer `Sound`.
-- If you need more complete playback control, use [Audio Playback](/AIUI/api/media-audio-player).
+- If you need more complete playback control, use [Audio Playback](./audio-player.en-US.md).
 - If you need to record audio or use a camera, see [Media Capture](/AIUI/api/media-media-capture).
 
 ## API Reference

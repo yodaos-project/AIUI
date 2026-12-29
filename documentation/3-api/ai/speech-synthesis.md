@@ -105,10 +105,10 @@ player.play();
 
 ## 继续阅读
 
-- **[语音识别](/AIUI/api/ai-speech-recognition)**：查看如何把用户语音转换成文本。
-- **[大语言模型](/AIUI/api/ai-language-model)**：查看如何生成可播报的回复内容。
+- **[语音识别](./speech-recognition.md)**：查看如何把用户语音转换成文本。
+- **[大语言模型](./language-model.md)**：查看如何生成可播报的回复内容。
 
-`SpeechAudioPlayer.textTrack` 的 cue 在列表与 ID 查询之间保持对象身份，可以保留对象、修改属性并按同一对象删除。完整字幕接口见 [AudioPlayer](/AIUI/api/media-audio-player)。
+`SpeechAudioPlayer.textTrack` 的 cue 在列表与 ID 查询之间保持对象身份，可以保留对象、修改属性并按同一对象删除。完整字幕接口见 [AudioPlayer](../media/audio-player.md)。
 
 ## API Reference
 

@@ -71,4 +71,4 @@ Check that the archive contains `app.json`, the registered page files, and a gen
 - [AGENTS.md](/AIUI/framework/config-agents) and [app.json](/AIUI/framework/open-agent-format-app-json): Learn about agent descriptions and application configuration.
 - [Pages](/AIUI/framework/open-agent-format-page), [Widgets](/AIUI/framework/open-agent-format-widget), and [Agent Workers](/AIUI/framework/open-agent-format-agent-worker): Learn about project interfaces and background tasks.
 - [Components](/AIUI/framework/open-agent-format-custom-components), [Modules](/AIUI/framework/open-agent-format-module), [Assets](/AIUI/framework/open-agent-format-assets), and [Packages](/AIUI/framework/open-agent-format-packages): Organize and reuse project content.
-- [Packaging and Publishing](/AIUI/guide/bundle-publish): Learn about submitting and publishing an agent.
+- [Packaging and Publishing](../../0-guide/bundle/publish.en-US.md): Learn about submitting and publishing an agent.

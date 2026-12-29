@@ -267,7 +267,7 @@ Repeats the callback with the same supplied arguments. Clear the returned timer 
 
 #### `window.matchMedia(query)`
 
-Evaluates a comma-separated query list. It matches if any entry matches. The returned object's `change` event fires when the overall result changes. See [WXSS media queries](/AIUI/framework/wxss-at-rule).
+Evaluates a comma-separated query list. It matches if any entry matches. The returned object's `change` event fires when the overall result changes. See [WXSS media queries](../1-framework/wxss/at-rule.en-US.md).
 
 #### `new MediaQueryListEvent(type, init?)`
 

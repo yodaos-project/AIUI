@@ -24,5 +24,5 @@ sensor.start();
 
 <!-- /aiui-tutorial-step -->
 
-真机可用性和采样限制参见[加速度计](/AIUI/api/device-accelerometer)。
+真机可用性和采样限制参见[加速度计](../../3-api/device/accelerometer.md)。
 

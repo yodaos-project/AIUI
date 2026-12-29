@@ -17,7 +17,7 @@ Replace `Walk` with the exact, case-sensitive clip name from your model. To swit
 
 ## Let the user rotate the model
 
-Add `stagemode="orbit"`. Drag horizontally to orbit around the model or vertically to tilt the view. The model fits its box proportionally and has a transparent background by default. Use WXSS to change the dimensions and background, and to set the light colors, intensities, and direction that light the model. See [WXSS properties](/AIUI/framework/wxss-property).
+Add `stagemode="orbit"`. Drag horizontally to orbit around the model or vertically to tilt the view. The model fits its box proportionally and has a transparent background by default. Use WXSS to change the dimensions and background, and to set the light colors, intensities, and direction that light the model. See [WXSS properties](../1-framework/wxss/property.en-US.md).
 
 ## Attributes
 

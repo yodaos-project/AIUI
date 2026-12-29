@@ -9,6 +9,12 @@
 在已有 AIUI 项目中，将下列示例保存为首页 `pages/index/index.ink`。 `scroll-y="true"` 启用纵向滚动，`height: 120px` 限定可见高度。四行内容每行高 `48px`，总高度会超过可见区域。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "站点列表"
+}
+</script>
+
 <script setup>
 export default {};
 </script>

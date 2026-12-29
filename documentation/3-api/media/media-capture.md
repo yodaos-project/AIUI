@@ -416,6 +416,12 @@ recorder.start(1000);
 将 `MediaStream` 传给 `URL.createObjectURL(stream)`，再将生成的对象 URL 绑定到 `<video>` 的 `src`。在 `app.json` 的 `permissions` 中声明 `CAMERA`，然后将下面的相机预览示例用作一个 Page，例如 `pages/index/index.ink`。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "相机预览"
+}
+</script>
+
 <script setup>
 export default {
   data: { opening: false, previewSrc: '', error: '' },
@@ -489,6 +495,12 @@ export default {
 在 `app.json` 的 `permissions` 中声明 `CAMERA` 和 `RECORD_AUDIO`，然后将下面的录制和回放示例用作一个 Page。示例使用 `video/mp4`，并通过 [视频播放 API](/AIUI/api/media-video) 控制回放。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "录像与回放"
+}
+</script>
+
 <script setup>
 export default {
   data: { phase: 'idle', playbackSrc: '', error: '' },

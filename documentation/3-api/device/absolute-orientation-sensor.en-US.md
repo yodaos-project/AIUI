@@ -58,8 +58,8 @@ Current limits:
 
 ## Continue Reading
 
-- **[Accelerometer](/AIUI/api/device-accelerometer)**: Learn about linear motion readings.
-- **[Gyroscope](/AIUI/api/device-gyroscope)**: Learn about rotational velocity readings.
+- **[Accelerometer](./accelerometer.en-US.md)**: Learn about linear motion readings.
+- **[Gyroscope](./gyroscope.en-US.md)**: Learn about rotational velocity readings.
 
 Before the first valid reading, readings and `timestamp` are `null`, not `0`. Read them in a `reading` callback and check `hasReading`. `stop()` does not guarantee that previous readings are cleared; use `activated` to check current sampling activity.
 

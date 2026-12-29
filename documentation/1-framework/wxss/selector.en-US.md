@@ -175,4 +175,4 @@ Use `[disabled]` to test presence, `[role="button"]` for an exact value, and `[d
 
 An invalid or unsupported selector in a comma-separated rule invalidates the whole rule. Inside `:is()` or `:where()`, valid arguments still participate in matching.
 
-For competing rules at the same cascade priority, selector specificity takes precedence over source order. Source order breaks ties. See [pseudo-classes](/AIUI/framework/wxss-pseudo-class) for grouping and negation.
+For competing rules at the same cascade priority, selector specificity takes precedence over source order. Source order breaks ties. See [pseudo-classes](./pseudo-class.en-US.md) for grouping and negation.

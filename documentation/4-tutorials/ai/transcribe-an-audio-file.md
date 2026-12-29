@@ -9,6 +9,12 @@
 将完整示例保存为项目中的 `pages/index/index.ink`。导入录音后，把它作为 `Blob` 写入 `session.audio`。用 `close()` 通知会话音频已写完。在 `result` 事件中，从累计结果读取已确认的句子并显示。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "录音转写"
+}
+</script>
+
 <script setup>
 import recording from '../../assets/recording.wav';
 
@@ -84,4 +90,4 @@ export default {
 
 点击「转写录音」，确认页面上的文字与录音内容相符。这个示例直接读取文件，运行时无需打开麦克风。
 
-事件和返回值参见[语音识别](/AIUI/api/ai-speech-recognition)。
+事件和返回值参见[语音识别](../../3-api/ai/speech-recognition.md)。

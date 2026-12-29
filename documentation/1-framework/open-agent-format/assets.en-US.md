@@ -122,7 +122,7 @@ For styles owned by a reusable component, prefer a clear application-root path w
 
 ## Import Assets through ES Modules
 
-A component `src` and a JavaScript asset-module import are different ways to consume an asset. A `src` accepts an address string. An ES Module import produces a JavaScript object when the module runs: an ordinary import produces a `Blob`, `ImageData`, or `Sound`, while a typed audio or video import produces a string that can be used directly as a playback source.
+A component’s `src` accepts an address string. An ordinary asset import provides a `Blob` as its default export and exposes `mimeType` and `path` as named exports.
 
 ```javascript
 import icon, { mimeType, path } from '../../assets/logo.png';
@@ -134,28 +134,23 @@ console.log(path);
 
 ### Import Playable Audio or Video
 
-By default, importing a media asset such as `.mp4` or `.mp3` directly produces a `Blob` and exposes `mimeType` and `path` as named exports. Use the `Blob` with `arrayBuffer()`, or pass its bytes to `setBuffer()` where audio playback supports the format; it is not directly assignable to string sources such as `AudioPlayer.src` or `<video src>`.
-
-Use import attributes to get a playback source string that can be assigned directly to a player:
+To support AIUI 0.22.0, import the named `path` export in `pages/home/index.ink`. Assign `tone` to `AudioPlayer.src` and bind `clip` to the `src` of `<video>`.
 
 ```javascript
-import clip from '../assets/clip.mp4' with { type: 'video', progressive: 'prefer' };
-import tone from '../assets/tone.mp3' with { type: 'audio' };
-import clipBlob from '../assets/clip.mp4'; // ordinary import: Blob
-
-console.log(clipBlob instanceof Blob); // true
-// clip and tone are playback source strings.
+import { path as tone } from '../../assets/tone.mp3';
+import { path as clip } from '../../assets/clip.mp4';
 ```
 
-The default exports of `with { type: 'audio' }` and `with { type: 'video' }` can be assigned directly to `AudioPlayer.src` or `<video src>`, both in source preview and after packaging. `progressive: 'prefer'` is an optional hint for packaged playback optimization; pass the default export directly to `src` either way.
+Starting in AIUI 0.22.1, you can replace both lines with these typed imports. Each default export is a playback source string. On 0.22.0, these imports prevent the source preview from starting even if you omit `progressive`.
 
-In TypeScript, when a string is required, use `String()` on the typed default export or the named `path` export.
-
-```ts
-import tone from '../assets/tone.mp3' with { type: 'audio' };
-
-player.src = String(tone); // or use the named `path` export
+```javascript
+import tone from '../../assets/tone.mp3' with { type: 'audio' };
+import clip from '../../assets/clip.mp4' with { type: 'video', progressive: 'prefer' };
 ```
+
+AIUI 0.22.1 adds the optional `progressive: 'prefer'` hint to `type: 'audio'` and `type: 'video'` imports. It requests progressive playback optimization for packaged AAC-LC M4A or H.264 MP4 files. Use the same `src` binding with or without the hint.
+
+In TypeScript, use `path` directly or convert a typed default export to a string with `String(tone)` or `String(clip)`.
 
 An import path is resolved relative to the JavaScript or TypeScript file containing the `import`, and asset-module imports apply only to bundled assets. See [Modules](/AIUI/framework/open-agent-format-module) for supported extensions and typed imports, including TypeScript usage.
 
@@ -180,4 +175,4 @@ When `src` changes or a component is removed, a stale asynchronous result does n
 - [`<image>`](/AIUI/components/image)
 - [`<video>`](/AIUI/components/video)
 - [`<lottie-view>`](/AIUI/components/lottie-view)
-- [Audio Playback](/AIUI/api/media-audio-player)
+- [Audio Playback](../../3-api/media/audio-player.en-US.md)

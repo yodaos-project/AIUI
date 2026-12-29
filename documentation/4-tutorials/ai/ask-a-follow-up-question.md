@@ -9,6 +9,12 @@
 将完整示例保存为项目中的 `pages/index/index.ink`。等待第一条 `prompt()` 完成后，再用同一个 `session` 发送第二条。会话会把已完成的对话作为后续请求的上下文。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "追问"
+}
+</script>
+
 <script setup>
 export default {
   data: { busy: false, answer: '' },
@@ -56,4 +62,4 @@ export default {
 
 点击「询问登机口」，检查回复中是否包含 `H42`。把第一条提示里的编号换成 `B17`，重载后再次点击，检查回复是否随输入变化。
 
-会话方法参见 [LanguageModel](/AIUI/api/ai-language-model)。
+会话方法参见 [LanguageModel](../../3-api/ai/language-model.md)。

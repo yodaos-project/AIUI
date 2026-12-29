@@ -25,6 +25,12 @@ export function formatDuration(seconds: number): string {
 Save the example as the project home page at `pages/index/index.ink`. Import the function using a path relative to the page file. AIUI removes the type syntax before running the module.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Duration"
+}
+</script>
+
 <script setup>
 import { formatDuration } from '../../utils/format-duration.ts';
 

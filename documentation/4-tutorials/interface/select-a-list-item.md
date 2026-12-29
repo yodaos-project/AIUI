@@ -9,6 +9,12 @@
 在已有 AIUI 项目中，将下列示例保存为首页 `pages/index/index.ink`。 将 `data-station-id` 和 `bindtap` 放在同一个按钮上。读取 `event.currentTarget.dataset.stationId` 就能取到该按钮的站点 ID，即使用户点中的是按钮里的文字。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "选择站点"
+}
+</script>
+
 <script setup>
 export default {
   data: {

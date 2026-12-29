@@ -39,6 +39,12 @@ export default {
 创建 `pages/settings/index.ink`。点击按钮后，将新值写入 `globalData`，然后返回首页。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "通知设置"
+}
+</script>
+
 <script setup>
 export default {
   enableNotifications() {
@@ -62,6 +68,12 @@ export default {
 将以下示例保存为 `pages/index/index.ink`。每次首页显示时，`onShow()` 都会把共享值同步到首页的 `data`，供模板显示。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "通知状态"
+}
+</script>
+
 <script setup>
 export default {
   data: { notificationsEnabled: false },

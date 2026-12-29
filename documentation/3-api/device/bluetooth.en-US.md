@@ -60,7 +60,7 @@ scan.stop();
 
 ## Continue Reading
 
-- **[Accelerometer](/AIUI/api/device-accelerometer)**: Learn about device motion sensor capabilities.
+- **[Accelerometer](./accelerometer.en-US.md)**: Learn about device motion sensor capabilities.
 - **[Device](/AIUI/api/device)**: Return to the device capability overview.
 
 ## API Reference

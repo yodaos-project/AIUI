@@ -9,6 +9,12 @@ Put long content in a scrollable area while keeping the title above it visible.
 In an existing AIUI project, save the example as the home page at `pages/index/index.ink`. Enable vertical scrolling with `scroll-y="true"` and set the visible height to `120px`. The four `48px` rows together are taller than the viewport.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Stops"
+}
+</script>
+
 <script setup>
 export default {};
 </script>

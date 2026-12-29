@@ -41,6 +41,7 @@ Save the example as the project home page at `pages/index/index.ink`. Wrap the n
 ```html
 <script def>
 {
+  "navigationBarTitleText": "Today's Route",
   "usingComponents": {
     "route-card": "components/route-card"
   }

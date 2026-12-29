@@ -9,6 +9,12 @@ Show captions that follow speech playback. Use a runtime that supports streamed 
 Save the complete example as `pages/index/index.ink` in your project. Request sentence-level captions with `synthesize()` and create a `SpeechAudioPlayer`. Register the `cuechange` listener before playing. Read `activeCue.text` when the cue changes, and clear the displayed text when there is no active cue.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Synchronized Captions"
+}
+</script>
+
 <script setup>
 export default {
   data: { loading: false, caption: '', error: '' },
@@ -84,4 +90,4 @@ export default {
 
 Tap “Play with captions.” Check that the first caption appears while the first sentence plays and changes as the second sentence begins. The text on the page should follow playback.
 
-See [Speech Synthesis](/AIUI/api/ai-speech-synthesis) for the API and available features.
+See [Speech Synthesis](../../3-api/ai/speech-synthesis.en-US.md) for the API and available features.

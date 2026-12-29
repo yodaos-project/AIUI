@@ -9,6 +9,12 @@ Render a short Markdown note with bold text and a list.
 In an existing AIUI project, save the example as the home page at `pages/index/index.ink`. Pass the string to the `content` property of `streamdown`. The blank line separates the paragraph from the list.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Departure Checklist"
+}
+</script>
+
 <script setup>
 export default {
   data: {

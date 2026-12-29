@@ -9,6 +9,12 @@ Show whether reminders are on or off as soon as the user toggles a switch.
 In an existing AIUI project, save the example as the home page at `pages/index/index.ink`. Bind `checked` to the current state. The `bindchange` handler receives the new boolean value in `event.detail.value`.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Reminder Settings"
+}
+</script>
+
 <script setup>
 export default {
   data: { remindersEnabled: false },

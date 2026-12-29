@@ -21,5 +21,5 @@ if (
 
 <!-- /aiui-tutorial-step -->
 
-See [Speech Synthesis](/AIUI/api/ai-speech-synthesis) for voices, rate, and events.
+See [Speech Synthesis](../../3-api/ai/speech-synthesis.en-US.md) for voices, rate, and events.
 

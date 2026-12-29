@@ -9,6 +9,12 @@
 将示例保存为项目首页 `pages/index/index.ink`。在点击回调中调用 `scanDevices()`，用 `services: ["heart_rate"]` 指定要发现的设备。收到第一个匹配结果或等待 8 秒后，调用 `stop()`。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "蓝牙心率设备"
+}
+</script>
+
 <script setup>
 export default {
   data: { scanning: false, status: '' },
@@ -73,4 +79,4 @@ export default {
 
 让心率带开始广播，再点击「搜索心率设备」。匹配时，页面应显示设备名，设备名为空时显示 ID。关闭心率带后再次搜索，若附近没有其他匹配设备，应在扫描结束后看到未找到设备的提示。
 
-扫描选项参见[蓝牙](/AIUI/api/device-bluetooth)。
+扫描选项参见[蓝牙](../../3-api/device/bluetooth.md)。

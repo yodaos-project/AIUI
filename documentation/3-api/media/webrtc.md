@@ -109,7 +109,7 @@ try {
 
 ## 连接两台设备
 
-在两台设备上各创建一个 `RTCPeerConnection`。通过应用自己的信令服务（例如 [WebSocket](/AIUI/api/network-websocket)）传递上面示例中直接交给另一端的数据。
+在两台设备上各创建一个 `RTCPeerConnection`。通过应用自己的信令服务（例如 [WebSocket](../network/websocket.md)）传递上面示例中直接交给另一端的数据。
 
 - 发起端在创建 `offer` 前添加音频轨道或创建数据通道。双方用 `pc.localDescription.toJSON()` 发送本地描述，收到对端描述后调用 `await pc.setRemoteDescription(description)`。收到 `offer` 的一端创建、设置并发回 `answer`。
 - 双方监听 `icecandidate`，将 `event.candidate?.toJSON() ?? null` 发给对端。收到候选后，按上例的顺序调用 `addIceCandidate()`。

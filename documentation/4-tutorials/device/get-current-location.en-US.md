@@ -23,6 +23,12 @@ Add `GEOLOCATION` to the `permissions` array in `app.json`, keep the project’s
 Save the example as the project home page at `pages/index/index.ink`. Call `getCurrentPosition()` and read `coords` in the success callback. The `accuracy` value is in meters. The options request a fresh location fix and wait up to `10000` milliseconds.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Current Location"
+}
+</script>
+
 <script setup>
 export default {
   data: { locating: false, result: '' },

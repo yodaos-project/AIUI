@@ -9,6 +9,12 @@ Update a page indicator when the network status changes so users can see what th
 Save the example as the project home page at `pages/index/index.ink`. Read the current status from `navigator.onLine` when the page appears, then update the same field from `event.online` in `onNetworkStatus()`. This indicator reports network connectivity. Handle individual request failures separately.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Network Status"
+}
+</script>
+
 <script setup>
 export default {
   data: { online: false },

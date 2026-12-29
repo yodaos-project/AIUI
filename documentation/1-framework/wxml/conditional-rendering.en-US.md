@@ -43,4 +43,4 @@ In general, `ink:if` has a higher switching cost, while `hidden` has a higher in
 
 Keep `ink:if` / `ink:elif` / `ink:else` branches adjacent. Inactive branches are absent from the current rendered tree. `hidden` retains the node and controls visibility. Bind a boolean, such as `hidden="{{isHidden}}"`, rather than treating a string as boolean state.
 
-Conditions inside loops use the current item scope; see [List rendering](/AIUI/framework/wxml-list-rendering). After updating conditions or `hidden`, use current nodes and bound values for selectors and events.
+Conditions inside loops use the current item scope; see [List rendering](./list-rendering.en-US.md). After updating conditions or `hidden`, use current nodes and bound values for selectors and events.

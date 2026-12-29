@@ -175,12 +175,12 @@ task.onChunkReceived((chunk) => {
 - When you need long-lived one-way server push instead of a response triggered by a single request
 - When bidirectional real-time communication is required between client and server
 
-If you need continuous one-way server push, continue with [Event Source](/AIUI/api/network-event-source). If you need bidirectional real-time communication, use [WebSocket](/AIUI/api/network-websocket) instead.
+If you need continuous one-way server push, continue with [Event Source](/AIUI/api/network-event-source). If you need bidirectional real-time communication, use [WebSocket](./websocket.en-US.md) instead.
 
 ## Read Next
 
 - **[Event Source](/AIUI/api/network-event-source)**: Learn the typical usage pattern for one-way streaming pushes from the server.
-- **[WebSocket](/AIUI/api/network-websocket)**: Learn how to design and manage bidirectional real-time long connections.
+- **[WebSocket](./websocket.en-US.md)**: Learn how to design and manage bidirectional real-time long connections.
 - **[WeChat Mini Program Compatible APIs](/AIUI/api/weixin-compatible-apis)**: See the wx APIs supported by AIUI.
 
 To set a deadline or cancel a request from a page action, pass a signal through `fetch` options. See [Cancellation and timeouts](/AIUI/api/network-abort).

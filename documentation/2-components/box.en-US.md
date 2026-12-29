@@ -41,6 +41,6 @@ Add `stagemode="orbit"` to let users change the viewing angle by dragging.
 
 Set the base color with CSS `color`. Use `-ink-mesh-transform: rotateY(30deg)` to set the starting orientation.
 
-See [WXSS properties](/AIUI/framework/wxss-property) for lighting and [Animations and transforms](/AIUI/framework/wxss-animation) for mesh animation.
+See [WXSS properties](../1-framework/wxss/property.en-US.md) for lighting and [Animations and transforms](../1-framework/wxss/animation.en-US.md) for mesh animation.
 
 For the other shapes, see [Sphere](/AIUI/components/sphere), [Plane](/AIUI/components/plane), [Line](/AIUI/components/line), and [Point](/AIUI/components/point).

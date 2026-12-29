@@ -9,6 +9,12 @@
 将完整示例保存为项目中的 `pages/index/index.ink`。通过 `getApp().getAgent()` 取得当前会话。检查会话支持 `conversation.sendMessage` 和 `text` 后，发送一条 `role: "user"` 的消息。Promise 完成表示会话确认接收，回复可能随后到达。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "发送消息"
+}
+</script>
+
 <script setup>
 export default {
   data: { sending: false, status: '' },

@@ -9,6 +9,12 @@ Use `BarcodeDetector` to extract the text from a QR code image whose contents yo
 Save a clear QR code image as `assets/qr.png` in your AIUI project. Save the example as the home page at `pages/index/index.ink`. The PNG import in the `.ink` file produces a `Blob` that you can pass directly to `detect()`. Set `formats` to `['qr_code']` and read the decoded text from the result’s `rawValue`.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Read a QR Code"
+}
+</script>
+
 <script setup>
 import { BarcodeDetector } from 'barcode';
 import qrImage from '../../assets/qr.png';

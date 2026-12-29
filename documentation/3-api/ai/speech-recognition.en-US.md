@@ -338,8 +338,8 @@ Each message must use `user` or `assistant` as its `role`, and `text` must not b
 
 ## Read Next
 
-- **[Speech Synthesis](/AIUI/api/ai-speech-synthesis)**: Learn how to speak text results to the user.
-- **[Large Language Model](/AIUI/api/ai-language-model)**: Learn how to pass recognized text to the model for further processing.
+- **[Speech Synthesis](./speech-synthesis.en-US.md)**: Learn how to speak text results to the user.
+- **[Large Language Model](./language-model.en-US.md)**: Learn how to pass recognized text to the model for further processing.
 - **[Media Capture](/AIUI/api/media-media-capture)**: See complete microphone, camera, and `MediaRecorder` usage.
 
 A separate `SPEECH_RECOGNITION` permission is no longer required. Microphone capture still requires `RECORD_AUDIO` and platform microphone authorization; external-audio sessions do not open the microphone themselves.

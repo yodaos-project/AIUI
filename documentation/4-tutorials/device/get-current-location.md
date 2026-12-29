@@ -23,6 +23,12 @@
 将示例保存为项目首页 `pages/index/index.ink`。调用 `getCurrentPosition()`，在成功回调里读取 `coords`。`accuracy` 以米为单位。`maximumAge: 0` 请求新的定位结果，并最多等待 `10000` 毫秒。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "当前位置"
+}
+</script>
+
 <script setup>
 export default {
   data: { locating: false, result: '' },
