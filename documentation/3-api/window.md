@@ -184,7 +184,9 @@ reject，编码队列已满时会以 `EncodingError` reject。
 
 #### `initCustomEvent(type, bubbles?, cancelable?, detail?)`
 
-旧版方法，可在事件派发之外重新初始化事件。新代码应使用构造器。
+> [稳定性 3 — 旧版](./stability.md)
+
+可在事件派发之外重新初始化事件。新代码请用 [`new CustomEvent(type, init)`](#new-customeventtype-init) 创建事件。
 
 ### `DOMRect` 和 `DOMRectReadOnly`
 

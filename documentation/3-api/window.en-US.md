@@ -185,7 +185,9 @@ Read-only. Returns the original value, preserving object identity.
 
 #### `initCustomEvent(type, bubbles?, cancelable?, detail?)`
 
-The legacy method reinitializes the event outside dispatch. Prefer the constructor for new code.
+> [Stability 3 — Legacy](./stability.en-US.md)
+
+Reinitializes an event outside dispatch. In new code, create the event with [`new CustomEvent(type, init)`](#new-customeventtype-init).
 
 ### `DOMRect` and `DOMRectReadOnly`
 

@@ -99,6 +99,7 @@ Keep developer Skills and benchmarks in sync with your codebase. [Try TeachKit o
 | Resource | Where to start |
 | --- | --- |
 | [Documentation](./documentation/) | [Project structure](./documentation/0-guide/structure.en-US.md), [components](./documentation/2-components/), [APIs](./documentation/3-api/), and [tutorials](./documentation/4-tutorials/). |
+| [API stability index](./documentation/3-api/stability.en-US.md) | Check which APIs are experimental or legacy and what to use in new code. |
 | [Samples](./samples/) | [Capabilities showcase](./samples/capabilities/), [gyroscope](./samples/gyroscope-test/), [device info](./samples/navigator-info/), [scanner](./samples/scanner/), [text-to-speech](./samples/tts/), [realtime voice](./samples/realtime-voice-intelligence/), and [WebAssembly NES emulator](./samples/nes/). |
 | [Design system](./design/) | Compare the [monochrome](./design/monochrome/preview-green.html) and [full-color](./design/fullcolor/preview-color.html) previews. |
 | [Project scaffolding](./packages/create-aiui-agent/) | Explore the [starter template](./packages/create-aiui-agent/template/) used by `npm create`. |

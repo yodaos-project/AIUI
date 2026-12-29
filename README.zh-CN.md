@@ -99,6 +99,7 @@ GPT-6.1 Sol 通过了全部 21 道功能修改题和 22 道缺陷修复题。[�
 | 资源 | 推荐入口 |
 | --- | --- |
 | [开发文档](./documentation/) | [项目结构](./documentation/0-guide/structure.md)、[组件](./documentation/2-components/)、[API](./documentation/3-api/) 和[开发教程](./documentation/4-tutorials/)。 |
+| [API 稳定性分级](./documentation/3-api/stability.md) | 查看哪些 API 处于实验阶段、哪些属于旧版，以及新代码的推荐写法。 |
 | [示例项目](./samples/) | [能力展示](./samples/capabilities/)、[陀螺仪诊断](./samples/gyroscope-test/)、[设备信息](./samples/navigator-info/)、[扫码](./samples/scanner/)、[语音合成](./samples/tts/)、[实时语音](./samples/realtime-voice-intelligence/)和 [WebAssembly NES 模拟器](./samples/nes/)。 |
 | [设计系统](./design/) | 对比[单色绿显](./design/monochrome/preview-green.html)和[全彩显示](./design/fullcolor/preview-color.html)的预览效果。 |
 | [项目脚手架](./packages/create-aiui-agent/) | 查看 `npm create` 使用的[项目模板](./packages/create-aiui-agent/template/)。 |
