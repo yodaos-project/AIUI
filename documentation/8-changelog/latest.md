@@ -1,6 +1,6 @@
 # v0.22.0
 
-AIUI 0.22 新增三维模型、基础几何体与空间模式。智能体还可以显示正在播放的曲目。这次更新也改进了页面复用、断线重连和分段媒体播放，并扩展了 WXSS 的选择器、渐变、滤镜和媒体查询。
+AIUI 0.22 新增三维模型、基础几何体、空间模式和 **Rokid Ring 手势支持**。戴上 Rokid Ring 后，用户轻微活动手指就能滚动页面或确认选择。智能体还可以显示正在播放的曲目。这次更新也改进了页面复用、断线重连和分段媒体播放，并扩展了 WXSS 的选择器、渐变、滤镜和媒体查询。
 
 ## 在页面中展示和播放三维模型
 
@@ -50,9 +50,35 @@ export default {
 
 - **选择显示方式。**`immersive-ar` 使用系统的视场角。需要自行设置垂直视场角时，可以用 `inline` 会话挂载页面图层，再设置 `inlineVerticalFieldOfView`。
 - **安排前后层次和常用操作。**用 `inset-back` 调整已定位面板的深度，值越大越靠近用户。空间中的模型和面板可以互相遮挡，点击按覆盖关系命中可见内容。用 `dom-overlay` 把退出按钮等常用控件固定在视野中，转头时也能找到它们。
-- **处理手势与控制器输入。**普通页面可以通过 `onRingEvent` 接收手势。默认操作包括滑动滚动页面、点按选择，以及双击退出导航或返回。获得控制器权限的 XR 会话可通过 `inputSources` 读取输入来源，并监听 `select` 等操作。
+- **处理控制器输入。**获得控制器权限的 XR 会话可通过 `inputSources` 读取输入来源，并监听 `select` 等操作。
 
 接口用法见[空间模式](/AIUI/api/webxr)。
+
+## 用 Rokid Ring 操作普通页面
+
+戴上 Rokid Ring 并连接 Rokid 眼镜后，无需触碰戒指表面就能通过手指微动作控制眼镜。处于前台、获得焦点且可交互的页面可以通过 `onRingEvent` 接收 **7 类手势事件**。用 `event.code` 区分滑动（`Swipe`）、点按（`Tap`）、双击（`DoubleTap`）、响指（`Snap`）、握拳（`Fist`）、捏合（`Pinch`）和画圈（`DrawCircle`）。
+
+例如，在导览页中加入 `<text ink:if="{{showTip}}">请出示门票</text>`，再在 Page 的默认导出中处理 `Tap` 手势，让用户随时显示或隐藏检票提示。
+
+```javascript
+export default {
+  data: { showTip: false },
+  onRingEvent(event) {
+    if (
+      event.type !== 'keyup' ||
+      event.code !== 'Tap'
+    ) return;
+
+    event.preventDefault();
+    this.setData({
+      showTip:
+        !this.data.showTip
+    });
+  }
+};
+```
+
+`event.type` 表示事件阶段。示例只处理 `keyup`，避免在 `keydown` 和 `keyup` 各切换一次。同步调用 `event.preventDefault()` 会取消这次手势的默认操作。详见[页面事件中的 Rokid Ring 手势](../1-framework/open-agent-format/page-events.md#rokid-ring)。
 
 ## 用 MediaSessionAccess 显示正在播放的曲目
 

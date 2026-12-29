@@ -1,0 +1,16 @@
+{
+  "articles": [
+    {
+      "slug": "v0.22-overview",
+      "publishedAt": "2026-12-30",
+      "category": "release",
+      "featured": false
+    },
+    {
+      "slug": "v0.21-overview",
+      "publishedAt": "2026-12-04",
+      "category": "release",
+      "featured": false
+    }
+  ]
+}
