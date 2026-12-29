@@ -3,7 +3,7 @@
 This file documents the verified device and sensor APIs available to AIUI agent code.
 
 - Common scope, entry points, and authoring rules live in [apis.md](./index.md).
-- Interactive-gate behavior and host capability limits are part of the current implementation surface.
+- Check user interaction requirements and device availability.
 - Do not assume browser-complete Bluetooth or Generic Sensor semantics beyond what is documented here.
 - Page-scoped environment awareness callbacks such as `onHeadGesture(event)` live on the page object and are summarized in [SKILL.md](../events.md).
 
@@ -35,7 +35,7 @@ This file documents the verified device and sensor APIs available to AIUI agent 
 
 ### Behavior notes
 
-- `scanDevices(options?)` is Ink-specific and is not part of the standard Web Bluetooth API.
+- `scanDevices(options?)` is AIUI-specific and is not part of the standard Web Bluetooth API.
 - `acceptAllDevices` defaults to `false`.
 - `optionalServices` is forwarded as a list of service UUID strings.
 - `filters` supports only `name` and `services`.
@@ -220,7 +220,7 @@ Readonly boolean properties:
 
 ### Behavior notes
 
-- `frequency` is forwarded to the host as a best-effort hint.
+- `frequency` is a best-effort hint.
 - A fresh instance starts with `activated === false` and `hasReading === false`.
 - `x`, `y`, `z`, and `timestamp` stay `null` until the first successful reading arrives.
 - The first successful reading flips `activated` to `true` and `hasReading` to `true`.
@@ -259,7 +259,7 @@ Readonly boolean properties:
 
 ### Behavior notes
 
-- `frequency` is forwarded to the host as a best-effort hint.
+- `frequency` is a best-effort hint.
 - A fresh instance starts with `activated === false` and `hasReading === false`.
 - `quaternion` and `timestamp` stay `null` until the first successful reading arrives.
 - The first successful reading flips `activated` to `true` and `hasReading` to `true`.
@@ -301,7 +301,7 @@ Readonly boolean properties:
 
 ### Behavior notes
 
-- `frequency` is forwarded to the host as a best-effort hint.
+- `frequency` is a best-effort hint.
 - A fresh instance starts with `activated === false` and `hasReading === false`.
 - `x`, `y`, `z`, and `timestamp` stay `null` until the first successful reading arrives.
 - The first successful reading flips `activated` to `true` and `hasReading` to `true`.

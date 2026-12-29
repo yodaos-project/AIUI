@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "084-typed-sources",
+  "category": "migrate",
+  "difficulty": "medium",
+  "description": "Migrate the source module to typed static asset imports for AIUI 0.22.1 source preview. Use each typed default export and request the progressive packaging preference on both assets. Edit only shared/sources.js. Keep its named exports audioSrc and videoSrc as the playback source strings derived from the imports, never hardcoded. The production build supplies /assets/bell.m4a (AAC-LC) and /assets/intro.mp4 (H.264) externally. Do not create media files. This task covers only the standalone JavaScript module.",
+  "aiuiVersion": "0.22.1",
+  "workspace": "./workspace",
+  "grading": {
+    "required": [
+      {
+        "id": "source-values",
+        "type": "mediaExports",
+        "path": "shared/sources.js",
+        "mode": "typed"
+      }
+    ],
+    "regression": [
+      {
+        "id": "scope",
+        "type": "editScope",
+        "editable": [
+          "shared/sources.js"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "id": "no-dom",
+        "type": "noDom"
+      }
+    ]
+  }
+}

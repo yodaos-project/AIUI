@@ -7,6 +7,9 @@ Use this checklist after generating or modifying an AIUI agent and before declar
 - [ ] `AGENTS.md`, `app.json`, and every referenced source or asset file exist.
 - [ ] `app.json` is valid JSON and uses current field names, including `agentWorkers` rather than `workers`.
 - [ ] Every Page route declared in `pages` resolves to exactly one source structure: either one `.ink` file or same-basename `.json`, `.wxml`, `.wxss`, and `.js` or `.ts` logic.
+- [ ] Every route's own `description ?? navigationBarTitleText` is nonblank. Check both the definition and any `schema.data.required` entries.
+- [ ] WXML imports resolve at the package root or relative to their importer. Template calls pass all local fields explicitly.
+- [ ] `app.json.permissions` contains the required case-sensitive names. Restart the agent and test denial as well as success.
 - [ ] Every Widget entry resolves to its `.ink` file, and its `family` matches `<script def>`.
 - [ ] Every Agent Worker `script` is a project-relative `.js` or `.ts` file without a URL, absolute path, `..`, or backslashes.
 - [ ] Custom component paths in `usingComponents` resolve to concrete files; directory entries explicitly include `index`.
@@ -50,8 +53,8 @@ Use this checklist after generating or modifying an AIUI agent and before declar
 
 - [ ] Every component, attribute, property, event, and method is present in `components.md` or verified against the current implementation.
 - [ ] Every selector and style property is supported by `wxss.md`; browser-only CSS is not assumed.
-- [ ] `calc()` uses the supported two-operand `+` / `-` syntax with compatible units; experimental `random()` declarations have literal fallbacks.
-- [ ] Animation timing, concurrency, generated-text decorations, and cancellation follow [animation.md](./animation.md); no 3D transforms or `animation-play-state` are assumed.
+- [ ] In 0.22, check nested math for compatible types, spaces around binary `+` / `-`, unitless factors and nonzero unitless divisors. Experimental `random()` declarations have literal fallbacks.
+- [ ] Animation timing, concurrency, generated-text decorations, and cancellation follow [animation.md](./animation.md). Keep 2D transforms separate from mesh motion.
 - [ ] Layout uses Flexbox, Grid, percentages, constraints, and content sizing appropriately instead of relying on one test resolution.
 - [ ] Text remains readable, important content is not clipped, and long or empty content has a deliberate state.
 - [ ] Focus is visible and the primary flow works with the target's confirmation and back controls.
@@ -77,6 +80,7 @@ Apply only the rows used by the agent:
 | --- | --- |
 | Microphone or recording | Declare `RECORD_AUDIO`; start capture from a valid user interaction; stop all tracks; close recorder, writer, and audio context. |
 | Media recording format | Use static `MediaRecorder.isTypeSupported(mimeType)`; handle unsupported target formats. |
+| System playback | Declare `MEDIA_CONTENT_CONTROL`. Check foreground interaction, absent metadata, denial and handle cleanup on every exit. |
 | Bundled audio/video playback | Check `aix runtime current`. Use the named `path` export for 0.22.0. Typed `audio` and `video` imports and `progressive: 'prefer'` require 0.22.1 or later. Verify metadata and playback progress in source preview and after packaging. |
 | Recording source selection | Set `captureSource` / `microphoneMode` in `getUserMedia()`; handle `OverconstrainedError`; omit microphone mode and enabled echo cancellation for system audio; use Web capture because wx recording has no source selection parameters. |
 | Web Audio microphone analysis | Do not connect to `context.destination` unless playback is intended; disconnect nodes and close the context. |

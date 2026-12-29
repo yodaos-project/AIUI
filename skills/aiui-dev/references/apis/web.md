@@ -210,7 +210,7 @@ Close the socket when its owning Page, Widget, or task no longer needs it.
 
 ## `EventSource`
 
-Use `new EventSource(url)` for a one-way server-sent event stream over GET. Pass an absolute HTTP or HTTPS URL. Relative URLs and other schemes throw `SyntaxError`. Read `event.data` in `onmessage` and handle connection state through `onopen`, `onerror`, and `readyState` (`0` connecting, `1` open, `2` closed). Call `close()` during cleanup. For custom request methods, headers, or payloads, use [`wx.createEventSource()`](./wx.md#networking-factory-methods).
+Use `new EventSource(url)` for a one-way server-sent event stream over GET. Pass an absolute HTTP or HTTPS URL. Relative URLs and other schemes throw `SyntaxError`. Read `event.data` in `onmessage` and handle connection state through `onopen`, `onerror`, and `readyState` (`0` connecting, `1` open, `2` closed). In 0.22 transient failures can reconnect automatically. Check `EventSource.CONNECTING` before showing a retry state and avoid opening duplicate streams. A server-supplied ID can resume via `Last-Event-ID`. Allow that header for cross-origin Web requests. Call `close()` during cleanup. With `wx.createEventSource()` implement reconnection yourself. For custom request methods, headers, or payloads, use [`wx.createEventSource()`](./wx.md#networking-factory-methods).
 
 ## `File` and `FormData`
 
@@ -347,3 +347,9 @@ performance.clearMeasures();
 - Prefer `wx.request` when you need Mini Program-style task callbacks or `RequestTask` control.
 - For streamed text, pair `response.body.getReader()` with `TextDecoder.decode(value, { stream: true })` and a final empty `decode()` flush.
 - Do not mix `getReader()` with `text()`, `json()`, or `arrayBuffer()` on the same body unless you deliberately use `response.clone()`.
+
+## Other 0.22 APIs
+
+Combine cancellation sources with `AbortSignal.any([controller.signal, AbortSignal.timeout(5000)])` and pass the result as the request signal. `AbortSignal.abort(reason)` creates an already aborted signal. WebSocket sends respect typed array and DataView slices. Inspect `code`, `reason` and `wasClean` on close.
+
+Use `new CustomEvent(name, { detail })` for custom payloads. `Entity.matches()` and `Entity.closest()` test selectors. Scope queries with `:scope`. Performance entries can be monitored with `PerformanceObserver`.

@@ -36,7 +36,7 @@ test('0.19 styles and animation events are supported; known exclusions and missi
   const spec = only(task, []);
   await put(pagePath, source);
   assert.equal((await grade(spec, workspace)).resolved, true);
-  for (const broken of [source.replace('visibility: visible', 'position: sticky'), source.replace('animation: enter 1s', 'animation-play-state: paused'), source.replace('done() {}', '')]) {
+  for (const broken of [source.replace('visibility: visible', 'position: sticky'), source.replace('animation: enter 1s', 'perspective: 50px'), source.replace('done() {}', '')]) {
     await put(pagePath, broken);
     assert.equal((await grade(spec, workspace)).resolved, false);
   }

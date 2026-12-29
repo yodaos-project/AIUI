@@ -135,6 +135,4 @@ radii, background-position, visibility, opacity, and 2D transform/origin can
 animate. Keep endpoint transform types and order compatible for continuous
 interpolation; incompatible values switch at the interval midpoint.
 
-3D transforms, perspective, a third transform-origin component, and
-`animation-play-state` are unsupported. Min/max sizes, flex/grid controls, gap,
-shadow, filter, clip, and outline do not interpolate.
+In 0.22 use `animation-play-state: paused` to hold progress (including a delay) and `running` to resume. Supply one value per animation if needed. Min/max sizes, gap, flex/grid, outline, box-shadow, filter and clip-path also support interpolation with compatible endpoints. Use `linear()` for piecewise easing. Keep ordinary transforms 2D. For meshes use [scene properties](./surfaces.md).

@@ -37,7 +37,7 @@ establish reachability of a particular service.
 
 ## `window.close()`
 
-Requests that the host close the current agent instance; returns `undefined`.
+Requests closure of the current agent instance; returns `undefined`.
 An overlay Widget can call it when its temporary task is complete.
 
 ## Base64

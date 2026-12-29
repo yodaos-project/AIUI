@@ -406,3 +406,7 @@ Return behavior:
 Error behavior:
 
 - Invalid inputs, closed bitmaps, malformed images, and missing legacy raw-object fields can fail; handle synchronous errors and Promise rejection.
+
+## Image processing in 0.22
+
+Start with `createImageProcessor(source)` for a Blob, ImageBitmap or ImageData. Chain crop, rotation, resize or grayscale operations and await `toImageBitmap()` to run them. Encode a processed bitmap with `createImageBlob()` for saving or uploading. Release the bitmap after use.

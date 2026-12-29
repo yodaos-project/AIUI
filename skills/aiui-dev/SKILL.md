@@ -7,6 +7,16 @@ description: "Develop and debug AIUI agents, Pages, Widgets, Agent Workers, buil
 
 Build AIUI agents from the current contracts in this skill. Do not assume an API, component, CSS property, browser behavior, or lifecycle merely because it exists on the Web or in WeChat Mini Programs.
 
+## Target AIUI 0.22
+
+Check `aix runtime current` and the minimum version the project must support.
+For a 0.22.0 target or an unknown 0.22 patch, use [named media paths](./references/framework.md#modules-components-and-resources).
+Only 0.22.1+ can preview source using typed audio and video imports.
+Both versions support [named WXML templates](./references/framework.md#named-wxml-templates)
+and [nested WXSS arithmetic](./references/wxss.md#calculated-and-random-values).
+For 3D content, modal dialogs, or spatial sessions, see [0.22 surfaces](./references/surfaces.md).
+For system playback metadata, see [system playback](./references/apis/media.md#system-playback).
+
 ## Load Only What the Task Needs
 
 - Read [framework.md](./references/framework.md) for project structure, `app.json`, Page, Widget, Agent Worker, SFC, modules, resources, packaging, TypeScript, `offload`, or single-file Source updates.
@@ -30,7 +40,8 @@ Do not load every reference for a narrow task. For example, an Agent Worker norm
 - Use either a multi-file Page or a single `.ink` Page for one route, never both.
 - In `.ink` files, put configuration in `<script def>`, logic in `<script setup>`, and styles in `<style>`. Use `<page>` for Page markup, `<widget>` for Widget markup, and `<template>` for custom component markup.
 - Declare every Page, Widget, Agent Worker, and custom component in the appropriate configuration before using it.
-- Declare required capabilities in `app.json.permissions`; handle device authorization failures separately.
+- Give every declared Page a nonblank tool description in its own JSON definition. Only a missing or null `description` falls back to `navigationBarTitleText`.
+- Declare [permissions](./references/framework.md#permissions) in `app.json.permissions` and handle denial separately. Restart after manifest changes.
 - Treat Widget `family` as a size category. Use relative layout and never hardcode the root to the current Glasses pixel size.
 - Use `agentWorkers`, not the removed `workers` field. Extend asynchronous `onOpen` work synchronously with `event.waitUntil(promise)`.
 - Use data binding for rendered state and `this.setData()` to update it.
@@ -53,7 +64,7 @@ Before styling, determine the intended surface:
 
 1. Open [references/apis/index.md](./references/apis/index.md) and select the domain.
 2. Confirm the exact constructor or method, parameters, return type, events, errors, permissions, and lifecycle in that domain reference.
-3. If the API is absent or the requested overload is undocumented, verify it against the Ink release targeted by the project. For compatibility questions, check the release branch or tag for the intended version.
+3. If the API is absent or the requested overload is undocumented, check the types and documentation for the target AIUI release before using it.
 4. Keep capability checks and cleanup close to the code that acquires the resource.
 
 ## Completion Checks

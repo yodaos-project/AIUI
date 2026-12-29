@@ -1,19 +1,19 @@
 # Navigator API Reference
 
 `navigator` is a runtime-provided global object. Its device-backed members
-may depend on host support and declared agent permissions.
+may depend on device support and declared agent permissions.
 
 ## `navigator`
 
 | Member | Type | Behavior |
 | --- | --- | --- |
-| `id` | `string` | Opaque identifier scoped to the agent and device. Usually stable across ordinary restarts and upgrades, but can change if host identity material changes; empty without a current agent instance. Never treat it as a credential. |
+| `id` | `string` | Opaque identifier scoped to the agent and device. Usually stable across ordinary restarts and upgrades, but can change if the device identity changes; empty without a current agent instance. Never treat it as a credential. |
 | `renderingEnabled` | `boolean` | Whether this instance can render a visible interface. |
-| `userAgent` | `string` | AIUI and Ink runtime identification string. |
+| `userAgent` | `string` | AIUI runtime identification string. |
 | `language` | `string` | Preferred language, or an empty string if unavailable. |
 | `languages` | `string[]` | Ordered language preferences. Match UI strings with IETF BCP 47 tags (e.g. `zh-CN`, `zh-TW`, `zh-HK`) using RFC 4647 Lookup semantics; distinguish Simplified/Traditional Chinese via script and region subtags. |
 | `region` | `string` | Current region, or an empty string if unavailable. |
-| `versions.ink` | `string` | Ink runtime version. |
+| `versions.ink` | `string` | AIUI runtime version. |
 | `versions.skia` | `string` | Skia version. |
 | `onLine` | `boolean` | Read-only current online status; does not guarantee service reachability. |
 | `connection` | `NetworkInformation` | Persistent EventTarget for connection type, quality, and change events; repeated access returns the same object. |
@@ -58,7 +58,7 @@ When building multi-language UIs from `navigator.languages`, treat every entry a
 
 ## Permission State
 
-`await navigator.permissions.query({ name })` returns a live `PermissionStatus`. Use `geolocation`, `camera`, or `microphone` for capabilities declared as `GEOLOCATION`, `CAMERA`, and `RECORD_AUDIO` in `app.json.permissions`. The query itself does not prompt. Unsupported names, invalid descriptors, and camera `panTiltZoom: true` reject with `TypeError`.
+`await navigator.permissions.query({ name })` returns a live `PermissionStatus`. Use `geolocation`, `camera`, or `microphone` for capabilities declared as `GEOLOCATION`, `CAMERA`, and `RECORD_AUDIO` in `app.json.permissions`. Use `system-media-session` for `MEDIA_CONTENT_CONTROL` and [system playback](./media.md#system-playback). The query itself does not prompt. Unsupported names, invalid descriptors, and camera `panTiltZoom: true` reject with `TypeError`.
 
 Read `status.name` and `status.state` (`granted`, `denied`, or `prompt`). Listen for `change` with `addEventListener()` or `onchange`, and remove listeners during cleanup. For `prompt`, continue with the relevant sensitive operation at the appropriate user action. The operation can still fail after `granted`. Permission state is scoped to the current application session. There is no generic `navigator.permissions.request()`.
 
@@ -66,7 +66,7 @@ Read `status.name` and `status.state` (`granted`, `denied`, or `prompt`). Listen
 
 ### `navigator.getDeviceSerialNumber()`
 
-Returns a device serial number only to system agents when the host supplies it;
+Returns a device serial number only to system agents on supported devices;
 otherwise returns an empty string. Treat the value as sensitive device data.
 
 ### `navigator.getBattery()`

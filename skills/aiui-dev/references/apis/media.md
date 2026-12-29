@@ -3,7 +3,7 @@
 This file documents the verified media playback, capture, recording, and library APIs available to AIUI agent code.
 
 - Common scope, entry points, and authoring rules live in [apis.md](./index.md).
-- Keep examples aligned with the current local-file-focused implementation.
+- Use bundled sources when offline playback matters.
 
 ## `AudioPlayer`
 
@@ -361,3 +361,21 @@ try {
   console.error('Media library unavailable:', error);
 }
 ```
+
+## System playback
+
+From 0.22.0 use read-only system playback access for Bluetooth track metadata. Declare `MEDIA_CONTENT_CONTROL` in `app.json.permissions`. Call from a foreground tap and handle rejection in the caller.
+
+```javascript
+async function readTrack() {
+  const access = await navigator.requestMediaSessionAccess();
+  try {
+    const session = await access.getActiveSession();
+    return session?.metadata?.title ?? null;
+  } finally {
+    access.close();
+  }
+}
+```
+
+The snapshot may be null. Metadata and individual title, artist and album fields can also be null. `playbackState` is `playing`, `paused` or `none`. For live updates, keep the handle, read again on `change`, then close on unload or revocation. Observe `navigator.permissions.query({ name: 'system-media-session' })` without prompting. Clear stale data on `NotAllowedError` and disable unavailable controls on `NotSupportedError`. After closing, obtain a new handle before reading again.

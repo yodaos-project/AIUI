@@ -57,9 +57,9 @@ type LanguageModelTool = {
 ### Behavior notes
 
 - `LanguageModel` is a singleton capability surface and is not constructible.
-- `availability()` only reports whether the host can provide a language-model config.
+- `availability()` only reports whether a language-model configuration is available.
 - `availability()` does not expose provider metadata, model lists, or endpoint details.
-- `create()` resolves the session model in this order: explicit `options.model`, then host `defaultModel`.
+- `create()` resolves the session model in this order: explicit `options.model`, then the configured default.
 - `initialPrompts` defaults to `[]`.
 - `tools` defaults to `[]`.
 - Supported `initialPrompts` roles are `system`, `user`, and `assistant`.
@@ -71,7 +71,6 @@ type LanguageModelTool = {
 - `function.parameters` must be a JSON object.
 - Declared tools are forwarded into the provider request body.
 - Tool calls are surfaced as session `toolcall` events rather than automatic JavaScript tool execution.
-- The current request payload shape is aligned with the host's OpenAI-compatible chat-completions streaming path.
 
 ### Error behavior
 
@@ -85,8 +84,8 @@ type LanguageModelTool = {
 - `create(options?)` throws when an `image_url.url` value is empty.
 - `create(options?)` throws when a tool is not `type: 'function'`.
 - `create(options?)` throws when `function.name` is empty or `function.parameters` is not an object.
-- `create(options?)` rejects when neither an explicit `model` nor a host `defaultModel` is available.
-- `create(options?)` can reject when the host fails to provide the runtime config.
+- `create(options?)` rejects when neither an explicit `model` nor a configured default is available.
+- `create(options?)` can reject when the required configuration is unavailable.
 
 ### Example
 
@@ -305,14 +304,14 @@ while (true) {
 Direct playback through the shared player:
 
 ```js
-const utterance = new SpeechSynthesisUtterance('Hello Ink');
+const utterance = new SpeechSynthesisUtterance('Hello AIUI');
 speechSynthesis.speak(utterance, 'enqueue');
 ```
 
 Independent generation and playback:
 
 ```js
-const utterance = new SpeechSynthesisUtterance('Hello Ink');
+const utterance = new SpeechSynthesisUtterance('Hello AIUI');
 const task = await speechSynthesis.synthesize(utterance, {
   subtitles: 'word',
 });
@@ -443,12 +442,12 @@ microphone themselves.
 ### Behavior notes
 
 - Default values are `lang = ''`, `continuous = false`, `interimResults = false`, and `maxAlternatives = 1`.
-- If `lang` is left empty, the host speech capability chooses the default language for the current runtime.
-- `start()` forwards a new recognition session request to the host speech capability.
-- `stop()` asks the host to stop listening and finalize the active session if possible.
+- If `lang` is left empty, the default recognition language applies.
+- `start()` requests a new recognition session.
+- `stop()` requests the recognizer to stop listening and finalize the active session if possible.
 - `abort()` stops the active session immediately without expecting a normal final result.
 - New `start()` calls require the owning InkView to remain interactive.
-- Ink currently supports object-scoped recognition sessions, targeted lifecycle events, final result delivery, and explicit `stop()` / `abort()` control.
+- AIUI supports object-scoped recognition sessions, targeted lifecycle events, final result delivery, and explicit `stop()` / `abort()` control.
 
 ### Error behavior
 

@@ -13,8 +13,9 @@ import { validateWorkspace } from './validator.js';
 import { checkStyle } from './style.js';
 import { runScenario } from './scenario.js';
 import { readSource } from './source.js';
+import { checkScope, checkFragment, checkWidth, checkMedia, checkInput, checkSession } from './release-022.js';
 
-export const GRADING_VERSION = 5;
+export const GRADING_VERSION = 6;
 
 /**
  * Find the tap handler for a button with the requested visible label. The
@@ -116,9 +117,21 @@ async function hasDomSource(workspace, directory = '') {
  * @param {object | null} manifest Parsed app.json from validateWorkspace.
  * @returns {Promise<boolean>}
  */
-async function evaluate(check, workspace, manifest) {
+async function evaluate(check, workspace, manifest, fixture) {
   const read = relative => readSource(workspace, relative);
   switch (check.type) {
+    case 'editScope':
+      return checkScope(workspace, fixture, check.editable);
+    case 'namedFragment':
+      return checkFragment(check, workspace);
+    case 'responsiveWidth':
+      return checkWidth(await read(check.path));
+    case 'mediaExports':
+      return checkMedia(await read(check.path), check.mode);
+    case 'pageInput':
+      return checkInput(JSON.parse(await read(check.path)));
+    case 'playbackSession':
+      return checkSession(check, workspace, manifest);
     case 'file':
       await read(check.path);
       return true;
@@ -345,10 +358,10 @@ async function evaluate(check, workspace, manifest) {
  * Run a group independently and retain per-check diagnostics. Ordinary file
  * or behavior errors become failed checks; an unsupported type still throws.
  */
-async function runChecks(checks, workspace, manifest) {
+async function runChecks(checks, workspace, manifest, fixture) {
   return Promise.all(checks.map(async check => {
     try {
-      const result = await evaluate(check, workspace, manifest);
+      const result = await evaluate(check, workspace, manifest, fixture);
       if (result && typeof result === 'object' && Object.hasOwn(result, 'passed')) {
         return { id: check.id, ...result };
       }
@@ -382,10 +395,11 @@ function checkSummary(checks) {
  */
 export async function grade(task, workspace) {
   const { manifest, issues } = await validateWorkspace(workspace);
+  const fixture = task.directory && path.join(task.directory, 'workspace');
   const [requiredChecks, regressionChecks, constraintChecks] = await Promise.all([
-    runChecks(task.grading.required, workspace, manifest),
-    runChecks(task.grading.regression, workspace, manifest),
-    runChecks(task.grading.constraints, workspace, manifest),
+    runChecks(task.grading.required, workspace, manifest, fixture),
+    runChecks(task.grading.regression, workspace, manifest, fixture),
+    runChecks(task.grading.constraints, workspace, manifest, fixture),
   ]);
 
   const required = checkSummary(requiredChecks);

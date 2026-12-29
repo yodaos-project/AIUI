@@ -5,7 +5,11 @@ Load this reference when implementing lifecycle, user input, focus, voice wakeup
 `onVoiceWakeup(event)` runs for voice or touch wakeup. Respond to the event
 without filtering `event.keyword` by default. When the source matters, known
 values include `乐奇`, `Hi Rokid`, and `clickAiAssist` for touch wakeup.
-Call `event.preventDefault()` only when replacing the host's default action.
+Call `event.preventDefault()` only when replacing the default action.
+
+## Rokid Ring in 0.22
+
+A focused, interactive foreground Page can receive `onRingEvent(event)` without XR. Handle one phase (`keydown` or `keyup`) so `Swipe`, `Tap`, `DoubleTap`, `Snap`, `Fist`, `Pinch` or `DrawCircle` runs once. Inspect `event.code` and `event.parameters`. Call `event.preventDefault()` synchronously to take over a gesture. Focus changes can prevent delivery of the second phase. See [spatial sessions](./surfaces.md#spatial-sessions) for controller input.
 
 ## Page Lifecycle
 
@@ -80,7 +84,7 @@ Interactive elements can receive focus. Style focus visibly and do not remove al
 
 ## Key Events
 
-Define `onKeyDown(event)` and `onKeyUp(event)` on the Page logic object and inspect `event.code`. Use `onKeyDown` for immediate feedback. Host default actions generally run after `onKeyUp`; call `event.preventDefault()` there when the Page takes over one of those actions.
+Define `onKeyDown(event)` and `onKeyUp(event)` on the Page logic object and inspect `event.code`. Use `onKeyDown` for immediate feedback. Default actions generally run after `onKeyUp`; call `event.preventDefault()` there when the Page takes over one of those actions.
 
 ### Rokid Glasses
 
@@ -104,18 +108,18 @@ Confirm or activate. On `onKeyUp`, the default behavior enters navigation mode o
 
 #### `GlobalHook`
 
-A device-specific signal for a touch on the glasses temple button; it is not a standard Web key value. Some host integrations report it through `onKeyDown` or `onKeyUp`. No default action is specified for `GlobalHook`.
+A device-specific signal for a touch on the glasses temple button; it is not a standard Web key value. Some devices report it through `onKeyDown` or `onKeyUp`. No default action is specified for `GlobalHook`.
 
 > [!NOTE]
 > Use `GlobalHook` on `onKeyDown` only for fast responses that do not distinguish button actions. To distinguish back from confirm, use `Backspace` or `Enter` instead.
 
 ### Rokid Glasses 2
 
-The `event.code` mapping and default key actions for this device remain unverified. Confirm them against its host integration before implementing device-specific handlers; do not assume the Rokid Glasses mappings apply.
+The `event.code` mapping and default key actions for this device remain unverified. Confirm them on the target device before implementing device-specific handlers; do not assume the Rokid Glasses mappings apply.
 
 ### First-generation full-color glasses
 
-The `event.code` mapping and default key actions for this device remain unverified. Confirm them against its host integration before implementing device-specific handlers; do not assume the Rokid Glasses mappings apply.
+The `event.code` mapping and default key actions for this device remain unverified. Confirm them on the target device before implementing device-specific handlers; do not assume the Rokid Glasses mappings apply.
 
 ## Voice Wakeup and World Awareness
 

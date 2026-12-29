@@ -2,7 +2,7 @@
 
 Use this page to choose a domain reference. The domain files contain the actual signatures, parameters, return values, events, errors, permissions, lifecycle requirements, and examples.
 
-Verify undocumented symbols and overloads against the Ink types and implementation for the project's target release. A familiar API name can expose a smaller contract in AIUI.
+Verify undocumented symbols and overloads against the AIUI types and documentation for the project's target release. A familiar API name can expose a smaller contract in AIUI.
 
 ## Domain Routing
 
@@ -12,6 +12,8 @@ Verify undocumented symbols and overloads against the Ink types and implementati
 | Widget instance, `setData`, size, attachment lifecycle | [Widget API](./widget.md) |
 | Agent Worker instance, `onOpen`, `waitUntil`, global scope | [Agent Worker API](./agent-worker.md) |
 | `navigator` identity, language, network status | [Navigator](./navigator.md) |
+| `navigator.requestMediaSessionAccess()` | [System playback](./media.md#system-playback) |
+| `navigator.xr`, Page layers, controllers | [Spatial sessions](../surfaces.md#spatial-sessions) |
 | `navigator.permissions.query()`, permission changes | [Permission State](./navigator.md#permission-state) |
 | `navigator.getBattery()`, charging and battery level | [Battery](./navigator.md#navigatorgetbattery) |
 | `window` viewport, Widget routing, closing, Base64 | [Window](./window.md) |

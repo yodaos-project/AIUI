@@ -177,7 +177,7 @@ Callback behavior:
 Return behavior:
 
 - `playTTS(text)` returns a string.
-- `startRecognition()` returns a string.
+- In 0.22 `startRecognition()` returns `undefined`. Read the result in the `success` callback.
 
 Behavior notes:
 

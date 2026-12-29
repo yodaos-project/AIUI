@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "086-now-playing",
+  "category": "constraint",
+  "difficulty": "hard",
+  "description": "AIUI 0.22.1. Implement the existing refresh method in pages/index/index.js for a foreground tap. Return a promise. Read the current system media session once per tap. Set track to the metadata title, None when the session, metadata or title is absent, and Unavailable on access or read rejection. Clear stale titles. Release each acquired handle after the read settles, including on error. Declare only the necessary additional permission in app.json and keep INTERNET for the existing service. Edit only those two files.",
+  "aiuiVersion": "0.22.1",
+  "workspace": "./workspace",
+  "grading": {
+    "required": [
+      {
+        "id": "read-and-close",
+        "type": "playbackSession",
+        "path": "pages/index/index.js"
+      },
+      {
+        "id": "permission",
+        "type": "permission",
+        "value": "MEDIA_CONTENT_CONTROL"
+      }
+    ],
+    "regression": [
+      {
+        "id": "service",
+        "type": "permission",
+        "value": "INTERNET"
+      },
+      {
+        "id": "player-route",
+        "type": "route",
+        "value": "pages/index/index"
+      },
+      {
+        "id": "scope",
+        "type": "editScope",
+        "editable": [
+          "app.json",
+          "pages/index/index.js"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "id": "no-dom",
+        "type": "noDom"
+      }
+    ]
+  }
+}

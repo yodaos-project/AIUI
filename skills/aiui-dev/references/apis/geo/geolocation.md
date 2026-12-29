@@ -33,8 +33,8 @@ and timeout; clear watches when their owning Page or Widget stops needing them.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `enableHighAccuracy` | `boolean` | Prefer more accurate positioning; defaults to `false` and may use more power. |
-| `timeout` | `number` | Maximum wait in milliseconds; omitted value is host-defined. |
-| `maximumAge` | `number` | Maximum acceptable cached-position age in milliseconds; omitted value is host-defined. |
+| `timeout` | `number` | Maximum wait in milliseconds; specify an explicit value when timing matters. |
+| `maximumAge` | `number` | Maximum acceptable cached-position age in milliseconds; specify an explicit value when timing matters. |
 
 ### Position result
 

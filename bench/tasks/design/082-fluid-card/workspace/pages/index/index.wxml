@@ -1,0 +1,1 @@
+<text class="card">{{trip.label}}</text>
