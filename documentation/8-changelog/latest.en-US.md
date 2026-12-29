@@ -1,6 +1,6 @@
 # v0.22.0
 
-AIUI 0.22 adds 3D models, primitive geometry, spatial mode, and **Rokid Ring gestures**. Users can swipe on Rokid Ring to scroll, tap to confirm, or double-tap to go back. Agents can also show what's playing. This release improves template reuse, event stream reconnection, and playback of packaged media fragments, and expands WXSS selectors, gradients, filters, and media queries.
+AIUI 0.22 adds 3D models, primitive geometry, spatial mode, and **Rokid Ring gestures**. With Rokid Ring, users can scroll a page or confirm a selection with small finger movements. Agents can also show what's playing. This release improves template reuse, event stream reconnection, and playback of packaged media fragments, and expands WXSS selectors, gradients, filters, and media queries.
 
 ## Display and animate 3D models on a page
 
@@ -56,9 +56,9 @@ See [Spatial mode](/AIUI/api/webxr) for the API reference.
 
 ## Control an ordinary page with Rokid Ring
 
-On a tour page, users can swipe left on Rokid Ring to scroll up or swipe right to scroll down. By default, a tap enters navigation mode or activates the selected item. A double tap exits navigation mode or goes back one page.
+Put on Rokid Ring and connect it to your Rokid glasses. Small finger movements let you control the glasses without touching the surface of the ring. A foreground page that has focus and accepts input can receive **seven kinds of gestures** through `onRingEvent`. Use `event.code` to distinguish a swipe (`Swipe`), tap (`Tap`), double tap (`DoubleTap`), finger snap (`Snap`), fist (`Fist`), pinch (`Pinch`), or circle gesture (`DrawCircle`).
 
-A foreground page that has focus and accepts input can handle gestures through `onRingEvent`. For example, add `<text ink:if="{{showTip}}">Show your ticket</text>` to a tour page. In the Page's default export, handle a tap to show or hide the reminder.
+For example, add `<text ink:if="{{showTip}}">Show your ticket</text>` to a tour page. In the Page's default export, handle the `Tap` gesture to show or hide the reminder.
 
 ```javascript
 export default {
@@ -78,7 +78,7 @@ export default {
 };
 ```
 
-The example handles only `keyup` so the reminder toggles once per tap. Calling `event.preventDefault()` synchronously cancels the default action for that tap. See [Rokid Ring gestures in Page events](../1-framework/open-agent-format/page-events.en-US.md#rokid-ring).
+The `event.type` field identifies the phase, `keydown` or `keyup`. The example handles only `keyup` so the reminder toggles once per gesture. Calling `event.preventDefault()` synchronously cancels the default action for that gesture. See [Rokid Ring gestures in Page events](../1-framework/open-agent-format/page-events.en-US.md#rokid-ring).
 
 ## Show what's playing with MediaSessionAccess
 
