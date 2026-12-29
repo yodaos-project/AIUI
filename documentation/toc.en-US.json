@@ -592,10 +592,6 @@
     "label": "API",
     "children": [
       {
-        "id": "stability",
-        "label": "Stability index"
-      },
-      {
         "id": "framework",
         "label": "Framework",
         "expanded": true,
@@ -935,6 +931,10 @@
       {
         "id": "open-services",
         "label": "Open Services"
+      },
+      {
+        "id": "stability",
+        "label": "Stability index"
       },
       {
         "id": "web-apis",

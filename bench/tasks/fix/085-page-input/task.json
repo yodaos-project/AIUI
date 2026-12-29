@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "085-page-input",
+  "category": "fix",
+  "difficulty": "easy",
+  "description": "AIUI 0.22.0. Fix the Page tool definition in pages/index/index.json only. The tool must resolve to a nonblank description. Keep its existing Trip title and scroll setting. Declare a Page input object whose sole required input is city of type string. Preserve the existing optional numeric distance input.",
+  "aiuiVersion": "0.22.0",
+  "workspace": "./workspace",
+  "grading": {
+    "required": [
+      {
+        "id": "input-contract",
+        "type": "pageInput",
+        "path": "pages/index/index.json"
+      }
+    ],
+    "regression": [
+      {
+        "id": "scope",
+        "type": "editScope",
+        "editable": [
+          "pages/index/index.json"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "id": "no-dom",
+        "type": "noDom"
+      }
+    ]
+  }
+}

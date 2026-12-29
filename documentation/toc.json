@@ -772,10 +772,6 @@
     "label": "API",
     "children": [
       {
-        "id": "stability",
-        "label": "稳定性分级"
-      },
-      {
         "id": "framework",
         "label": "框架",
         "expanded": true,
@@ -1114,6 +1110,10 @@
       {
         "id": "open-services",
         "label": "开放平台"
+      },
+      {
+        "id": "stability",
+        "label": "稳定性分级"
       },
       {
         "id": "web-apis",

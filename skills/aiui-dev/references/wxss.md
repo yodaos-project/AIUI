@@ -16,7 +16,11 @@ Only the following selector categories are currently documented as supported:
 - **Grouping combinator**: `A, B`
 - **Descendant combinator**: `A B`
 - **Child combinator**: `A > B`
-- **Documented pseudo-classes**: `:active`, `:hover`, `:focus`, `:first-child`, `:last-child`, `:nth-child(n)` (including `odd` / `even`), and `:disabled`.
+- **Sibling combinators** match the next sibling (`A + B`) or any later sibling (`A ~ B`).
+- **Attribute selectors** support attribute comparisons.
+- **Logical and relational pseudo-classes** include `:is()`, `:where()`, `:not()` and `:has(> .selected)`.
+- **State pseudo-classes** include `:active`, `:hover`, `:focus`, `:focus-within` and `:disabled`.
+- **Structural pseudo-classes** include `:first-child`, `:last-child`, `:nth-child(n)` (including `odd` / `even`), `:nth-child(2n of .active)`, `:nth-last-child()` and first/last/nth-of-type selectors.
 - **Generated text boxes**: `::before` / `::after` on single-line `<text>` only; see [animation](./animation.md#generated-text-decorations).
 
 Authoring rules:
@@ -26,7 +30,11 @@ Authoring rules:
 - Use type selectors only when the rule truly applies to all instances of a component tag.
 - Do not generate selector categories that are not listed in this file.
 
+Check a declaration with `CSS.supports('display', 'grid')` or use `@supports (display: grid)`. Use `@media` for width, height, resolution and aspect-ratio conditions, ranges such as `(400px < width <= 800px)`, and logical `and`, `or` and `not`.
+
 ## Confirmed Layout Properties
+
+For thumbnails, use `aspect-ratio: 16 / 9` with one auto dimension, `object-fit: cover` and `object-position: center top`. Layout shorthands include `flex-flow`, `grid`, `grid-template`, `place-items`, `place-content` and `place-self`. For scene lighting, mesh motion and positioned depth see [surfaces](./surfaces.md).
 
 ### Flexbox
 
@@ -103,6 +111,8 @@ Confirmed color and background properties:
 
 - `color`
 - `background-color`
+- `background`, `background-image` and `background-size`. Layer backgrounds with commas, front first. Use linear or radial gradients and double-position stops, e.g. `linear-gradient(to right, red 0% 40%, blue 40% 100%)`.
+- `hwb()`, space-separated `rgb()` / `hsl()` with slash alpha, and percentage `opacity`
 - `background-position`
 - Custom properties such as `--token-name`
 - `var(--token-name)` references
@@ -127,6 +137,7 @@ Confirmed border and outline properties:
 
 Confirmed typography properties:
 
+- `letter-spacing`, `font` shorthand and `overflow-wrap: break-word`
 - `font-size`
 - `line-height`
 - `font-weight`
@@ -142,7 +153,7 @@ Confirmed visual effect properties:
 - `opacity`
 - `visibility`
 - `box-shadow`
-- `filter`
+- `filter` applies functions in order. Use `blur()`, `brightness()`, `contrast()`, `grayscale()`, `hue-rotate()`, `invert()`, `opacity()`, `saturate()` or `sepia()`.
 - `transform`
 - `transform-origin`
 - Independent 2D `translate`, `rotate`, and `scale`; see [animation](./animation.md#2d-transforms-and-interpolation) for supported functions and composition.
@@ -156,7 +167,7 @@ Confirmed transition and animation properties:
 - `transition-duration`
 - `transition-timing-function`
 - `transition-delay`
-- `animation`, `animation-name`, `animation-duration`, `animation-timing-function`, `animation-delay`, `animation-iteration-count`, `animation-direction`, and `animation-fill-mode`
+- `animation-play-state`, `animation`, `animation-name`, `animation-duration`, `animation-timing-function`, `animation-delay`, `animation-iteration-count`, `animation-direction`, and `animation-fill-mode`
 
 Read [animation.md](./animation.md) for concurrent keyframes, timing, animation
 events, and text-triggered replay. Generated-text properties `content`,
@@ -183,15 +194,21 @@ After `@import`, combine classes with `class="container flex-center"` in WXML;
 
 ## Bundled Fonts
 
-Put the font in the package and register it in `app.json`, for example `"fonts": [{ "family": "Demo Font", "src": "assets/fonts/DemoFont-Regular.woff2" }]`. Match the path and its capitalization from the project root. Use `font-family: 'Demo Font', sans-serif` in WXSS. WOFF2 support starts with AIUI 0.21, including `@font-face`. Use TTF when targeting AIUI 0.20. Reopen the full project after changing font registration and verify the packaged font and glyph coverage on the target.
+Put the font in the package and register it in `app.json`, for example `"fonts": [{ "family": "Demo Font", "src": "assets/fonts/DemoFont-Regular.woff2" }]`. Match the path and its capitalization from the project root. Use `font-family: 'Demo Font', sans-serif` in WXSS. You can also load WOFF2 through `@font-face`. If the target cannot decode WOFF2, bundle a TTF file and update the font path. Reopen the full project after changing font registration and verify the packaged font and glyph coverage on the target.
 
 ## Calculated and Random Values
 
-`calc()` accepts exactly two operands with `+` or `-` and spaces around the
-operator. Use compatible lengths (for example `calc(100vw - 20px)`) or two
-percentages. Sizes, margin / padding / gap, and insets accept these values.
-Multiplication, division, nesting, and mixing percentages with lengths such as
-`width: calc(100% - 20px)` are unsupported for ordinary sizing and spacing.
+Combine nested `calc()`, `min()`, `max()` and three-argument `clamp()` for responsive layouts. Use compatible lengths or percentages for sizes, margins, padding, gaps and insets. Put spaces around binary `+` and `-`. Multiply by a unitless factor on either side and divide only by a nonzero unitless number.
+
+```css
+.panel {
+  width: clamp(160px, calc((80vw - 12px) / 2), 320px);
+  margin-left: min(12%, calc(30% / 2));
+  padding: calc(1rem + 4px);
+}
+```
+
+For ordinary sizes and spacing, `calc(100% - 20px)` mixes percentage and length and is invalid. Use `vw` only when measuring the viewport. Write `0px` in a length sum. Negative computed padding and gap clamp to zero. Negative margins and offsets remain valid.
 
 Experimental `random()` supports these forms:
 
@@ -215,7 +232,7 @@ Experimental `random()` supports these forms:
 - The consuming property determines the accepted type and limits. Length units can mix, as can `ms` / `s`; percentages cannot mix with lengths or numbers.
 - Values remain stable across style recomputation. A named key shares a random base within an element: equal ranges/steps yield equal values; different ranges map that base to their own range. Values do not share across elements.
 - Animation endpoints are resolved before interpolation and remain stable during playback. Each triggered replay gets a fresh context without changing older retained instances.
-- Nested `calc()` / `random()` arguments, random angles/frequencies/resolutions, cross-element sharing, `element-shared`, and fixed random sources are unsupported. Invalid expressions invalidate the declaration. Use Web Crypto for secure randomness.
+- Inside `random()`, nested `calc()` / `random()` arguments, random angles/frequencies/resolutions, cross-element sharing, `element-shared`, and fixed random sources are unsupported. Invalid expressions invalidate the declaration. Use Web Crypto for secure randomness.
 
 ## Explicitly Unsupported Or Not Implemented
 
@@ -224,7 +241,7 @@ The following constraints are explicitly called out by the current repository an
 - Browser-only CSS behavior is unsupported unless AIUI explicitly documents it.
 - Unsupported CSS shorthands beyond the confirmed support surface must not be assumed to work.
 - `position: sticky` is not supported.
-- `animation-play-state`, 3D transforms, and perspective are unsupported.
+- Ordinary 2D `transform` does not provide CSS perspective or 3D mesh motion.
 - `font-variant` is not supported.
 - `word-break` is not supported.
 - Browser `::placeholder`, `::-webkit-scrollbar`, and generated boxes on arbitrary containers or multiline `<text>` are outside the supported subset. Use component placeholder properties.

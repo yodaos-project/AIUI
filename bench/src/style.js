@@ -1,8 +1,10 @@
 /**
- * Bounded source-level .ink style checks. Supports static selectors, cascade,
+ * Bounded source-level .ink and WXSS style checks. Supports static selectors, cascade,
  * inherited text properties/custom properties, and common design shorthands.
  * This is not a layout or rendering engine; unsupported syntax is unverified.
  */
+import assert from 'node:assert/strict';
+
 const sides = ['top', 'right', 'bottom', 'left'];
 const corners = ['top-left', 'top-right', 'bottom-right', 'bottom-left'];
 const inherited = ['color', 'font-family', 'font-size', 'font-weight', 'line-height', 'letter-spacing', 'text-transform'];
@@ -260,4 +262,73 @@ function evaluateStyle(source, check, css) {
     count++;
   }
   return count >= (check.minCount || 1);
+}
+
+// Evaluate the linear px/vw subset symbolically. Verifying coefficients checks
+// every viewport width without rewarding a few hand-picked breakpoints.
+function linearLength(source) {
+  let i = 0;
+  const skip = () => { while (/\s/.test(source[i] || '')) i++; };
+  function eat(token) {
+    skip();
+    if (!source.startsWith(token, i)) return false;
+    i += token.length;
+    return true;
+  }
+  function atom() {
+    skip();
+    if (eat('calc(') || eat('(')) {
+      const value = sum();
+      assert(eat(')'), 'Unclosed calculation');
+      return value;
+    }
+    const match = /^([+-]?(?:\d*\.\d+|\d+))(px|vw)?/.exec(source.slice(i));
+    assert(match, 'Expected a number, px length or vw length');
+    i += match[0].length;
+    const value = Number(match[1]);
+    assert(Number.isFinite(value), 'Nonfinite number');
+    return match[2] ? { px: match[2] === 'px' ? value : 0, vw: match[2] === 'vw' ? value : 0 } : value;
+  }
+  function product() {
+    let left = atom();
+    while (eat('*') || eat('/')) {
+      const op = source[i - 1];
+      let right = atom();
+      if (op === '*' && typeof left === 'number') [left, right] = [right, left];
+      assert(typeof right === 'number' && (op !== '/' || right !== 0), 'Invalid factor or divisor');
+      const factor = op === '/' ? 1 / right : right;
+      left = typeof left === 'number' ? left * factor : { px: left.px * factor, vw: left.vw * factor };
+    }
+    return left;
+  }
+  function sum() {
+    let left = product();
+    while (eat('+') || eat('-')) {
+      assert(/\s/.test(source[i - 2]) && /\s/.test(source[i] || ''), 'Binary + and - need spaces');
+      const sign = source[i - 1] === '+' ? 1 : -1;
+      const right = product();
+      assert(typeof left === typeof right, 'Cannot add a number to a length');
+      left = typeof left === 'number' ? left + sign * right
+        : { px: left.px + sign * right.px, vw: left.vw + sign * right.vw };
+    }
+    return left;
+  }
+  const value = sum();
+  skip();
+  assert(i === source.length && typeof value === 'object', 'Expected a complete length expression');
+  return value;
+}
+
+/** Compare each clamp argument as a pair of px and vw coefficients. */
+export function checkResponsiveWidth(source) {
+  const rule = source.replace(/\/\*[\s\S]*?\*\//g, ' ').trim()
+    .match(/^\.card\s*\{\s*width\s*:\s*clamp\(([^,;{}]+),([^,;{}]+),([^,;{}]+)\)\s*;?\s*\}$/i);
+  assert(rule && source.length <= 4096 && /\bcalc\(/i.test(rule[2]), 'Expected one .card width using clamp and calc');
+  const expected = [[120, 0], [-16, 50], [300, 0]];
+  for (const [index, arg] of rule.slice(1).entries()) {
+    const { px, vw } = linearLength(arg.trim().toLowerCase());
+    assert(Math.abs(px - expected[index][0]) < 1e-7 && Math.abs(vw - expected[index][1]) < 1e-7,
+      `Unexpected clamp argument ${index + 1}`);
+  }
+  return true;
 }

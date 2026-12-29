@@ -56,7 +56,12 @@ A Page supports either of these equivalent source structures:
 
 Do not mix the two forms for the same route.
 
-The top-level Page schema describes render-time input:
+Give every route in `pages` its own JSON object in `<script def>` or the companion `.json`.
+For AIX tool generation, `description ?? navigationBarTitleText` must resolve to
+a nonblank string. Empty or whitespace-only descriptions block fallback. The app
+window title cannot fill in a missing Page definition. Prefer an explicit
+description of what the Page does. Keep input fields under `schema.data` and
+list mandatory names in that object's `required` array.
 
 ```json
 {
@@ -147,7 +152,8 @@ The four filenames must share the same basename. TypeScript pages use `index.ts`
 ```html
 <script def>
 {
-  "navigationBarTitleText": "Weather"
+  "navigationBarTitleText": "Weather",
+  "description": "Displays the weather for a city."
 }
 </script>
 
@@ -184,6 +190,23 @@ explicitly when outer values are needed. On a node with both `ink:for` and
 from the rendered tree; `hidden="{{isHidden}}"` retains the node and binds a
 boolean visibility state. After list, condition, or attribute updates, query the
 current tree rather than retaining an Entity removed by a condition.
+
+## Named WXML templates
+
+Define a reusable fragment at the top level of a WXML file such as `templates/fare.wxml`.
+
+```xml
+<template name="fare"><text>{{currency}} {{amount}}</text></template>
+```
+
+In each consuming Page, import at the top level of the WXML (inside the `<page>` block in an SFC) and pass the values the fragment needs.
+
+```xml
+<import src="/templates/fare.wxml" />
+<template is="fare" data="{{currency: unit, amount: price}}" />
+```
+
+Only `data` supplies local fields. Omit it for an empty scope or pass a matching object via `data="{{fareInfo}}"` or `data="{{...fareInfo}}"`. A bound `is="{{layout}}"` can select the name. Unknown names and recursion produce no content. A leading slash starts at the package root. Relative imports start beside the importing file. Imports bring in only the file's top-level named definitions. Local definitions win, then the first import of a name. Use a component for independent state and lifecycle. Reserve `<template for>` for [single-file Source updates](#single-file-source-region-updates).
 
 ## Widget Development
 
@@ -275,11 +298,15 @@ Declare only capabilities the agent uses in `app.json.permissions`:
 
 | Permission | Purpose |
 | --- | --- |
+| `INTERNET` | Declare for network operations even though enforcement varies by API. |
+| `MEDIA_CONTENT_CONTROL` | Request [read-only system playback information](./apis/media.md#system-playback) from a foreground interaction. |
 | `GEOLOCATION` | Get the current location or watch position changes. |
 | `CAMERA` | Access the camera and capture images or video. |
 | `RECORD_AUDIO` | Access the microphone and capture audio. |
 | `READ_MEDIA_IMAGES` / `READ_MEDIA_AUDIO` | List and read image / audio library assets. |
 | `CREATE_MEDIA_IMAGES` / `CREATE_MEDIA_AUDIO` | Create image / audio library assets. |
+
+Restart the agent after editing this list. Playing a bundled file needs no media-library or system playback permission. Query a supported permission with `navigator.permissions.query({ name })` to observe its state without prompting. Use the capability itself to request access.
 
 Names are case-sensitive. Unrecognized names grant no capability, and an API
 that requires an undeclared permission fails. A manifest declaration does not
@@ -287,8 +314,8 @@ grant operating system permission; handle denial and unavailable hardware at
 the API call.
 
 Speech recognition has no separate `SPEECH_RECOGNITION` permission. Microphone
-capture still requires `RECORD_AUDIO`; external-audio recognition sessions do
-not open the microphone themselves.
+capture requires `RECORD_AUDIO`. External-audio recognition sessions do not
+open the microphone themselves.
 
 ## Agent Worker Development
 
@@ -346,27 +373,31 @@ Workers provide timers, Promise, `console`, `performance`, `fetch`, `WebSocket`,
 - Resolve relative ES module imports from the importing file. Extensionless imports try `.js`, then `.ts`.
 - In Pages and Widgets, relative asset URLs resolve from the entry file's directory. Use package-root paths such as `/assets/icon.png` for shared assets, especially in reusable components. A leading slash refers to the package root.
 - Image, video, Lottie, and `AudioPlayer` sources support HTTP and HTTPS in addition to packaged paths. Prefer these forms for portability. Lottie JSON resolves referenced images relative to the animation file or URL.
-- Image, audio, video, and WebAssembly asset modules default-export a `Blob` and expose `mimeType` and `path` as named exports. Use `path` for a string `src` and call `arrayBuffer()` on the `Blob` to read its bytes. For supported formats, `with { type: 'image' }` yields `ImageData` and `with { type: 'sound' }` yields `Sound`.
+- Without import attributes, image, audio, video, and WebAssembly asset modules default-export a `Blob` and expose `mimeType` and `path` as named exports. Use `path` for a string `src` and call `arrayBuffer()` on the `Blob` to read its bytes. For supported formats, `with { type: 'image' }` yields `ImageData` and `with { type: 'sound' }` yields `Sound`.
 - For bundled fonts, follow the [WXSS font registration guide](./wxss.md#bundled-fonts).
 - Prefer source paths and the project packaging workflow; do not assume direct access to arbitrary device files.
 
-To support AIUI 0.22.0, import the named `path` export in `pages/index/index.ink`. Assign `tone` to `AudioPlayer.src` and bind `clip` to the `src` of `<video>`.
+### Bundled Media
+
+For portable playback, import the named `path` export in `pages/index/index.ink`. Assign `tone` to `AudioPlayer.src` and bind `clip` to the `src` of `<video>`.
 
 ```javascript
 import { path as tone } from '../../assets/tone.mp3';
 import { path as clip } from '../../assets/clip.mp4';
 ```
 
-Starting in AIUI 0.22.1, you can replace both lines with these typed imports. Each default export is a playback source string. On 0.22.0, these imports prevent the source preview from starting even if you omit `progressive`.
+When the source loader supports media import attributes, you can use typed imports instead. Match `type` to the file. Each default export is a playback source string.
 
 ```javascript
 import tone from '../../assets/tone.mp3' with { type: 'audio' };
 import clip from '../../assets/clip.mp4' with { type: 'video', progressive: 'prefer' };
 ```
 
-AIUI 0.22.1 adds the optional `progressive: 'prefer'` hint to `type: 'audio'` and `type: 'video'` imports. It requests progressive playback optimization for packaged AAC-LC M4A or H.264 MP4 files. Use the same `src` binding with or without the hint.
+To request progressive playback optimization for packaged AAC-LC M4A or H.264 MP4 files, add `progressive: 'prefer'` to the typed import. Otherwise omit the hint. The `src` binding stays the same.
 
-In TypeScript, use `path` directly or convert a typed default export to a string with `String(tone)` or `String(clip)`.
+Test source preview and packaged playback separately. A player can handle progressively packaged media even if the source loader rejects typed imports. Static imports resolve before Page code runs, so a runtime check cannot recover from a rejected import. If support is uncertain, use the named `path` form.
+
+TypeScript wildcard declarations describe the ordinary default as `Blob` even when the **typed** runtime default is a string. Use named `path` directly or apply `String(tone)` to a typed default. Converting an ordinary Blob to a string does not produce a source path.
 
 ## TypeScript and WebAssembly
 
@@ -391,6 +422,6 @@ Calls remain synchronous. Pass dependencies as arguments and avoid `this`, captu
 
 ## Single-File Source Region Updates
 
-Only a single-file Source delivered through an update-capable input can use named regions: `<?start name="forecast"> ... <?end>` or a marker in the initial Page, followed by top-level `<template for="forecast"> ... </template>` updates. Provide initialization before updates and reinsert markers to update a region again. Updates keep the Page instance, data, and nodes outside the region; replaced nodes are recreated, so re-query them. They cannot add setup scripts or component declarations. Use `setData()` for value updates. This is not an API for ordinary directory or AIX package Pages. `<template name>` / `<template is>` are not supported for reusable fragments; use custom components.
+Only a single-file Source delivered through an update-capable input can use named regions: `<?start name="forecast"> ... <?end>` or a marker in the initial Page, followed by top-level `<template for="forecast"> ... </template>` updates. Provide initialization before updates and reinsert markers to update a region again. Updates keep the Page instance, data, and nodes outside the region; replaced nodes are recreated, so re-query them. They cannot add setup scripts or component declarations. Use `setData()` for value updates. This is not an API for ordinary directory or AIX package Pages.
 
 Conditional `ink:if` components are detached when hidden and recreated when shown; local state is not preserved across new instances. Release timers and listeners in `detached` and keep persistent state outside the conditional component.

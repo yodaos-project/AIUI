@@ -58,7 +58,7 @@ const solutions = {
 };
 
 test('the task catalog has the expected size and sequential IDs', async () => {
-  const expectedCount = 80;
+  const expectedCount = 86;
   const all = await tasks();
   assert.equal(all.length, expectedCount);
   const expectedIds = Array.from({ length: expectedCount }, (_, index) => String(index + 1).padStart(3, '0'));

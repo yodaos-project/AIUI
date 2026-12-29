@@ -1,0 +1,15 @@
+{
+  "navigationBarTitleText": "Trip",
+  "description": "   ",
+  "disableScroll": true,
+  "schema": {
+    "data": {
+      "type": "object",
+      "properties": {
+        "distance": {
+          "type": "number"
+        }
+      }
+    }
+  }
+}

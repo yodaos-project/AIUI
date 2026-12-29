@@ -85,3 +85,31 @@ export async function safePath(workspace, relative) {
 export async function readWorkspace(workspace, relative) {
   return readFile(await safePath(workspace, relative), 'utf8');
 }
+
+// Compare unedited source files against the fixture. An added file outside the
+// public edit list is a regression even when it is not read by the Page.
+export async function checkEditScope(workspace, fixture, editable) {
+  async function visit(dir) {
+    const entries = await readdir(path.join(workspace, dir), { withFileTypes: true });
+    for (const file of entries) {
+      const key = path.posix.join(dir, file.name);
+      if (file.isDirectory()) {
+        await visit(key);
+        continue;
+      }
+      if (!file.isFile()) throw new Error('Expected a regular project file');
+      if (editable.includes(key)) continue;
+      const actual = await readWorkspace(workspace, key);
+      if (actual !== await readWorkspace(fixture, key)) throw new Error(`Unexpected edit to ${key}`);
+    }
+  }
+  await visit('');
+  // The workspace walk cannot see deleted fixture files.
+  for (const key of await readdir(fixture, { recursive: true, withFileTypes: true })) {
+    if (key.isFile()) {
+      const relative = path.relative(fixture, path.join(key.parentPath ?? key.path, key.name));
+      if (!editable.includes(relative)) await readWorkspace(workspace, relative);
+    }
+  }
+  return true;
+}

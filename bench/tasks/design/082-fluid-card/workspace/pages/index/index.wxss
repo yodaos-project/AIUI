@@ -1,0 +1,1 @@
+.card { width: calc(50% - 16px); }
