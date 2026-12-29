@@ -9,6 +9,12 @@ Show each piece of text as soon as it arrives from the language model.
 In an existing AIUI project, save the example as the home page at `pages/index/index.ink`. In a runtime configured for language models, `promptStreaming()` returns a stream you can read one chunk at a time. Append the new text from each `read()` to the response so far. Stop reading when `done` is `true`. The example destroys the session when the request finishes or the page unloads.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Model Response"
+}
+</script>
+
 <script setup>
 export default {
   data: { generating: false, answer: '', status: '' },
@@ -75,4 +81,4 @@ export default {
 
 Tap “Generate response.” When the model returns multiple chunks, the text should grow before the status changes to “Generation complete.” Tap again after it finishes to start a new response with an empty display.
 
-See [LanguageModel](/AIUI/api/ai-language-model) for the session and stream APIs.
+See [LanguageModel](../../3-api/ai/language-model.en-US.md) for the session and stream APIs.

@@ -11,9 +11,9 @@
 
 ## 常见优化方向
 
-- 结合 [使用说明](/AIUI/guide/basic-network-usage) 设计统一的请求层
+- 结合 [使用说明](../basic/network/usage.md) 设计统一的请求层
 - 使用 [HTTPS](/AIUI/api/network-https) 时显式处理超时、错误码和降级文案
-- 对实时流式场景评估 [Event Source](/AIUI/api/network-event-source) 或 [WebSocket](/AIUI/api/network-websocket) 的恢复策略
+- 对实时流式场景评估 [Event Source](/AIUI/api/network-event-source) 或 [WebSocket](../../3-api/network/websocket.md) 的恢复策略
 
 ## 验证建议
 

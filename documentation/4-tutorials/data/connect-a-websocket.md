@@ -26,5 +26,5 @@ socket.addEventListener('close', () => {
 
 <!-- /aiui-tutorial-step -->
 
-连接恢复和协议选择参见 [WebSocket](/AIUI/api/network-websocket)。
+连接恢复和协议选择参见 [WebSocket](../../3-api/network/websocket.md)。
 

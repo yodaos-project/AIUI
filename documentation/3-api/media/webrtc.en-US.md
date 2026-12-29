@@ -109,7 +109,7 @@ Receiving audio alone requires no microphone permission. In web previews, microp
 
 ## Connect two devices
 
-Create one `RTCPeerConnection` on each device. Use your own signaling service, such as a [WebSocket](/AIUI/api/network-websocket) connection, to deliver the information passed directly between peers in the example.
+Create one `RTCPeerConnection` on each device. Use your own signaling service, such as a [WebSocket](../network/websocket.en-US.md) connection, to deliver the information passed directly between peers in the example.
 
 - Before creating the offer, the initiating peer adds an audio track or creates a data channel. Both peers send `pc.localDescription.toJSON()` and call `await pc.setRemoteDescription(description)` on receipt. The peer that receives the offer creates, sets, and sends back the answer.
 - Both peers listen for `icecandidate` and send `event.candidate?.toJSON() ?? null` to the other side. Apply incoming candidates with `addIceCandidate()` in the order shown above.

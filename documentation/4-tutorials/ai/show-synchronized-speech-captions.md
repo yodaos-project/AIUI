@@ -9,6 +9,12 @@
 将完整示例保存为项目中的 `pages/index/index.ink`。用 `synthesize()` 请求句子级字幕，并创建 `SpeechAudioPlayer`。在播放前注册 `cuechange` 监听器。每次字幕变化时读取 `activeCue.text`，没有当前字幕时清空文字。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "同步字幕"
+}
+</script>
+
 <script setup>
 export default {
   data: { loading: false, caption: '', error: '' },
@@ -84,4 +90,4 @@ export default {
 
 点击「播放并显示字幕」，确认播报第一句时出现第一句字幕，开始播报下一句时字幕也随之更新。页面上的文字应跟随实际播放进度。
 
-接口和当前能力参见[语音播报](/AIUI/api/ai-speech-synthesis)。
+接口和当前能力参见[语音播报](../../3-api/ai/speech-synthesis.md)。

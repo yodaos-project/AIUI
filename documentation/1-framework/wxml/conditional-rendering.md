@@ -43,4 +43,4 @@
 
 `ink:if` / `ink:elif` / `ink:else` 的条件分支应相邻；不满足的分支不保留在当前渲染树中。`hidden` 保留节点并控制可见性。使用布尔绑定，例如 `hidden="{{isHidden}}"`，避免把字符串当作布尔状态。
 
-循环内的条件在当前项作用域求值，见[列表渲染](/AIUI/framework/wxml-list-rendering)。更新条件或 `hidden` 后，选择器与事件应使用当前节点和绑定值。
+循环内的条件在当前项作用域求值，见[列表渲染](./list-rendering.md)。更新条件或 `hidden` 后，选择器与事件应使用当前节点和绑定值。

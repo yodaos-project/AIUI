@@ -25,4 +25,4 @@ recognition.start();
 
 <!-- /aiui-tutorial-step -->
 
-流式音频和能力协商参见[语音识别](/AIUI/api/ai-speech-recognition)。
+流式音频和能力协商参见[语音识别](../../3-api/ai/speech-recognition.md)。

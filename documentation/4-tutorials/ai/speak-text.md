@@ -21,5 +21,5 @@ if (
 
 <!-- /aiui-tutorial-step -->
 
-音色、语速和事件参见[语音合成](/AIUI/api/ai-speech-synthesis)。
+音色、语速和事件参见[语音合成](../../3-api/ai/speech-synthesis.md)。
 

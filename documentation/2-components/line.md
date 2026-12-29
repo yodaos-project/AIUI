@@ -32,6 +32,6 @@
 
 用 CSS `color` 设置线条的底色。使用 `transform: rotateZ(...)` 在页面平面内旋转。
 
-灯光与网格动画见[WXSS 属性](/AIUI/framework/wxss-property)和[动画与变换](/AIUI/framework/wxss-animation)。
+灯光与网格动画见[WXSS 属性](../1-framework/wxss/property.md)和[动画与变换](../1-framework/wxss/animation.md)。
 
 其他几何体见[长方体](/AIUI/components/box)、[球体](/AIUI/components/sphere)、[平面](/AIUI/components/plane)和[点标记](/AIUI/components/point)。

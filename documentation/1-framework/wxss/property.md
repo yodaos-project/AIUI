@@ -208,7 +208,7 @@ Flex 是智能体界面开发的首选布局方式。
 }
 ```
 
-各函数的取值与限制见[函数](/AIUI/framework/wxss-function)。
+各函数的取值与限制见[函数](./function.md)。
 
 ### 渐变 (Gradients)
 
@@ -273,7 +273,7 @@ Flex 是智能体界面开发的首选布局方式。
 }
 ```
 
-颜色使用 CSS 颜色值，强度范围是 `0` 到 `16`，把强度设为 `0` 即可关闭对应灯光。未设置光照属性时，网格使用内置摄影棚光照，GUI 面板显示原始色彩。让灯光随时间变化见[动画与变换](/AIUI/framework/wxss-animation)。
+颜色使用 CSS 颜色值，强度范围是 `0` 到 `16`，把强度设为 `0` 即可关闭对应灯光。未设置光照属性时，网格使用内置摄影棚光照，GUI 面板显示原始色彩。让灯光随时间变化见[动画与变换](./animation.md)。
 
 ---
 
@@ -298,4 +298,4 @@ Flex 是智能体界面开发的首选布局方式。
 
 `text-overflow: ellipsis` 用于受限宽度的单行文字；不会自动实现多行截断。边框支持各边独立的宽度、样式和颜色，以及对应简写。`!important` 按优先级参与样式选择，也可阻止 keyframe 覆盖该属性。
 
-尺寸与 margin / padding / gap / 定位可使用 `calc()`、`min()`、`max()` 和 `clamp()`；语法边界和随机数值见[函数](/AIUI/framework/wxss-function)。并发动画与事件见[动画与变换](/AIUI/framework/wxss-animation)。
+尺寸与 margin / padding / gap / 定位可使用 `calc()`、`min()`、`max()` 和 `clamp()`；语法边界和随机数值见[函数](./function.md)。并发动画与事件见[动画与变换](./animation.md)。

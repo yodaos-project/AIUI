@@ -1,6 +1,6 @@
 # 真机调试（命令行）
 
-命令行真机调试适合在本地修改 AIUI 工程后，直接安装到眼镜并检查页面或 Widget。使用 `aix` 命令通过 ADB 操作设备；如果你使用 AIUI Studio 构建版本并通过手机 App 更新眼镜资源包，请参阅[真机调试（AIUI Studio）](/AIUI/guide/debug-real_device_debug)。
+命令行真机调试适合在本地修改 AIUI 工程后，直接安装到眼镜并检查页面或 Widget。使用 `aix` 命令通过 ADB 操作设备；如果你使用 AIUI Studio 构建版本并通过手机 App 更新眼镜资源包，请参阅[真机调试（AIUI Studio）](./real_device_debug.md)。
 
 下面用 `./my-agent` 表示本地工程目录，`pages/index/index` 表示要打开的页面路径。请按自己的工程替换。
 

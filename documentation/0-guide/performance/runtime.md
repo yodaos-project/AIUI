@@ -125,7 +125,7 @@ function sendLatestState(socket, state) {
 
 判断标准：任何发送或接收队列都要有上限，并提前决定“等待、合并、丢弃还是失败”。
 
-完整接口参见 [WebSocket](/AIUI/api/network-websocket) 和 [Event Source](/AIUI/api/network-event-source)。
+完整接口参见 [WebSocket](../../3-api/network/websocket.md) 和 [Event Source](/AIUI/api/network-event-source)。
 
 ### 按顺序读取网络数据流
 
@@ -195,7 +195,7 @@ try {
 
 判断标准：按顺序追加、限制缓冲时长、结束时 `finish()`、取消或播放完成后 `destroy()`。
 
-完整接口参见[音频播放](/AIUI/api/media-audio-player)。
+完整接口参见[音频播放](../../3-api/media/audio-player.md)。
 
 ### 录音分片边产生边上传
 
@@ -371,4 +371,4 @@ performance.measure('handle-message', 'message-start', 'message-end');
 - 网络变慢时，待发送、待上传或播放缓冲是否有明确上限。
 - 页面反复进入和返回后，定时器、连接、摄像头和麦克风是否仍在后台工作。
 
-不要只比较一次结果。使用相同输入重复测试，并比较中位数或分位数。继续阅读[性能数据](/AIUI/guide/performance-data)建立基线；如果问题发生在首个有效画面出现之前，请参考[启动性能](/AIUI/guide/performance-startup)。
+不要只比较一次结果。使用相同输入重复测试，并比较中位数或分位数。继续阅读[性能数据](./data.md)建立基线；如果问题发生在首个有效画面出现之前，请参考[启动性能](./startup.md)。

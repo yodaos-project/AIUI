@@ -9,6 +9,12 @@ Play two spoken prompts in order with one tap. Use a runtime with speech synthes
 Save the complete example as `pages/index/index.ink` in your project. Use `speak(utterance, "enqueue")` to add each prompt to the shared queue in call order. You can add the next prompt as soon as `speak()` returns. The queue takes care of playback order.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Spoken Prompts"
+}
+</script>
+
 <script setup>
 export default {
   speakInstructions() {
@@ -34,4 +40,4 @@ export default {
 
 Tap “Play both prompts.” Listen for step one to finish before step two starts. Swap the two `speak()` calls, reload, and check that the order reverses.
 
-See [Speech Synthesis](/AIUI/api/ai-speech-synthesis) for the API and available features.
+See [Speech Synthesis](../../3-api/ai/speech-synthesis.en-US.md) for the API and available features.

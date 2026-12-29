@@ -25,6 +25,12 @@ export function formatDuration(seconds: number): string {
 将示例保存为项目首页 `pages/index/index.ink`。使用相对于当前文件的路径导入函数。AIUI 会在执行模块前移除类型语法。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "时长"
+}
+</script>
+
 <script setup>
 import { formatDuration } from '../../utils/format-duration.ts';
 

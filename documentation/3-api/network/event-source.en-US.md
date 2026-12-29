@@ -62,12 +62,12 @@ eventSource.onError((error) => {
 - When you are only calling ordinary APIs
 - When the client needs to keep sending real-time messages to the server
 
-If you only need one request and one response, use [HTTPS](/AIUI/api/network-https). If you need bidirectional real-time communication, use [WebSocket](/AIUI/api/network-websocket) instead.
+If you only need one request and one response, use [HTTPS](/AIUI/api/network-https). If you need bidirectional real-time communication, use [WebSocket](./websocket.en-US.md) instead.
 
 ## Read Next
 
 - **[HTTPS](/AIUI/api/network-https)**: Learn how to handle ordinary request-response scenarios.
-- **[WebSocket](/AIUI/api/network-websocket)**: Learn how to design and manage bidirectional real-time long connections.
+- **[WebSocket](./websocket.en-US.md)**: Learn how to design and manage bidirectional real-time long connections.
 - **[WeChat Mini Program Compatible APIs](/AIUI/api/weixin-compatible-apis)**: See the wx APIs supported by AIUI.
 
 ## Resume a stream after a disconnect

@@ -197,8 +197,8 @@ const result = await session.prompt('帮我查询一下杭州今天天气');
 
 ## 继续阅读
 
-- **[语音识别](/AIUI/api/ai-speech-recognition)**：查看如何把用户语音输入交给模型处理。
-- **[语音播报](/AIUI/api/ai-speech-synthesis)**：查看如何把模型回复播报给用户。
+- **[语音识别](./speech-recognition.md)**：查看如何把用户语音输入交给模型处理。
+- **[语音播报](./speech-synthesis.md)**：查看如何把模型回复播报给用户。
 
 ## API Reference
 

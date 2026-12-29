@@ -2,6 +2,20 @@
 
 Show received text on the page before the response ends. Use an AIUI runtime with `response.textStream()` and an HTTPS GET endpoint that sends UTF-8 plain text in several chunks with a noticeable pause between them.
 
+## Declare Network Permission
+
+<!-- aiui-tutorial-step -->
+
+Add `INTERNET` to the `permissions` array in `app.json`. Keep existing permissions and other settings. If the field is missing, add it as shown below.
+
+```json
+{
+  "permissions": ["INTERNET"]
+}
+```
+
+<!-- /aiui-tutorial-step -->
+
 ## Append Each Piece of Text
 
 <!-- aiui-tutorial-step -->
@@ -9,6 +23,12 @@ Show received text on the page before the response ends. Use an AIUI runtime wit
 Save the example as the project home page at `pages/index/index.ink`. Replace the example URL with your streaming endpoint. Iterate over `response.textStream()` and append each piece to the display. The stream handles UTF-8 characters split across chunks. Update the status when the loop ends.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Streaming Response"
+}
+</script>
+
 <script setup>
 export default {
   data: { loading: false, status: '', text: '' },

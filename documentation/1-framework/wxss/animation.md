@@ -81,7 +81,7 @@ export default {
 
 `animation-trigger: --name replay` 在所属 `<text>` 的生成伪元素上从头播放。默认保留一个实例；扩展属性 `-ink-animation-trigger-instance-limit` 接受 `1` 到 `32` 的整数，达到上限后丢弃最老实例。每次播放在布局后固定起始锚点，后续文字变化不会移动旧效果。
 
-此功能面向单行 `<text>`，生成盒子仅支持 `transform` 与 `opacity` 动画，不会成为可查询的 Entity 节点。详细边界见[伪元素](/AIUI/framework/wxss-pseudo-element)。需要让每次重播的尺寸或端点变化时，使用[函数页的 `random()`](/AIUI/framework/wxss-function)，并保留字面量回退。
+此功能面向单行 `<text>`，生成盒子仅支持 `transform` 与 `opacity` 动画，不会成为可查询的 Entity 节点。详细边界见[伪元素](./pseudo-element.md)。需要让每次重播的尺寸或端点变化时，使用[函数页的 `random()`](./function.md)，并保留字面量回退。
 
 ## 可动画属性
 
@@ -106,7 +106,7 @@ export default {
 
 较短的阴影列表用透明、零尺寸的阴影补齐缺失项；较短的滤镜列表用较长列表中的中性函数补齐，且成对出现的滤镜必须是同一个函数。轨道列表、滤镜列表、裁剪形状和单位不兼容时使用离散插值。当渲染器需要在单阴影路径与有序滤镜链之间切换时，包含多个阴影的列表，或在单阴影路径中把阴影与模糊、颜色调整组合的列表，会在缓动进度的 50% 处离散切换；补齐列表会替换掉单阴影路径上的阴影时同样适用。缓动让有序滤镜链在整个区间保持生效时，匹配的滤镜继续插值。
 
-各属性的可选取值见[属性](/AIUI/framework/wxss-property)。
+各属性的可选取值见[属性](./property.md)。
 
 ## 2D 变换
 
@@ -185,7 +185,7 @@ export default {
 
 ## 场景光照动画
 
-用 `-ink-scene-light-*` 属性在 `@keyframes` 中改变颜色、强度或方向，初始灯光在[属性](/AIUI/framework/wxss-property)中配置：
+用 `-ink-scene-light-*` 属性在 `@keyframes` 中改变颜色、强度或方向，初始灯光在[属性](./property.md)中配置：
 
 ```css
 :root {

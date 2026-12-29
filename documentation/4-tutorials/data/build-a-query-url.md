@@ -9,6 +9,12 @@
 将示例保存为项目首页 `pages/index/index.ink`。把原始搜索词交给 `searchParams.set()`，再从 `href` 读取编码后的地址。已有的 `page` 参数会保留。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "查询参数"
+}
+</script>
+
 <script setup>
 const term = '茶 & 咖啡';
 const url = new URL('https://example.com/search?page=1');

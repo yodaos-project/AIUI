@@ -24,5 +24,5 @@ sensor.start();
 
 <!-- /aiui-tutorial-step -->
 
-See [Accelerometer](/AIUI/api/device-accelerometer) for on-device availability and sampling limits.
+See [Accelerometer](../../3-api/device/accelerometer.en-US.md) for on-device availability and sampling limits.
 

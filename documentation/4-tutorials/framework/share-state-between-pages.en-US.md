@@ -39,6 +39,12 @@ Keep the home page in the `pages` array in `app.json` and add the settings page.
 Create `pages/settings/index.ink`. When the user taps the button, write the new value to `globalData` and return to the home page.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Notification Settings"
+}
+</script>
+
 <script setup>
 export default {
   enableNotifications() {
@@ -62,6 +68,12 @@ export default {
 Save this example as `pages/index/index.ink`. Each time the home page appears, `onShow()` copies the shared value to the page’s `data` so the template can display it.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Notification Status"
+}
+</script>
+
 <script setup>
 export default {
   data: { notificationsEnabled: false },

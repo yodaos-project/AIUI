@@ -77,7 +77,7 @@ Apply only the rows used by the agent:
 | --- | --- |
 | Microphone or recording | Declare `RECORD_AUDIO`; start capture from a valid user interaction; stop all tracks; close recorder, writer, and audio context. |
 | Media recording format | Use static `MediaRecorder.isTypeSupported(mimeType)`; handle unsupported target formats. |
-| Bundled audio/video playback | Verify typed `type: 'audio'` / `type: 'video'` imports load metadata and advance playback progress in source preview and after packaging; keep an ordinary untyped import as the `Blob` control; type-check typed import sources using `String()` or the named `path` export. |
+| Bundled audio/video playback | Check `aix runtime current`. Use the named `path` export for 0.22.0. Typed `audio` and `video` imports and `progressive: 'prefer'` require 0.22.1 or later. Verify metadata and playback progress in source preview and after packaging. |
 | Recording source selection | Set `captureSource` / `microphoneMode` in `getUserMedia()`; handle `OverconstrainedError`; omit microphone mode and enabled echo cancellation for system audio; use Web capture because wx recording has no source selection parameters. |
 | Web Audio microphone analysis | Do not connect to `context.destination` unless playback is intended; disconnect nodes and close the context. |
 | Location | Declare `GEOLOCATION`; handle permission and timeout errors; clear every watch ID. |

@@ -1,6 +1,6 @@
 # AIUI Studio 真机调试
 
-将在 AIUI Studio 保存的版本同步到眼镜，并确认智能体能打开。开始前，请在 Studio 打开项目，并在 Rokid AI App 中连接 Rokid 眼镜。要通过 ADB 安装本地项目，请参阅[命令行真机调试](/AIUI/guide/debug-cli_device_debug)。
+将在 AIUI Studio 保存的版本同步到眼镜，并确认智能体能打开。开始前，请在 Studio 打开项目，并在 Rokid AI App 中连接 Rokid 眼镜。要通过 ADB 安装本地项目，请参阅[命令行真机调试](./cli_device_debug.md)。
 
 ## 1. AIX 打包并保存资料
 

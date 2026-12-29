@@ -68,6 +68,6 @@ If a project needs a shared background task without an interface, it can use an 
 ## Continue Reading
 
 - [Project Structure](../structure.en-US.md): Find pages and configuration files.
-- [Data Binding](/AIUI/framework/wxml-data-binding): Use page data in an interface.
+- [Data Binding](../../1-framework/wxml/data-binding.en-US.md): Use page data in an interface.
 - [Page Lifecycle](/AIUI/framework/open-agent-format-page-lifecycle): Learn about page stages and callback timing.
 - [Page Events](/AIUI/framework/open-agent-format-page-events): Handle key input and other events.

@@ -60,7 +60,7 @@ scan.stop();
 
 ## 继续阅读
 
-- **[加速度计](/AIUI/api/device-accelerometer)**：查看设备运动传感器能力。
+- **[加速度计](./accelerometer.md)**：查看设备运动传感器能力。
 - **[设备](/AIUI/api/device)**：返回设备能力总览。
 
 ## API Reference

@@ -9,6 +9,12 @@
 在已有 AIUI 项目中，将下列示例保存为首页 `pages/index/index.ink`。 把字符串传给 `streamdown` 的 `content` 属性。空行用于分隔段落与列表。
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "行前清单"
+}
+</script>
+
 <script setup>
 export default {
   data: {

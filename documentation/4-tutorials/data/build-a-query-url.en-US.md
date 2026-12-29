@@ -9,6 +9,12 @@ Build a search URL that keeps spaces and `&` inside a single parameter value. Th
 Save the example as the project home page at `pages/index/index.ink`. Pass the original search term to `searchParams.set()`, then read the encoded address from `href`. The existing `page` parameter stays in place.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Query Parameters"
+}
+</script>
+
 <script setup>
 const term = 'tea & coffee';
 const url = new URL('https://example.com/search?page=1');

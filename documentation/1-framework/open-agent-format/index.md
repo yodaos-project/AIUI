@@ -71,4 +71,4 @@ aix list ./my-agent.aix
 - [AGENTS.md](/AIUI/framework/config-agents)和 [app.json](/AIUI/framework/open-agent-format-app-json)：了解智能体描述与应用配置。
 - [页面](/AIUI/framework/open-agent-format-page)、[Widget](/AIUI/framework/open-agent-format-widget)和 [Agent Worker](/AIUI/framework/open-agent-format-agent-worker)：了解项目中的界面和后台任务。
 - [组件](/AIUI/framework/open-agent-format-custom-components)、[模块](/AIUI/framework/open-agent-format-module)、[资源](/AIUI/framework/open-agent-format-assets)和 [Package](/AIUI/framework/open-agent-format-packages)：组织和复用项目内容。
-- [打包与发布](/AIUI/guide/bundle-publish)：了解智能体的提审与发布流程。
+- [打包与发布](../../0-guide/bundle/publish.md)：了解智能体的提审与发布流程。

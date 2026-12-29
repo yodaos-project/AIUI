@@ -9,6 +9,12 @@ Use one tap handler for every button in a list and show the selected station on 
 In an existing AIUI project, save the example as the home page at `pages/index/index.ink`. Put `data-station-id` and `bindtap` on the same button. Read `event.currentTarget.dataset.stationId` to get that button’s station ID, even when the user taps the text inside it.
 
 ```html
+<script def>
+{
+  "navigationBarTitleText": "Select a Station"
+}
+</script>
+
 <script setup>
 export default {
   data: {

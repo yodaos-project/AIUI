@@ -12,4 +12,4 @@ Open the device simulation panel and select **Preview**. Wait for the first scre
 
 Use the preview to check that you can complete the main task and return. Repeat the task and check the console and network log if an action fails. Try different lighting settings to see whether text and status messages stay readable.
 
-Before submitting for review, check startup, voice, gestures, network behavior, and device capabilities that the agent uses on glasses. Follow [Studio device testing](./real_device_debug.en-US.md) or [command-line device testing](/AIUI/guide/debug-cli_device_debug).
+Before submitting for review, check startup, voice, gestures, network behavior, and device capabilities that the agent uses on glasses. Follow [Studio device testing](./real_device_debug.en-US.md) or [command-line device testing](./cli_device_debug.en-US.md).

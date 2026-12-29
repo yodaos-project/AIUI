@@ -68,6 +68,6 @@ export default {
 ## 继续阅读
 
 - [项目结构](../structure.md)：了解页面和配置文件的位置。
-- [数据绑定](/AIUI/framework/wxml-data-binding)：了解如何在界面中使用页面数据。
+- [数据绑定](../../1-framework/wxml/data-binding.md)：了解如何在界面中使用页面数据。
 - [页面生命周期](/AIUI/framework/open-agent-format-page-lifecycle)：了解页面各阶段和回调时机。
 - [页面事件](/AIUI/framework/open-agent-format-page-events)：了解按键等事件的处理方式。
