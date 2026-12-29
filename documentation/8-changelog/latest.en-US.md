@@ -1,6 +1,6 @@
 # v0.22.0
 
-AIUI 0.22 adds 3D models, primitive geometry, and spatial mode. Agents can also show what's playing. This release improves template reuse, event stream reconnection, and playback of packaged media fragments, and expands WXSS selectors, gradients, filters, and media queries.
+AIUI 0.22 adds 3D models, primitive geometry, spatial mode, and **Rokid Ring gestures**. Users can swipe on Rokid Ring to scroll, tap to confirm, or double-tap to go back. Agents can also show what's playing. This release improves template reuse, event stream reconnection, and playback of packaged media fragments, and expands WXSS selectors, gradients, filters, and media queries.
 
 ## Display and animate 3D models on a page
 
@@ -50,9 +50,35 @@ Spatial presentation begins when the page layer is attached. Calling `exitSpace(
 
 - **Choose the field of view.** `immersive-ar` uses the system field of view. To set your own vertical field of view, attach a page layer in an `inline` session and set `inlineVerticalFieldOfView`.
 - **Arrange depth and keep controls in view.** Use `inset-back` to adjust the depth of a positioned panel. Larger values bring it closer to the user. Models and panels can cover one another in space, and taps reach the visible content. Use `dom-overlay` to keep controls such as Exit fixed in view as the user turns their head.
-- **Handle gestures and controller input.** An ordinary page can listen for gestures through `onRingEvent`. Default actions include swiping to scroll, tapping to select, and double-tapping to leave navigation or go back. An XR session with controller access can read its input sources from `inputSources` and listen for actions such as `select`.
+- **Handle controller input.** An XR session with controller access can read its input sources from `inputSources` and listen for actions such as `select`.
 
 See [Spatial mode](/AIUI/api/webxr) for the API reference.
+
+## Control an ordinary page with Rokid Ring
+
+On a tour page, users can swipe left on Rokid Ring to scroll up or swipe right to scroll down. By default, a tap enters navigation mode or activates the selected item. A double tap exits navigation mode or goes back one page.
+
+A foreground page that has focus and accepts input can handle gestures through `onRingEvent`. For example, add `<text ink:if="{{showTip}}">Show your ticket</text>` to a tour page. In the Page's default export, handle a tap to show or hide the reminder.
+
+```javascript
+export default {
+  data: { showTip: false },
+  onRingEvent(event) {
+    if (
+      event.type !== 'keyup' ||
+      event.code !== 'Tap'
+    ) return;
+
+    event.preventDefault();
+    this.setData({
+      showTip:
+        !this.data.showTip
+    });
+  }
+};
+```
+
+The example handles only `keyup` so the reminder toggles once per tap. Calling `event.preventDefault()` synchronously cancels the default action for that tap. See [Rokid Ring gestures in Page events](../1-framework/open-agent-format/page-events.en-US.md#rokid-ring).
 
 ## Show what's playing with MediaSessionAccess
 

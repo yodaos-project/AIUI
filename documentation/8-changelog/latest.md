@@ -1,6 +1,6 @@
 # v0.22.0
 
-AIUI 0.22 新增三维模型、基础几何体与空间模式。智能体还可以显示正在播放的曲目。这次更新也改进了页面复用、断线重连和分段媒体播放，并扩展了 WXSS 的选择器、渐变、滤镜和媒体查询。
+AIUI 0.22 新增三维模型、基础几何体、空间模式和 **Rokid Ring 手势支持**。用户可以用 Rokid Ring 滚动页面、点按确认或双击返回。智能体还可以显示正在播放的曲目。这次更新也改进了页面复用、断线重连和分段媒体播放，并扩展了 WXSS 的选择器、渐变、滤镜和媒体查询。
 
 ## 在页面中展示和播放三维模型
 
@@ -50,9 +50,35 @@ export default {
 
 - **选择显示方式。**`immersive-ar` 使用系统的视场角。需要自行设置垂直视场角时，可以用 `inline` 会话挂载页面图层，再设置 `inlineVerticalFieldOfView`。
 - **安排前后层次和常用操作。**用 `inset-back` 调整已定位面板的深度，值越大越靠近用户。空间中的模型和面板可以互相遮挡，点击按覆盖关系命中可见内容。用 `dom-overlay` 把退出按钮等常用控件固定在视野中，转头时也能找到它们。
-- **处理手势与控制器输入。**普通页面可以通过 `onRingEvent` 接收手势。默认操作包括滑动滚动页面、点按选择，以及双击退出导航或返回。获得控制器权限的 XR 会话可通过 `inputSources` 读取输入来源，并监听 `select` 等操作。
+- **处理控制器输入。**获得控制器权限的 XR 会话可通过 `inputSources` 读取输入来源，并监听 `select` 等操作。
 
 接口用法见[空间模式](/AIUI/api/webxr)。
+
+## 用 Rokid Ring 操作普通页面
+
+在导览页上，用户可以用 Rokid Ring 向左滑动让页面向上滚动，向右滑动让页面向下滚动。默认情况下，点按会进入导航模式或激活选中项，双击会退出导航或返回上一页。
+
+处于前台、获得焦点且可交互的页面可以通过 `onRingEvent` 接管手势。例如，在导览页中加入 `<text ink:if="{{showTip}}">请出示门票</text>`，再在 Page 的默认导出中处理点按手势，切换提示的显示状态。
+
+```javascript
+export default {
+  data: { showTip: false },
+  onRingEvent(event) {
+    if (
+      event.type !== 'keyup' ||
+      event.code !== 'Tap'
+    ) return;
+
+    event.preventDefault();
+    this.setData({
+      showTip:
+        !this.data.showTip
+    });
+  }
+};
+```
+
+第一次点按显示提示，再次点按隐藏。示例只处理 `keyup`，避免在 `keydown` 和 `keyup` 各切换一次。同步调用 `event.preventDefault()` 会取消这次点按的默认操作。详见[页面事件中的 Rokid Ring 手势](../1-framework/open-agent-format/page-events.md#rokid-ring)。
 
 ## 用 MediaSessionAccess 显示正在播放的曲目
 
