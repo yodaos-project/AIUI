@@ -195,9 +195,8 @@ export default {
     return buffer ? `${buffer}${ROUND_GAP}${text}` : text;
   },
 
-  // The LLM has no streaming-cancel API: turns are queued serially, each
-  // waits for the previous stream to finish. The bottom line is a cumulative
-  // transcript and is not cleared when a reply completes.
+  // Queue turns to keep the transcript and replies in conversation order.
+  // Leaving the page cancels the active reply and skips queued turns.
   queueAsk(text) {
     this.askQueue = this.askQueue.then(async () => {
       if (this.exiting) return;
@@ -205,6 +204,7 @@ export default {
       this.pushAiRound(assistantId);
       try {
         await this.chat.start(this.systemPrompt);
+        if (this.exiting) return;
         const finalText = await this.chat.ask(text, {
           // Skip-mark replies are dropped at any streaming step.
           onDelta: (full) => {
@@ -215,11 +215,8 @@ export default {
             this.updateAiRound(assistantId, full);
           },
         });
-        if (this.ignoreFilter && isSkipText(finalText)) {
-          this.dropAiRound(assistantId);
-          return;
-        }
-        this.updateAiRound(assistantId, finalText || this.strings.rtNoReply);
+        // onDelta already rendered or dropped every nonempty reply.
+        if (!finalText) this.updateAiRound(assistantId, this.strings.rtNoReply);
       } catch (error) {
         this.updateAiRound(assistantId, interpolate(this.strings.rtLLMError, { message: this.errorText(error) }));
       }

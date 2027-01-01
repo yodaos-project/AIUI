@@ -111,15 +111,43 @@ The selected model must support image input. The default model `Qwen3.6-plus` is
 
 ## Streaming Output
 
-```javascript
-const stream = session.promptStreaming('请分点总结这段内容');
+Use the session created above. A read can return before text arrives. Wait briefly on an empty read so timers and recording callbacks can run. Each call to `startReply()` keeps its own stream reference. Bind the Stop action for this reply to `reply.cancel` and let the reply finish or cancel it before sending another prompt.
 
-while (true) {
-  const { done, value } = await stream.read();
-  if (done) break;
-  if (value !== undefined) {
-    console.log(value);
+```javascript
+function startReply(input) {
+  let stream = session.promptStreaming(input);
+
+  async function readAll() {
+    try {
+      while (stream) {
+        const { done, value } = await stream.read();
+        if (!stream || done) return;
+        if (!value) {
+          await new Promise((resolve) => setTimeout(resolve, 50));
+          continue;
+        }
+        console.log(value);
+      }
+    } finally {
+      stream = null;
+    }
   }
+
+  return {
+    finished: readAll(),
+    cancel() {
+      const current = stream;
+      stream = null;
+      current?.cancel();
+    },
+  };
+}
+
+try {
+  const reply = startReply('Summarize this in bullet points.');
+  await reply.finished;
+} catch (error) {
+  console.error(error);
 }
 ```
 
@@ -185,7 +213,7 @@ const result = await session.prompt('帮我查询一下杭州今天天气');
 
 - Treat a session as one contextual interaction unit rather than a global singleton.
 - Prefer `promptStreaming()` for long text output, as it is better for incremental display and synchronized speech playback.
-- Call `destroy()` promptly when leaving the page, ending the session, or no longer needing the context.
+- Before leaving the page, cancel any active stream, then call `destroy()` on the session.
 - If your business logic needs to declare tool capabilities, pass function declarations through `tools` in `create()`.
 
 ## Notes
@@ -234,13 +262,37 @@ import { LanguageModel } from 'language-model';
 
 #### `promptStreaming(input)`
 - **Return value**: `LanguageModelTextStream`
-- **Description**: Starts a streaming request and reads model output incrementally.
+
+Starts a streaming request with the same input types as `prompt(input)`. The call throws synchronously if the input is invalid, the session has been destroyed or another request is active on the session. Handle subsequent stream failures when awaiting `read()`.
 
 #### `clone()`
 - **Description**: Clones the current session context and creates a new independent session.
 
 #### `destroy()`
-- **Description**: Destroys the current session and releases the session resources needed for later use.
+
+Destroys the session. On AIUI 0.22.x, `destroy()` alone may leave an open stream returning empty reads. Stop polling and cancel the active stream before destroying the session.
+
+### `LanguageModelTextStream`
+
+`promptStreaming()` returns a polling reader. Use its methods directly.
+
+#### `read()`
+
+Returns `Promise<{ done: boolean; value?: string }>`. Check `done` first.
+
+| Result | Next step |
+| --- | --- |
+| `{ done: false, value: string }` | Append the text delta. Only update the page for nonempty text. |
+| `{ done: false, value: undefined }` | The stream is open but has no text yet. Await a short timer, for example `await new Promise((resolve) => setTimeout(resolve, 50))`, then read again. |
+| `{ done: true, value: undefined }` | All buffered text has been read. Stop and clear the stream reference. |
+
+On normal completion, reads return any remaining buffered chunks before `done: true`. On failure, `read()` rejects with an error even if text is buffered. Stop reading, clear the reference and handle the error.
+
+#### `cancel()`
+
+Returns `void`. To stop one reply and keep the session, stop the loop, clear its stream reference and call `cancel()` once on that active stream. Ignore late results. On AIUI 0.22.x, previously buffered text may still be readable after cancellation.
+
+Never cancel a completed, failed or previously cancelled stream. On AIUI 0.22.x, calling `cancel()` on an old stream can interrupt a newer request on the same session. The example above clears the reference on every exit so a late Stop action cannot cancel the next reply.
 
 ### Image Input Messages
 
@@ -264,7 +316,7 @@ The `toolcall` event object contains the following properties:
 - `index`: The index of this tool call in the current request.
 - `isComplete`: Indicates whether this tool call is complete. It is currently always `true`.
 
-## Available Models
+### Available Models
 
 The value passed to `create({ model })` is a **model ID**, not a model name. The models available in each environment (China mainland, overseas) are identical, and both support Function Calling; the differences are image input and specs.
 
@@ -273,7 +325,7 @@ The value passed to `create({ model })` is a **model ID**, not a model name. The
 | Qwen3.6-plus (default) | `8f72d9c541eb48a79306e27b619ac071` | Image understanding | 1M / 64K | Image input, Function Calling, built-in tools, structured output, thinking mode | Image understanding; the default choice for general cases |
 | DeepSeek-V4-Pro | `1e095d723af84b2097c164028fd539eb` | Text | 1M / 384K | Function Calling, JSON output, thinking mode (on by default) | Long-document analysis, complex reasoning, tool-call-heavy tasks |
 
-### How to Specify
+#### How to Specify
 
 ```javascript
 // Use the default model (Qwen3.6-plus) by omitting model

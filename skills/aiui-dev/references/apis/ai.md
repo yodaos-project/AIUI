@@ -181,7 +181,7 @@ const session = await LanguageModel.create({
 - Only one active request is allowed per session at a time.
 - `clone()` copies the current message history, resolved runtime config, selected model, and tool declarations into a new independent session.
 - The cloned session starts without any active request.
-- `destroy()` invalidates the session for future use and closes any active request task.
+- `destroy()` invalidates the session. On AIUI 0.22.x it can stop the request without ending the read loop. Stop polling and cancel the active stream first.
 
 ### Error behavior
 
@@ -246,28 +246,55 @@ await session.prompt('What is the weather in Shanghai today?');
 ### Behavior notes
 
 - `LanguageModelTextStream` is not a WHATWG `ReadableStream`.
-- `read()` is polling-based.
-- If buffered text exists, `read()` resolves to `{ done: false, value }`.
-- If the stream is still open but no chunk has arrived yet, `read()` resolves to `{ done: false, value: undefined }`.
-- If the stream has finished, `read()` resolves to `{ done: true, value: undefined }`.
-- `cancel()` closes the underlying SSE task and marks the stream as closed.
-- When streaming finishes successfully, the final assistant text is committed to the parent session history.
+- `read()` polls for a text delta. Append only nonempty text from `{ done: false, value: string }` and only then update the UI.
+- Before or between chunks, `{ done: false, value: undefined }` means no text is ready. Await a short, nonzero timer before retrying so timers and recorder callbacks can run.
+- On normal completion, read any buffered chunks before `{ done: true, value: undefined }`. Clear the stream reference on completion. The session saves the final assistant text on success.
+- To stop just this reply, stop polling, clear the reference and call `cancel()` once on the active stream. Ignore late results. On AIUI 0.22.x, buffered text can remain readable after cancellation. Never cancel a completed, failed or already cancelled stream. A stale `cancel()` can interrupt a new request on the same session.
+- Wait for completion or cancel before reusing the session. Cancel any active stream before `session.destroy()`.
 
 ### Error behavior
 
-- If the stream fails, `read()` rejects with an error.
+- If the stream fails, `read()` rejects even if text is buffered. Stop reading, clear the reference and handle the error.
 
 ### Example
 
-```js
-const stream = session.promptStreaming('Write a short poem about rain.');
+Bind the Stop action to this reply's `cancel` function. Each reply owns its stream reference so an old callback cannot stop a new request.
 
-while (true) {
-  const { done, value } = await stream.read();
-  if (done) break;
-  if (value !== undefined) {
-    console.log(value);
+```js
+function startReply(input) {
+  let stream = session.promptStreaming(input);
+
+  async function readAll() {
+    try {
+      while (stream) {
+        const { done, value } = await stream.read();
+        if (!stream || done) return;
+        if (!value) {
+          await new Promise((resolve) => setTimeout(resolve, 50));
+          continue;
+        }
+        console.log(value);
+      }
+    } finally {
+      stream = null;
+    }
   }
+
+  return {
+    finished: readAll(),
+    cancel() {
+      const current = stream;
+      stream = null;
+      current?.cancel();
+    },
+  };
+}
+
+try {
+  const reply = startReply('Write a short poem about rain.');
+  await reply.finished;
+} catch (error) {
+  console.error(error);
 }
 ```
 
