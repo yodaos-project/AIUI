@@ -6,7 +6,7 @@
 
 <!-- aiui-tutorial-step -->
 
-在已有 AIUI 项目中，将下列示例保存为首页 `pages/index/index.ink`。 在已配置语言模型的运行环境中，`promptStreaming()` 返回可逐次读取的流。每次 `read()` 返回的 `value` 是新增的文本，将它追加到现有回复中。收到 `done: true` 后结束读取。示例在请求结束或页面卸载时销毁会话。
+在已配置语言模型的 AIUI 项目中，将下面的页面保存为 `pages/index/index.ink`。`read()` 轮询读取文本增量。首段文本到达前或两段文本之间，都可能读到 `{ done: false, value: undefined }`。这时等待 50 毫秒再读，让定时器和录音回调有机会执行。只有读到非空文本时，才追加文本并调用 `setData()`。
 
 ```html
 <script def>
@@ -17,59 +17,75 @@
 
 <script setup>
 export default {
-  data: { generating: false, answer: '', status: '' },
+  data: { answer: '' },
 
   async generate() {
-    if (this.data.generating) return;
-    this.setData({ generating: true, answer: '', status: '正在生成' });
+    if (this.unloaded || this.current) return;
+    const request = {};
+    this.current = request;
 
     try {
       const availability = await LanguageModel.availability();
-      if (this.unloaded) return;
+      if (this.current !== request) return;
       if (availability !== 'available') {
-        this.setData({ status: '语言模型不可用' });
-        return;
+        throw new Error('语言模型不可用');
       }
 
       const session = await LanguageModel.create();
-      if (this.unloaded) {
+      if (this.current !== request) {
         session.destroy();
         return;
       }
 
-      this.session = session;
-      const stream = session.promptStreaming('用三句话介绍骑行时要带的物品。');
+      request.session = session;
+      request.stream = session.promptStreaming('用三句话介绍骑行时要带的物品。');
       let answer = '';
 
-      while (!this.unloaded) {
-        const { value, done } = await stream.read();
-        if (this.unloaded || done) break;
-        answer += value ?? '';
+      while (this.current === request) {
+        const { value, done } = await request.stream.read();
+        if (this.current !== request || done) return;
+        if (!value) {
+          await new Promise((resolve) => setTimeout(resolve, 50));
+          continue;
+        }
+        answer += value;
         this.setData({ answer });
       }
-
-      if (!this.unloaded) this.setData({ status: '生成完成' });
-    } catch {
-      if (!this.unloaded) this.setData({ status: '生成失败' });
+    } catch (error) {
+      if (this.current === request) console.error(error);
     } finally {
-      this.session?.destroy();
-      this.session = null;
-      if (!this.unloaded) this.setData({ generating: false });
+      if (this.current === request) {
+        this.current = null;
+        request.stream = null;
+        request.session?.destroy();
+      }
+    }
+  },
+
+  stop() {
+    const request = this.current;
+    if (!request) return;
+    this.current = null;
+    const stream = request.stream;
+    request.stream = null;
+    try {
+      stream?.cancel();
+    } finally {
+      request.session?.destroy();
     }
   },
 
   onUnload() {
     this.unloaded = true;
-    this.session?.destroy();
-    this.session = null;
+    this.stop();
   }
 };
 </script>
 
 <page>
   <view>
-    <button disabled="{{ generating }}" bindtap="generate">生成回复</button>
-    <text>{{ status }}</text>
+    <button bindtap="generate">生成回复</button>
+    <button bindtap="stop">停止</button>
     <text>{{ answer }}</text>
   </view>
 </page>
@@ -77,8 +93,10 @@ export default {
 
 <!-- /aiui-tutorial-step -->
 
+读到 `done: true` 或读取失败时结束循环。每次生成使用独立会话。停止生成或卸载页面时，先移除当前请求的引用，对仍在读取的流调用一次 `cancel()`，再销毁会话。在 AIUI 0.22.x 上，单独调用 `destroy()` 可能让读取循环一直轮询。每次等待后检查请求是否仍是当前请求，避免旧结果覆盖新回复。
+
 ## 验证效果
 
-点击「生成回复」。模型分多段返回时，页面应在显示「生成完成」前逐段增加文本。生成结束后再次点击，页面会从空白开始显示新回复。
+点击「生成回复」。第一段文本会替换上次的回复，后续文本会逐段追加。在两段文本之间点击「停止」，然后重新生成，旧回复应停止增长。如果始终没有文本，请在控制台查看模型可用性或请求错误。
 
 会话和流的完整接口参见 [LanguageModel](../../3-api/ai/language-model.md)。

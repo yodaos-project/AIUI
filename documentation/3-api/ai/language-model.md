@@ -111,15 +111,43 @@ const answer = await session.prompt([
 
 ## 流式输出
 
-```javascript
-const stream = session.promptStreaming('请分点总结这段内容');
+使用上面创建的会话。`read()` 可能在文本到达前返回。空读时短暂等待，让定时器和录音回调有机会执行。每次调用 `startReply()` 都单独保存本次请求的流引用。将本次回复的停止操作绑定到 `reply.cancel`，等回复结束或取消后再发起下一次请求。
 
-while (true) {
-  const { done, value } = await stream.read();
-  if (done) break;
-  if (value !== undefined) {
-    console.log(value);
+```javascript
+function startReply(input) {
+  let stream = session.promptStreaming(input);
+
+  async function readAll() {
+    try {
+      while (stream) {
+        const { done, value } = await stream.read();
+        if (!stream || done) return;
+        if (!value) {
+          await new Promise((resolve) => setTimeout(resolve, 50));
+          continue;
+        }
+        console.log(value);
+      }
+    } finally {
+      stream = null;
+    }
   }
+
+  return {
+    finished: readAll(),
+    cancel() {
+      const current = stream;
+      stream = null;
+      current?.cancel();
+    },
+  };
+}
+
+try {
+  const reply = startReply('请分点总结这段内容');
+  await reply.finished;
+} catch (error) {
+  console.error(error);
 }
 ```
 
@@ -185,7 +213,7 @@ const result = await session.prompt('帮我查询一下杭州今天天气');
 
 - 把会话视为一次有上下文的交互单元，而不是全局单例。
 - 对长文本输出优先使用 `promptStreaming()`，更适合做增量展示和播报联动。
-- 当页面离开、会话结束或不再需要上下文时，及时调用 `destroy()`。
+- 离开页面时，先取消仍在活动的流，再调用会话的 `destroy()`。
 - 如果业务需要声明工具能力，可以在 `create()` 时通过 `tools` 传入函数声明。
 
 ## 注意事项
@@ -234,13 +262,37 @@ import { LanguageModel } from 'language-model';
 
 #### `promptStreaming(input)`
 - **返回值**：`LanguageModelTextStream`
-- **说明**：发起流式请求，逐步读取模型增量输出。
+
+发起流式请求，`input` 的类型与 `prompt(input)` 相同。输入无效、会话已销毁或同一会话已有活动请求时，`promptStreaming(input)` 会同步抛出异常。请求发出后，在等待 `read()` 时处理流错误。
 
 #### `clone()`
 - **说明**：复制当前会话上下文，创建一个新的独立会话。
 
 #### `destroy()`
-- **说明**：销毁当前会话，释放后续使用所需的会话资源。
+
+销毁会话。在 AIUI 0.22.x 上，单独调用 `destroy()` 后，已打开的流仍可能持续返回空结果。销毁会话前，先停止轮询并取消仍在活动的流。
+
+### `LanguageModelTextStream`
+
+`promptStreaming()` 返回轮询式读取对象。直接调用以下方法读取或取消回复。
+
+#### `read()`
+
+返回 `Promise<{ done: boolean; value?: string }>`。先检查 `done`。
+
+| 读取结果 | 下一步 |
+| --- | --- |
+| `{ done: false, value: string }` | 追加文本增量。只有文本非空时才更新页面。 |
+| `{ done: false, value: undefined }` | 流仍打开，暂时没有文本。先用定时器短暂等待，例如 `await new Promise((resolve) => setTimeout(resolve, 50))`，再继续读取。 |
+| `{ done: true, value: undefined }` | 已读完所有缓存文本。停止读取并清除流引用。 |
+
+正常结束时，`read()` 会先返回剩余的缓存文本，读完后才返回 `done: true`。流出错时，即使还有缓存文本，`read()` 返回的 Promise 也会被拒绝。此时应停止读取，清除引用并处理错误。
+
+#### `cancel()`
+
+返回 `void`。要停止本次回复并保留会话，先让循环停止读取，清除保存的流引用，再对该活动流调用一次 `cancel()`。忽略后续到达的结果。AIUI 0.22.x 在取消后仍可能读到已缓存的文本。
+
+不要对已完成、已失败或已取消的流调用 `cancel()`。在 AIUI 0.22.x 上，取消旧流可能中断同一会话上的新请求。上面的示例在每条退出路径上都清除引用，避免迟到的停止操作取消下一条回复。
 
 ### 图片输入消息
 
@@ -264,7 +316,7 @@ import { LanguageModel } from 'language-model';
 - `index`: 该工具调用在当前请求中的索引。
 - `isComplete`: 标识该工具调用是否已完成，当前固定为 `true`。
 
-## 可用模型
+### 可用模型
 
 `create({ model })` 中填的是**模型 ID**，不是模型名称。国内和国外环境提供的模型完全一致，两个模型都支持 Function Calling，主要区别在图像输入和规格。
 
@@ -273,7 +325,7 @@ import { LanguageModel } from 'language-model';
 | Qwen3.6-plus（默认） | `8f72d9c541eb48a79306e27b619ac071` | 图像理解 | 1M / 64K | 图像输入、Function Calling、内置工具、结构化输出、思考模式 | 图文理解；通用场景默认用它 |
 | DeepSeek-V4-Pro | `1e095d723af84b2097c164028fd539eb` | 文本 | 1M / 384K | Function Calling、JSON 输出、思考模式（默认开启） | 长文档分析、复杂推理、工具调用密集 |
 
-### 指定方式
+#### 指定方式
 
 ```javascript
 // 使用默认模型（Qwen3.6-plus），不传 model

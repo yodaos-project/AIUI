@@ -6,7 +6,7 @@ Show each piece of text as soon as it arrives from the language model.
 
 <!-- aiui-tutorial-step -->
 
-In an existing AIUI project, save the example as the home page at `pages/index/index.ink`. In a runtime configured for language models, `promptStreaming()` returns a stream you can read one chunk at a time. Append the new text from each `read()` to the response so far. Stop reading when `done` is `true`. The example destroys the session when the request finishes or the page unloads.
+Save this page as `pages/index/index.ink` in an AIUI project with a configured language model. Each `read()` polls for a text delta. Before the first chunk or between chunks, it can return `{ done: false, value: undefined }`. Wait 50 ms before polling again so timers and recording callbacks can run. Only append text and call `setData()` when a nonempty chunk arrives.
 
 ```html
 <script def>
@@ -17,59 +17,75 @@ In an existing AIUI project, save the example as the home page at `pages/index/i
 
 <script setup>
 export default {
-  data: { generating: false, answer: '', status: '' },
+  data: { answer: '' },
 
   async generate() {
-    if (this.data.generating) return;
-    this.setData({ generating: true, answer: '', status: 'Generating' });
+    if (this.unloaded || this.current) return;
+    const request = {};
+    this.current = request;
 
     try {
       const availability = await LanguageModel.availability();
-      if (this.unloaded) return;
+      if (this.current !== request) return;
       if (availability !== 'available') {
-        this.setData({ status: 'Language model unavailable' });
-        return;
+        throw new Error('Language model unavailable');
       }
 
       const session = await LanguageModel.create();
-      if (this.unloaded) {
+      if (this.current !== request) {
         session.destroy();
         return;
       }
 
-      this.session = session;
-      const stream = session.promptStreaming('Write three sentences about what to bring on a bike ride.');
+      request.session = session;
+      request.stream = session.promptStreaming('Write three sentences about what to bring on a bike ride.');
       let answer = '';
 
-      while (!this.unloaded) {
-        const { value, done } = await stream.read();
-        if (this.unloaded || done) break;
-        answer += value ?? '';
+      while (this.current === request) {
+        const { value, done } = await request.stream.read();
+        if (this.current !== request || done) return;
+        if (!value) {
+          await new Promise((resolve) => setTimeout(resolve, 50));
+          continue;
+        }
+        answer += value;
         this.setData({ answer });
       }
-
-      if (!this.unloaded) this.setData({ status: 'Generation complete' });
-    } catch {
-      if (!this.unloaded) this.setData({ status: 'Generation failed' });
+    } catch (error) {
+      if (this.current === request) console.error(error);
     } finally {
-      this.session?.destroy();
-      this.session = null;
-      if (!this.unloaded) this.setData({ generating: false });
+      if (this.current === request) {
+        this.current = null;
+        request.stream = null;
+        request.session?.destroy();
+      }
+    }
+  },
+
+  stop() {
+    const request = this.current;
+    if (!request) return;
+    this.current = null;
+    const stream = request.stream;
+    request.stream = null;
+    try {
+      stream?.cancel();
+    } finally {
+      request.session?.destroy();
     }
   },
 
   onUnload() {
     this.unloaded = true;
-    this.session?.destroy();
-    this.session = null;
+    this.stop();
   }
 };
 </script>
 
 <page>
   <view>
-    <button disabled="{{ generating }}" bindtap="generate">Generate response</button>
-    <text>{{ status }}</text>
+    <button bindtap="generate">Generate response</button>
+    <button bindtap="stop">Stop</button>
     <text>{{ answer }}</text>
   </view>
 </page>
@@ -77,8 +93,10 @@ export default {
 
 <!-- /aiui-tutorial-step -->
 
+Stop reading on `done: true` or a rejected read. Each generation owns its session. Stopping or unloading the page detaches the current request, cancels its active stream once, then destroys the session. On AIUI 0.22.x, `destroy()` alone can leave a reader polling indefinitely. Checking the request after each wait keeps a late result from overwriting the next reply.
+
 ## Verify the Result
 
-Tap “Generate response.” When the model returns multiple chunks, the text should grow before the status changes to “Generation complete.” Tap again after it finishes to start a new response with an empty display.
+Tap “Generate response.” The first chunk replaces the previous answer and each subsequent chunk extends it. Tap “Stop” between chunks, then generate again. The old answer should stop growing. If no text appears, check the console for availability or request errors.
 
 See [LanguageModel](../../3-api/ai/language-model.en-US.md) for the session and stream APIs.

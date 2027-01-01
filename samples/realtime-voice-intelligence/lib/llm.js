@@ -23,56 +23,88 @@ function sleep(ms) {
 }
 
 export function createChat() {
-  let session = null;
-  let askQueue = Promise.resolve();
+  let current = null;
 
-  // The system prompt is fixed for the session lifetime via initialPrompts;
-  // subsequent asks accumulate context automatically.
-  async function start(systemPrompt) {
-    if (session) return session;
+  // The page can start listening while model creation is still pending.
+  // Share that start and keep each session's queue separate across restarts.
+  function start(systemPrompt) {
+    if (current) return current.ready;
+    const chat = { queue: Promise.resolve() };
+    current = chat;
+    chat.ready = openSession(chat, systemPrompt).catch((error) => {
+      if (current === chat) current = null;
+      throw error;
+    });
+    return chat.ready;
+  }
+
+  async function openSession(chat, systemPrompt) {
     const availability = await LanguageModel.availability();
+    if (current !== chat) return;
     if (availability !== 'available') throw keyedError('llmUnavailable', 'LanguageModel not available');
-    session = await LanguageModel.create({
+    const session = await LanguageModel.create({
       initialPrompts: [{ role: 'system', content: systemPrompt }],
     });
+    if (current !== chat) {
+      session.destroy();
+      return;
+    }
+    chat.session = session;
     return session;
   }
 
-  // Drain a streaming response; onDelta receives the accumulated text so far.
-  async function readAllText(stream, onDelta) {
-    const chunks = [];
-    while (true) {
-      const { done, value } = await stream.read();
-      if (done) break;
-      if (typeof value === 'string' && value.length > 0) {
-        chunks.push(value);
-        if (onDelta) onDelta(chunks.join(''));
-      } else {
-        await sleep(STREAM_POLL_MS);
-      }
-    }
-    return chunks.join('');
-  }
-
-  // There is no streaming-cancel API, so asks are serialized: each turn waits
-  // for the previous stream to finish before starting.
+  // Serialize turns to preserve context. Only the current turn owns a stream.
   function ask(text, { onDelta } = {}) {
-    const run = async () => {
-      if (!session) throw keyedError('llmNotStarted', 'chat session not created; call start() first');
-      const stream = session.promptStreaming(text);
-      return readAllText(stream, onDelta);
-    };
-    const result = askQueue.then(run, run);
-    askQueue = result.catch(() => {});
+    const chat = current;
+    if (!chat?.session) {
+      return Promise.reject(keyedError('llmNotStarted', 'chat session not created; call start() first'));
+    }
+    const result = chat.queue.then(async () => {
+      if (current !== chat) return '';
+      chat.stream = chat.session.promptStreaming(text);
+      let answer = '';
+      try {
+        while (chat.stream) {
+          const { done, value } = await chat.stream.read();
+          if (!chat.stream || done) break;
+          if (!value) {
+            await sleep(STREAM_POLL_MS);
+            continue;
+          }
+          answer += value;
+          try {
+            onDelta?.(answer);
+          } catch (error) {
+            // A rendering error can leave an otherwise healthy request active.
+            cancelStream(chat);
+            throw error;
+          }
+        }
+        return answer;
+      } finally {
+        chat.stream = null;
+      }
+    });
+    chat.queue = result.catch(() => {});
     return result;
   }
 
+  function cancelStream(chat) {
+    const stream = chat.stream;
+    chat.stream = null;
+    stream?.cancel();
+  }
+
   function destroy() {
-    if (session) {
-      try { session.destroy(); } catch (_) {}
-      session = null;
+    const chat = current;
+    if (!chat) return;
+    current = null;
+    // On 0.22.x, destroy() alone may leave a reader polling indefinitely.
+    try {
+      cancelStream(chat);
+    } finally {
+      chat.session?.destroy();
     }
-    askQueue = Promise.resolve();
   }
 
   return { start, ask, destroy };
