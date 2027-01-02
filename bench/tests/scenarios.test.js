@@ -102,6 +102,9 @@ test('empty feedback must be bound to the live state, with flexible copy and syn
     ['<view ink:if="{{filtered.length === 0}}"><text>未找到匹配项</text></view>', true],
     ["<view hidden='{{!empty}}'>Nothing here</view>", true],
     ['<text wx:if="{{!empty}}">Matches</text><text wx:else>No matches</text>', true],
+    ['<text wx:if="{{!empty}}">3 results found</text><text wx:else>No matches</text>', true],
+    [message + '<text wx:if="{{empty}}">3 results found</text>', false],
+    [message + '<text wx:if="{{empty}}" hidden>3 results found</text>', true],
     ['<text ink:if="{{filtered.length}}">Results</text><text ink:else> </text>', false],
     ['<text wx:if="{{unknown()}}">Nothing here</text>', null],
   ]) {
@@ -111,8 +114,50 @@ test('empty feedback must be bound to the live state, with flexible copy and syn
     assert.equal(score.required.unverified, Number(expected === null));
   }
   const check = task.grading.required.find(item => item.emptyMessage);
+  for (const countFormats of [[], 'results', [1], ['results'], ['{count}'], ['{count} of {count}']]) {
+    check.emptyMessage.countFormats = countFormats;
+    assert.throws(() => validateTask(task, task.directory), /countFormats/);
+  }
   check.emptyMessage = {};
   assert.throws(() => validateTask(task, task.directory), /emptyMessage/);
+}));
+
+test('empty feedback checks explicit result counts against the live list', async () => fixture('056-filter-results', async (task, workspace) => {
+  const file = 'pages/index/index.ink';
+  const original = solutions[task.id].files[file];
+  for (const [copy, expected] of [
+    ['0 results found', true], ['3 results found', false],
+    ['1 RESULT FOUND.', false], ['Found 12 results', false],
+    ['找到 0 条结果', true], ['找到３条结果。', false],
+    ['{{filtered.length}} results found', true], ['{{ items.length }} results found', false],
+    ['{{items.length}}', false], ['{{filtered.length}}', false],
+    ['找到 {{items.length}} 条结果', false], ['{{getCount()}} results found', null],
+    ['No results, try again in 3 seconds', true], ['3 seconds until retry', true],
+    ['没找到结果，3 秒后重试', true], ['No results for “Pixel 3”', true],
+    ['0 results found. Retry in 3 seconds', true], ['3 results found. Retry in 3 seconds', false],
+  ]) {
+    await put(workspace, file, original.replace('No results', copy));
+    const score = await grade(task, workspace);
+    assert.equal(score.required.checks.find(c => c.id === 'search-clear').passed, expected, copy);
+    assert.equal(score.resolved, expected === true, copy);
+    assert.equal(score.regression.passed, score.regression.total, copy);
+    assert.equal(score.constraints.violations, 0, copy);
+  }
+}));
+
+test('empty feedback formats come from the task and support bound fields', async () => fixture('056-filter-results', async (task, workspace) => {
+  const file = 'pages/index/index.ink';
+  const search = task.grading.required.find(check => check.id === 'search-clear');
+  search.emptyMessage.countFormats = ['{count} résultats'];
+  const seed = { action: 'seed', data: { count: 0, summary: '3 résultats' } };
+  search.steps.unshift(seed);
+  const original = solutions[task.id].files[file];
+  await put(workspace, file, original.replace('No results', '{{count}} résultats'));
+  assert.equal((await grade(task, workspace)).resolved, true);
+  seed.data.count = 3;
+  assert.equal((await grade(task, workspace)).resolved, false);
+  await put(workspace, file, original.replace('No results', '{{summary}}'));
+  assert.equal((await grade(task, workspace)).resolved, false);
 }));
 
 test('pending fetch work cannot stall grading', async () => fixture('066-network-retry', async (task, workspace) => {

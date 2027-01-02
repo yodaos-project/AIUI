@@ -9,15 +9,46 @@ function trueWhenEmpty(value, { flag, list }) {
   return null;
 }
 
+// Keep numbers separate from text. A bound length can supply a count but
+// cannot serve as the entire empty-state message.
+function messageParts(text, data) {
+  return text.split(/\{\{([^{}]*)\}\}/g).map((part, index) => {
+    if (index % 2 === 0) return part;
+    const key = part.trim();
+    const length = key.match(/^([A-Za-z_$][\w$]*)\s*\.\s*length$/);
+    if (length && Array.isArray(data[length[1]])) return data[length[1]].length;
+    const value = data[key];
+    return typeof value === 'string' || typeof value === 'number' ? value : null;
+  });
+}
+
+const normalize = text => text.normalize('NFKC').toLowerCase().replace(/\s+/gu, '');
+
+// Only whole clauses matching a task-declared count format make a claim about
+// list size. Other numbers may be part of a query, a model name or a retry delay.
+function countsAgree(parts, formats, size) {
+  // Leave a placeholder for unsupported expressions without evaluating them.
+  const copy = parts.map(part => part ?? '\uFFFC').join('');
+  for (const clause of copy.split(/[.,;!?。，；！？]/u)) {
+    const text = normalize(clause);
+    const token = text.match(/\d+|\uFFFC/u)?.[0];
+    if (!token || !formats.has(text.replace(token, '{count}'))) continue;
+    if (token === '\uFFFC') return null;
+    if (Number(token) !== size) return false;
+  }
+  return true;
+}
+
 /**
- * Find nonempty copy in an empty-state branch, outside repeated items.
- * Return null for unsupported branching. This is a source check, not a renderer.
+ * Check visible empty-state text outside repeated items against the live list.
+ * Unsupported conditions or count bindings require manual verification.
  */
 export function hasEmptyMessage(source, data, fields) {
   const clean = source.replace(/<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
   const page = clean.match(/<page\b[^>]*>([\s\S]*?)<\/page>/i)?.[1];
   if (!page || !Array.isArray(data[fields.list])) return false;
   const empty = data[fields.list].length === 0;
+  const formats = new Set((fields.countFormats || []).map(normalize));
   const stack = [{ visible: true, emptyBranch: false }];
   let found = false;
   for (const match of page.matchAll(/<\/?([\w-]+)\b((?:"[^"]*"|'[^']*'|[^'">])*)>|([^<]+)/g)) {
@@ -25,11 +56,13 @@ export function hasEmptyMessage(source, data, fields) {
     const parent = stack.at(-1);
     if (text) {
       if (!parent.visible || !parent.emptyBranch || !['text', 'view'].includes(parent.tag)) continue;
-      const copy = text.replace(/\{\{(.*?)\}\}/g, (_, key) => {
-        const value = data[key.trim()];
-        return typeof value === 'string' ? value : '';
-      });
-      if (copy.trim()) found = true;
+      const parts = messageParts(text, data);
+      if (!parts.some(part => typeof part === 'string' && part.trim())) continue;
+      found = true;
+      if (formats.size) {
+        const valid = countsAgree(parts, formats, data[fields.list].length);
+        if (valid !== true) return valid;
+      }
       continue;
     }
     if (match[0].startsWith('</')) {

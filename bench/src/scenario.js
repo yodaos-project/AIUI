@@ -18,10 +18,15 @@ export function validateScenario(check, validatePath) {
     (check.mediaLibrary.filename !== undefined && typeof check.mediaLibrary.filename !== 'string'))) throw new Error('invalid media library mock');
   const instances = check.instances || {};
   if (check.emptyMessage !== undefined) {
-    const { flag, list } = check.emptyMessage || {};
+    const { flag, list, countFormats } = check.emptyMessage || {};
     if (!identifier(flag) || !identifier(list) || flag === list ||
         ![true, false].every(value => check.steps.some(s => s?.action === 'expect' && s.data?.[flag] === value))) {
       throw new Error('emptyMessage needs a flag, list and both expected states');
+    }
+    if (countFormats !== undefined && (!Array.isArray(countFormats) || !countFormats.length ||
+        countFormats.some(format => typeof format !== 'string' || !/^[^{}\d]*\{count\}[^{}\d]*$/u.test(format)
+          || !format.replace('{count}', '').trim()))) {
+      throw new Error('emptyMessage countFormats need a label and one {count} placeholder');
     }
   }
   if (!object(instances)) throw new Error('invalid scenario instances');
