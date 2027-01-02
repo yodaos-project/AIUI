@@ -224,6 +224,8 @@ npm run --silent bench -- grade 087-create-greeting --workspace /tmp/aiui-greeti
 | constraint | `010-constraint-location`、`011-constraint-no-dom`、`049-no-dom-activate`、`050-no-dom-refresh`、`086-now-playing` |
 | design | `051-design-canvas`、`052-design-typography`、`053-design-button`、`054-design-list`、`055-design-error-state`、`076-widget-relative-layout`、`077-fullcolor-theme`、`082-fluid-card` |
 
+评分版本 7 在 [056-filter-results](./tasks/modify/056-filter-results/task.json) 中核对空状态提示里的结果数。提示可以不写数量。列表为空时，`找到 3 条结果` 会判失败，`没找到结果，3 秒后重试` 可以通过。[场景测试](./tests/scenarios.test.js)按题目 `countFormats` 中的中英文格式匹配完整短句，将结果数与筛选后的列表长度对比。支持直接读取数据字段和数组长度，数量位置有无法解析的表达式时记为未验证。其他表述和跨元素的计数仍需人工复核。86 道公开题面和公共校验规则均未改动。
+
 评分版本 6 新增 081–086。历史 001–080 的题面和项目不变。[公共校验](./tests/compatibility.test.js)接受命名模板、弹窗和三维标签、动画暂停、`INTERNET` 与 `MEDIA_CONTENT_CONTROL`。跨版本比较请在相同判分器上重跑，单列新增题。
 
 专项测试覆盖[命名模板与数据绑定](./tests/template.test.js)、[按 px 和 vw 系数计算的宽度](./tests/style.test.js)、[媒体导入与导出值](./tests/media-exports.test.js)、[页面输入定义](./tests/page-input.test.js)和[系统播放会话生命周期](./tests/playback-session.test.js)。[任务结构和工作区测试](./tests/schema-workspace.test.js)还会检查可编辑文件范围。

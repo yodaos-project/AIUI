@@ -18,7 +18,7 @@ import { checkMediaExports } from './media-exports.js';
 import { checkPageInput } from './page-input.js';
 import { checkPlaybackSession } from './playback-session.js';
 
-export const GRADING_VERSION = 6;
+export const GRADING_VERSION = 7;
 
 /** Compare a displayed numeric/string state after string conversion. */
 function sameDisplayValue(actual, expected) {

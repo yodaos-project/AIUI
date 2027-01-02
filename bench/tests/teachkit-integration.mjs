@@ -49,8 +49,8 @@ test('historical reproductions use benchmark evidence without a feedback ledger'
   const report = run('.', ['learn']);
   assert.equal(report.passed, true);
   assert.equal(report.results.length, 2);
-  assert.equal(bench.GRADING_VERSION, 6);
-  assertEmptyStateReplay(report.results[0], [4, 6]);
+  assert.equal(bench.GRADING_VERSION, 7);
+  assertEmptyStateReplay(report.results[0], [4, 7]);
   const audio = report.results[1];
   assert.equal(audio.source.kind, 'public-issue');
   assert.equal(audio.results.length, 4);

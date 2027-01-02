@@ -29,7 +29,16 @@
         "id": "search-clear",
         "type": "scenario",
         "path": "pages/index/index.ink",
-        "emptyMessage": {"flag": "empty", "list": "filtered"},
+        "emptyMessage": {
+          "flag": "empty",
+          "list": "filtered",
+          "countFormats": [
+            "{count} result", "{count} results", "Results: {count}",
+            "{count} result found", "{count} results found", "Found {count} result", "Found {count} results",
+            "{count} match", "{count} matches", "{count} match found", "{count} matches found",
+            "{count} 条结果", "共 {count} 条结果", "找到 {count} 条结果", "找到 {count} 个结果"
+          ]
+        },
         "steps": [
           {
             "action": "call",
